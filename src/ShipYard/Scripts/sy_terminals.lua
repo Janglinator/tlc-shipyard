@@ -96,6 +96,7 @@ function T.build(site,install)
     panel = C.new(site,1210,"SHIP ENGINEERING",draw,function(key,time)
         if key==8 then quote=nil return "Canceled" end
         if key==7 then
+            quote=nil
             local b = boat()
             if b and S.read(S.hull(b))==1 then return "Already fitted" end
             S.set("Pinned",S.read("Pinned")==1 and 0 or 1)

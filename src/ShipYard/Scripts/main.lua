@@ -25,6 +25,9 @@ local function tick(key)
         terminals.pin(why)
         error(why)
     end
+    if not synced or not synced:IsValid() or synced:GetAddress()~=loc:GetAddress() then
+        if intro.sync()~="waiting" then synced=loc end
+    end
     local player = pc:K2_GetPawn()
     local current = yard.update(world,player)
     if current then
@@ -36,7 +39,6 @@ local function tick(key)
         if key then console.input(current,player,key,service.time(player)) end
     end
     if key==9 and S.read("Pinned")==1 then S.set("Pinned",0) end
-    if synced ~= world and intro.sync() ~= "waiting" then synced = world end
     terminals.pin()
 end
 
