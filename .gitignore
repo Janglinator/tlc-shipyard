@@ -1,6 +1,8 @@
 # Personal saves, crash reports and local configuration
 *.sav
 *.sav.*
+*.syprobe
+*.syprobe.part
 *.bak
 *.dmp
 *.log
