@@ -1,4 +1,5 @@
 local S = require("sy_state")
+local yard = require("sy_yard")
 local intro = require("sy_intro")
 intro.observeAbandonment()
 
@@ -14,6 +15,7 @@ local function tick()
     if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() or not pc:K2_GetPawn():IsValid() then return end
     local world = loc:GetFullName()
     assert(S.check())
+    yard.update(world,pc:K2_GetPawn())
     if synced ~= world and intro.sync() ~= "waiting" then synced = world end
 end
 
