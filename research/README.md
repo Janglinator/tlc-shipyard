@@ -29,7 +29,7 @@ local marker, reason = probe.restore(currentPath, currentHullHex, probe.load(che
 
 Removing the record, truncating the header or payload, changing the schema to SY2, changing the hull, or pairing B with the earlier file all refused restoration. A partial write stays under a temporary name. The experiment stores a full private copy per checkpoint. It is deliberately expensive and unsuitable for every production autosave. A production implementation needs a verified save-completion signal, compact revision matching and recovery across automatic slot rotation. No general mod key/value writer was confirmed in the reflected mod subsystems.
 
-The [discovery experiment](#discovery-and-credit) found a native alternative for small integer flags. Test that option for refit marks before committing to external checkpoints. A saved intro stage alone establishes neither vessel identity nor atomic payment.
+The [discovery experiment](#discovery-and-credit) found a native alternative for small integer flags. The [diesel startup experiment](#diesel-startup) verified a vessel-specific mark inside the native save. Prefer that mechanism for marks on this build. Maintain recovery snapshots until interrupted payment and downgrade tests pass.
 
 **Migration.** An explicitly new world starts empty. Enroll a known pre-mod save from a backup after checking stock capacity and importing its actual quest and skill state. An absent record alone cannot distinguish that case from lost mod data. Treat unknown provenance as unpaired, suspend refits, and offer restore. A copied pair inherits only its captured revision and diverges on the next save. Reject newer schemas, ambiguous matches and missing hulls. Migrate a supported older schema into a new checkpoint while preserving the old pair.
 
@@ -48,6 +48,28 @@ Run [diesel.lua](diesel.lua) on the game thread in the disposable Crowded world.
 5. At 2,300/2,500 L, `setMark(false)` returned false and 300 L excess. Transferring 150 L into each of two confirmed receivers then removing the bonus yielded 2,000/2,000 L. Seven-tank total stayed 12,940.992697 L. Use the original snapshot to reset test changes including flow flags.
 
 **Load-order risk.** In a separate above-stock save, delayed application allowed about 62 L to move out before pausing. Seven-tank total remained 13,240.992697 L. M1 must restore capacity before transfer or leakage, including with every receiver full. The paired snapshot and safe downgrade are proven separately from that startup requirement.
+
+### Diesel startup
+
+**Finding.** The quest subsystem has the saved mark before the built-in tank enters BeginPlay. The tank still reports 0 L at that point. With no hook, the first frame sampled after BeginPlay showed 2,300/2,000 L. Later, ordinary network balancing treated the tank as overfull. The original 62 L observation depended on when we sampled it.
+
+**Fix under test.** Require [restore.lua](restore.lua) once from the lab entry point before loading a world, with diesel.lua and boat.lua alongside. The [UE4SS pre-hook](https://docs.ue4ss.com/v4.0.0/lua-api/global-functions/registerbeginplayprehook.html) checks the boat level, owning barge, persistent hull ID and the current world's versioned diesel mark. At that point the main boat locator can still be unavailable. Set the named bonus on the internal module only. The game restores the contents itself. Do not refill the tank from a second copy or pause the whole network.
+
+For T05/T06 use separate disposable Crowded revisions. Stop consumption, isolate the seven tanks, prepare the stated volumes and use `require("diesel").setMark(true)` before filling above stock. Call `require("restore").record()` once when creating a new marked fixture. Save manually and via autosave. For the delayed control, start a separate session without restore.lua. For the early case, load with the module and check `require("restore").verify()` after streaming. It returns the mark, internal volume, capacity, number of deck tanks and total liters. Check the first frame and later settled readings separately. The first timing comparison used a test integer shared by the one ship in that save. The follow-up used the versioned key including the hull ID.
+
+| Saved internal volume | Six deck tanks, each | Observed after loading | Seven-tank total |
+| --- | ---: | --- | ---: |
+| 2,300 L, delayed control | 1,840 L | Stock limit, −20 L/s during balancing | 13,340 L |
+| 2,300 L, early restoration | 1,840 L | All at 92%, zero transfer, including a cold autosave load | 13,340 L |
+| 2,300 L, early restoration | 2,000 L | First sample 2,300 L, then fuel moved into the ship | 14,300 L |
+| 2,300 L, early restoration | 1,700 L | First sample 2,300 L, then fuel moved into deck tanks | 12,500 L |
+| 2,500 L, early restoration | 2,000 L | All tanks full, zero transfer | 14,500 L |
+
+The stock control with all six receivers full also retained 14,300 L in the observed interval, although the built-in tank reported an invalid 2,300/2,000 L. A closed test flow state did not reliably persist through load. Preserve normal equalization after correct initialization.
+
+**Isolation.** Switching back to the established stock slot and the fresh unmodified world returned mark 0 and 2,000 L capacity in both. The marked manual slot still had 2,300/2,500 L. A new marked copy of Pre with no deck receivers also preserved 2,300/2,500 L and rejected a duplicate record. Wait for the boat module registry to settle before calling verify. It correctly refused incomplete registration during loading.
+
+Verify capacity and amount in production and suspend refits if confirmation fails. Test missing marks, other capacity mods and game updates separately. This lab hook has no payment, recovery UI or automatic rollback.
 
 ## Two-way survey · #4
 

@@ -32,6 +32,8 @@ Expect [startup](../README.md#power-and-repairs) to consume 1 kWh total and each
 
 Expect one parts charge and 850 L in 2,500 L internally. Verify unchanged deck equipment, external capacities and connections. Reload before restarting the engine. Resume normal balancing and account for transfers across the whole network. Sail out and return to confirm Mk I stays installed.
 
+**Startup regression.** Use [the load-timing test](../research/README.md#diesel-startup). At 2,300/2,500 L, put 1,840/2,000 L in each connected deck tank. Require zero transfer on reload with balancing enabled. Repeat with lower and higher external percentages. Expect normal equalization in the correct direction and constant network totals. Repeat at full capacity and switch between an older stock save, manual saves and an autosave after a restart.
+
 ## T06
 
 **Interrupted orders and recovery.** Repeat T05 with a locked skill, a missing carried part in a nearby chest, a canceled quote and an anchor raised before confirmation. Double-confirm a valid order and reload during Rivet's animation. Expect either the original inventory and capacity or exactly one completed refit and charge. Failed checks cost nothing.
