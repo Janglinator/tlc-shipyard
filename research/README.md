@@ -93,7 +93,18 @@ On the crowded boat, a single attached terminal owned the displayed widget. Twel
 
 The probe left shared terminal data alone. The reflected screen can launch an app object. No supported way to register a new per-instance app object with its own command, content and focus handling was verified. With focus acquired by the interaction detector, scripted navigation opened the style app and returned via Back. Selecting Cartridge opened a layer with three entries. Releasing focus closed the layers and cleared controller and terminal focus. Reopening worked. Direct widget key and pointer calls did not reliably select the intended icon. A physical controller was unavailable. Do not treat simulated navigation as a hardware pass.
 
-**Decision.** Plan a PECO-style cabinet backed by the same ship state as the helm indicators. Keep the existing desktop intact. Reconsider a native app if an isolated registration path passes T09 with mouse, keyboard and controller. Keep refitting ashore independent of this decision.
+### Native Engineering command
+
+**Revised decision.** Prefer the existing ship desktop. Reserve the cabinet for a missing or incompatible terminal. Installing a per-instance command **before** terminal BeginPlay gave PECO an eighth icon. Adding it after startup left seven even though the system app could enumerate the extra command. The upper-level action field on the command data assets was empty on this build. The usable launch action is nested in the command struct.
+
+For T09, copy [desktop.lua](desktop.lua), [engineering.lua](engineering.lua), [boat.lua](boat.lua) and [diesel.lua](diesel.lua) to the lab mod and call `require("desktop")` once during mod startup. Load a powered ship, interact with PECO, select Engineering, then confirm to dismiss. Use a new session without the module to disable it. Never load this experiment on a live save.
+
+The [pre-BeginPlay hook](https://docs.ue4ss.com/v4.0.0/lua-api/global-functions/registerbeginplayprehook.html) checks for the built-in terminal attached to the barge, then creates a local launch action and message app in `TerminalDynamicCommands`. It skips an occupied array to avoid replacing other extensions. PECO builds and navigates the icon and clones the app on launch. Refresh only the matching active message window. The underlying panel is a read-only message, with capacity, rate, aggregate deck stores and anchor state. Deck totals include attached diesel tanks regardless of hose connection.
+
+- On a cold launch in Crowded, focus via the character interaction detector, use `home:FocusNavigation(home:FindIcon(FName("Engineering")))` and `screen:HandleNavigationInputK2(1)`. The native dialog opened. Its live readings showed 1,773.5/2,000 L, then 1,783.5/2,500 L at +20 L/s during an enabled-flow test. Deck totals fell by 10 L. Removing the temporary bonus returned the display to 1,773.5/2,000 L after balancing.
+- Confirmation via `screen:GetTopDialog():HandleNavigationInputK2(1)` closed the layer and retained icon focus. Back alone left this native message open. Afterward Cartridge showed three entries, entered its game page and returned through the grid to the desktop with Back. Style opened and closed, and release restored character focus. Cartridge rendering and gameplay were not visually verified.
+- On Pre, the unpowered ship still registered one command and eight icons. The shore terminal had no extra command and seven icons. Both worlds used the shared stock asset unchanged.
+- T09 remains open for physical input. Calling the pointer event directly failed to launch the selected icon. A gamepad was unavailable. Verify actual mouse, keyboard, controller, dialog dismissal and cartridge playback. Confirm text layout in the rendered window. A dedicated interactive layer for Appearance is still future work.
 
 ## Discovery and credit
 

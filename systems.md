@@ -4,7 +4,7 @@ The [shipyard](README.md) has separate terminals for improving the facility and 
 
 ## Shipboard Engineering
 
-**Agreed navigation.** Use the navigation conventions of the ship's PECO terminal, including an **Appearance** page. [Channel37's Update 7 notes](https://steamcommunity.com/app/1783560/discussions/0/567052848806797333/) describe the PECO OS desktop and app windows. Whether a mod can add an app to that desktop is still unverified.
+**Agreed navigation.** Use the navigation conventions of the ship's PECO terminal, including an **Appearance** page. [Channel37's Update 7 notes](https://steamcommunity.com/app/1783560/discussions/0/567052848806797333/) describe the PECO OS desktop and app windows. The [M0 prototype](research/README.md#native-engineering-command) adds a ship-only Engineering icon and a live readout. Interactive pages and hardware input still need testing.
 
 **Preferred host.** Try a ship-only *Engineering* app on the existing PECO desktop. If it works, skip the separate engineering panel. Keep the physical machinery cabinet, its local switches and the helm indicators. They share the same settings with Engineering.
 
