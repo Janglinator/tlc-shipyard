@@ -4,6 +4,8 @@ local intro = require("sy_intro")
 local service = require("sy_service")
 local console = require("sy_console")
 local terminals = require("sy_terminals")
+local diesel = require("sy_diesel")
+diesel.observe()
 intro.observeAbandonment()
 
 local synced, pending, lastError
@@ -17,13 +19,18 @@ local function tick(key)
     local pc = FindFirstOf("PlayerController")
     if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() or not pc:K2_GetPawn():IsValid() then return end
     local world = loc:GetFullName()
-    assert(S.check())
+    local safe, why = S.check()
+    if safe then safe, why = diesel.verify() end
+    if not safe then
+        terminals.pin(why)
+        error(why)
+    end
     local player = pc:K2_GetPawn()
     local current = yard.update(world,player)
     if current then
         service.update(current,player)
         if not current.terminals then
-            terminals.build(current)
+            terminals.build(current,diesel.install)
             current.terminals = true
         end
         if key then console.input(current,player,key,service.time(player)) end

@@ -26,13 +26,13 @@ local function parts()
 end
 
 local pin
-function T.pin()
+function T.pin(warning)
     local hud = FindFirstOf("BP_VoyageIngameHud_C")
     if not hud:IsValid() or not hud:IsInViewport() then return end
     local canvas = hud.CanvasPanel_0
     if not canvas:IsValid() then return end
     if pin and (not pin:IsValid() or pin:GetParent():GetAddress()~=canvas:GetAddress()) then pin=nil end
-    if S.read("Pinned")~=1 then
+    if not warning and S.read("Pinned")~=1 then
         if pin then pin:SetVisibility(1) end
         return
     end
@@ -50,7 +50,7 @@ function T.pin()
         pin = text
     end
     pin:SetVisibility(3)
-    pin:SetText(FText("DIESEL MK I     /     F9 hide\n"..table.concat(parts(),"\n")))
+    pin:SetText(FText(warning or "DIESEL MK I     /     F9 hide\n"..table.concat(parts(),"\n")))
 end
 
 local function eligible()
@@ -85,7 +85,7 @@ function T.build(site,install)
         local _,skill = T.skill()
         if quote and (not ready or quote~=S.hull(ready) or not C.near(FindFirstOf("PlayerController"):K2_GetPawn(),panel)) then quote=nil end
         local title = installed and "Diesel Mk I   /   2500 L" or "Diesel   2000 > 2500 L"
-        local list = parts()
+        local list = installed and {"","Service complete","No further marks in M1",""} or parts()
         local action = "F6 Quote   F7 Pin   F8 Cancel"
         if S.read("Level")~=1 then action="Restore power   F7 Pin"
         elseif S.read("Intro")==1 then action="F6 Diagnostic   F7 Pin"
@@ -96,6 +96,8 @@ function T.build(site,install)
     panel = C.new(site,1210,"SHIP ENGINEERING",draw,function(key,time)
         if key==8 then quote=nil return "Canceled" end
         if key==7 then
+            local b = boat()
+            if b and S.read(S.hull(b))==1 then return "Already fitted" end
             S.set("Pinned",S.read("Pinned")==1 and 0 or 1)
             return S.read("Pinned")==1 and "Pinned to HUD" or "List hidden"
         end
