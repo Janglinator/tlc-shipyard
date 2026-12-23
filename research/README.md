@@ -63,3 +63,13 @@ Run T03 on disposable Pre and Crowded saves. Keep the player clear, lift both an
 | Boarding | Five boat ladder bounds reached water level. Typical sideways gap to the proposed quay was 3.9–4.1 m. Provide fixed quay ladders from below the waterline on both sides. A direct step from the ship is unsafe to assume. |
 
 The settled fore–aft collision envelope approached 51.2 m, so allow bow and stern overhang beyond the work section. Exclude deployed anchor and mooring lines from the fixed footprint, but check them separately before departure. Gate orders on the main hull, service-zone position and `AnchorsDropped` with both onboard `VoyageAnchorComponent.AnchorDropped` values settled. These changed with lift/drop despite wave motion. One active main vessel returned after departure, collider removal and reloading a new manual save. The service blocks left no collision. This was a scripted physical survey. Player steering, climbing the finished quays, gyro clearance, powered machinery and dynamic traffic need a playable bay.
+
+## PECO host · #5
+
+Use `local ui = require("engineering")` on the game thread. `ui.open()` returns a view or nil. Call `ui.preview(view)` and `ui.close(view)` on the returned view. The probe adds a read-only, hit-test-invisible label to the live ship screen. A normal PECO app would also need its own desktop command, app layer and focus lifecycle.
+
+On the crowded boat, a single attached terminal owned the displayed widget. Twelve base info modules did not qualify. Detaching the terminal made the probe return nil. After reload it reacquired a new screen instance with the same seven desktop entries. The overlay showed 2,000 L and changed the overlay child count from 7 to 8 and back. Previewing the existing style changed index 2 to 3 and back. This is a reversible preview only.
+
+The probe left shared terminal data alone. The reflected screen can launch an app object. No supported way to register a new per-instance app object with its own command, content and focus handling was verified. With focus acquired by the interaction detector, scripted navigation opened the style app and returned via Back. Selecting Cartridge opened a layer with three entries. Releasing focus closed the layers and cleared controller and terminal focus. Reopening worked. Direct widget key and pointer calls did not reliably select the intended icon. A physical controller was unavailable. Do not treat simulated navigation as a hardware pass.
+
+**Decision.** Plan a PECO-style cabinet backed by the same ship state as the helm indicators. Keep the existing desktop intact. Reconsider a native app if an isolated registration path passes T09 with mouse, keyboard and controller. Keep refitting ashore independent of this decision.
