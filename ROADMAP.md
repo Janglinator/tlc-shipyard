@@ -53,4 +53,4 @@ Keep [deferred ideas](backlog.md) outside these milestones. Gas compression and 
 - The [design requirements](README.md#design-requirements) define behavior. The milestone files describe scope and acceptance checks. Follow [GitHub Issues](https://github.com/Janglinator/tlc-shipyard/issues) for current status, dependencies and test results. Publish later work items as earlier milestones settle the open questions.
 - **P0** covers the first playable loop and data integrity. **P1** covers the remaining planned work, including early experiments that can proceed independently.
 - Each issue has a stable SY identifier, type, area, dependencies, source requirement, playtest references and acceptance checks. The SY identifier is separate from GitHub's issue number.
-- See [contributing](CONTRIBUTING.md) for issue preparation and completion criteria. [T01–T12](planning/playtests.md) describe the planned evidence. No in-game tests have been performed yet.
+- See [contributing](CONTRIBUTING.md) for issue preparation and completion criteria. [T01–T12](planning/playtests.md) describe the planned evidence. Track results on the linked issues.

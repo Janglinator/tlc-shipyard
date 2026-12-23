@@ -2,7 +2,7 @@
 
 A ship refit facility for *The Last Caretaker*. The player brings their vessel to an industrial complex, restores its machinery and works with Rivet to improve the ship. Players buy upgrades at the yard and can remove unwanted visual changes while at sea.
 
-**Project status · Planning.** There is no playable build yet. The first target is a complete Diesel Mk I refit, from discovering the yard to sailing away and reloading with the same fuel.
+**Project status · Technical feasibility.** The [development build](docs/test-environment.md) is a startup probe. The first playable target is a complete Diesel Mk I refit, from discovering the yard to sailing away and reloading with the same fuel.
 
 [Roadmap](ROADMAP.md) · [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) · [Issues](https://github.com/Janglinator/tlc-shipyard/issues) · [Playtests](planning/playtests.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 

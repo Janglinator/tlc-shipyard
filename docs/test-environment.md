@@ -1,0 +1,54 @@
+# Isolated ShipYard development build
+
+[Issue #1](https://github.com/Janglinator/tlc-shipyard/issues/1) · [T01](../planning/playtests.md#t01)
+
+Tested on Windows x64, Steam app 1783560 build 27464364, UE 5.8.2, PowerShell 7.7 and [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0). The probe is one Lua entry point and an empty enable flag. It reports a version without changing gameplay. UE4SS itself can mark saves as modded. Use a separate profile even for this probe.
+
+## First run
+
+Close the game. Keep Steam running. In a clean checkout, use PowerShell from the repository root. Adjust the Steam library path if needed. Use a new working directory outside Git and cloud sync with at least 25 GB free.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$source = "${env:ProgramFiles(x86)}\Steam\steamapps\common\Voyage"
+$lab = "$env:LOCALAPPDATA\ShipYardLab-01"
+if (Test-Path $lab) { throw 'Choose a new lab directory' }
+$bin = "$lab\Game\Voyage\Binaries\Win64"
+$exe = "$bin\VoyageSteam-Win64-Shipping.exe"
+New-Item -ItemType Directory "$lab\Test" | Out-Null
+robocopy $source "$lab\Game" /E /XJ /R:0 /W:0
+if ($LASTEXITCODE -ge 8 -or !(Test-Path $exe)) { throw 'Copy failed' }
+if ((Test-Path "$bin\ue4ss") -or (Test-Path "$bin\dwmapi.dll")) { throw 'Use a clean install' }
+$url = 'https://github.com/UE4SS-RE/RE-UE4SS/releases/download/v4.0.0/UE4SS_v4.0.0.zip'
+Invoke-WebRequest $url -OutFile "$lab\loader.zip"
+if ((Get-FileHash "$lab\loader.zip").Hash -ne '251ad0d1381a241750e036f5918cbf2b5d7ec58ebc608cb2dd09d459d0c81e45') { throw 'Check loader version' }
+Expand-Archive "$lab\loader.zip" $bin
+Set-Content "$bin\ue4ss\Mods\mods.txt" '; No bundled mods enabled' -Encoding ascii
+$package = & ./tools/build.ps1
+Copy-Item $package "$bin\ue4ss\Mods" -Recurse
+$env:SteamAppId = $env:SteamGameId = '1783560'
+$options = @("-UserDir=`"$lab\Test`"", '-windowed', '-ResX=960', '-ResY=540', '-nosplash', '-nosound')
+$log = "$bin\ue4ss\UE4SS.log"
+function Start-ShipYardTest {
+    Start-Process $exe -WorkingDirectory $bin -ArgumentList $options -PassThru
+}
+Start-ShipYardTest
+```
+
+Confirm the running executable is the copy and that settings appear under `Test\Saved` before using saves. Stop if Steam redirects to the original. Keep the normal renderer. On this build a headless launch reached the menu but an attempt to enter the world from Welcome crashed. The rendered run through MainMenu succeeded.
+
+## Fixtures and recovery
+
+1. With the game closed, copy the entire original `%LOCALAPPDATA%\Voyage\Saved\SaveGames` tree into a private archive. Keep relative paths and account files together. Work exclusively under the lab from now on. Never move or replace the originals.
+2. Prepare separate directories under `$lab\Fixtures`. For **Pre**, create a fresh game in an unused slot and save before activating the beacon. For **Post**, copy the archived tree containing a save with *Signals From Silence* completed. For **Crowded**, make an independent copy of a high-attachment save. One qualifying world can supply both latter fixtures. Verify each by loading the intended slot.
+3. Exit before each reset. Move the lab's current `Test\Saved\SaveGames` tree aside under a fresh name and copy the selected fixture into its place. Restore any paired mod data from the same snapshot. Check matching relative names and SHA-256 values with `Get-FileHash` before relaunching. Never merge snapshots. Use a fresh lab when changing game or loader builds.
+
+## Verify and disable
+
+Launch twice, exiting between runs. After each startup save the current log outside Git and check the count below. Expect exactly one on each run, including after changing maps.
+
+```powershell
+@(Select-String -LiteralPath $log -SimpleMatch '[ShipYard] 0.0.1-m0 ready').Count
+```
+
+Close the game. Move `$bin\ue4ss\Mods\ShipYard` outside the Mods directory. Restore the clean fixture, call `Start-ShipYardTest` again and verify a fresh log, normal startup and zero hits. The loader stays installed for the negative control. The original Steam install stays clean. Keep logs, profiles, the loader and the game copy out of contributions.

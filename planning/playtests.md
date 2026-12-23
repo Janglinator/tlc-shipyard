@@ -1,6 +1,6 @@
 # ShipYard playtests
 
-All cases are planned and unexecuted. Use the IDs in GitHub issues. Start with T01 on each target build. For the first playable refit, run T02 through T06 in order, then repeat from a save that already activated Beacon 49. Record a separate result for each variant.
+Use these IDs in GitHub issues. Start with [T01 on an isolated copy](../docs/test-environment.md) for each target build. For the first playable refit, run T02 through T06 in order, then repeat from a save that already activated Beacon 49. Record a separate result for each variant.
 
 ## T01
 

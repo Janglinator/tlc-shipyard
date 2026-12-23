@@ -1,6 +1,6 @@
 # Contributing to ShipYard
 
-ShipYard is in design and feasibility testing. [SY-001](planning/00-feasibility.md#sy-001) establishes the build and installation procedure. Until that work is verified, useful contributions include reviewing a requirement, checking a recipe on a specific game build and documenting how to reproduce an edge case.
+Start with the [isolated development environment](docs/test-environment.md) for [SY-001](planning/00-feasibility.md#sy-001). Use disposable copies for every in-game test.
 
 ## Pick up an issue
 
