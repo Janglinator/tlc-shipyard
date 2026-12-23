@@ -6,7 +6,7 @@ The [shipyard](README.md) has separate terminals for improving the facility and 
 
 **Agreed navigation.** Use the navigation conventions of the ship's PECO terminal, including an **Appearance** page. [Channel37's Update 7 notes](https://steamcommunity.com/app/1783560/discussions/0/567052848806797333/) describe the PECO OS desktop and app windows. The [M0 prototype](research/README.md#native-engineering-command) adds a ship-only Engineering icon and a live readout. Interactive pages and hardware input still need testing.
 
-**Preferred host.** Try a ship-only *Engineering* app on the existing PECO desktop. If it works, skip the separate engineering panel. Keep the physical machinery cabinet, its local switches and the helm indicators. They share the same settings with Engineering.
+**Preferred host.** Register a ship-only *Engineering* app before the existing PECO desktop initializes. Keep [#5](https://github.com/Janglinator/tlc-shipyard/issues/5) open for hardware checks. The shore consoles work independently. Keep the physical machinery cabinet, its local switches and the helm indicators. They share the same settings with Engineering.
 
 **Fallback.** If the terminal is missing or extending it breaks native functions, put the same navigation on an accessible surface at the lower-deck cabinet. Use a single set of settings across both hosts. Switching hosts must preserve saved preferences. Test [SY-005](planning/00-feasibility.md#sy-005) before committing to either layout.
 

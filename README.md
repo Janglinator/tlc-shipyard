@@ -2,7 +2,7 @@
 
 A ship refit facility for *The Last Caretaker*. The player brings their vessel to an industrial complex, restores its machinery and works with Rivet to improve the ship. Players buy upgrades at the yard and can remove unwanted visual changes while at sea.
 
-**Project status · Technical feasibility.** The [development build](docs/test-environment.md) is a startup probe. The first playable target is a complete Diesel Mk I refit, from discovering the yard to sailing away and reloading with the same fuel.
+**Project status · [M1 in development](planning/01-first-refit.md).** Use the [isolated development environment](docs/test-environment.md) and disposable saves. The first playable target is a complete Diesel Mk I refit, from discovering the yard to sailing away and reloading with the same fuel.
 
 [Roadmap](ROADMAP.md) · [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) · [Issues](https://github.com/Janglinator/tlc-shipyard/issues) · [Playtests](planning/playtests.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
@@ -24,7 +24,7 @@ ShipYard is an independent, community-developed mod. The MIT license covers orig
 
 ## Location and discovery
 
-**Selected site** · Build an east–west lane at **(47, 8.6)**, 40 m north of the original **(47, 9)** pin. [M0 clearance tests](research/README.md#two-way-survey--4) found a floating obstruction on the original eastern approach. The straight-line distances use the surveyed locator positions. Test [visible guide piles](research/README.md#spawn-clearance) to reduce new debris along both approaches. Keep drifting objects and nearby sharks in the arrival check. Give ShipYard its own silhouette and marker. Keep the site and discovery trigger independently adjustable.
+**Selected site** · Build an east–west lane at **(47, 8.6)**, 40 m north of the original **(47, 9)** pin. [M0 clearance tests](research/README.md#two-way-survey--4) found a floating obstruction on the original eastern approach. The straight-line distances use the surveyed locator positions. Build [visible guide piles](research/README.md#spawn-clearance) to reduce new debris along both approaches. Leave 24 m clear between the 50 m quays. Keep both ends open and use water-accessible boarding routes. Never remove drift, wildlife or player builds to clear the lane. Keep drifting objects and nearby sharks in the arrival check. Give ShipYard its own silhouette and marker. Keep the site and discovery trigger independently adjustable.
 
 | Straight-line leg | Approx. distance |
 | --- | ---: |
@@ -47,7 +47,7 @@ The [discovery experiment](research/README.md#discovery-and-credit) checks the l
 | Player activates the relay during play | Immediately grant the quest and mark the yard. |
 | Existing save loads with the relay activated or its quest completed | Immediately grant the quest and marker on that load, even if the player is far beyond this point. No return to the beacon. |
 | Quest already active or completed | Keep progress. Never restart it, duplicate markers or replay rewards. |
-| Player dismissed the optional quest | Remove the marker and respect that choice on reload. Allow explicit reacceptance. |
+| Player dismissed the optional quest | Remove the marker and respect that choice on reload. Allow explicit reacceptance at Yard Operations. |
 | Player has already completed a qualifying challenge | Recognize it on load, even if it predates ShipYard. Keep earned credit separate from purchased upgrades. |
 
 **Proposed objectives** · Locate the yard, restore power, free Rivet's carriage, throw the breaker and run a hull diagnostic. The diagnostic completes the introduction even if the player cannot afford a refit. If an explorer has already repaired equipment, credit completed objectives when the quest starts. Leave the main story independent.

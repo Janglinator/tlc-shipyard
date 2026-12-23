@@ -1,10 +1,10 @@
 # ShipYard development roadmap
 
-First prove that a player can leave the yard with a better ship and the same belongings. Six [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) organize 43 work items. These milestones are separate from the six yard levels a player buys in the game.
+First prove that a player can leave the yard with a better ship and exactly the agreed parts spent. Six [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) organize 43 work items. These milestones are separate from the six yard levels a player buys in the game.
 
 ## First playable target
 
-Start with an ordinary boat carrying **850 L of diesel**. Activate Beacon 49, or load an existing save that has already done so. Find the yard, sail through the bay, restore power, wake Rivet and buy Diesel Mk I. On departure and after a reload the player should have **850 L in a 2,500 L tank**, one charge for parts and every deck attachment still connected.
+Start with an ordinary boat carrying **850 L of diesel**. Activate Beacon 49, or load an existing save that has already done so. Find the yard, sail through the bay, restore power, wake Rivet and buy Diesel Mk I. With transfers isolated or matching fill ratios, on departure and after a reload the player should have **850 L in a 2,500 L tank**, one charge for parts and every deck attachment still connected.
 
 Use simple working geometry and a short service animation for this test. A finished facility, all 36 storage upgrades and native PECO integration can follow independently. A lost save, silent loss of contents, duplicate charge or trapped ship blocks a playable build.
 
@@ -21,7 +21,14 @@ Use simple working geometry and a short service animation for this test. A finis
 
 Milestone order expresses delivery priority. Use the dependencies on each issue to identify parallel work. A research issue records a finding even if the idea fails. Dependent implementation needs a workable outcome or an agreed revision. Schedule estimates follow the feasibility tests.
 
-## First six issues
+## Decisions carried into M1
+
+- Use world-local native save variables, a schema version and a persistent vessel key for the mark. Keep M0 fixtures separate. Complete each payment before animating the work.
+- Restore the named capacity bonus before the tank begins play. Verify the live main hull again after streaming. Keep normal balancing enabled.
+- Build east–west at (47, 8.6) with lit guide piles, two open approaches and boarding access from the water. Preserve existing salvage, builds and wildlife.
+- Prefer the ship’s native PECO desktop for onboard Engineering. Keep [#5](https://github.com/Janglinator/tlc-shipyard/issues/5) open for T09. Only the two shore consoles authorize purchases.
+
+## Feasibility questions
 
 | Issue | What we need to learn | Unblocks |
 | --- | --- | --- |
@@ -32,7 +39,7 @@ Milestone order expresses delivery priority. Use the dependencies on each issue 
 | [SY-005](planning/00-feasibility.md#sy-005) | Can a ship-only Engineering app preserve PECO's native controls and applications? | Choice of onboard interface |
 | [SY-006](planning/00-feasibility.md#sy-006) | Can discovery and challenge credit be recovered on an older save? | Quest and progression rules |
 
-**First build sequence.** After SY-001, run the other experiments independently. Start the temporary bay as soon as placement is proven. Develop save handling and quest discovery alongside it. Bring these together at commissioning, add the two yard terminals and run the [first refit acceptance test](planning/01-first-refit.md#sy-107). The PECO result affects M3 and can proceed alongside M1.
+**First build sequence.** Follow [M1](planning/01-first-refit.md) in order from persistence and discovery through construction, commissioning, consoles and installation. Finish with [both starting worlds](planning/01-first-refit.md#sy-107).
 
 ## Decisions to make from evidence
 

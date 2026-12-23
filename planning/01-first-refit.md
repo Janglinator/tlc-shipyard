@@ -10,7 +10,7 @@ A new or returning player can discover the yard, repair it, buy Diesel Mk I, sai
 
 P0 · Feature · Persistence
 
-Keep the vessel, yard and player settings consistent across saves, including a reload in the middle of a refit.
+Use native save variables scoped to this world, version the schema and key installations by persistent hull ID. Keep M0 probe values isolated. Refuse overlapping orders and unsupported state. Retain a verified pre-upgrade backup.
 
 **Depends on** [SY-002](00-feasibility.md#sy-002), [SY-003](00-feasibility.md#sy-003)
 
@@ -26,7 +26,7 @@ Keep the vessel, yard and player settings consistent across saves, including a r
 
 P0 · Feature · Quests
 
-Introduce the yard naturally on activation and immediately for returning players with the relay already active.
+Use the live switch, saved relay task or completed story quest. Keep one registered quest and visible locator through garbage collection and reload. Respect dismissal and explicit reacceptance.
 
 **Depends on** [SY-006](00-feasibility.md#sy-006), [SY-101](01-first-refit.md#sy-101)
 
@@ -42,7 +42,7 @@ Introduce the yard naturally on activation and immediately for returning players
 
 P0 · Feature · World
 
-Construct a simple two-quay facility at the surveyed site with accessible service positions and a clear channel.
+Construct an east–west bay at (47, 8.6) with 50 m quays, 24 m clear water, visible guide piles, water access and clear exits. Warn about obstacles and preserve existing objects.
 
 **Depends on** [SY-004](00-feasibility.md#sy-004)
 
@@ -80,7 +80,7 @@ Give each terminal a distinct purpose. Let a curious player finish the introduct
 
 **Reference** [Yard terminals](../progression.md#two-terminals-ashore) · [T03](playtests.md#t03), [T04](playtests.md#t04), [T05](playtests.md#t05)
 
-- [ ] Yard Operations shows the commissioned facility and level. Ship Engineering detects the main ship, runs the diagnostic and completes the introduction once.
+- [ ] Yard Operations shows the commissioned facility and level and permits quest reacceptance. Ship Engineering detects the main ship, runs the diagnostic and completes the introduction once.
 - [ ] Show the current and next diesel rating, actual skill ownership, berth status, available and missing carried parts. Allow cancellation and a pinned parts list.
 - [ ] Permit browsing without the main ship. Prevent installation when it is absent, moving, unanchored or outside the bay. No shipboard purchase action.
 
@@ -90,7 +90,7 @@ Give each terminal a distinct purpose. Let a curious player finish the introduct
 
 P0 · Feature · Storage
 
-Complete a real paid refit, preserving onboard fuel and the connections a player has already built.
+Complete a real paid refit. Restore the named bonus before tank BeginPlay, verify the registered main hull after streaming and preserve normal resource balancing.
 
 **Depends on** [SY-105](01-first-refit.md#sy-105)
 
@@ -112,6 +112,6 @@ Decide whether the first playable loop is ready for a small playtest. Capture ob
 
 **Reference** [Yard design](../README.md) · [T01](playtests.md#t01), [T02](playtests.md#t02), [T03](playtests.md#t03), [T04](playtests.md#t04), [T05](playtests.md#t05), [T06](playtests.md#t06)
 
-- [ ] Run discovery through refit, departure and reload on both starting states. Include a crowded vessel and entry from both ends.
+- [ ] Run discovery through refit, departure and reload on both starting states. Include a crowded vessel, entry from both ends and the matched-fill startup regression.
 - [ ] Record actual starting and ending part counts, volumes, repair charge and time to first service. Exercise every T06 interruption and recovery case.
 - [ ] Link reproducible defects and retests. Block a build that loses progress, duplicates charges or items, breaks connected equipment or traps the ship.
