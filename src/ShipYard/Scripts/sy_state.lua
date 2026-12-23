@@ -1,0 +1,114 @@
+-- All reads and writes happen on the game thread. Never cache a world or player.
+local S = {}
+local prefix = "ShipYard."
+local busy = false
+local recovery = "Orders suspended. Load the last good backup."
+local function name(key) return FName(prefix .. key) end
+
+function S.hull(boat)
+    local id = boat.VoyagePersistentActor.PersistentUniqueId
+    assert(math.type(id) == "integer" and id ~= 0, "No vessel ID")
+    return ("Diesel.%016x"):format(id)
+end
+
+function S.read(key)
+    local q = FindFirstOf("VoyageQuestSubsystem")
+    assert(q:IsValid(), "World not ready")
+    return q:GetQuestVariable(name(key), 0)
+end
+
+local function write(key, value)
+    local q = FindFirstOf("VoyageQuestSubsystem")
+    q:SetQuestVariable(name(key), value)
+    assert(S.read(key) == value, "Could not store " .. key)
+end
+
+function S.check()
+    local version = S.read("Schema")
+    if (version ~= 0 and version ~= 1) or S.read("Pending") ~= 0 then return false, recovery end
+    if version == 0 then
+        for _, key in ipairs({"Switch", "Rail", "Charge", "Level", "Intro", "Pinned"}) do
+            if S.read(key) ~= 0 then return false, recovery end
+        end
+    end
+    return true
+end
+
+function S.set(key, value)
+    assert(S.check())
+    if S.read("Schema") == 0 then write("Schema", 1) end
+    write(key, value)
+end
+
+function S.asset(id)
+    local group = (id == "Iron" or id == "Plastic" or id == "Copper") and "Material" or "Part"
+    local n = "DA_" .. group .. "_" .. id
+    local a = StaticFindObject("/Game/Data/Assets/" .. group .. "s/" .. n .. "." .. n)
+    assert(a:IsValid(), "Item unavailable: " .. id)
+    return a
+end
+
+function S.bag()
+    local player = FindFirstOf("PlayerController"):K2_GetPawn()
+    assert(player:IsValid() and player.WeightInventory:IsValid(), "Inventory unavailable")
+    return player.WeightInventory
+end
+
+function S.quote(cost)
+    local bag, bill = S.bag(), {}
+    for _, part in ipairs(cost) do
+        local item = S.asset(part[1])
+        bill[#bill + 1] = {id=part[1], item=item, need=part[2], have=bag:GetNumItems(item)}
+    end
+    return bill, bag
+end
+
+-- One-time purchases use their permanent unlock flag as the idempotency key.
+-- The journal and inventory travel together in the native save. Only ordinary
+-- stackable materials / components may be used as payment.
+function S.buy(key, cost, validate, apply, undo)
+    if busy then return false, "Order in progress" end
+    local bill, bag, pending, attempted
+    local function commit()
+        assert(S.check())
+        local game = FindFirstOf("VoyageGameStateSubsystem")
+        assert(game:IsValid() and not game:HasPendingSaveGame(), "Save in progress")
+        assert(S.read(key) == 0, "Already installed")
+        assert(validate())
+        bill, bag = S.quote(cost)
+        for _, row in ipairs(bill) do
+            assert(row.have >= row.need, "Missing " .. row.id)
+        end
+        if S.read("Schema") == 0 then write("Schema", 1) end
+        write("Pending", 1)
+        pending = true
+        for _, row in ipairs(bill) do
+            bag:RemoveItem(row.item, row.need, -1, true)
+            assert(bag:GetNumItems(row.item) == row.have - row.need, "Payment failed")
+        end
+        if apply then
+            attempted = true
+            assert(apply())
+        end
+        write(key, 1)
+        write("Pending", 0)
+    end
+    local function rollback()
+        if attempted then assert(undo()) end
+        for _, row in ipairs(bill) do
+            local missing = row.have - bag:GetNumItems(row.item)
+            if missing > 0 then bag:AddItem(row.item, {ItemCount=missing}, true, true) end
+            assert(bag:GetNumItems(row.item) == row.have)
+        end
+        write(key, 0)
+        write("Pending", 0)
+    end
+    busy = true
+    local ok, reason = pcall(commit)
+    if not ok and pending and not pcall(rollback) then reason = recovery end
+    busy = false
+    if not ok then return false, (tostring(reason):gsub("^.-:%d+: ", "")) end
+    return true, "Order complete"
+end
+
+return S

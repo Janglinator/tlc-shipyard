@@ -2,7 +2,7 @@
 
 [Issue #1](https://github.com/Janglinator/tlc-shipyard/issues/1) · [T01](../planning/playtests.md#t01)
 
-Tested on Windows x64, Steam app 1783560 build 27464364, UE 5.8.2, PowerShell 7.7 and [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0). The probe is one Lua entry point and an empty enable flag. It reports a version without changing gameplay. UE4SS itself can mark saves as modded. Use a separate profile even for this probe.
+Tested on Windows x64, Steam app 1783560 build 27464364, UE 5.8.2, PowerShell 7.7 and [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0). The M1 build includes all runtime Lua modules and an enable flag. It can change player inventory and save progress. Use a separate profile with verified backup copies. Older M0 research scripts are independent and must stay disabled during an M1 run.
 
 ## First run
 
@@ -48,7 +48,7 @@ Confirm the running executable is the copy and that settings appear under `Test\
 Launch twice, exiting between runs. After each startup save the current log outside Git and check the count below. Expect exactly one on each run, including after changing maps.
 
 ```powershell
-@(Select-String -LiteralPath $log -SimpleMatch '[ShipYard] 0.0.1-m0 ready').Count
+@(Select-String -LiteralPath $log -SimpleMatch '[ShipYard] 0.1.0-m1 ready').Count
 ```
 
 Close the game. Move `$bin\ue4ss\Mods\ShipYard` outside the Mods directory. Restore the clean fixture, call `Start-ShipYardTest` again and verify a fresh log, normal startup and zero hits. The loader stays installed for the negative control. The original Steam install stays clean. Keep logs, profiles, the loader and the game copy out of contributions.
