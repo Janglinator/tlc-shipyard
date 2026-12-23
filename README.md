@@ -2,7 +2,7 @@
 
 A ship refit facility for *The Last Caretaker*. The player brings their vessel to an industrial complex, restores its machinery and works with Rivet to improve the ship. Players buy upgrades at the yard and can remove unwanted visual changes while at sea.
 
-**[M1 · First playable refit](docs/m1.md#sy-107--acceptance)** is ready for a small playtest on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+**[M1 · Enclosed shipyard](docs/m1.md#sy-108--enclosed-hangar)** is ready for a small playtest on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
 ## Playing M1
 
@@ -11,7 +11,7 @@ A ship refit facility for *The Last Caretaker*. The player brings their vessel t
 3. Run the free **F6** diagnostic at Ship Engineering. A dismissed quest can be accepted again at Yard Operations. **F7** pins the parts list and **F9** hides it from anywhere.
 4. Learn Small Diesel Container and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. **F6** requests a quote, **F8** cancels and a second **F6** confirms Diesel Mk I. The new tank limit is 2,500 L. Normal connected tanks continue balancing.
 
-M1 uses simple geometry, a switchboard-controlled lead and keyboard controls. The remaining design sections cover later milestones too.
+M1 uses keyboard controls and a switchboard-controlled lead. The hangar uses industrial parts from the installed game. See the [first refit tests](docs/m1.md#sy-107--acceptance) for the original gameplay checks. The design below includes later milestones.
 
 [Roadmap](ROADMAP.md) · [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) · [Issues](https://github.com/Janglinator/tlc-shipyard/issues) · [Playtests](planning/playtests.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
@@ -63,28 +63,27 @@ The [discovery experiment](research/README.md#discovery-and-credit) checks the l
 
 ## A drive-through industrial complex
 
-Base the architecture on [Sanctuary Dock 37's hangar](https://thelastcaretakergame.org/guides/light-the-way-home). Use exposed ribs, yellow controls, weathered steel, maintenance catwalks and a silhouette recognizable from sea. Frame a **continuous water lane between two working quays**. Both ends stay open in every power state. A vessel can enter from either direction, stop, then leave straight ahead without reversing.
+The yard takes its shape from [Sanctuary Dock 37's hangar](https://thelastcaretakergame.org/guides/light-the-way-home). A continuous roof and two solid side walls enclose **both working quays and the full water lane**. Yellow guards, recessed vents and numbered entrances stand out from the weathered concrete. Inside, steel trusses span the bay above two rows of work lights. The east and west entrances stay open even during a blackout. Enter from either direction, stop and leave straight ahead.
 
 ```text
-            Workshop · salvage rooms · upper control gallery
-            ┌──────────────────────────────────────────┐
+            ┌────────────── Service Hall ──────────────┐
  Service    │ Switchboard   Yard terminal   Rivet rail │
- quay       │  Ladder     Ship terminal         Ladder │
+ quay       │   Ramp      Ship terminal          Ramp  │
             └──────────────────────────────────────────┘
  Open sea ⇄    Approach lights    ANCHOR    Exit lights    ⇄ Open sea
             ┌──────────────────────────────────────────┐
- Opposite   │  Ladder      Service walkway      Ladder │
- quay       │ Pump room    Tank racks    Machine shop  │
+ Opposite   │   Ramp       Service walkway       Ramp  │
+ quay       │ Pump stairs    Tank racks    Pump stairs │
             └──────────────────────────────────────────┘
 ```
 
-**Layout proposal.** Test a 50 m work area around the roughly [30 m stock hull](https://thelastcaretaker.wiki.gg/wiki/Boat). Keep roofs and low catwalks over the quays. Leave clear sky above the vessel and deep water below it for tall turbines, gyro decks, wide builds and under-hull attachments. Keep all solid moving equipment outside the travel lane. Put ladders on both sides, with an obvious lit route to the terminals from the water.
+**Clearance.** Two 50 m quays leave 24 m of clear water around the roughly [30 m stock hull](https://thelastcaretaker.wiki.gg/wiki/Boat). Four ramps lead up from the water, one at each end of each quay. Keep the central channel free of underwater structures. The portal beams sit about 24 m above the water. Overhead details let vessels pass through them so unusually tall builds can overlap the beams visually.
 
-The complex has multiple floors, rooms to explore and salvage to collect. Give each yard level a visible change, such as a newly lit workshop, moving machinery or a restored testing bench. Put both terminals near the ship for repeat trips. Save the hidden memories and secret areas for [enhancements](backlog.md).
+M2 adds explorable rooms and salvage to the existing quays and galleries. Give each yard level a visible change, such as a newly lit workshop, moving machinery or a restored testing bench. Put both terminals near the ship for repeat trips. Save the hidden memories and secret areas for [enhancements](backlog.md).
 
 ## Power and repairs
 
-Start with a dark bay, an amber emergency lamp and a motionless maintenance arm. The startup cost is **8 Iron, 4 Copper, 4 Plastic and 1 kWh**, paid once.
+Start with red emergency lighting, amber approach lamps and a motionless maintenance arm. Restoring power turns the work lights cool white. The startup cost is **8 Iron, 4 Copper, 4 Plastic and 1 kWh**, paid once.
 
 | Task | Cost | Visible result |
 | --- | --- | --- |

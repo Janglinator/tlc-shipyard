@@ -5,15 +5,19 @@ function C.new(site, x, title, draw, press)
     site.panels = site.panels or {}
     local p = {x=x, draw=draw, press=press, rows={}, previous={}}
     table.insert(site.panels,p)
-    local part = site.part
-    site.light(x,-1630,298,390,660)
-    part(x,-1825,125,124,62,50,"steel",true)
-    part(x,-1825,232,288,48,186,"dark",true)
-    part(x,-1825,332,295,57,12,"trim")
-    part(x,-1798,302,276,4,36,"glass")
-    site.label(x,-1794,293,90,19,title)
+    site.mesh("console",x,-1874,230,353,159,229)
+    site.mesh("beam",x,-1960,224,351,125,100)
+    site.mesh("gearbox",x,-1983,159,260,173,118)
+    site.mesh("box",x+163,-1810,177,29,27,87)
+    site.mesh("wiring",x-147,-1958,200,81,44,166)
+    site.solid(x,-1901,219,350,210,238)
+    site.light(x,-1620,290,393,490):SetSpecularScale(0)
+    local heading=site.label(x,-1786,293,90,18,title)
+    heading:SetTextRenderColor({R=247,G=197,B=93,A=255})
     for i=1,8 do
-        p.rows[i] = site.label(x,-1795,286-i*17,90,13,"")
+        local row=site.label(x,-1786,288-i*17,90,13,"")
+        row:SetTextRenderColor(i==8 and {R=110,G=240,B=235,A=255} or {R=233,G=239,B=236,A=255})
+        p.rows[i] = row
     end
     return p
 end

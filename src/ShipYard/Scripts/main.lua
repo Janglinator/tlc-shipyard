@@ -9,6 +9,11 @@ diesel.observe()
 intro.observeAbandonment()
 
 local synced, pending, lastError
+local function fitOut(site)
+    service.build(site)
+    terminals.build(site,diesel.install)
+end
+
 local function tick(key)
     local game = FindFirstOf("VoyageGameInstance")
     if not game:IsValid() or game:GetCurrentState():ToString() ~= "Playing" then
@@ -29,13 +34,9 @@ local function tick(key)
         if intro.sync()~="waiting" then synced=loc end
     end
     local player = pc:K2_GetPawn()
-    local current = yard.update(world,player)
+    local current = yard.update(world,player,fitOut)
     if current then
         service.update(current,player)
-        if not current.terminals then
-            terminals.build(current,diesel.install)
-            current.terminals = true
-        end
         if key then console.input(current,player,key,service.time(player)) end
     end
     if key==9 and S.read("Pinned")==1 then S.set("Pinned",0) end
@@ -63,4 +64,4 @@ LoopAsync(500, function()
     end)
     return false
 end)
-print("[ShipYard] 0.1.0-m1 ready\n")
+print("[ShipYard] 0.1.1-m1 ready\n")

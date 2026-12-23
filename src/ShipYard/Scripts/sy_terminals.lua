@@ -85,7 +85,7 @@ function T.build(site,install)
         local _,skill = T.skill()
         if quote and (not ready or quote~=S.hull(ready) or not C.near(FindFirstOf("PlayerController"):K2_GetPawn(),panel)) then quote=nil end
         local title = installed and "Diesel Mk I   /   2500 L" or "Diesel   2000 > 2500 L"
-        local list = installed and {"","Service complete","No further marks in M1",""} or parts()
+        local list = installed and {"","Service complete","Internal tank online",""} or parts()
         local action = "F6 Quote   F7 Pin   F8 Cancel"
         if S.read("Level")~=1 then action="Restore power   F7 Pin"
         elseif S.read("Intro")==1 then action="F6 Diagnostic   F7 Pin"

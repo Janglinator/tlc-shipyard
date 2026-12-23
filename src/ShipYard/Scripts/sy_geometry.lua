@@ -1,13 +1,111 @@
 -- All positions and dimensions use centimeters relative to the center of the bay.
 local G = {}
-local palette = {
-    steel={.095,.15,.18}, dark={.026,.045,.055}, deck={.22,.28,.30},
-    trim={.92,.42,.035}, ivory={.73,.79,.74}, orange={.82,.18,.024},
-    glass={.02,.27,.35}, red={.65,.035,.017}, green={.08,.59,.31},
-}
+local palette = {dark={.026,.045,.055}, trim={.92,.42,.035}}
 
 function G.at(x,y,z) return {X=470000+x, Y=86000+y, Z=z} end
 function G.rot(yaw,pitch,roll) return {Yaw=yaw or 0, Pitch=pitch or 0, Roll=roll or 0} end
+
+-- Place modules by the center of their bounds. Their original pivots vary
+-- between corners, deck surfaces and hinge points. Lengths are local axes.
+local kit = require("sy_kit")
+local function modular(site,spawn)
+    local batches, library = {}, {}
+    local mathLib = StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
+    local class = StaticFindObject("/Script/Engine.InstancedStaticMeshComponent")
+    local identity = {Translation={X=0,Y=0,Z=0},Rotation={X=0,Y=0,Z=0,W=1},Scale3D={X=1,Y=1,Z=1}}
+    local holder = spawn("StaticMeshActor",0,0,0)
+    holder.StaticMeshComponent:SetMobility(2)
+    holder:SetActorEnableCollision(false)
+    local function load(id)
+        if library[id] then return library[id] end
+        local path = assert(kit[id],id)
+        path = "/Game/"..path.."."..path:match("([^/]+)$")
+        local m = StaticFindObject(path)
+        if not m:IsValid() then m = LoadAsset(path) end
+        assert(m and m:IsValid(),"Missing yard module "..id)
+        local bounds = m:GetBoundingBox()
+        local lo,hi = bounds.Min,bounds.Max
+        local data = {mesh=m,x=hi.X-lo.X,y=hi.Y-lo.Y,z=hi.Z-lo.Z,
+            cx=(hi.X+lo.X)/2,cy=(hi.Y+lo.Y)/2,cz=(hi.Z+lo.Z)/2}
+        library[id] = data
+        return data
+    end
+
+    local function placement(d,x,y,z,l,w,h,r)
+        r = type(r)=="table" and r or G.rot(r)
+        local scale = {X=(l or d.x)/d.x,Y=(w or d.y)/d.y,Z=(h or d.z)/d.z}
+        local offset = mathLib:GreaterGreater_VectorRotator(
+            {X=d.cx*scale.X,Y=d.cy*scale.Y,Z=d.cz*scale.Z},r)
+        local q = mathLib:Conv_RotatorToQuaternion(r)
+        return {Translation={X=x-offset.X,Y=y-offset.Y,Z=z-offset.Z},
+            Rotation={X=q.X,Y=q.Y,Z=q.Z,W=q.W},Scale3D=scale}
+    end
+
+    local function batch(id)
+        local d = load(id)
+        local b = batches[id]
+        if not b then
+            local c = holder:AddComponentByClass(class,false,identity,false)
+            c:SetMobility(2)
+            c:SetCollisionEnabled(0)
+            assert(c:SetStaticMesh(d.mesh),id)
+            -- The spare material slot on the gearbox defaults to a test grid.
+            if id=="gearbox" then c:SetMaterial(2,c:GetMaterial(1)) end
+            b = {component=c, instances={}}
+            batches[id] = b
+        end
+        return b,d
+    end
+
+    -- Hold the loaded meshes on empty components so a collection during
+    -- approach cannot drop them. No geometry or physics is active yet.
+    local nextId = next(kit)
+    function site.prepare()
+        for i=1,2 do
+            if not nextId then return end
+            batch(nextId)
+            nextId = next(kit,nextId)
+        end
+    end
+
+    function site.mesh(id,x,y,z,l,w,h,r)
+        local b,d = batch(id)
+        b.instances[#b.instances+1] = placement(d,x,y,z,l,w,h,r)
+        return b.component
+    end
+
+    -- One instanced mesh per model. Keep gameplay collision on the simple
+    -- shapes below so art and service animation cannot snag a vessel.
+    function site.model(id) return batches[id].component end
+    function site.flush()
+        for id,b in pairs(batches) do
+            local count = #b.instances
+            if count>0 then
+                local before = b.component:GetInstanceCount()
+                b.component:AddInstances(b.instances,false,false,false)
+                assert(b.component:GetInstanceCount()==before+count,id)
+                b.instances = {}
+            end
+        end
+    end
+
+    function site.moving(id,l,w,h)
+        local d = load(id)
+        local a = spawn("StaticMeshActor",0,0,0)
+        local m = a.StaticMeshComponent
+        m:SetMobility(2)
+        m:SetCollisionEnabled(0)
+        a:SetActorEnableCollision(false)
+        assert(m:SetStaticMesh(d.mesh),id)
+        local function move(x,y,z,r)
+            local t = placement(d,x,y,z,l,w,h,r)
+            local p = t.Translation
+            a:K2_SetActorLocationAndRotation(G.at(p.X,p.Y,p.Z),r,false,{},true)
+        end
+        a:SetActorScale3D({X=l/d.x,Y=w/d.y,Z=h/d.z})
+        return a,move
+    end
+end
 
 function G.new(world)
     local site = {world=world, actors={}, colors={}, signs={}}
@@ -58,11 +156,23 @@ function G.new(world)
         local light = spawn("PointLight",x,y,z).LightComponent
         light:SetMobility(2)
         light:SetCastShadows(false)
+        -- Local floods and panels fade out well before the navigation lights.
+        if math.abs(x)<4000 then light:SetMaxDrawDistance(radius<1000 and 9500 or 16000) end
         light:SetAttenuationRadius(radius)
         light:SetLightColor(warm and {R=1,G=.46,B=.08,A=1} or {R=.72,G=.92,B=1,A=1},false)
         light:SetIntensity(power)
         return light
     end
+    function site.solid(x,y,z,l,w,h,rotation)
+        -- UE4SS SpawnActor reverses pitch on this build. Set the final
+        -- transform with Unreal's rotator API, as used by the visible kit.
+        local a = site.part(x,y,z,l,w,h,"dark",true)
+        if rotation then a:K2_SetActorRotation(rotation,true) end
+        a:SetActorHiddenInGame(true)
+        a.StaticMeshComponent:SetCastShadow(false)
+        return a.StaticMeshComponent
+    end
+    modular(site,spawn)
     return site
 end
 return G

@@ -1,6 +1,6 @@
 # M1 · First playable refit
 
-A new or returning player can discover the yard, repair it, buy Diesel Mk I, sail away and reload. Use simple geometry and functional controls.
+A new or returning player can discover the yard, repair it, buy Diesel Mk I, sail away and reload. Build an enclosed industrial hangar with two permanent ship openings, accessible service stations and distinct lighting for each power state.
 
 [M1 evidence and coverage](../docs/m1.md#sy-107--acceptance) · [Roadmap](../ROADMAP.md) · [Working with issues](../CONTRIBUTING.md) · [Playtests](playtests.md)
 
@@ -48,7 +48,7 @@ Construct an east–west bay at (47, 8.6) with 50 m quays, 24 m clear water, vis
 
 **Reference** [Service bay](../README.md#a-drive-through-industrial-complex) · [T03](playtests.md#t03)
 
-- [ ] Enter from either end with stock and crowded ships. Reach both console sites by ladder or walkway. Exit forwards with the power off.
+- [ ] Enter from either end with stock and crowded ships. Reach both console sites by ramp or walkway. Exit forwards with the power off.
 - [ ] Show approach, anchor and ready states with words or symbols. Reject a skimmer or a drifting main vessel. Avoid forced repositioning.
 - [ ] Refresh berth state after movement, departure, reload and return. Check there is only one yard at the surveyed location.
 
@@ -115,3 +115,19 @@ Decide whether the first playable loop is ready for a small playtest. Capture ob
 - [ ] Run discovery through refit, departure and reload on both starting states. Include a crowded vessel, entry from both ends and the matched-fill startup regression.
 - [ ] Record actual starting and ending part counts, volumes, repair charge and time to first service. Exercise every T06 interruption and recovery case.
 - [ ] Link reproducible defects and retests. Block a build that loses progress, duplicates charges or items, breaks connected equipment or traps the ship.
+
+## SY-108
+
+**Enclose the drive-through yard and match Sanctuary Dock 37’s industrial finish**
+
+P0 · Feature · World
+
+Enclose the service quays and the full drive-through channel under one industrial hangar at (47, 8.6). Use Sanctuary Dock 37 as the in-game reference for scale, construction, surface finish, working equipment and lighting.
+
+**Depends on** [SY-103](01-first-refit.md#sy-103), [SY-104](01-first-refit.md#sy-104), [SY-105](01-first-refit.md#sy-105), [SY-107](01-first-refit.md#sy-107)
+
+**Reference** [Service bay](../README.md#a-drive-through-industrial-complex) · [T03](playtests.md#t03)
+
+- [ ] Enclose both sides and roof the whole bay. Frame two always-open ship portals and retain safe access from the water.
+- [ ] Compare the approach and interior with the installed game's industrial architecture. Use detailed surfaces, structure, machinery, wayfinding and distinct emergency and operational lighting.
+- [ ] Verify clear passage, working stations, reload and performance on the private game copy. Document visual comparisons, tested limits and installation.

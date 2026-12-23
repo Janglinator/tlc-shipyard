@@ -51,23 +51,17 @@ local function repair(key,cost)
     return msg
 end
 
-local function build(s)
-    local part = s.part
+function M.build(s)
     R.build(s)
-    s.work = {}
-    for _, side in ipairs({-1,1}) do
-        for x=-1800,1800,900 do
-            s.work[#s.work+1] = s.light(x,1560*side,498,980,0)
-            part(x,1560*side,652,188,49,17,"ivory")
-        end
-    end
-    for x=-1880,-700,290 do part(x,-1630,779,278,510,28,"glass",false,{Pitch=0,Yaw=0,Roll=5}) end
-    -- Reusable shore lead, captive at the switchboard. Never attach a physics constraint.
-    part(-1930,-1760,216,104,102,64,"steel",false,{Pitch=0,Yaw=0,Roll=90},"Cylinder")
-    part(-1930,-1700,216,66,66,65,"trim",false,{Pitch=0,Yaw=0,Roll=90},"Cylinder")
-    local cable = part(-1930,-1350,195,9,750,9,"trim")
+    -- Reusable shore lead, captive at the switchboard and clear of the lane.
+    s.mesh("power",-1960,-1887,205,130,118,204)
+    s.mesh("reel",-1960,-1798,220,105,105,60,{Pitch=0,Yaw=0,Roll=90})
+    s.mesh("beam",-1960,-1965,161,314,65,51,90)
+    local cable = s.part(-1960,-1375,220,9,810,9,"trim")
     local input = s.light(-1928,-1630,235,235,0)
     local starter = s.light(-1080,-1670,275,275,0,true)
+    input:SetSpecularScale(0)
+    starter:SetSpecularScale(0)
     s.indicate = function()
         cable:SetActorHiddenInGame(s.source~="Ship")
         input:SetIntensity(S.read("Switch")==1 and 580 or 0)
@@ -81,6 +75,7 @@ local function build(s)
         local wh = S.read("Charge")
         local source = s.source or "Disconnected"
         if source=="Solar" and not solar() then source="Waiting for daylight" end
+        if S.read("Level")==1 then return {"Starter charged   /   1 kWh","Shore lead isolated","Yard supply online"} end
         if wh>=1000 then return {"Starter full   /   1 kWh","Supply isolated","Check main breaker"} end
         return {"Starter   "..wh.." / 1000 Wh",source,"","F6   Ship lead   /   50 Wh/s",
                 "F7   Solar   /   20 Wh/s","F8   Disconnect","Ship must be ready"}
@@ -96,6 +91,7 @@ local function build(s)
         end
     end)
     C.new(s,0,"02   CARRIAGE",function()
+        if S.read("Level")==1 then return {"Rail unlocked","Rivet in service"} end
         if S.read("Rail")==1 then return {"Rail unlocked","Return to main breaker"} end
         return {"Carriage jammed","6 Iron   2 Copper   2 Plastic","","F6   Repair with carried parts"}
     end,function(key) if key==6 then return repair("Rail",rail) end end)
@@ -117,16 +113,12 @@ end
 
 function M.update(site,player)
     local time = M.time(player)
-    if not site.frame then build(site) end
     local dt = math.min(1,math.max(0,time-(site.last or time)))
     site.last = time
     if site.source then charge(site,dt) end
     site.indicate()
     if S.read("Level")==1 then
-        if not site.lit then
-            for _, light in ipairs(site.work) do light:SetIntensity(5200) end
-            site.lit = true
-        end
+        site.power(true)
         site.frame(time)
     end
     C.refresh(site,time)

@@ -20,7 +20,9 @@ Compare saves immediately before and after the final relay task with the story q
 
 **Location and berth.** Compare ambient spawn candidates with and without the guide piles. Repeat with existing debris, sharks and a blocked approach. Verify that the yard leaves existing actors alone and the player can always leave. Survey both approaches near grid (47, 8.6) with a stock vessel, then a wide build with a gyro deck, tall equipment and under-hull attachments. Enter from both ends with the yard dark and powered. Try a skimmer, an unanchored ship and a correctly anchored main hull in waves.
 
-Expect clear passage, usable ladders and access to both [yard terminals](../progression.md#two-terminals-ashore). Only the anchored main vessel qualifies for refits. Confirm that loss of power and closing the menu never trap the ship.
+Inspect the roof, side walls and both numbered portals from the sea. Compare the approach, trusses, walkways and lighting with Sanctuary Dock 37. Check the red emergency lights and cool white work lights from the deck and both quays. Look for gaps, placeholder materials, unreadable panels or equipment passing through the beams. Leave the area and reload nearby. Check for duplicate structures and stalls on both a cold load and a normal approach.
+
+Expect clear passage, four usable boarding ramps and access to both [yard terminals](../progression.md#two-terminals-ashore). Only the anchored main vessel qualifies for refits. Confirm that loss of power and closing the menu never trap the ship.
 
 ## T04
 

@@ -1,56 +1,8 @@
 local G = require("sy_geometry")
+local hangar = require("sy_hangar")
 local boat = require("sy_boat")
 local Y = {}
-local site, token, previous
-
-function Y.build(s)
-    local part = s.part
-    for _, side in ipairs({-1,1}) do
-        local function box(x,y,z,l,w,h,col,solid,rot,shape)
-            return part(x,y*side,z,l,w,h,col,solid,rot,shape)
-        end
-        box(0,1600,-100,5000,800,400,"deck",true)
-        box(0,1216,101,5000,28,2,"trim")
-        box(0,1960,156,5000,14,110,"steel",true)
-        for x=-2400,2400,400 do
-            box(x,1215,0,90,28,180,"dark")
-            box(x,1960,180,22,24,165,"trim")
-            box(x,1960,-410,100,80,1000,"steel",true)
-        end
-        -- An open ramp beyond each end descends 1.8 m below the waterline.
-        for _, dir in ipairs({-1,1}) do
-            box(2900*dir,1420,-60,850,320,35,"deck",true,G.rot(0,dir*19.3))
-            box(2900*dir,1572,-40,850,12,5,"trim",false,G.rot(0,dir*19.3))
-            for d=4800,14800,2500 do
-                box(dir*d,1450,-475,100,100,1250,"steel",true,nil,"Cylinder")
-                box(dir*d,1450,95,104,104,45,"trim",false,nil,"Cylinder")
-                box(dir*d,1450,163,80,80,28,side==1 and "green" or "red")
-                s.light(dir*d,1450*side,206,315,420,true)
-            end
-            box(2350*dir,1690,524,52,55,850,"steel",true)
-            box(2350*dir,1690,725,60,565,165,"dark")
-            s.signs[#s.signs+1] = s.label(2384*dir,side*1690,702,dir==1 and 0 or 180,23,"SHIPYARD")
-            s.light(2350*dir,1650*side,442,630,1600,true)
-        end
-        -- Open-sided workshops with deep ribs, fascia and a clear overhead lane.
-        for x=-2000,2000,500 do
-            box(x,1900,400,50,55,600,"steel",true)
-            box(x,1620,685,46,680,54,"ivory")
-            box(x,1820,600,36,32,230,"trim",false,G.rot(0,0,-side*43))
-        end
-        box(0,1640,730,4250,720,48,"steel",true)
-        box(0,1300,690,4210,48,70,"trim")
-        box(0,1300,810,3150,42,140,"dark")
-        s.label(0,1275*side,784,-90*side,80,side==-1 and "01    /    SERVICE HALL" or "02    /    PUMP HOUSE")
-        s.signs[#s.signs+1] = s.label(0,1272*side,625,-90*side,53,"APPROACH")
-        if side == 1 then
-            for x=-1600,1600,800 do
-                box(x,1730,350,330,330,500,"ivory",true,nil,"Cylinder")
-                for _,z in ipairs({145,488}) do box(x,1730,z,338,338,31,"steel",false,nil,"Cylinder") end
-            end
-        end
-    end
-end
+local site, token, previous, retryAt
 
 local function nearby(p, radius)
     return (p.X-470000)^2+(p.Y-86000)^2 < radius^2
@@ -90,18 +42,43 @@ function Y.blocked(player)
         {X=25,Y=1000,Z=145},G.rot(),FName("TrashSpawner"),false,ignore,0,{},true,{},{},0)
 end
 
-function Y.update(worldId,player)
-    if worldId ~= token or (site and (not site.world:IsValid() or site.world:GetAddress() ~= player:GetWorld():GetAddress()
-        or not site.actors[1]:IsValid())) then site, previous, token = nil, nil, worldId end
-    local pos = player:K2_GetActorLocation()
-    if site and not nearby(pos,90000) then site.remove() site = nil end
-    if not site and nearby(pos,75000) then
-        local candidate = G.new(player:GetWorld())
-        local ok, err = pcall(Y.build,candidate)
-        if not ok then candidate.remove() error(err) end
-        site, previous = candidate, nil
+local function assemble(s,install)
+    hangar.build(s)
+    install(s)
+    s.flush()
+    s.ready = true
+end
+
+function Y.update(worldId,player,install)
+    local world = player:GetWorld()
+    if worldId~=token or (site and (not site.world:IsValid()
+        or site.world:GetAddress()~=world:GetAddress())) then
+        site, previous, token, retryAt = nil, nil, worldId, nil
     end
-    if not site then return end
+    local pos = player:K2_GetActorLocation()
+    if site and (not site.actors[1]:IsValid() or not nearby(pos,site.ready and 90000 or 150000)) then
+        site.remove()
+        site,previous = nil,nil
+    end
+    if not site then
+        if not nearby(pos,135000) or (retryAt and os.clock()<retryAt) then return end
+        site = G.new(world)
+    end
+    if not site.ready then
+        local inRange = nearby(pos,75000)
+        local ok,err
+        if inRange then
+            ok,err = pcall(assemble,site,install)
+        else
+            ok,err = pcall(site.prepare)
+        end
+        if not ok then
+            site.remove()
+            site,previous,retryAt = nil,nil,os.clock()+10
+            error(err)
+        end
+        if not inRange then return end
+    end
     local status = Y.berth()
     if Y.blocked(player) then status = status .. "  /  CHECK LANE" end
     if status ~= previous then
