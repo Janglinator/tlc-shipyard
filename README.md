@@ -24,14 +24,14 @@ ShipYard is an independent, community-developed mod. The MIT license covers orig
 
 ## Location and discovery
 
-**Survey recommendation** · Test an east–west lane at **(47, 8.6)**, 40 m north of the original **(47, 9)** pin. [M0 clearance tests](research/README.md#two-way-survey--4) found a floating obstruction on the original eastern approach. Distances below refer to the original pin. Give ShipYard its own silhouette and marker. Keep the site and discovery trigger independently adjustable.
+**Selected site** · Build an east–west lane at **(47, 8.6)**, 40 m north of the original **(47, 9)** pin. [M0 clearance tests](research/README.md#two-way-survey--4) found a floating obstruction on the original eastern approach. The straight-line distances use the surveyed locator positions. Test [visible guide piles](research/README.md#spawn-clearance) to reduce new debris along both approaches. Keep drifting objects and nearby sharks in the arrival check. Give ShipYard its own silhouette and marker. Keep the site and discovery trigger independently adjustable.
 
 | Straight-line leg | Approx. distance |
 | --- | ---: |
-| Navigation Beacon 49 (33, 6) → ShipYard | 1.43 km |
-| ShipYard → Lazarus Complex (69, −2) | 2.46 km |
-| Beacon 49 → Lazarus directly | 3.69 km |
-| Extra distance for a first visit on that route | 0.20 km |
+| Navigation Beacon 49 (33, 6) → ShipYard | 1.34 km |
+| ShipYard → Lazarus Complex (69, −2) | 2.48 km |
+| Beacon 49 → Lazarus directly | 3.67 km |
+| Extra distance for a first visit on that route | 0.14 km |
 
 The [community map](https://thelastcaretakergame.org/guides/map-locations) uses about 100 m per grid unit. Survey both approaches in game for obstacles, traffic, saved player builds and enough turning room. These distances do not account for hazards.
 

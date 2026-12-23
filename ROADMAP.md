@@ -28,7 +28,7 @@ Milestone order expresses delivery priority. Use the dependencies on each issue 
 | [SY-001](planning/00-feasibility.md#sy-001) | Can a second developer reproduce a minimal build and restore a clean test world? | All five experiments below |
 | [SY-002](planning/00-feasibility.md#sy-002) | Can yard and ship changes survive reload and rollback without leaking across saves? | Saving and order recovery |
 | [SY-003](planning/00-feasibility.md#sy-003) | Can we change only the internal tank while preserving quantities and deck gear? | Diesel Mk I and storage design |
-| [SY-004](planning/00-feasibility.md#sy-004) | Can both stock and customized ships traverse the proposed site at (47, 9)? | Bay location and physical dimensions |
+| [SY-004](planning/00-feasibility.md#sy-004) | Can both stock and customized ships traverse the proposed site at (47, 8.6)? | Bay location and physical dimensions |
 | [SY-005](planning/00-feasibility.md#sy-005) | Can a ship-only Engineering app preserve PECO's native controls and applications? | Choice of onboard interface |
 | [SY-006](planning/00-feasibility.md#sy-006) | Can discovery and challenge credit be recovered on an older save? | Quest and progression rules |
 

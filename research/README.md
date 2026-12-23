@@ -66,6 +66,25 @@ Run T03 on disposable Pre and Crowded saves. Keep the player clear, lift both an
 
 The settled fore–aft collision envelope approached 51.2 m, so allow bow and stern overhang beyond the work section. Exclude deployed anchor and mooring lines from the fixed footprint, but check them separately before departure. Gate orders on the main hull, service-zone position and `AnchorsDropped` with both onboard `VoyageAnchorComponent.AnchorDropped` values settled. These changed with lift/drop despite wave motion. One active main vessel returned after departure, collider removal and reloading a new manual save. The service blocks left no collision. This was a scripted physical survey. Player steering, climbing the finished quays, gyro clearance, powered machinery and dynamic traffic need a playable bay.
 
+### Spawn clearance
+
+At Sanctuary Dock 37, a 20 m sphere using the `TrashSpawner` profile at the dock center hit level geometry. The moving `BP_OceanTrashSpawner_C` reported a 20 m empty radius and 100 m water depth requirement. Its native `GenerateLocation` returned no candidates in a 50 × 24 m rectangle at the dock in 600 attempts, with 151 valid elsewhere. No shared dock exclusion switch was identified. `VoyageSafeZone` is a UI widget.
+
+**T03 follow-up.** On a disposable Pre world, move the player to the revised site, wait for the spawner to follow and run `require("approach").compare(2000)` on the game thread. This exercises the game's location generator without spawning items. The [probe](approach.lua) temporarily adds real collision, then removes it. Each cell below counts candidates inside the 310 × 24 m lane, including the central 50 m bay. Each layout received 2,000 attempts per run.
+
+| Layout | First run | Repeat | Repeat inside central bay |
+| --- | ---: | ---: | ---: |
+| Open water | 231 | 74 | 7 |
+| Quays only | 123 | 40 | 0 |
+| Quays plus 20 guide piles | 0 | 0 | 0 |
+| All geometry removed | 212 | 70 | 17 |
+
+The repeat still returned 536 valid positions outside the protected lane with the piles present. Crowded returned no valid open-water control at that moment, so exclude its spawn counts. Both hulls cleared the guided lane in both directions in root sweeps. For that test call `approach.addPiles(world, walls)` after creating the quays and remove the combined list. The piles are 1 m square, 14.5 m off center, spaced every 25 m from 48 to 148 m either side of the center. They reach 11 m below the surface. Test visible, lit guides in the playable prototype. Check turning and side access before adopting the full length.
+
+**Sharks.** The ordinary shark spawn location followed the player at both sites. Its entry specified a 100 m blocking check, 100 m minimum camera distance and 10 m underwater offset. The nearby regional spawn location also included ram and laser sharks. These values suggest geometry can discourage new spawns. They establish no guarantee against spawning or pursuit. The experiment sampled trash only. The earlier floating obstruction's origin is unknown.
+
+**Decision.** Keep the shifted location. Use the structure's collision to reduce new debris. Check for an obstructed lane on arrival, warn the player and leave both exits usable. Never delete salvage, displace a player's build, disable regional spawners or add an invisible barrier. Test drift, pursuit and late streaming separately.
+
 ## PECO host · #5
 
 Use `local ui = require("engineering")` on the game thread. `ui.open()` returns a view or nil. Call `ui.preview(view)` and `ui.close(view)` on the returned view. The probe adds a read-only, hit-test-invisible label to the live ship screen. A normal PECO app would also need its own desktop command, app layer and focus lifecycle.

@@ -58,7 +58,7 @@ Prove the internal tank can be identified and changed independently of the netwo
 
 P0 · Research · World
 
-Determine whether a persistent facility at grid (47, 9) can serve both an unmodified hull and heavily customized boats.
+Determine whether a persistent facility at grid (47, 8.6) can serve both an unmodified hull and heavily customized boats.
 
 **Depends on** [SY-001](00-feasibility.md#sy-001)
 
