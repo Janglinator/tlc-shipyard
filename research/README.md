@@ -2,6 +2,8 @@
 
 These Lua modules are manual experiments for the [isolated lab](../docs/test-environment.md). They are excluded from the normal build. Use the game thread for reflected calls. Results below apply to Steam build 27464364. Keep private checkpoint files outside the checkout.
 
+Copy the research modules together into the Scripts directory of a separate UE4SS development mod. Use `require("boat")` to resolve the live ship. During level streaming, class enumeration can include a second noncolliding placeholder or a locator owned by a static world actor. Wait for the active main-boat locator and check its owner before doing any work.
+
 ## Save pairing · #2
 
 [T02 and T06](../planning/playtests.md) cover isolation and recovery. This experiment uses a small marker as the ShipYard payload. It neither edits the native save nor automates purchases.
@@ -44,3 +46,20 @@ Run [diesel.lua](diesel.lua) on the game thread in the disposable Crowded world.
 5. At 2,300/2,500 L, `setMark(false)` returned false and 300 L excess. Transferring 150 L into each of two confirmed receivers then removing the bonus yielded 2,000/2,000 L. Seven-tank total stayed 12,940.992697 L. Use the original snapshot to reset test changes including flow flags.
 
 **Load-order risk.** In a separate above-stock save, delayed application allowed about 62 L to move out before pausing. Seven-tank total remained 13,240.992697 L. M1 must restore capacity before transfer or leakage, including with every receiver full. The paired snapshot and safe downgrade are proven separately from that startup requirement.
+
+## Two-way survey · #4
+
+**Recommend an east–west axis at (47, 8.6)**, 40 m north of the initial pin. Treat the location as adjustable. The game's locator positions for Beacon 49 and Lazarus were approximately (337689, 66490) and (695487, −16688) cm. The [map frame](https://gamesomg.com/assets/data/the-last-caretaker-map/index.json) uses 10,000 cm per grid unit with positive Y south.
+
+On the game thread, `require("berth").create(world, false, 86000)` spawns a removable pair of 50 × 4 m collision blocks at X 470000 with a 24 m gap and a top 1 m above mean water. Pass the returned table to `remove` before saving. Use Y 90000 for the original pin. Set the second argument true for a north–south lane.
+
+Run T03 on disposable Pre and Crowded saves. Keep the player clear, lift both anchors and sweep the live barge through the centerline using `K2_SetActorLocationAndRotation` with sweep and teleport enabled. Check the hit result and final position, since a successful call can stop short. Sample ±155, 110, 75, 34 and 0 m along the axis at yaw 0 and 180 degrees. Allow streaming and cable physics to settle before measuring attachment bounds. Never move a placeholder. The engine sweeps only the root, so measure attached collision bounds separately.
+
+| Observation | Result |
+| --- | --- |
+| Exact pin, established world | Both directions clear. At rest, 18.3 m wide with 2.6 m minimum side clearance. Solar and wind equipment reached about +16.2 m. Fishing equipment reached −19.4 m. |
+| Exact pin, fresh world | Stock width about 16.6 m, minimum side clearance 3.4 m. The bay itself cleared. A floating dynamic mesh at about 83 m east blocked the long approach from both sides. North–south had another obstruction about 59 m south. |
+| Shifted east–west lane | Both fixtures reached the far end from each direction with no blocking hit on the sampled passes. Keep both ends open, no overhead spans, and no solid threshold below water. |
+| Boarding | Five boat ladder bounds reached water level. Typical sideways gap to the proposed quay was 3.9–4.1 m. Provide fixed quay ladders from below the waterline on both sides. A direct step from the ship is unsafe to assume. |
+
+The settled fore–aft collision envelope approached 51.2 m, so allow bow and stern overhang beyond the work section. Exclude deployed anchor and mooring lines from the fixed footprint, but check them separately before departure. Gate orders on the main hull, service-zone position and `AnchorsDropped` with both onboard `VoyageAnchorComponent.AnchorDropped` values settled. These changed with lift/drop despite wave motion. One active main vessel returned after departure, collider removal and reloading a new manual save. The service blocks left no collision. This was a scripted physical survey. Player steering, climbing the finished quays, gyro clearance, powered machinery and dynamic traffic need a playable bay.

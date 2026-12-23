@@ -1,15 +1,15 @@
 -- Steam 27464364, UE4SS game thread, disposable profile only.
 local M = {}
+local mainBoat = require("boat")
 local diesel = 16
 local key = FName("ShipYard.Diesel.M0")
 
 function M.resolve()
-    local boats = FindAllOf("BP_Boat_Barge_C") or {}
-    assert(#boats == 1, "wait for a unique main hull")
+    local boat = assert(mainBoat(), "wait for the active main hull")
     local internal, external = nil, {}
     for _, actor in ipairs(FindAllOf("BP_Module_Diesel_Container_C") or {}) do
         local m = actor.ModuleComponent
-        if actor:GetAttachParentActor() == boats[1] then
+        if actor:GetAttachParentActor() == boat then
             assert(m:GetPrimaryResourceType() == diesel)
             if actor:GetOuter():GetFullName():find("TestBoat_LevelInstance", 1, true) then
                 assert(not internal, "ambiguous internal tank")
@@ -20,7 +20,7 @@ function M.resolve()
         end
     end
     assert(internal and math.abs(internal:GetMaxResourceAmount(diesel)
-        - boats[1]:GetModuleMaxResources(diesel)) < 0.001, "unconfirmed tank")
+        - boat:GetModuleMaxResources(diesel)) < 0.001, "unconfirmed tank")
     return internal, external
 end
 

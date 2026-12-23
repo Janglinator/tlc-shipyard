@@ -24,7 +24,7 @@ ShipYard is an independent, community-developed mod. The MIT license covers orig
 
 ## Location and discovery
 
-**Starting location** · Map grid **(47, 9)**, west of Helios Reserve Orion and south of Refuel Outpost Gamma. Give ShipYard its own silhouette and map marker. Keep the site and discovery trigger independently adjustable if the first visit comes too early.
+**Survey recommendation** · Test an east–west lane at **(47, 8.6)**, 40 m north of the original **(47, 9)** pin. [M0 clearance tests](research/README.md#two-way-survey--4) found a floating obstruction on the original eastern approach. Distances below refer to the original pin. Give ShipYard its own silhouette and marker. Keep the site and discovery trigger independently adjustable.
 
 | Straight-line leg | Approx. distance |
 | --- | ---: |
