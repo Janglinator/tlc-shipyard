@@ -3,6 +3,7 @@ local yard = require("sy_yard")
 local intro = require("sy_intro")
 local service = require("sy_service")
 local console = require("sy_console")
+local terminals = require("sy_terminals")
 intro.observeAbandonment()
 
 local synced, pending, lastError
@@ -21,9 +22,15 @@ local function tick(key)
     local current = yard.update(world,player)
     if current then
         service.update(current,player)
+        if not current.terminals then
+            terminals.build(current)
+            current.terminals = true
+        end
         if key then console.input(current,player,key,service.time(player)) end
     end
+    if key==9 and S.read("Pinned")==1 then S.set("Pinned",0) end
     if synced ~= world and intro.sync() ~= "waiting" then synced = world end
+    terminals.pin()
 end
 
 local function run(key)
@@ -32,7 +39,7 @@ local function run(key)
     lastError = err
 end
 
-for _, key in ipairs({6,7,8}) do
+for _, key in ipairs({6,7,8,9}) do
     RegisterKeyBind(Key["F"..key],function()
         ExecuteInGameThread(function() run(key) end)
     end)
