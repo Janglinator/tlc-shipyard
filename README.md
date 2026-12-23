@@ -1,0 +1,109 @@
+# ShipYard
+
+A ship refit facility for *The Last Caretaker*. The player brings their vessel to an industrial complex, restores its machinery and works with Rivet to improve the ship. Players buy upgrades at the yard and can remove unwanted visual changes while at sea.
+
+**Project status · Planning.** There is no playable build yet. The first target is a complete Diesel Mk I refit, from discovering the yard to sailing away and reloading with the same fuel.
+
+[Roadmap](ROADMAP.md) · [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) · [Issues](https://github.com/Janglinator/tlc-shipyard/issues) · [Playtests](planning/playtests.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+
+Start with [M0 · Technical feasibility](planning/00-feasibility.md). The first task is a reproducible test build with disposable saves. The five remaining experiments can then run independently.
+
+ShipYard is an independent, community-developed mod. The MIT license covers original ShipYard work. The game and its assets belong to their respective owners.
+
+## Design requirements
+
+**Starting values** are agreed starting points for tuning. **Proposals** and **open questions** are still under discussion.
+
+| Document | Decisions covered |
+| --- | --- |
+| [Progression and terminals](progression.md) | Yard levels, quest credit, blueprint policy, quotes and payment |
+| [Storage balance](balance.md) | Prices, capacity options, deck storage benchmarks and examples |
+| [Ship systems](systems.md) | PECO navigation, Appearance, plumbing, propulsion, production and hull |
+| [Physical refits](physical-refits.md) | Fixed footprints, adaptive installation, removal and protection of player builds |
+| [Backlog and exclusions](backlog.md) | Enhancements, postponed features and ideas set aside |
+
+## Location and discovery
+
+**Starting location** · Map grid **(47, 9)**, west of Helios Reserve Orion and south of Refuel Outpost Gamma. Give ShipYard its own silhouette and map marker. Keep the site and discovery trigger independently adjustable if the first visit comes too early.
+
+| Straight-line leg | Approx. distance |
+| --- | ---: |
+| Navigation Beacon 49 (33, 6) → ShipYard | 1.43 km |
+| ShipYard → Lazarus Complex (69, −2) | 2.46 km |
+| Beacon 49 → Lazarus directly | 3.69 km |
+| Extra distance for a first visit on that route | 0.20 km |
+
+The [community map](https://thelastcaretakergame.org/guides/map-locations) uses about 100 m per grid unit. Survey both approaches in game for obstacles, traffic, saved player builds and enough turning room. These distances do not account for hazards.
+
+### Back in Service
+
+Grant this optional quest and its marker when the player activates **Navigation Beacon 49**, the relay in [Signals From Silence](https://thelastcaretaker.ru/en/quests/signals-from-silence/). Sanctuary Dock 37 is the architectural reference. The starting dock does not trigger the quest.
+
+| Save state | Required result |
+| --- | --- |
+| Relay has yet to be activated | Wait for activation. A visit to the starting dock or Beacon 49 alone is insufficient. |
+| Player activates the relay during play | Immediately grant the quest and mark the yard. |
+| Existing save loads with the relay activated or its quest completed | Immediately grant the quest and marker on that load, even if the player is far beyond this point. No return to the beacon. |
+| Quest already active or completed | Keep progress. Never restart it, duplicate markers or replay rewards. |
+| Player has already completed a qualifying challenge | Recognize it on load, even if it predates ShipYard. Keep earned credit separate from purchased upgrades. |
+
+**Proposed objectives** · Locate the yard, restore power, free Rivet's carriage, throw the breaker and run a hull diagnostic. The diagnostic completes the introduction even if the player cannot afford a refit. If an explorer has already repaired equipment, credit completed objectives when the quest starts. Leave the main story independent.
+
+## A drive-through industrial complex
+
+Base the architecture on [Sanctuary Dock 37's hangar](https://thelastcaretakergame.org/guides/light-the-way-home). Use exposed ribs, yellow controls, weathered steel, maintenance catwalks and a silhouette recognizable from sea. Frame a **continuous water lane between two working quays**. Both ends stay open in every power state. A vessel can enter from either direction, stop, then leave straight ahead without reversing.
+
+```text
+            Workshop · salvage rooms · upper control gallery
+            ┌──────────────────────────────────────────┐
+ Service    │ Switchboard   Yard terminal   Rivet rail │
+ quay       │  Ladder     Ship terminal         Ladder │
+            └──────────────────────────────────────────┘
+ Open sea ⇄    Approach lights    ANCHOR    Exit lights    ⇄ Open sea
+            ┌──────────────────────────────────────────┐
+ Opposite   │  Ladder      Service walkway      Ladder │
+ quay       │ Pump room    Tank racks    Machine shop  │
+            └──────────────────────────────────────────┘
+```
+
+**Layout proposal.** Test a 50 m work area around the roughly [30 m stock hull](https://thelastcaretaker.wiki.gg/wiki/Boat). Keep roofs and low catwalks over the quays. Leave clear sky above the vessel and deep water below it for tall turbines, gyro decks, wide builds and under-hull attachments. Keep all solid moving equipment outside the travel lane. Put ladders on both sides, with an obvious lit route to the terminals from the water.
+
+The complex has multiple floors, rooms to explore and salvage to collect. Give each yard level a visible change, such as a newly lit workshop, moving machinery or a restored testing bench. Put both terminals near the ship for repeat trips. Save the hidden memories and secret areas for [enhancements](backlog.md).
+
+## Power and repairs
+
+Start with a dark bay, an amber emergency lamp and a motionless maintenance arm. The startup cost is **8 Iron, 4 Copper, 4 Plastic and 1 kWh**, paid once.
+
+| Task | Cost | Visible result |
+| --- | --- | --- |
+| Repair the switchboard | 2 Iron, 2 Copper, 2 Plastic | Charge gauge and input socket light up |
+| Charge the starter bank | 1 kWh from the ship or the yard's solar array | Starter lamp turns steady |
+| Repair Rivet's rail carriage | 6 Iron, 2 Copper, 2 Plastic | Rail latch releases |
+| Throw the main breaker | Both repairs and full charge | Rivet wakes, work lights come on and level 1 opens |
+
+Provide a reusable cable at the switchboard. Charge only the remaining amount. Let the player repair the rail while charging and retain partial progress across visits. Once commissioned, the yard powers itself. Keep the workshop supply isolated from the ship after startup. No recurring activation fee.
+
+## Rivet
+
+Build and animate a weathered orange service robot on a traveling rail, with an identification plate, oversized articulated welding arm and a single bright optical sensor. Rivet provides the personality and physical work. The terminals handle orders.
+
+| Event | Response |
+| --- | --- |
+| Unpowered | Slumped carriage, dark lens, visible repair point |
+| First startup | Lens flickers, arm frees itself, scans the player and sweeps the hull as the bay lights come on |
+| Idle and arrival | Tracks the player curiously, moves alongside the vessel and signals readiness in either orientation |
+| Installation | Travels to the relevant section, aims the tool, welds with synchronized light, sparks and sound, then retracts |
+| Completion or interruption | Indicates the outcome and returns clear of the lane. The animation never charges for a job. |
+
+**Tone sample** · “Vessel identified. I was beginning to think you'd walked.”
+
+**Returning with a crowded deck** · “I see you've continued to disregard the manufacturer's recommendations.”
+
+## A visit to the yard
+
+1. Sail into either entrance and anchor the main vessel in the marked service zone. Use the hull position for detection. Allow for waves and attached modules. Show *Move forward*, *Lower anchor* or *Ready* with symbols and lights.
+2. Walk ashore to the **Yard Operations** terminal to improve the facility or **Ship Engineering** to refit the vessel. Both are physically at the yard. The [payment flow](progression.md) uses carried parts.
+3. Review the effect, prerequisites and missing parts. Check [fit and clearance](physical-refits.md#adaptive-installation) before paying. Craft aboard, carry parts back and confirm. Rivet performs the approved work. Allow several purchases per visit.
+4. Raise anchor and continue out the far end. A closed terminal, power loss or incomplete job must never trap the boat.
+
+**Checks for the design** · Approach from both ends with a stock boat and a tall, wide build. Verify access to both terminals, clear departure with a dead yard, correct quest credit on older saves and a single charge per successful job. Test an interrupted purchase, a second click and a reload during Rivet's animation.

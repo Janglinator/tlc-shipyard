@@ -1,0 +1,6 @@
+* text=auto
+/.githooks/* text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.mjs text eol=lf
+LICENSE text eol=lf

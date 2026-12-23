@@ -1,0 +1,88 @@
+# ShipYard playtests
+
+All cases are planned and unexecuted. Use the IDs in GitHub issues. Start with T01 on each target build. For the first playable refit, run T02 through T06 in order, then repeat from a save that already activated Beacon 49. Record a separate result for each variant.
+
+## T01
+
+**Build, install and disable.** Record the game build, mod revision, loader, other mods and settings. In an isolated test profile, prepare disposable copies of a pre-beacon save, a post-beacon save and a crowded vessel. Keep untouched originals and a clean pre-install restore point outside the test profile.
+
+Build the package from the recorded revision, install it, launch twice and check the logs. Disable it, restore the clean fixture with its matching state files and launch again. Expect one active copy when enabled and normal base-game behavior when disabled. Test removal from an upgraded save separately in T06.
+
+## T02
+
+**Discovery and save isolation.** Visit the starting dock and Beacon 49 before activation. Activate the relay, reload twice, then switch between the pre-beacon and post-beacon fixtures. Also load a save with [Back in Service](../README.md#back-in-service) already completed.
+
+Expect no early quest, one immediate quest and marker on activation or first eligible load, and no duplicates, replayed rewards or progress leaking across saves. Credit completed repairs and earlier qualifying quests.
+
+## T03
+
+**Location and berth.** Survey both approaches near grid (47, 9) with a stock vessel, then a wide build with a gyro deck, tall equipment and under-hull attachments. Enter from both ends with the yard dark and powered. Try a skimmer, an unanchored ship and a correctly anchored main hull in waves.
+
+Expect clear passage, usable ladders and access to both [yard terminals](../progression.md#two-terminals-ashore). Only the anchored main vessel qualifies for refits. Confirm that loss of power and closing the menu never trap the ship.
+
+## T04
+
+**Repairs and Rivet.** Repair the switchboard with 2 Iron, 2 Copper and 2 Plastic. Partially charge the bank, leave and reload. Repair the carriage with 6 Iron, 2 Copper and 2 Plastic. Finish charging, then throw the breaker. Test ship power and solar on separate runs.
+
+Expect [startup](../README.md#power-and-repairs) to consume 1 kWh total and each repair bill once. The breaker waits for both repairs and a full bank. Rivet wakes, the bay lights up, Yard Operations shows level 1 and a diagnostic can finish the quest without a purchase. Revisit without supplying power again.
+
+## T05
+
+**First diesel refit.** Unlock the standard Diesel Tank skill. With the engine off and external flows paused, record 850 L in the 2,000 L internal tank, any connected deck tank contents and hose endpoints. Carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Confirm [Diesel Mk I](../balance.md#worked-quotes) at Ship Engineering.
+
+Expect one parts charge and 850 L in 2,500 L internally. Verify unchanged deck equipment, external capacities and connections. Reload before restarting the engine. Resume normal balancing and account for transfers across the whole network. Sail out and return to confirm Mk I stays installed.
+
+## T06
+
+**Interrupted orders and recovery.** Repeat T05 with a locked skill, a missing carried part in a nearby chest, a canceled quote and an anchor raised before confirmation. Double-confirm a valid order and reload during Rivet's animation. Expect either the original inventory and capacity or exactly one completed refit and charge. Failed checks cost nothing.
+
+On a separate copy, fill the upgraded tank above stock capacity, for example 2,300 L. Exercise the documented rollback or uninstall procedure. Expect a safe transfer path or a clear stop before reducing capacity, with the 300 L surplus preserved. Verify recovery from the matching backup. Flag silent loss, duplication or an unloadable save as a release blocker.
+
+## T07
+
+**Yard progression and large orders.** Start with zero challenge credit. Complete the selected quests in different valid orders, repeat a scan, then load a fixture with all four already complete. Check [progression](../progression.md#how-challenges-work) after each event.
+
+Expect ceilings of 2, 3, 4, 5 and 6 for zero through four distinct completions. Only sequential paid expansions raise the actual level. Locked quotes identify missing quests and parts. At level 6, try carrying the entire 121-piece Oxygen Mk IV order. Record encumbrance, trips, time and any inability to confirm with carried parts alone.
+
+## T08
+
+**Storage and crowded builds.** Check all [nine storage lines and four marks](../balance.md) against the tables. For each of 36 quotes, compare prerequisites, parts multiplied by 1, 2, 4 or 8 plus one fitting, prior and final capacity, absolute contents and independence from other lines.
+
+Repeat on a [crowded vessel](../physical-refits.md) with a blocked wall, a crossing hose and every usable mount obstructed. Add a crate between preview and confirmation. Test both installation orders with the Gyro Deck. Expect valid compact alternatives where available, no charge for an unusable mount, fixed footprints through Mk IV and no displaced builds or broken links after reload.
+
+## T09
+
+**Onboard navigation and Appearance.** Open Engineering on the ship's PECO terminal or the selected PECO-style cabinet fallback. Use keyboard and mouse, then a controller where supported. Check selection, back, close, reopen and restoration of ship controls. Visit the original PECO functions before and after.
+
+Expect accessible [onboard controls](../systems.md), working original menus and no at-sea purchases. Hide individual cosmetics and then all optional visuals. Reload, upgrade and restore the appearance. Verify saved choices, original paint, unchanged performance, working indicators and no invisible collision. An obstructed restoration should explain the conflict.
+
+## T10
+
+**Reserves and plumbing.** Set 20% on a 2,000 L tank with 550 L remaining. At a steady net draw of 30 L/min, expect 150 L available, five minutes to reserve and protected consumers paused at 400 L. Check external draws against the stated reserve scope. Test production pause and resume with one machine already off.
+
+Check [transfer equipment](../systems.md#plumbing-power-and-transfer) in both directions. Verify fixed and placeable sockets, shared rate limits, 20 m reels and wireless range. Send power, fresh water and salt water at once through paired extenders. Empty one supply and reload. Independent channels must remain isolated and correctly routed.
+
+## T11
+
+**Production and energy.** Run each [integrated machine](../systems.md#integrated-production) with missing, depleted and reserved inputs, then with full outputs. Fill just one output of each dual-output machine. Check on/off, waiting reasons and restart. A blocked cycle consumes no inputs.
+
+Measure usable output over equal periods against one equivalent deck unit under matching conditions. Target 50%, 100% and 200% at yard levels 4, 5 and 6. Record a separate reference for machines without a deck equivalent. Test darkness, calm weather, rain and competing exhaust use. Isolate generation and check that electric propulsion plus heat recovery cannot sustain itself.
+
+## T12
+
+**Handling, compatibility and performance.** Compare the same route, load, throttle and conditions before and after each [propulsion and hull upgrade](../systems.md#propulsion-and-hull). Measure fuel and power use, top speed, acceleration, reverse speed, hull durability, damage and motion in waves. Verify that propellers affect maximum speed only.
+
+Repeat bay transit, terminal use, production and save/load on fresh and existing saves with stock and crowded ships. Compare the base game, ShipYard alone and any declared compatible combinations. Record hardware, frame times, memory, load times, errors and repeatable regressions under identical settings. Report measured differences without assuming a performance budget.
+
+## Evidence for a GitHub issue
+
+```text
+Test ID and variant    [T__]
+Result                 [Pass / Fail / Blocked / Unrun]
+Build and environment  [game, loader, mod revision, other mods, hardware]
+Starting state         [fixture, yard level, ship, inputs]
+Steps                  [actions and interruption point]
+Expected and observed  [before/after counts, readings or timings]
+Evidence               [redacted log, screenshot or clip]
+Recovery and retest    [restored state, issue link, revision]
+```

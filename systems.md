@@ -1,0 +1,130 @@
+# ShipYard · Ship systems
+
+The [shipyard](README.md) has separate terminals for improving the facility and refitting the ship. Yard levels unlock access to equipment and quality-of-life features. New refits require a visit to the yard. Players operate installed systems and [manage removable modifications](physical-refits.md#removing-modifications) aboard the ship. See [storage balance](balance.md) for costs and capacities and the [backlog](backlog.md) for deferred and excluded ideas.
+
+## Shipboard Engineering
+
+**Agreed navigation.** Use the navigation conventions of the ship's PECO terminal, including an **Appearance** page. [Channel37's Update 7 notes](https://steamcommunity.com/app/1783560/discussions/0/567052848806797333/) describe the PECO OS desktop and app windows. Whether a mod can add an app to that desktop is still unverified.
+
+**Preferred host.** Try a ship-only *Engineering* app on the existing PECO desktop. If it works, skip the separate engineering panel. Keep the physical machinery cabinet, its local switches and the helm indicators. They share the same settings with Engineering.
+
+**Fallback.** If the terminal is missing or extending it breaks native functions, put the same navigation on an accessible surface at the lower-deck cabinet. Use a single set of settings across both hosts. Switching hosts must preserve saved preferences. Test [SY-005](planning/00-feasibility.md#sy-005) before committing to either layout.
+
+| Proposed page | What the player can do |
+| --- | --- |
+| Overview | Check active alerts, identify a stopped machine and open the affected system. |
+| Storage | Inspect installed capacity, amount, net flow and connected storage. Set available reserve controls and check time to reserve. |
+| Machinery | Operate installed machines, inspect waiting reasons and pause or resume production. |
+| Appearance | Toggle optional visuals individually or together and restore the ship's original finish without losing paid effects. |
+
+Follow the game's current focus, select, back and close behavior with a mouse, keyboard and controller. Back returns to the previous view and selection. Closing returns control to the game normally. Preserve native PECO apps, cartridges and other terminals. Both purchasing interfaces stay at the yard. Use consistent navigation there without exposing remote orders.
+
+## Storage and onboard controls
+
+- Track diesel, battery charge, petrol, crude oil, fresh water, salt water, oxygen, methane and CO₂ independently. Players choose which systems to buy and advance each in order. Salt water is optional.
+- Add gauges for installed storage in the style of the existing diesel and electrical indicators. Show the resource, amount and capacity in the appropriate units. Preserve the absolute contents when upgrading. Deck tanks continue to work with the ship's normal connections and resource balancing.
+- Unlock configurable reserves through yard progression. Let players protect a percentage of each resource from automatic consumption. Indicate the protected amount on the gauge and identify consumers paused by a reserve.
+- Give each integrated machine an on/off control and a visible operating state. Distinguish *Off*, *Running* and *Waiting*. Show the specific reason for waiting, such as *Crude oil at reserve*, *Petrol tank full* or *No sunlight*.
+
+**Approved controls.** Group reserve controls and machine switches in Engineering. Keep the helm readable with compact gauges and warning lights. Show the stored amount and the amount available to automation separately. For example, a 20% reserve on a 1,000 L tank protects 200 L. At 350 L, automated machines can use 150 L. When storage reaches the threshold, pause automatic draws until replenished.
+
+**Reserve proposal.** Start at 0% per resource. Let the player protect fuel and charge for the journey home while ShipYard automation operates. Leave manually commanded propulsion available with a warning when it uses the reserve. Preserve settings on reload. If an upgrade raises the threshold above the amount on hand, pause protected consumers until supplies recover. Never add fluid to satisfy a threshold.
+
+**Open decision.** Linked deck tanks and third-party consumers can change the available supply. Test whether a reserve can be enforced across the entire connected network without breaking equalization. If only integrated machines can honor the setting, label it *ShipYard machines only* and show ongoing outside draws. Avoid promising a protected quantity the game cannot enforce.
+
+### Example in Engineering
+
+A player has a full petrol tank, a low diesel tank and plenty of crude. The on switch alone cannot explain why the refinery has stopped.
+
+```text
+Oil refinery                 ON    WAITING
+  Crude oil           1,200 / 2,000 L       400 L reserved
+  Diesel              1,100 / 4,000 L
+  Petrol              2,000 / 2,000 L       OUTPUT FULL
+
+Make room for petrol to resume refining.
+```
+
+**Proposed interaction.** Select the warning to highlight the relevant fixed outlet on a small ship diagram. At the helm, one amber indicator signals a waiting machine. Engineering shows the detailed explanation and a measured production rate where available.
+
+### Approved operating controls
+
+- **Time to reserve.** Show an estimate using the recent net draw. With 350 L remaining, 200 L protected and a steady net draw of 30 L per minute, the display reads *5 min to reserve*. Show *Filling*, *Steady* or *Estimating* when a countdown would mislead.
+- **Pause production.** One switch suspends integrated production loads before a long crossing. Keep propulsion, storage, gauges and generation available. On resume, restore only the machines the player previously enabled and recheck their limits. This leaves each machine's own switch useful.
+
+## Plumbing, power and transfer
+
+| Feature | Required behavior |
+| --- | --- |
+| Fixed sockets | Installing a tank provides immovable, resource-specific connections for filling and drawing. Give fresh and salt water distinct sockets from the start. |
+| Placeable sockets | Midgame access lets players place dedicated sockets on ship walls, ceilings and floors for resources stored internally. Each connects directly to its matching system. Early builds still require cable runs from fixed points. |
+| Retractable sockets | A proposed Mk II socket supplies up to 20 m of compatible hose or cable when grabbed. It stays extended while connected and retracts when released loose. The player need not carry a spare line. |
+| High-flow pumps and heavy-duty circuits | Let players improve transfer rates in both directions for each resource independently, including electricity. Show which resource benefits and its transfer limit. |
+| Wireless power | Late-game electrical distribution needs a range limit, higher resource cost or both. Range, cost and the boundary between onboard and shoreside equipment remain open. |
+| Universal cable and extenders | Late-game extenders accept separate resource connections and carry multiple resources simultaneously through one shared cable. Keep channels isolated. Each output must deliver the intended resource, even when several resources use the same hose type. |
+
+**Routing example.** Feed power, salt water and fresh water into one extender. Run a single cable to a second extender. Deliver salt water to the purifier feed, fresh water to a separate outlet and electricity to the power lead. If fresh water runs out, that outlet stops while the other two continue.
+
+**Open decision.** The universal cable's output selection mechanism remains unresolved. One option is a resource selector on each output of the receiving extender. Ordinary ship sockets would keep their dedicated resource types.
+
+**Proposed safeguards.** Label outputs with a symbol and a resource name. For selectable outputs, require disconnection before reassignment and preserve selections on reload. Reject incompatible connections. Test a connected retractable socket at the end of its reach. A loose end should return to the reel without spawning a spare inventory cable.
+
+**Flow proposal.** Treat pumps and electrical transfer as independent upgrades per resource. Improve the ship-side limit only. A weak source, a slow cable or a full destination still limits transfer. Parallel outlets share the ship-side limit. Compare the routing benefit with [the game's mounted cables and signal controls](https://steamcommunity.com/app/1783560/discussions/0/743820496266630064/). Dedicated outlets save a run back to the fixed socket. A universal cable lets several distinct resources share a run.
+
+**Wireless power proposal.** Test a ship-mounted transmitter with a short radius and a visible coverage preview. Power only receivers attached to that vessel. A connection to another platform still needs a physical cable. Measure electrical use and coverage before setting the range or build price.
+
+**Conditional upgrade.** High-pressure compression is worth exploring only if it also benefits on-deck gas tanks. Test its combined effect with the largest internal tanks before choosing a bonus. Resolve what happens to extra gas when a compressed tank disconnects before adopting the feature.
+
+## Integrated machinery cabinet
+
+Use one cabinet in the existing lower deck. Unused positions start with blank covers. Installing a machine fills its position with a labeled control, current mark and operating indicator. Keep those controls synchronized with Engineering. The cabinet only needs a full navigation surface if it hosts the fallback.
+
+The cabinet keeps the same footprint as machines are added and upgraded. A compact version must expose the same controls and states. If the preferred wall is occupied, use the [fit check](physical-refits.md#adaptive-installation) to find an accessible location. The cabinet works without adding a new room.
+
+Keep functional switches, gauges and warning indicators available when optional visuals are hidden. Turning a machine off preserves its installation and settings. Physical removal of working machinery remains an open question.
+
+## Integrated production
+
+Introduce integrated machines from midgame onward. Each should cost more than comparable deck equipment and have its own upgrades. Keep deck machines useful for throughput until late game. The solar roof and compact turbines also save repair work, which should factor into their cost and initial output.
+
+Require all internal stores used by a machine before installation. Show missing stores in the yard quote. During operation, check inputs, reserves, power and room for every output before starting a cycle. If a required output cannot be stored, pause the cycle without consuming its inputs.
+
+| System | Required supply | Destination and behavior |
+| --- | --- | --- |
+| Desalination | Salt water and electricity | Fresh water tank |
+| Exhaust recovery | Running engine producing CO₂ | CO₂ tank, limited to available exhaust |
+| Air compressor | Air and electricity | Oxygen tank only |
+| Oil refinery | Crude oil and electricity | Diesel and petrol tanks, with room in both |
+| Sabatier reactor | Fresh water, CO₂ and electricity | Oxygen and methane tanks, with room in both |
+| Waste heat recovery | Available engine waste heat | Electricity for the ship's shared battery and loads |
+| Rainwater collector | Rain | Fresh water tank |
+| Solar roof | Sunlight | Battery, integrated into the cabin roof and maintenance-free |
+| Compact wind turbines | Wind | Battery, maintenance-free and operating both underway and at anchor |
+
+**Agreed output targets.** Compare each integrated machine with one equivalent deck unit operating under the same conditions. The first installation trades throughput for space. The final upgrade produces twice as much per machine as the deck equivalent. See [yard progression](progression.md) for the matching facility levels and [physical refits](physical-refits.md) for the proposed fit checks.
+
+| Yard access | Installed output relative to one deck machine | Test question |
+| --- | ---: | --- |
+| Level 4 | 50% | Does a deck machine still earn its space under normal demand? |
+| Level 5 | 100% | Can the integrated system handle background use while a deck unit handles bursts? |
+| Level 6 | 200% | Can the ship supply inputs and store both units' worth of output under sustained load? |
+
+**Pricing and testing proposal.** Try a first installation costing roughly 1.5 times the deck recipe by material value, with additional parts per improvement. Keep energy per unit comparable. For solar and wind compare total output over the same weather cycle, including the benefit of maintenance-free operation. Define separate references for systems without a deck equivalent.
+
+**Energy check.** Treat waste heat as a contribution to the shared electrical system. As a starting rule, reclaim only a fraction of actual diesel engine losses after efficiency upgrades. Never recover energy from the recovery system itself. Verify that electric-only propulsion cannot sustain itself.
+
+**Storage tradeoff.** Saltwater storage is an independent player choice. Installing integrated desalination makes that choice useful because the machine needs a saltwater source. Ordinary deck production remains available without buying the integrated line. Run exhaust recovery only against exhaust still available after any external consumption.
+
+## Propulsion and hull
+
+| Upgrade | Effect |
+| --- | --- |
+| Fuel injection | Lower diesel consumption |
+| High-efficiency motors | Lower electric propulsion draw |
+| Advanced propellers | Raise maximum speed only |
+| Transmission | Improve acceleration and reverse speed |
+| Reinforced hull | Increase maximum durability |
+| Composite armor | Reduce damage from collisions and creatures |
+| Advanced stabilizers | Improve rough-sea handling beyond the standard stabilizer |
+
+**Conditional upgrade.** [Early player reports](https://steamcommunity.com/app/1783560/discussions/0/564796840407590962/) describe an ice sheet blocking boats. Confirm current behavior and whether there is traversable ice that can reasonably be broken. A map boundary or scripted progression barrier is a reason to leave out the icebreaker bow.

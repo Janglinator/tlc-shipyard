@@ -1,0 +1,8 @@
+#!/bin/sh
+# Ignore Git's comments and GitHub's automatic PR number.
+# Reviewers confirm that the remaining reference points to the right issue.
+if ! sed -E '/^#([^0-9]|$)/d; s/^Merge pull request #[0-9]+ from /Merge from /' "$1" |
+    grep -Eq '(^|[[:space:](])#[1-9][0-9]*([^[:alnum:]_]|$)'; then
+    echo 'Include the GitHub issue number in the commit message, e.g. Document the clean launch check (#42).' >&2
+    exit 1
+fi

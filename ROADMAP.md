@@ -1,0 +1,56 @@
+# ShipYard development roadmap
+
+First prove that a player can leave the yard with a better ship and the same belongings. Six [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) organize 43 work items. These milestones are separate from the six yard levels a player buys in the game.
+
+## First playable target
+
+Start with an ordinary boat carrying **850 L of diesel**. Activate Beacon 49, or load an existing save that has already done so. Find the yard, sail through the bay, restore power, wake Rivet and buy Diesel Mk I. On departure and after a reload the player should have **850 L in a 2,500 L tank**, one charge for parts and every deck attachment still connected.
+
+Use simple working geometry and a short service animation for this test. A finished facility, all 36 storage upgrades and native PECO integration can follow independently. A lost save, silent loss of contents, duplicate charge or trapped ship blocks a playable build.
+
+## Milestones
+
+| Milestone and work items | Items | Completion evidence |
+| --- | ---: | --- |
+| [M0 · Technical feasibility](planning/00-feasibility.md) | 6 | Repeatable test setup and documented results for save identity, capacity, placement, PECO and quest state. Record an alternative for any unsupported operation. |
+| [M1 · First playable refit](planning/01-first-refit.md) | 7 | Both starting saves complete the Diesel Mk I loop, including interrupted payments, reload and safe recovery. |
+| [M2 · Yard progression and storage](planning/02-yard-storage.md) | 8 | Six yard levels, four challenge credits, 36 verified quotes, nine working storage lines, crowded-ship fit checks, an explorable complex and animated Rivet. |
+| [M3 · Onboard controls and plumbing](planning/03-ship-controls.md) | 8 | PECO-style navigation, reversible Appearance, working gauges and reserves, dedicated outlets, flow limits and retractable lines. |
+| [M4 · Production and distribution](planning/04-production.md) | 9 | Nine machines, measured 50% / 100% / 200% output, isolated universal cable channels and limited wireless power. |
+| [M5 · Handling and release](planning/05-release.md) | 5 | Measured handling improvements, economy review, installable package, clean installation and recovery evidence for a release decision. |
+
+Milestone order expresses delivery priority. Use the dependencies on each issue to identify parallel work. A research issue records a finding even if the idea fails. Dependent implementation needs a workable outcome or an agreed revision. Schedule estimates follow the feasibility tests.
+
+## First six issues
+
+| Issue | What we need to learn | Unblocks |
+| --- | --- | --- |
+| [SY-001](planning/00-feasibility.md#sy-001) | Can a second developer reproduce a minimal build and restore a clean test world? | All five experiments below |
+| [SY-002](planning/00-feasibility.md#sy-002) | Can yard and ship changes survive reload and rollback without leaking across saves? | Saving and order recovery |
+| [SY-003](planning/00-feasibility.md#sy-003) | Can we change only the internal tank while preserving quantities and deck gear? | Diesel Mk I and storage design |
+| [SY-004](planning/00-feasibility.md#sy-004) | Can both stock and customized ships traverse the proposed site at (47, 9)? | Bay location and physical dimensions |
+| [SY-005](planning/00-feasibility.md#sy-005) | Can a ship-only Engineering app preserve PECO's native controls and applications? | Choice of onboard interface |
+| [SY-006](planning/00-feasibility.md#sy-006) | Can discovery and challenge credit be recovered on an older save? | Quest and progression rules |
+
+**First build sequence.** After SY-001, run the other experiments independently. Start the temporary bay as soon as placement is proven. Develop save handling and quest discovery alongside it. Bring these together at commissioning, add the two yard terminals and run the [first refit acceptance test](planning/01-first-refit.md#sy-107). The PECO result affects M3 and can proceed alongside M1.
+
+## Decisions to make from evidence
+
+| Decision | Starting position | Evidence needed |
+| --- | --- | --- |
+| [PECO or separate panel](planning/00-feasibility.md#sy-005) | Prefer an Engineering app on the ship's PECO desktop. Use the cabinet as fallback. | Native apps intact, input focus restored, preferences retained on both paths. |
+| [Challenge pool and yard prices](planning/02-yard-storage.md#sy-201) | Four qualifying completions, then pay for each expansion. Keep inventory-only payment. | Verified quest flags and dependencies, available parts by level, practical handling of a 121-piece oxygen order. |
+| [Installation complexity](planning/02-yard-storage.md#sy-204) | Prefer adaptive installation. Keep predefined player-selected mounts as a simpler option. | Both layouts tested with hoses, occupied walls and the Gyro Deck. |
+| [Reserve scope](planning/03-ship-controls.md#sy-304) | Protect supplies from automatic consumption. | Test the limits of connected tanks, external consumers and manual propulsion. |
+| [Functional removal](planning/03-ship-controls.md#sy-307) | Keep cosmetic changes reversible at sea. Preserve working systems until removal is safe. | Dependency, overflow, refund and reinstallation cases. |
+| [Production costs](planning/04-production.md#sy-401) | Reward compactness early and throughput late. | Comparable deck output, energy and material measurements. |
+| [Universal cable selection](planning/04-production.md#sy-407) | Deliver several distinct resources simultaneously. | Player-tested selection and reconnection with two types of water on one trunk. |
+
+Keep [deferred ideas](backlog.md) outside these milestones. Gas compression and icebreaking remain conditional. Record a decision before promoting either to a delivery commitment.
+
+## Using this plan
+
+- The [design requirements](README.md#design-requirements) define behavior. The milestone files describe scope and acceptance checks. Follow [GitHub Issues](https://github.com/Janglinator/tlc-shipyard/issues) for current status, dependencies and test results. Publish later work items as earlier milestones settle the open questions.
+- **P0** covers the first playable loop and data integrity. **P1** covers the remaining planned work, including early experiments that can proceed independently.
+- Each issue has a stable SY identifier, type, area, dependencies, source requirement, playtest references and acceptance checks. The SY identifier is separate from GitHub's issue number.
+- See [contributing](CONTRIBUTING.md) for issue preparation and completion criteria. [T01–T12](planning/playtests.md) describe the planned evidence. No in-game tests have been performed yet.

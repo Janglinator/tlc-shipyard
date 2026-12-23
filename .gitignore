@@ -1,0 +1,33 @@
+# Personal saves, crash reports and local configuration
+*.sav
+*.sav.*
+*.bak
+*.dmp
+*.log
+.env
+.env.*
+!.env.example
+*.local.*
+
+# Local game copies, deployment folders and packaged output
+/Game/
+/GameInstall/
+/Local/
+/dist/
+/build/
+*.pak
+*.ucas
+*.utoc
+*.usmap
+
+# Generated project and editor files
+**/Binaries/
+**/DerivedDataCache/
+**/Intermediate/
+**/Saved/
+.vs/
+.idea/
+*.suo
+*.user
+.DS_Store
+Thumbs.db
