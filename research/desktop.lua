@@ -19,7 +19,7 @@ local function install(t)
     if not launch:IsValid() or not message:IsValid() then return false end
     local action = StaticConstructObject(launch, t)
     local app = StaticConstructObject(message, action)
-    app.TextLines = {FText(heading), FText("Checking vessel...")}
+    app.TextLines = {FText(heading), FText("Vessel diagnostics")}
     app.CloseAfterFinished = false
     app["Tick Interval"] = 0.15
     action.AppObject = app
@@ -52,11 +52,15 @@ function M.refresh()
         total = total + m:GetResourceAmount(16)
         capacity = capacity + m:GetMaxResourceAmount(16)
     end
-    local text = ("Diesel   %.1f / %.0f L\nFlow     %+.2f L/s\nDeck     %.1f / %.0f L (%d)\nAnchor   %s")
-        :format(tank:GetResourceAmount(16), tank:GetMaxResourceAmount(16),
-                tank:GetResourceDeltaPerSecond(16), total, capacity, #deck,
-                hull.AnchorsDropped and "Down" or "Up")
+    local amount, max = tank:GetResourceAmount(16), tank:GetMaxResourceAmount(16)
+    if max <= 0 then return false end
+    local text = ("INTERNAL DIESEL\nStored     %.1f / %.0f L\nFree       %.1f L\nNet flow   %+.2f L/s")
+        :format(amount, max, max - amount, tank:GetResourceDeltaPerSecond(16))
+    text = text .. ("\n\nON DECK\nTanks      %d\nDiesel     %.1f / %.0f L\nAnchor     %s")
+        :format(#deck, total, capacity, hull.AnchorsDropped and "Down" or "Up")
     dialog.Window:SetTitle(FText("Engineering"))
+    dialog.Window:SetStatus(FText(("Diesel %.0f%%"):format(100 * amount / max)))
+    dialog.ProgressBar:SetPercent(math.min(1, amount / max))
     dialog.LinesTB:SetText(FText(text))
     return true
 end
