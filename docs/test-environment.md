@@ -51,4 +51,6 @@ Launch twice, exiting between runs. After each startup save the current log outs
 @(Select-String -LiteralPath $log -SimpleMatch '[ShipYard] 0.1.0-m1 ready').Count
 ```
 
+**Stop before disabling.** Keep every upgraded save paired with its matching package. At 2,300 L a stock tank would be 300 L over capacity. M1 has no in-place downgrade and cannot protect a save once the loader has been removed. Archive the entire profile, verify its hashes and test [restoration](m1.md#sy-107--acceptance) with the matching mod enabled. Use a separate clean pre-mod profile for the disabled control. Reverting to that older profile also reverts later game progress.
+
 Close the game. Move `$bin\ue4ss\Mods\ShipYard` outside the Mods directory. Restore the clean fixture, call `Start-ShipYardTest` again and verify a fresh log, normal startup and zero hits. The loader stays installed for the negative control. The original Steam install stays clean. Keep logs, profiles, the loader and the game copy out of contributions.

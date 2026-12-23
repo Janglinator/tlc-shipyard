@@ -39,7 +39,7 @@ Milestone order expresses delivery priority. Use the dependencies on each issue 
 | [SY-005](planning/00-feasibility.md#sy-005) | Can a ship-only Engineering app preserve PECO's native controls and applications? | Choice of onboard interface |
 | [SY-006](planning/00-feasibility.md#sy-006) | Can discovery and challenge credit be recovered on an older save? | Quest and progression rules |
 
-**First build sequence.** Follow [M1](planning/01-first-refit.md) in order from persistence and discovery through construction, commissioning, consoles and installation. Finish with [both starting worlds](planning/01-first-refit.md#sy-107).
+**M1 result.** The [two-world test record](docs/m1.md#sy-107--acceptance) supports a small playtest with isolated profiles. Prioritize human checks of keyboard focus, boarding and handling. Preserve the pre-mod recovery path and keep PECO validation in [#5](https://github.com/Janglinator/tlc-shipyard/issues/5).
 
 ## Decisions to make from evidence
 

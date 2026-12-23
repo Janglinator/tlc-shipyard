@@ -2,7 +2,7 @@
 
 A new or returning player can discover the yard, repair it, buy Diesel Mk I, sail away and reload. Use simple geometry and functional controls.
 
-[Roadmap](../ROADMAP.md) · [Working with issues](../CONTRIBUTING.md) · [Playtests](playtests.md)
+[M1 evidence and coverage](../docs/m1.md#sy-107--acceptance) · [Roadmap](../ROADMAP.md) · [Working with issues](../CONTRIBUTING.md) · [Playtests](playtests.md)
 
 ## SY-101
 

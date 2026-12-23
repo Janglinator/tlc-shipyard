@@ -2,7 +2,16 @@
 
 A ship refit facility for *The Last Caretaker*. The player brings their vessel to an industrial complex, restores its machinery and works with Rivet to improve the ship. Players buy upgrades at the yard and can remove unwanted visual changes while at sea.
 
-**Project status · [M1 in development](planning/01-first-refit.md).** Use the [isolated development environment](docs/test-environment.md) and disposable saves. The first playable target is a complete Diesel Mk I refit, from discovering the yard to sailing away and reloading with the same fuel.
+**[M1 · First playable refit](docs/m1.md#sy-107--acceptance)** is ready for a small playtest on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+
+## Playing M1
+
+1. Complete the Beacon 49 relay task or load an eligible save. Follow *Back in Service* to (47, 8.6). Enter from east or west and lower both anchors when centered. Check for READY.
+2. Swim to a ramp at either end of the Service Hall quay. Holster your tool for a clear view. Stand close to the front of each station. Use **F6** to repair the switchboard, then **F6** for the ship lead or **F7** for solar. **F8** disconnects. Repair the carriage while charging, then use **F6** at the breaker. Bring 8 Iron, 4 Copper and 4 Plastic in total.
+3. Run the free **F6** diagnostic at Ship Engineering. A dismissed quest can be accepted again at Yard Operations. **F7** pins the parts list and **F9** hides it from anywhere.
+4. Learn Small Diesel Container and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. **F6** requests a quote, **F8** cancels and a second **F6** confirms Diesel Mk I. The new tank limit is 2,500 L. Normal connected tanks continue balancing.
+
+M1 uses simple geometry, a switchboard-controlled lead and keyboard controls. The remaining design sections cover later milestones too.
 
 [Roadmap](ROADMAP.md) · [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) · [Issues](https://github.com/Janglinator/tlc-shipyard/issues) · [Playtests](planning/playtests.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
