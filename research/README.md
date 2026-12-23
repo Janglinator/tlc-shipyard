@@ -29,6 +29,8 @@ local marker, reason = probe.restore(currentPath, currentHullHex, probe.load(che
 
 Removing the record, truncating the header or payload, changing the schema to SY2, changing the hull, or pairing B with the earlier file all refused restoration. A partial write stays under a temporary name. The experiment stores a full private copy per checkpoint. It is deliberately expensive and unsuitable for every production autosave. A production implementation needs a verified save-completion signal, compact revision matching and recovery across automatic slot rotation. No general mod key/value writer was confirmed in the reflected mod subsystems.
 
+The [discovery experiment](#discovery-and-credit) found a native alternative for small integer flags. Test that option for refit marks before committing to external checkpoints. A saved intro stage alone establishes neither vessel identity nor atomic payment.
+
 **Migration.** An explicitly new world starts empty. Enroll a known pre-mod save from a backup after checking stock capacity and importing its actual quest and skill state. An absent record alone cannot distinguish that case from lost mod data. Treat unknown provenance as unpaired, suspend refits, and offer restore. A copied pair inherits only its captured revision and diverges on the next save. Reject newer schemas, ambiguous matches and missing hulls. Migrate a supported older schema into a new checkpoint while preserving the old pair.
 
 **Purchase boundary for M1.** Serialize orders per vessel. Before payment, require a verified recovery pair, no pending save, the same hull, berth, quote, current mark, unlocks and carried quantities. Capture exact inventory, connections, contents, capacity and prior mark. Revalidate immediately before changing anything. Apply the parts debit and mark once on the game thread under one order ID. Persist the order ID with its result and publish a new matching pair only after a successful native save and readback. An animation never debits parts. Replaying an ID returns the existing result. If saves can interleave, a debit cannot be reversed or publication fails, lock orders and restore the prior pair before resuming. Do not ship until interrupted and duplicate orders pass T06.
@@ -73,3 +75,42 @@ On the crowded boat, a single attached terminal owned the displayed widget. Twel
 The probe left shared terminal data alone. The reflected screen can launch an app object. No supported way to register a new per-instance app object with its own command, content and focus handling was verified. With focus acquired by the interaction detector, scripted navigation opened the style app and returned via Back. Selecting Cartridge opened a layer with three entries. Releasing focus closed the layers and cleared controller and terminal focus. Reopening worked. Direct widget key and pointer calls did not reliably select the intended icon. A physical controller was unavailable. Do not treat simulated navigation as a hardware pass.
 
 **Decision.** Plan a PECO-style cabinet backed by the same ship state as the helm indicators. Keep the existing desktop intact. Reconsider a native app if an isolated registration path passes T09 with mouse, keyboard and controller. Keep refitting ashore independent of this decision.
+
+## Discovery and credit
+
+[Issue #6](https://github.com/Janglinator/tlc-shipyard/issues/6) · [Back in Service](../README.md#back-in-service) · [T02](../planning/playtests.md#t02) · [T07](../planning/playtests.md#t07)
+
+**Trigger.** On this build, visiting Sanctuary Dock 37 and visiting Navigation Beacon 49 both produced locator flags of 9. Repairing and charging the tower left the quest hidden. Switching on the uplink changed `BP_Uplink_Tower_V2_C.UplinkActivated` to true while the beacon flags stayed at 9. Match the tower within 30 m horizontally of the Beacon 49 locator. The activation test used scripted travel, module repair, charge and the tower's switch on a disposable new world. The story quest was still unavailable, isolating the switch as the trigger.
+
+**Existing saves.** Query `IsQuestsCompletedIdGameProgress` for `DA_Quest_New_Main_Signals_From_Silence` before looking for a streamed tower. The established world returned true away from the beacon. Its fifth task, *Activate the Relay*, had positive progress at zero-based index 4. The probe also checks that task for players between activation and quest completion. That intermediate save still needs a separate test. Recheck the task identity after game updates.
+
+### Repeat the experiment
+
+1. Put [discovery.lua](discovery.lua) and [watch.lua](watch.lua) together in the separate development mod. Add `require("watch")` once in its entry point. This **writes quest state** on eligible worlds. Use only disposable copies. The watcher queues a game-thread check every half second until the world is ready and the quest is active or complete.
+2. Follow T02. From a game-thread callback use `local d = require("discovery")` and `print(d.inspect())`. This counts the native active quests named `DA_Quest_ShipYard_M0` and registered virtual locators keyed `8_SHIPYARD_SHIPYARD_M0` without starting anything. Repeat after `local phase, credit, quest = d.sync()`. The counts should stay the same.
+3. Save the active test in a fresh slot. Return to the menu, reload it twice, then test an autosave across a process restart. To simulate commissioning, get the current active object from `d.sync()` again, call `d.finish(quest)` twice and save to a separate slot. The first call succeeded and the repeat returned false. Load that slot, the older world and the pre-beacon fixture in turn.
+
+| Observation | Saved stage | Active quests | Registered markers |
+| --- | ---: | ---: | ---: |
+| Starting dock, visit, or charged but inactive beacon | 0 | 0 | 0 |
+| Switch activated during play | 1 | 1 | 1 |
+| Active manual save on both reloads | 1 | 1 | 1 |
+| Active autosave after restart | 1 | 1 | 1 |
+| Existing world with *Signals From Silence* complete on first eligible load | 1 | 1 | 1 |
+| Completed intro, including after reload | 2 | 0 | 0 |
+| Return to the unmodified pre-beacon slot | 0 | 0 | 0 |
+
+**State and limits.** The quest subsystem saved the integer `ShipYard.M0.Intro` via `SetQuestVariable`. On load, use that stage to recover the temporary secondary quest and virtual locator. The registered marker targets (47, 8.6) with map visibility set to Always. The test checked the registry and coordinates. Visual map rendering, a packaged quest definition, abandonment behavior and real repair objectives remain unverified. The test quest awards nothing. The completion guard prevented another finish or restart. Test payment and reward replay separately once those exist.
+
+### Challenge evidence
+
+Read the distinct [candidate quests](../progression.md#candidate-quest-list) from the loaded world. Count each completed asset once, regardless of scan count. The established save predated ShipYard.
+
+| Quest | Asset name | Established save | Counted |
+| --- | --- | --- | --- |
+| MOSES Field Reserve Program | `DA_Quest_CU5_5_WayofFluids` | Available (1) | No |
+| Local Transfer Gate | `DA_Quest_CU8_Player_Portal` | Available (1) | No |
+| Salvage Gyro — Lost Blueprints | `DA_Quest_CU4_Gyro_Lost_Blueprints` | Completed (6) | Yes |
+| Ugly Work | `DA_Quest_CU5_Dumpster` | In progress (4) | No |
+
+The fresh world yielded zero credits and the older world one, giving purchase ceilings of 2 and 3. The alternate *A Place to Land* also has a distinct asset, `DA_Quest_CU5_GyroBoatExtension`, and is excluded. Only the gyro quest had a positive completion sample. Finish the other three in multiple orders and check an all-complete save before relying on the full T07 progression.

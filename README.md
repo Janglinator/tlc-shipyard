@@ -6,7 +6,7 @@ A ship refit facility for *The Last Caretaker*. The player brings their vessel t
 
 [Roadmap](ROADMAP.md) · [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) · [Issues](https://github.com/Janglinator/tlc-shipyard/issues) · [Playtests](planning/playtests.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
-Start with [M0 · Technical feasibility](planning/00-feasibility.md). The first task is a reproducible test build with disposable saves. The five remaining experiments can then run independently.
+See the [M0 experiments](research/README.md) for test results and reproduction steps. The [feasibility milestone](https://github.com/Janglinator/tlc-shipyard/milestone/1) tracks outstanding checks. The experiments run separately from the development build.
 
 ShipYard is an independent, community-developed mod. The MIT license covers original ShipYard work. The game and its assets belong to their respective owners.
 
@@ -38,6 +38,8 @@ The [community map](https://thelastcaretakergame.org/guides/map-locations) uses 
 ### Back in Service
 
 Grant this optional quest and its marker when the player activates **Navigation Beacon 49**, the relay in [Signals From Silence](https://thelastcaretaker.ru/en/quests/signals-from-silence/). Sanctuary Dock 37 is the architectural reference. The starting dock does not trigger the quest.
+
+The [discovery experiment](research/README.md#discovery-and-credit) checks the live uplink switch and the saved story quest. Visiting the relay changes its discovery flags before activation.
 
 | Save state | Required result |
 | --- | --- |

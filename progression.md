@@ -45,7 +45,7 @@ Equipment marks and yard levels are separate. For example, a player buying their
 
 ### Candidate quest list
 
-These are candidates selected for their engineering themes. The game has other quest lines. Verify the completion flags in the target build before committing to the list.
+These are candidates selected for their engineering themes. The [M0 quest checks](research/README.md#challenge-evidence) found distinct records for all four and verified credit for a previously completed gyro quest. Confirm the remaining three with completed saves before committing to the list.
 
 | Candidate | What counts |
 | --- | --- |
