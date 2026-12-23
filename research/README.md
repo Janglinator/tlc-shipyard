@@ -134,7 +134,7 @@ The [pre-BeginPlay hook](https://docs.ue4ss.com/v4.0.0/lua-api/global-functions/
 
 **Trigger.** On this build, visiting Sanctuary Dock 37 and visiting Navigation Beacon 49 both produced locator flags of 9. Repairing and charging the tower left the quest hidden. Switching on the uplink changed `BP_Uplink_Tower_V2_C.UplinkActivated` to true while the beacon flags stayed at 9. Match the tower within 30 m horizontally of the Beacon 49 locator. The activation test used scripted travel, module repair, charge and the tower's switch on a disposable new world. The story quest was still unavailable, isolating the switch as the trigger.
 
-**Existing saves.** Query `IsQuestsCompletedIdGameProgress` for `DA_Quest_New_Main_Signals_From_Silence` before looking for a streamed tower. The established world returned true away from the beacon. Its fifth task, *Activate the Relay*, had positive progress at zero-based index 4. The probe also checks that task for players between activation and quest completion. That intermediate save still needs a separate test. Recheck the task identity after game updates.
+**Existing saves.** Query `IsQuestsCompletedIdGameProgress` for `DA_Quest_New_Main_Signals_From_Silence` before looking for a streamed tower. The established world returned true away from the beacon. Its fifth task, *Activate the Relay*, had positive progress at zero-based index 4. In a separate lab world, use the native task calls in order to prepare two saves with story status 4 (in progress). With only the first four tasks done, the intro waited. With the fifth done and story completion still false, the intro started on load. These were scripted test saves. Recheck the task identity after game updates.
 
 ### Repeat the experiment
 
@@ -149,10 +149,16 @@ The [pre-BeginPlay hook](https://docs.ue4ss.com/v4.0.0/lua-api/global-functions/
 | Active manual save on both reloads | 1 | 1 | 1 |
 | Active autosave after restart | 1 | 1 | 1 |
 | Existing world with *Signals From Silence* complete on first eligible load | 1 | 1 | 1 |
+| Dismissed via AbandonQuest and reloaded | 3 | 0 | 0 |
+| Explicitly accepted again using d.resume() | 1 | 1 | 1 |
 | Completed intro, including after reload | 2 | 0 | 0 |
 | Return to the unmodified pre-beacon slot | 0 | 0 | 0 |
 
-**State and limits.** The quest subsystem saved the integer `ShipYard.M0.Intro` via `SetQuestVariable`. On load, use that stage to recover the temporary secondary quest and virtual locator. The registered marker targets (47, 8.6) with map visibility set to Always. The test checked the registry and coordinates. Visual map rendering, a packaged quest definition, abandonment behavior and real repair objectives remain unverified. The test quest awards nothing. The completion guard prevented another finish or restart. Test payment and reward replay separately once those exist.
+**Map.** Registration alone gave a false positive. The first version produced one locator and no visible marker. The visibility fields use bit masks. Setting the Always bit (mask 1) on the icon, name, distance and map produced a single visible ShipYard diamond at (47, 8.6) in the game's map overlay. Verify the overlay after loading, including when the map was closed during registration. Dismiss the quest and check that the indicator disappears. The virtual pin uses the game's default symbol and leaves the visited area alone.
+
+**Lifetime.** A temporary quest with only an outer disappeared from the active list after garbage collection. Store an explicit reference in this world's quest registry under its unique primary asset ID. On a marked save, status 4 sometimes loaded without a corresponding active runtime entry. Check the active list independently and enroll only if absent. For a regression test, force a collection in the lab after sync, wait a frame and recheck both counts. Save, reload, sync twice and finish once. This method is for the taskless probe. A packaged quest with repair objectives must also preserve individual task progress.
+
+**Dismissal.** The quest subsystem saves the integer `ShipYard.M0.Intro`. The watcher listens for a successful native `AbandonQuest` for this exact quest, removes its pin and records stage 3. Call `d.resume()` to simulate explicit reacceptance. It rejects another resume once active or complete. The final player-facing location of that action is open. The test quest awards nothing. Test payment and reward replay separately once those exist.
 
 ### Challenge evidence
 

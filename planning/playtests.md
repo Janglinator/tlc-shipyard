@@ -14,6 +14,8 @@ Build the package from the recorded revision, install it, launch twice and check
 
 Expect no early quest, one immediate quest and marker on activation or first eligible load, and no duplicates, replayed rewards or progress leaking across saves. Credit completed repairs and earlier qualifying quests.
 
+Compare saves immediately before and after the final relay task with the story quest still active. Abandon the optional introduction, reload, accept again and finish. Expect no marker while dismissed, one on reacceptance and none after completion.
+
 ## T03
 
 **Location and berth.** Compare ambient spawn candidates with and without the guide piles. Repeat with existing debris, sharks and a blocked approach. Verify that the yard leaves existing actors alone and the player can always leave. Survey both approaches near grid (47, 8.6) with a stock vessel, then a wide build with a gyro deck, tall equipment and under-hull attachments. Enter from both ends with the yard dark and powered. Try a skimmer, an unanchored ship and a correctly anchored main hull in waves.

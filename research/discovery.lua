@@ -2,6 +2,7 @@
 local M = {}
 local stateKey = FName("ShipYard.M0.Intro")
 local intro = "DA_Quest_ShipYard_M0"
+local introId = { PrimaryAssetType = {Name = FName("Quest")}, PrimaryAssetName = FName(intro) }
 local signals = "DA_Quest_New_Main_Signals_From_Silence"
 local candidates = {
     "DA_Quest_CU5_5_WayofFluids", "DA_Quest_CU8_Player_Portal",
@@ -14,7 +15,9 @@ local pin = {
     Config = {
         Type = 8, bIsVirtual = true, VirtualLocation = { X = 470000, Y = 86000, Z = 100 },
         VisibilityRange = { X = 0, Y = 2000000 }, ArrivalDistance = 5000,
-        ShowInMap = 0, ShowNameInMap = 0, ShowIconInMap = 0,
+        -- Visibility fields are bit masks. Always is bit zero (1), not mask zero.
+        ShowInMap = 1, ShowNameInMap = 1, ShowIconInMap = 1,
+        ShowDistanceInMap = 1, ShowGroupInMap = 2, ShowInHud = 2,
     },
 }
 
@@ -97,23 +100,64 @@ function M.sync()
         if assets[id] and q:IsQuestsCompletedIdGameProgress(pc, assets[id]) then credit = credit + 1 end
     end
     local stage = q:GetQuestVariable(stateKey, 0)
-    if stage == 2 then
+    if stage == 2 or stage == 3 then
         if loc:IsVirtualLocatorRegistered(pin) then loc:UnregisterVirtualLocator(pin) end
-        return "complete", credit
+        return stage == 2 and "complete" or "dismissed", credit
     end
     if stage == 0 and not activated(loc, q, pc, assert(assets[signals])) then
         return "waiting", credit
     end
     assert(stage == 0 or stage == 1, "unsupported quest state")
-    local obj = assets[intro] or create(q, assets[signals]:GetClass())
-    if q:GetQuestStatus(pc, obj) ~= 4 then
+    -- An outer alone doesn't keep a transient object alive. Let this world's quest
+    -- subsystem own the reference. Never replace a different registered asset.
+    local obj = q:GetQuestByPrimaryAssetId(introId)
+    if not obj:IsValid() then
+        obj = assets[intro] or create(q, assets[signals]:GetClass())
+        q.Quests:Add(introId, obj)
+    end
+    assert(obj:GetOuter():GetFullName() == q:GetFullName() and obj:GetFName():ToString() == intro,
+        "quest identifier conflict")
+    -- A restored status of 4 can precede enrollment in the runtime active list.
+    -- Reattach only the taskless, zero-reward probe when the list is missing it.
+    local _, active = M.inspect()
+    if active == 0 then
         assert(q:StartQuest(pc, obj, {Status = 4}), "quest unavailable")
     end
+    local _, count = M.inspect()
+    assert(q:GetQuestStatus(pc, obj) == 4 and count == 1, "quest did not start uniquely")
     if not loc:IsVirtualLocatorRegistered(pin) then
         assert(loc:RegisterVirtualLocator(pin, false), "pin unavailable")
     end
     if stage == 0 then q:SetQuestVariable(stateKey, 1) end
     return "active", credit, obj
+end
+
+-- UE4SS 4.0 passes the native result immediately after context in a post-hook.
+-- Ignore failed requests and every other quest. Never consume the game's result.
+function M.observeAbandonment()
+    RegisterHook("/Script/Voyage.VoyageQuestSubsystem:AbandonQuest", function() end,
+        function(context, result, controller, quest)
+            if not result:get() then return end
+            local q, pc, obj = context:get(), controller:get(), quest:get()
+            if not obj:IsValid() or obj:GetFName():ToString() ~= intro
+                or obj:GetOuter():GetFullName() ~= q:GetFullName()
+                or q:GetQuestVariable(stateKey, 0) ~= 1 or q:GetQuestStatus(pc, obj) == 4 then
+                return
+            end
+            q:SetQuestVariable(stateKey, 3)
+            local loc = FindFirstOf("VoyageLocatorSubsystem")
+            if loc:IsValid() and loc:IsVirtualLocatorRegistered(pin) then
+                loc:UnregisterVirtualLocator(pin)
+            end
+        end)
+end
+
+-- Lab stand-in for a player explicitly accepting the intro again.
+function M.resume()
+    local q = FindFirstOf("VoyageQuestSubsystem")
+    if q:GetQuestVariable(stateKey, 0) ~= 3 then return false end
+    q:SetQuestVariable(stateKey, 1)
+    return M.sync()
 end
 
 function M.finish(obj)

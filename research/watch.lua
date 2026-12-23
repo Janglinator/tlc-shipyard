@@ -1,5 +1,6 @@
 -- Opt in on a disposable profile only. Run once from a UE4SS lab mod.
 local discovery = require("discovery")
+discovery.observeAbandonment()
 local syncedWorld, queued, failed
 LoopAsync(500, function()
     if failed then return true end

@@ -47,6 +47,7 @@ The [discovery experiment](research/README.md#discovery-and-credit) checks the l
 | Player activates the relay during play | Immediately grant the quest and mark the yard. |
 | Existing save loads with the relay activated or its quest completed | Immediately grant the quest and marker on that load, even if the player is far beyond this point. No return to the beacon. |
 | Quest already active or completed | Keep progress. Never restart it, duplicate markers or replay rewards. |
+| Player dismissed the optional quest | Remove the marker and respect that choice on reload. Allow explicit reacceptance. |
 | Player has already completed a qualifying challenge | Recognize it on load, even if it predates ShipYard. Keep earned credit separate from purchased upgrades. |
 
 **Proposed objectives** · Locate the yard, restore power, free Rivet's carriage, throw the breaker and run a hull diagnostic. The diagnostic completes the introduction even if the player cannot afford a refit. If an explorer has already repaired equipment, credit completed objectives when the quest starts. Leave the main story independent.
