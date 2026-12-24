@@ -80,6 +80,11 @@ local function reclaim(s)
     s.find("CargoStrap","iron",3994,-2980,178,-8)
     s.find("CargoMeter","circuitry",3994,-2945,265,-6)
     s.find("CargoLead","copper",3990,-3035,265)
+    -- Keep the crate with the pallet, clear of the air chase. Complete
+    -- the iron and copper rows at opposite ends of the two shelves.
+    s.find("ReceivingCarton","crate",4300,-3025,100)
+    s.find("ReceivingBlank","iron",3990,-3050,178)
+    s.find("ReceivingWire","copper",3990,-2855,265)
 
     -- The stockroom's powered shutter is visible from the entrance.
     -- Its unpowered bypass runs inside the air chase on the left.
@@ -122,6 +127,7 @@ local function reclaim(s)
     s.find("CargoCoil","copper",4120,-4380,178)
     s.find("CargoReserve","battery",4035,-4375,265)
     s.find("CargoLog","book",4135,-4380,265,-9)
+    s.find("ReclaimWinding","copper",4190,-4380,178)
 end
 
 local function dispatch(s)
@@ -154,6 +160,7 @@ local function dispatch(s)
     s.find("OfficeD","computer",4436,2850,193,6)
     s.find("CargoTill","battery",4400,2630,219)
     s.find("CargoInvoice","circuitry",4515,2630,219)
+    s.find("DispatchBoard","circuitry",4290,2630,219,9)
     rack(s,4115,4380,0)
     s.find("IntakeA","case",4530,4340,100)
     s.find("IntakeB","scrap",4405,4290,100)
@@ -162,6 +169,7 @@ local function dispatch(s)
     s.find("CargoMould","plastic",4140,4380,178,-6)
     s.find("CargoRelay","circuitry",4180,4380,265)
     s.find("CargoFloat","battery",4080,4380,265)
+    s.find("IntakeRelay","circuitry",4020,4380,265)
     s.find("CargoSpare","crate",4590,4080,100,5)
     s.find("CargoCoupler","pipe",4300,4330,100)
 end

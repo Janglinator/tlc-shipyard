@@ -101,4 +101,31 @@ now=22
 mod.update(fresh,player)
 check(23)
 assert(#errors==1 and errors[1]:find("after native spawn"))
+
+-- A returning world has already collected everything in the M1 freight
+-- rooms. Only the six extra finds may be issued, even after rebuilding.
+attempts,ledger,errors={},{},{}
+local original=[[
+    FreightA FreightB FreightC CargoPallet Offcut CargoStrap CargoMeter CargoLead
+    ReclaimA ReclaimB ReclaimC ReclaimD CargoSleeve CargoCoil CargoReserve CargoLog
+    OfficeA OfficeB OfficeC OfficeD CargoTill CargoInvoice IntakeA IntakeB IntakeC
+    IntakeD CargoMould CargoRelay CargoFloat CargoSpare CargoCoupler
+]]
+for key in original:gmatch("%w+") do ledger["Salvage."..key]=1 end
+local freight=assert(loadfile("src/ShipYard/Scripts/sy_freight.lua","t",env))()
+local function noop() end
+engine.SetLightColor=noop
+local function visit()
+    local s={world=site.world,mesh=noop,solid=noop,gate=noop,light=mock}
+    mod.plan(s)
+    freight(s)
+    assert(#s.finds==37)
+    mod.update(s,player)
+    assert(s.stocked and #errors==0)
+    check(6)
+end
+visit()
+for _,id in ipairs({"ReceivingCarton","ReceivingBlank","ReceivingWire","ReclaimWinding",
+    "DispatchBoard","IntakeRelay"}) do assert(attempts["Salvage."..id]==1) end
+visit()
 print("Salvage placement checks passed")

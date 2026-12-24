@@ -76,6 +76,19 @@ local function assemble()
     require("sy_gates")(s)
     require("sy_hangar").build(s)
     require("sy_powerhall").build(s)
+    require("sy_restoration")(s)
+    for level=1,6 do
+        local start=#boxes
+        s.restore(level)
+        if level>1 then assert(#boxes>start) end
+        for i=start+1,#boxes do
+            local b=boxes[i]
+            assert(abs(b.y)-b.dy>=2000,b.id.." in lane")
+        end
+        local count=#boxes
+        s.restore(level)
+        assert(#boxes==count,"Duplicate restoration")
+    end
 end
 assemble()
 

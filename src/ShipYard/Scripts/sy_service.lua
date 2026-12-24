@@ -55,6 +55,8 @@ end
 function M.build(s)
     hall.build(s)
     R.build(s)
+    require("sy_restoration")(s)
+    s.restore(S.read("Level"))
     C.new(s,-380,C.room,"01   SWITCHBOARD",function()
         if S.read("Switch")==0 then
             return {"No power","2 Iron   2 Copper   2 Plastic","","F6   Repair with carried parts",
@@ -106,11 +108,12 @@ function M.update(site,player)
     local dt = math.min(1,math.max(0,time-(site.last or time)))
     site.last = time
     if site.source then charge(site,dt) end
-    local online = S.read("Level")>=1
+    local level = S.read("Level")
+    local online = level>=1
+    site.restore(level)
     site.shutters(online,player)
     site.indicate(S.read("Switch")==1, S.read("Charge"), online)
     if online then
-        site.power(true)
         site.frame(time)
     end
     C.refresh(site,time)

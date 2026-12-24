@@ -88,7 +88,9 @@ The yard takes its shape from [Sanctuary Dock 37's hangar](https://thelastcareta
 
 Show the switch room through the closed shutters. Leave a walkable maintenance route behind the west generators. After startup, open both direct entrances and the shutters at recovery, reclaim, the pump lab and rooftop stores. Furnish the work areas with usable equipment, salvage and supplies. Computers belong on desks, parts on racks and scrap in piles away from walking routes. Each gallery connects to one of two five-flight stairs. The two routes meet on the roof, where the marked 44 m square is reserved for player construction. The starter array, damaged rooftop equipment and player-built power operate independently.
 
-M2 expands the rooms and develops the restoration stages. Give each yard level a visible change, such as a newly lit workshop, moving machinery or a restored testing bench. Keep both terminals near the ship for repeat trips. Save original narrative memories and additional secrets for [enhancements](backlog.md).
+Look for the **two amber lamps** over Yard Operations and **three blue lamps** over Ship Engineering. Both counters face the water beside the carriage. Restoring power opens the shutters and lights the bay. Each expansion adds visible equipment in order, starting with a control bank over Operations, then a pressure header above the tanks, wall drives on the pump lab, lit gallery eaves and a twin lift above Rivet.
+
+The two freight rooms have six extra finds. Previously collected salvage stays depleted. Original narrative memories and additional secrets remain [enhancements](backlog.md).
 
 ## Power and repairs
 
