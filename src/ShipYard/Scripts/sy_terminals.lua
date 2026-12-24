@@ -54,7 +54,7 @@ function T.pin(warning)
 end
 
 local function eligible()
-    if S.read("Level")~=1 then return nil,"Restore yard power" end
+    if S.read("Level")==0 then return nil,"Restore yard power" end
     local status,b = Y.berth()
     if not b then return nil,status end
     if S.read(S.hull(b))~=0 then return nil,"Already fitted" end
@@ -65,18 +65,7 @@ local function eligible()
 end
 
 function T.build(site,install)
-    C.new(site,-1550,C.quay,"YARD OPERATIONS",function()
-        local on = S.read("Level")==1
-        local stage = S.read("Intro")
-        return {on and "Level 1   /   Powered" or "Level 0   /   Offline",
-            on and "Diagnostics + Diesel Mk I" or "West stair   /   green duct",
-            site.blocked and "CHECK LANE" or "", "Back in Service",({[0]="Activate Beacon 49",[1]="Active",[2]="Complete",[3]="F6   Accept again"})[stage],
-            "","Refits at Ship Engineering"}
-    end,function(key)
-        if key==6 and S.read("Intro")==3 then
-            return intro.resume() and "Introduction active" or "Check Beacon 49"
-        end
-    end)
+    require("sy_levels").panel(site,C,intro)
     local quote, panel
     local function draw()
         local b = boat()
@@ -87,7 +76,7 @@ function T.build(site,install)
         local title = installed and "Diesel Mk I   /   2500 L" or "Diesel   2000 > 2500 L"
         local list = installed and {"","Service complete","Internal tank online",""} or parts()
         local action = "F6 Quote   F7 Pin   F8 Cancel"
-        if S.read("Level")~=1 then action="Restore power   F7 Pin"
+        if S.read("Level")==0 then action="Restore power   F7 Pin"
         elseif S.read("Intro")==1 then action="F6 Diagnostic   F7 Pin"
         elseif installed then action="Installed"
         elseif quote then action="F6 Confirm   F8 Cancel" end
@@ -103,7 +92,7 @@ function T.build(site,install)
             return S.read("Pinned")==1 and "Pinned to HUD" or "List hidden"
         end
         if key~=6 then return end
-        if S.read("Level")~=1 then return "Restore yard power" end
+        if S.read("Level")==0 then return "Restore yard power" end
         local status,ready = Y.berth()
         if not ready then quote=nil return status end
         if S.read("Intro")==1 then

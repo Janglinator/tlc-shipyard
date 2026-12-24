@@ -4,12 +4,13 @@ A ship refit facility for *The Last Caretaker*. The player brings their vessel t
 
 **[M1 · Explorable shipyard](docs/m1.md#sy-111--explorable-shipyard)** is ready for a small playtest on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
-## Playing M1
+## Playing the development build
 
 1. Complete the Beacon 49 relay task or load an eligible save. Follow *Back in Service* to (47, 8.6). Enter from east or west and lower both anchors when centered. The entrance lamps cast amber light on approach, red if the lane check detects an obstruction and green when ready. Ship Engineering displays the berth status. Yard Operations shows any lane warning.
 2. Swim to a ramp on Rivet’s quay. Bring 8 Iron, 4 Copper and 4 Plastic. Repair carriage 02 beside Rivet with **F6**. The power room shutters need electricity. Look for green work lights under the west stairs and follow the maintenance passage. Stand close to switchboard 01. Use **F6** to repair it, then **F6** for the ship lead or **F7** for solar. **F8** disconnects. At 1,000 Wh press **F6** at the breaker or screen 03 to put the yard online.
-3. Run the free **F6** diagnostic at Ship Engineering. A dismissed quest can be accepted again at Yard Operations. **F7** pins the parts list and **F9** hides it from anywhere.
-4. Learn Small Diesel Container and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. **F6** requests a quote, **F8** cancels and a second **F6** confirms Diesel Mk I. The new tank limit is 2,500 L. Normal connected tanks continue balancing.
+3. Use Yard Operations after commissioning. **F7** cycles through the challenge checklist, location hints and bill. Use **F6** to quote and again to pay for one level, or **F8** to cancel. Repeat for the next unlocked level. See [expansion prices](progression.md#expansion-prices).
+4. Run the free **F6** diagnostic at Ship Engineering. A dismissed quest can be accepted again at Yard Operations. **F7** pins the parts list and **F9** hides it from anywhere.
+5. Learn Small Diesel Container and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. **F6** requests a quote, **F8** cancels and a second **F6** confirms Diesel Mk I. The new tank limit is 2,500 L. Normal connected tanks continue balancing.
 
 Take the illuminated stairs at the east end of either quay to the yellow rooftop construction square. You can place your own power equipment there. For a longer walk, take the western stairs to the gallery, then follow the bridge to the roof stairs.
 

@@ -63,7 +63,7 @@ function M.build(s)
         local wh = S.read("Charge")
         local source = s.source or "Disconnected"
         if source=="Solar" and not solar() then source="Waiting for daylight" end
-        if S.read("Level")==1 then return {"Starter charged   /   1 kWh","Shore lead isolated","Yard supply online"} end
+        if S.read("Level")>=1 then return {"Starter charged   /   1 kWh","Shore lead isolated","Yard supply online"} end
         if wh>=1000 then return {"Starter full   /   1 kWh","Supply isolated","Check main breaker"} end
         return {"Starter   "..wh.." / 1000 Wh",source,"","F6   Ship lead   /   50 Wh/s",
                 "F7   Solar   /   20 Wh/s","F8   Disconnect","Ship must be ready"}
@@ -79,17 +79,17 @@ function M.build(s)
         end
     end)
     C.new(s,0,C.quay,"02   CARRIAGE",function()
-        if S.read("Level")==1 then return {"Rail unlocked","Rivet in service"} end
+        if S.read("Level")>=1 then return {"Rail unlocked","Rivet in service"} end
         if S.read("Rail")==1 then return {"Rail unlocked","Power room   /   Breaker 03"} end
         return {"Carriage jammed","6 Iron   2 Copper   2 Plastic","","F6   Repair with carried parts"}
     end,function(key) if key==6 then return repair("Rail",rail) end end)
     local breaker = C.new(s,380,C.room,"03   MAIN BREAKER",function()
-        if S.read("Level")==1 then return {"Level 1   /   Powered","Rivet online","Ship Engineering open"} end
+        if S.read("Level")>=1 then return {"Level "..S.read("Level").."   /   Powered","Rivet online","Ship Engineering open"} end
         return {"Switchboard   "..(S.read("Switch")==1 and "OK" or "Repair"),
                 "Carriage   "..(S.read("Rail")==1 and "OK" or "Repair"),
                 "Bank   "..S.read("Charge").." / 1000 Wh","","F6   Throw breaker"}
     end,function(key,time)
-        if key~=6 or S.read("Level")==1 then return end
+        if key~=6 or S.read("Level")>=1 then return end
         if S.read("Switch")~=1 or S.read("Rail")~=1 or S.read("Charge")~=1000 then
             return "Finish repairs and charging"
         end
@@ -106,7 +106,7 @@ function M.update(site,player)
     local dt = math.min(1,math.max(0,time-(site.last or time)))
     site.last = time
     if site.source then charge(site,dt) end
-    local online = S.read("Level")==1
+    local online = S.read("Level")>=1
     site.shutters(online,player)
     site.indicate(S.read("Switch")==1, S.read("Charge"), online)
     if online then

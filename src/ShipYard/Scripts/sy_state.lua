@@ -24,6 +24,8 @@ local function write(key, value)
 end
 
 function S.check()
+    local level=S.read("Level")
+    if level<0 or level>6 then return false,recovery end
     local version = S.read("Schema")
     if (version ~= 0 and version ~= 1) or S.read("Pending") ~= 0 then return false, recovery end
     if version == 0 then
@@ -63,17 +65,19 @@ function S.quote(cost)
     return bill, bag
 end
 
--- One-time purchases use their permanent unlock flag as the idempotency key.
+-- Compare and advance exactly one permanent flag, mark or yard level.
 -- The journal and inventory travel together in the native save. Only ordinary
 -- stackable materials / components may be used as payment.
-function S.buy(key, cost, validate, apply, undo)
+function S.buy(key, cost, validate, apply, undo, expected, target)
+    expected,target=expected or 0,target or 1
+    assert(target==expected+1)
     if busy then return false, "Order in progress" end
     local bill, bag, pending, attempted
     local function commit()
         assert(S.check())
         local game = FindFirstOf("VoyageGameStateSubsystem")
         assert(game:IsValid() and not game:HasPendingSaveGame(), "Save in progress")
-        assert(S.read(key) == 0, "Already installed")
+        assert(S.read(key) == expected, "Order changed")
         assert(validate())
         bill, bag = S.quote(cost)
         for _, row in ipairs(bill) do
@@ -90,7 +94,7 @@ function S.buy(key, cost, validate, apply, undo)
             attempted = true
             assert(apply())
         end
-        write(key, 1)
+        write(key, target)
         write("Pending", 0)
     end
     local function rollback()
@@ -100,7 +104,7 @@ function S.buy(key, cost, validate, apply, undo)
             if missing > 0 then bag:AddItem(row.item, {ItemCount=missing}, true, true) end
             assert(bag:GetNumItems(row.item) == row.have)
         end
-        write(key, 0)
+        write(key, expected)
         write("Pending", 0)
     end
     busy = true

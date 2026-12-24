@@ -152,7 +152,7 @@ function M.resume()
 end
 
 function M.diagnose()
-    if S.read("Level") ~= 1 or S.read("Intro") ~= 1 then return false end
+    if S.read("Level") == 0 or S.read("Intro") ~= 1 then return false end
     local _, obj = M.sync()
     local q = FindFirstOf("VoyageQuestSubsystem")
     local pc = FindFirstOf("PlayerController")
