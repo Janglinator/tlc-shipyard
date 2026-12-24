@@ -4,16 +4,11 @@ local Y = require("sy_yard")
 local intro = require("sy_intro")
 local boat = require("sy_boat")
 local T = {}
-local cost = {{"AlloyFrame",2},{"ConnectorPorts",3},{"FilteringSystem",1},{"StorageCylinder",1}}
+local K=require("sy_catalog")
+local cost=K.quote(K.list[1],1).cost
 local names = {"Alloy Frames","Connector Ports","Filtering System","Storage Cylinder"}
 
-function T.skill()
-    local id = "DA_Skill_Engineering_SUDiesel_Small"
-    local skill = StaticFindObject("/Game/Data/Assets/Skill/Modules/"..id.."."..id)
-    if not skill:IsValid() then return false,"Skill unavailable" end
-    local learned = FindFirstOf("VoyagePlayerState"):HasSkill(skill)
-    return learned,skill.Name:ToString().."   "..(learned and "OK" or skill.Unlock.Cost.." SP")
-end
+function T.skill() return K.skill(K.list[1]) end
 
 local function parts()
     local lines, complete = {}, true

@@ -17,7 +17,7 @@ The separate [shipboard Engineering interface](systems.md#shipboard-engineering)
 
 **Blueprint rule.** Reuse the player's ordinary Skills knowledge. In the [base game's skill tree](https://thelastcaretakergame.org/blog/complete-skill-tree-guide-all-21-tiers), a tier makes a blueprint available to purchase. A player who already knows the standard recipe has satisfied this requirement permanently. Check the actual unlocked skill and show its current name and cost when missing. Never award a second ShipYard blueprint, charge a second skill fee or require a built tank as payment.
 
-On Steam build 27464364 the English name for the [Diesel Tank](https://thelastcaretaker.wiki.gg/wiki/Diesel_Tank) skill asset is **Small Diesel Container** and its unlock cost reads 1 SP. Use the live name and cost at the terminal. A player who bought it to put a tank on deck arrives ready to buy the internal version. At yard level 1 the entire **Diesel Mk I** charge is 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Keep every deck tank in place.
+On Steam 27464364 the [standard Diesel Tank](https://thelastcaretaker.wiki.gg/wiki/Diesel_Tank) costs 2 SP at tier 8. M2 uses this skill for new purchases. Existing M1 marks remain installed. At yard level 1 the entire **Diesel Mk I** charge is 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Keep every deck tank in place.
 
 - **Yard expansion** · Pay a single materials bill for the facility level. Completed challenges grant eligibility and stay credited. See [expansion prices](#expansion-prices).
 - **Individual refit** · Pay only the listed parts for that step. A yard level grants access to eligible refits. It does not install every system.

@@ -51,7 +51,7 @@ Multiply only the parts row by the number of recipes, then add the fitting once.
 | CO₂ Tank | 4 | 2 | 1 | 1 | 2 | — | — |
 | Oil Tank | 2 | 2 | 1 | 2 | 1 | — | — |
 
-**Reference unlocks.** For M1, prefer the [tested skill asset](progression.md#what-the-player-pays) over guide names and prices. The [Skills list](https://thelastcaretakergame.org/blog/complete-skill-tree-guide-all-21-tiers) places Diesel Tank and Medium Battery at tier 8, Petrol Tank at 10, Water Tank at 11, Oxygen, Methane and CO₂ Tanks at 16, and Oil Tank at 20. The shared Water Tank unlock covers salt water because the [ordinary fluid list](https://thelastcaretaker.wiki.gg/wiki/List_of_Fluids) does not establish an obtainable saltwater storage recipe. Keep the two water lines separate after the skill check.
+**Verified unlocks.** Use the [standard skills](docs/m2.md#sy-203). The separate Salt Water Tank skill is disabled on build 27464364. Use Water Tank for both water types. Keep their purchases independent.
 
 **Reference values.** Compare with the [Diesel Tank](https://thelastcaretaker.wiki.gg/wiki/Diesel_Tank), [Medium Battery](https://thelastcaretaker.wiki.gg/wiki/Medium_Battery), [tank recipes](https://thelastcaretaker.wiki.gg/wiki/Filtering_System) and [CO₂ guide](https://thelastcaretakergame.org/guides/co2). CO₂ capacity is approximate. The [Neoseeker skills table](https://www.neoseeker.com/the-last-caretaker/Skills) differs on some part counts. Keep the agreed prices above explicit and compare against the target game build before retuning. Exclude bulk tanks and barrels from the baseline.
 
