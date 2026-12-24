@@ -4,15 +4,15 @@ local intro = require("sy_intro")
 local service = require("sy_service")
 local console = require("sy_console")
 local terminals = require("sy_terminals")
-local diesel = require("sy_diesel")
-diesel.observe()
+local storage = require("sy_storage")
+storage.observe()
 intro.observeAbandonment()
 
 local salvage = require("sy_salvage")
 local synced, lastError
 local function fitOut(site)
     service.build(site)
-    terminals.build(site,diesel.install)
+    terminals.build(site,storage.install)
 end
 
 local function tick(key)
@@ -26,7 +26,7 @@ local function tick(key)
     if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() or not pc:K2_GetPawn():IsValid() then return end
     local world = loc:GetFullName()
     local safe, why = S.check()
-    if safe then safe, why = diesel.verify() end
+    if safe then safe, why = storage.verify() end
     if not safe then
         terminals.pin(why)
         error(why)
@@ -40,7 +40,7 @@ local function tick(key)
         service.update(current,player)
         if key then console.input(current,player,key,service.time(player)) end
     end
-    if key==9 and S.read("Pinned")==1 then S.set("Pinned",0) end
+    if key==9 and S.read("Pinned")~=0 then S.set("Pinned",0) end
     terminals.pin()
     if current and not key then salvage.update(current,player) end
 end
@@ -51,7 +51,7 @@ local function run(key)
     lastError = err
 end
 
-for _, key in ipairs({6,7,8,9}) do
+for _, key in ipairs({5,6,7,8,9}) do
     RegisterKeyBind(Key["F"..key],function()
         ExecuteInGameThread(function() run(key) end)
     end)

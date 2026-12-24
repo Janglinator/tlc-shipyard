@@ -5,10 +5,10 @@ local busy = false
 local recovery = "Orders suspended. Load the last good backup."
 local function name(key) return FName(prefix .. key) end
 
-function S.hull(boat)
+function S.hull(boat,resource)
     local id = boat.VoyagePersistentActor.PersistentUniqueId
     assert(math.type(id) == "integer" and id ~= 0, "No vessel ID")
-    return ("Diesel.%016x"):format(id)
+    return ("%s.%016x"):format(resource or "Diesel",id)
 end
 
 function S.read(key)
@@ -73,6 +73,12 @@ function S.buy(key, cost, validate, apply, undo, expected, target)
     assert(target==expected+1)
     if busy then return false, "Order in progress" end
     local bill, bag, pending, attempted
+    local journal={}
+    local function record(field,value)
+        assert(field~=key and field~="Pending" and field~="Schema")
+        if journal[field]==nil then journal[field]=S.read(field) end
+        write(field,value)
+    end
     local function commit()
         assert(S.check())
         local game = FindFirstOf("VoyageGameStateSubsystem")
@@ -92,13 +98,14 @@ function S.buy(key, cost, validate, apply, undo, expected, target)
         end
         if apply then
             attempted = true
-            assert(apply())
+            assert(apply(record))
         end
         write(key, target)
         write("Pending", 0)
     end
     local function rollback()
         if attempted then assert(undo()) end
+        for field,value in pairs(journal) do write(field,value) end
         for _, row in ipairs(bill) do
             local missing = row.have - bag:GetNumItems(row.item)
             if missing > 0 then bag:AddItem(row.item, {ItemCount=missing}, true, true) end

@@ -3,19 +3,34 @@ local C = require("sy_console")
 local Y = require("sy_yard")
 local intro = require("sy_intro")
 local boat = require("sy_boat")
+local D = require("sy_storage")
+local K = require("sy_catalog")
+local F = require("sy_fit")
+local P = require("sy_preview")
 local T = {}
-local K=require("sy_catalog")
-local cost=K.quote(K.list[1],1).cost
-local names = {"Alloy Frames","Connector Ports","Filtering System","Storage Cylinder"}
+local names = {AlloyFrame="Frame", ConnectorPorts="Ports", FilteringSystem="Filter",
+    StorageCylinder="Cylinder", AdvancedAlloyMesh="Alloy mesh", BatteryCell="Cell",
+    LogicChip="Logic", NanoFabricMesh="Nano", StorageMatrix="Matrix"}
 
-function T.skill() return K.skill(K.list[1]) end
+function T.skill(r) return K.skill(r or K.list[1]) end
 
-local function parts()
+local function title(q)
+    return q.resource.label.." Mk "..K.marks[q.mark]
+end
+
+-- Three lines on the cabinet, full native part names on the pinned list.
+local function parts(q,hud)
     local lines, complete = {}, true
-    for i,r in ipairs(S.quote(cost)) do
+    for i,r in ipairs(S.quote(q.cost)) do
         local lack = math.max(0,r.need-r.have)
         if lack>0 then complete = false end
-        lines[i] = names[i].."   "..r.have.."/"..r.need..(lack>0 and "   need "..lack or "")
+        if hud then
+            lines[i] = r.item.Name:ToString().."   "..r.have.."/"..r.need..(lack>0 and "   need "..lack or "")
+        else
+            local row = (i+1)//2
+            local counts = math.min(r.have,r.need).."/"..r.need
+            lines[row] = (lines[row] and lines[row].."   " or "")..names[r.id].." "..counts
+        end
     end
     return lines, complete
 end
@@ -27,9 +42,21 @@ function T.pin(warning)
     local canvas = hud.CanvasPanel_0
     if not canvas:IsValid() then return end
     if pin and (not pin:IsValid() or pin:GetParent():GetAddress()~=canvas:GetAddress()) then pin=nil end
-    if not warning and S.read("Pinned")~=1 then
-        if pin then pin:SetVisibility(1) end
-        return
+    if not warning then
+        local r = K.list[S.read("Pinned")]
+        if not r then
+            if pin then pin:SetVisibility(1) end
+            return
+        end
+        -- M1 pinned Diesel I without a separate mark. Keep the bill readable
+        -- while the ship is out of streaming range.
+        local q = K.quote(r,math.max(1,S.read("PinnedMark")))
+        if not q then
+            if pin then pin:SetVisibility(1) end
+            return
+        end
+        local list = parts(q,true)
+        warning = title(q).."     /     F9 hide\n"..table.concat(list,"\n")
     end
     if not pin then
         local text = StaticConstructObject(StaticFindObject("/Script/UMG.TextBlock"),canvas:GetOuter(),FName("ShipYardParts"))
@@ -45,66 +72,108 @@ function T.pin(warning)
         pin = text
     end
     pin:SetVisibility(3)
-    pin:SetText(FText(warning or "DIESEL MK I     /     F9 hide\n"..table.concat(parts(),"\n")))
-end
-
-local function eligible()
-    if S.read("Level")==0 then return nil,"Restore yard power" end
-    local status,b = Y.berth()
-    if not b then return nil,status end
-    if S.read(S.hull(b))~=0 then return nil,"Already fitted" end
-    if not T.skill() then return nil,"Learn skill first" end
-    local _,complete = parts()
-    if not complete then return nil,"Bring missing parts" end
-    return b
+    pin:SetText(FText(warning))
 end
 
 function T.build(site,install)
     require("sy_levels").panel(site,C,intro)
+    local index = 1
     local quote, panel
+    local function cancel()
+        if quote and quote.fit then P.clear(site) end
+        quote=nil
+    end
+    local function near()
+        return C.near(FindFirstOf("PlayerController"):K2_GetPawn(),panel)
+    end
+    local function selection()
+        local status,ready=Y.berth()
+        local b=ready or boat()
+        local r=K.list[index]
+        local mark=b and D.mark(b,r) or 0
+        if quote and (not ready or S.hull(ready)~=quote.hull or quote.q.mark~=mark+1
+            or quote.q.resource~=r) then cancel() end
+        return status,ready,r,mark,K.quote(r,mark+1)
+    end
     local function draw()
-        local b = boat()
-        local status,ready = Y.berth()
-        local installed = b and S.read(S.hull(b))==1
-        local _,skill = T.skill()
-        if quote and (not ready or quote~=S.hull(ready) or not C.near(FindFirstOf("PlayerController"):K2_GetPawn(),panel)) then quote=nil end
-        local title = installed and "Diesel Mk I   /   2500 L" or "Diesel   2000 > 2500 L"
-        local list = installed and {"","Service complete","Internal tank online",""} or parts()
-        local action = "F6 Quote   F7 Pin   F8 Cancel"
-        if S.read("Level")==0 then action="Restore power   F7 Pin"
-        elseif S.read("Intro")==1 then action="F6 Diagnostic   F7 Pin"
-        elseif installed then action="Installed"
-        elseif quote then action="F6 Confirm   F8 Cancel" end
-        return {status,title,skill,list[1],list[2],list[3],list[4],action}
+        local status,b,r,mark,q=selection()
+        local level=S.read("Level")
+        local diag=level>0 and S.read("Intro")==1
+        if not q then
+            return {status,r.label.." Mk "..K.marks[mark],"Fully upgraded",
+                K.format(r,K.capacity(r,mark)),"","","",diag and "F6 Diagnostic" or "F5 Next resource"}
+        end
+        local list,enough=parts(q)
+        local learned,skill=K.skill(r)
+        local ok,why=K.allowed(q,mark,level,learned,enough)
+        local effect=K.format(r,q.before).." > "..K.format(r,q.total)
+        local rows={title(q).."   "..index.."/"..#K.list,effect.."   L"..q.level,skill,
+            list[1],list[2],list[3],status,"F5 Next   F6 Quote   F7 Pin"}
+        if not b then return rows end
+        if level==0 then rows[7]="Restore yard power"
+        elseif diag then rows[8]="F5 Next  F6 Diagnostic  F7 Pin"
+        elseif quote then
+            local fit=quote.fit
+            if fit then
+                P.show(site,b,fit,r.label)
+                rows[3]=fit.name.." / "..(fit.blocked and "Blocked" or fit.compact and "Compact" or "Full")
+                rows[7]=fit.blocked or why or "Inspect outline on deck"
+                rows[8]=fit.blocked and "F5 Mount   F8 Cancel" or "F5 Mount  F6 Buy  F8 Cancel"
+            else
+                rows[7]=why or "Reuse existing sockets"
+                rows[8]="F6 Confirm   F8 Cancel"
+            end
+        elseif not ok then rows[7]=why end
+        return rows
     end
     panel = C.new(site,1210,C.quay,"SHIP ENGINEERING",draw,function(key,time)
-        if key==8 then quote=nil return "Canceled" end
+        panel.untilTime=nil
+        if key==8 then cancel() return end
+        local status,b,r,mark,q=selection()
+        if key==5 then
+            if quote and quote.fit then
+                quote.fit=F.preview(site,b,r,quote.fit.index%22+1)
+            else
+                cancel()
+                index=index%#K.list+1
+            end
+            return
+        end
         if key==7 then
-            quote=nil
-            local b = boat()
-            if b and S.read(S.hull(b))==1 then return "Already fitted" end
-            S.set("Pinned",S.read("Pinned")==1 and 0 or 1)
-            return S.read("Pinned")==1 and "Pinned to HUD" or "List hidden"
+            if S.read("Pinned")==index then S.set("Pinned",0) return "List hidden" end
+            if not q then return "Fully upgraded" end
+            if not boat() then return status end
+            S.set("PinnedMark",q.mark)
+            S.set("Pinned",index)
+            return "Pinned to HUD"
         end
         if key~=6 then return end
         if S.read("Level")==0 then return "Restore yard power" end
-        local status,ready = Y.berth()
-        if not ready then quote=nil return status end
+        if not b then return status end
         if S.read("Intro")==1 then
-            quote=nil
+            cancel()
             return intro.diagnose() and "Diagnostic complete" or "Diagnostic unavailable"
         end
-        local b,reason = eligible()
-        if not b then quote=nil return reason end
-        if not quote then quote=S.hull(b) return "F6 Confirm   F8 Cancel" end
-        local token = quote
-        quote=nil
+        if not q then return "Fully upgraded" end
+        local _,enough=parts(q)
+        local learned=K.skill(r)
+        -- Allow inspection before crafting. The second press requires every
+        -- part and rechecks the original station inside the transaction.
+        local ok,why=K.allowed(q,mark,S.read("Level"),learned,not quote or enough)
+        if not ok then return why end
+        if not quote then
+            local fit
+            if mark==0 and r.stock==0 then fit=F.preview(site,b,r) end
+            quote={hull=S.hull(b),q=q,fit=fit}
+            return
+        end
+        if quote.fit and quote.fit.blocked then return quote.fit.blocked end
+        local order=quote
+        cancel()
         if not install then return "Service unavailable" end
-        return install(b,token,cost,function()
-            local active,why = eligible()
-            if not active then return false,why end
-            return S.hull(active)==token and C.near(FindFirstOf("PlayerController"):K2_GetPawn(),panel),"Recheck berth"
-        end,site,time)
+        local msg=install(b,order.q,order.fit,near,site,time)
+        if S.read("Pinned")==index and D.mark(b,r)==q.mark then S.set("Pinned",0) end
+        return msg
     end)
 end
 return T
