@@ -167,7 +167,15 @@ function T.build(site,install)
             quote={hull=S.hull(b),q=q,fit=fit}
             return
         end
-        if quote.fit and quote.fit.blocked then return quote.fit.blocked end
+        if quote.fit then
+            local previous=quote.fit
+            local current=F.scan(b,previous.index)
+            quote.fit=current
+            if current.blocked then return current.blocked end
+            if previous.blocked or previous.compact~=current.compact then
+                return "Fit changed   F6 Confirm"
+            end
+        end
         local order=quote
         cancel()
         if not install then return "Service unavailable" end

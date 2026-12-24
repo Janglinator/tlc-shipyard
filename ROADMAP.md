@@ -6,7 +6,7 @@ First prove that a player can leave the yard with a better ship and exactly the 
 
 Start with an ordinary boat carrying **850 L of diesel**. Activate Beacon 49, or load an existing save that has already done so. Find the yard, sail through the bay, restore power, wake Rivet and buy Diesel Mk I. With transfers isolated or matching fill ratios, on departure and after a reload the player should have **850 L in a 2,500 L tank**, one charge for parts and every deck attachment still connected.
 
-Test the full refit inside the [expanded shipyard](docs/m1.md#sy-109--expanded-shipyard), including the change from emergency lighting to powered service and Rivet's animation. Further rooms, all 36 storage upgrades and native PECO integration follow separately. A lost save, silent loss of contents, duplicate charge or trapped ship blocks a playable build.
+Test the full refit inside the [expanded shipyard](docs/m1.md#sy-109--expanded-shipyard), including the change from emergency lighting to powered service and Rivet's animation. [M2 results](docs/m2.md) cover the 36 storage upgrades and restored hall. Native PECO integration remains open for M3. A lost save, silent loss of contents, duplicate charge or trapped ship blocks a playable build.
 
 ## Milestones
 
@@ -48,7 +48,7 @@ Milestone order expresses delivery priority. Use the dependencies on each issue 
 | --- | --- | --- |
 | [PECO or separate panel](planning/00-feasibility.md#sy-005) | Prefer an Engineering app on the ship's PECO desktop. Use the cabinet as fallback. | Native apps intact, input focus restored, preferences retained on both paths. |
 | [Challenge pool and yard prices](planning/02-yard-storage.md#sy-201) | Four qualifying completions, then pay for each expansion. Keep inventory-only payment. | Verified quest flags and dependencies, available parts by level, practical handling of a 121-piece oxygen order. |
-| [Installation complexity](planning/02-yard-storage.md#sy-204) | Prefer adaptive installation. Keep predefined player-selected mounts as a simpler option. | Both layouts tested with hoses, occupied walls and the Gyro Deck. |
+| [Installation complexity](planning/02-yard-storage.md#sy-204) | Survey 22 predefined deck positions. Offer full and compact fittings with a player-selected preview. | [Tested clearances and scripted Gyro Deck checks](docs/m2.md#sy-204). Follow up on hand wiring and build-menu placement. |
 | [Reserve scope](planning/03-ship-controls.md#sy-304) | Protect supplies from automatic consumption. | Test the limits of connected tanks, external consumers and manual propulsion. |
 | [Functional removal](planning/03-ship-controls.md#sy-307) | Keep cosmetic changes reversible at sea. Preserve working systems until removal is safe. | Dependency, overflow, refund and reinstallation cases. |
 | [Production costs](planning/04-production.md#sy-401) | Reward compactness early and throughput late. | Comparable deck output, energy and material measurements. |

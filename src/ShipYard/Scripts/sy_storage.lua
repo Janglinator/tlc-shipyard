@@ -118,7 +118,7 @@ function D.install(b,q,fit,near,site,time)
     local key=S.hull(b,r.id)
     local old=q.mark-1
     local fresh=old==0 and r.stock==0
-    local a,created
+    local a,created,original
     local ok,why=S.buy(key,q.cost,function()
         if b~=boat() or not near() or select(2,require("sy_yard").berth())~=b then
             return false,"Recheck berth"
@@ -130,7 +130,10 @@ function D.install(b,q,fit,near,site,time)
             return F.confirm(b,fit)
         end
         a=D.resolve(b,r)
-        return a and a.ModuleComponent:GetMaxResourceAmount(spec[r.id][1])==q.before,"Check store"
+        if not a then return false,"Check store" end
+        local c,t=a.ModuleComponent,spec[r.id][1]
+        original=c:GetResourceAmount(t)
+        return original>=0 and original<=q.before and c:GetMaxResourceAmount(t)==q.before,"Check store"
     end,function(record)
         if fresh then
             fixture(b,r,fit,function(actor) a,created=actor,true end)
@@ -145,13 +148,19 @@ function D.install(b,q,fit,near,site,time)
             a:K2_DestroyActor()
             return not a:IsValid() or a:IsActorBeingDestroyed()
         end
-        return fresh or resize(a,r,q.before,q.total)
+        if fresh then return true end
+        -- A failed resize may itself have changed the stored amount.
+        -- Never shrink around a surplus or treat a loss as the new baseline.
+        local c,t=a.ModuleComponent,spec[r.id][1]
+        return c:GetResourceAmount(t)==original and resize(a,r,q.before,q.total)
+            and c:GetResourceAmount(t)==original
     end,old,q.mark)
     if not ok then return why end
     site.animate(time,b,a)
     return r.label.." Mk "..K.marks[q.mark].." fitted"
 end
 
+local trimFailed={}
 function D.verify()
     local b=boat()
     if not b or b:GetModuleMaxResources(16)==0 then return true end
@@ -173,7 +182,14 @@ function D.verify()
                 if math.abs(p.X-f.x)>1 or math.abs(p.Y-f.y)>1 or math.abs(p.Z-f.z)>1
                     or c:GetNumSockets()~=1 or c.Sockets[1].Port.ResourceType~=t
                     or c.Sockets[1].Port.Type~=0 then return false,msg end
-                if not f.compact then trim(a,portKey(a)) end
+                local key=portKey(a)
+                if not f.compact and not trimFailed[key] then
+                    local ok,err=pcall(trim,a,key)
+                    if not ok then
+                        trimFailed[key]=true
+                        print("[ShipYard] Optional collar skipped: "..tostring(err).."\n")
+                    end
+                end
             end
             if a.ModuleComponent:GetMaxResourceAmount(t)~=K.capacity(r,mark) then return false,msg end
         end

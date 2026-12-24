@@ -1,8 +1,8 @@
 # ShipYard
 
-A ship refit facility for *The Last Caretaker*. The player brings their vessel to an industrial complex, restores its machinery and works with Rivet to improve the ship. Players buy upgrades at the yard and can remove unwanted visual changes while at sea.
+A ship refit facility for *The Last Caretaker*. Bring your ship to a dormant industrial complex, restore its machinery and work with Rivet to fit new storage.
 
-**[M1 · Explorable shipyard](docs/m1.md#sy-111--explorable-shipyard)** is ready for a small playtest on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+**[M2 · Yard progression and storage](docs/m2.md)** is ready for a small playtest on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
 ## Playing the development build
 
@@ -11,6 +11,8 @@ A ship refit facility for *The Last Caretaker*. The player brings their vessel t
 3. Use Yard Operations after commissioning. **F7** cycles through the challenge checklist, location hints and bill. Use **F6** to quote and again to pay for one level, or **F8** to cancel. Repeat for the next unlocked level. See [expansion prices](progression.md#expansion-prices).
 4. Run the free **F6** diagnostic at Ship Engineering. A dismissed quest can be accepted again at Yard Operations. **F7** pins the parts list and **F9** hides it from anywhere.
 5. Learn Diesel Tank and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. **F6** requests a quote, **F8** cancels and a second **F6** confirms Diesel Mk I. The new tank limit is 2,500 L. Normal connected tanks continue balancing.
+6. At Ship Engineering press **F5** to cycle through all nine resources. Diesel and battery reuse their existing connections. For the other seven, **F6** previews a fixed service fitting on the forward deck. Inspect the outline and use **F5** for a different position. A compact fit omits the collar. **F8** cancels, **F6** buys the displayed installation when clear. Each later mark keeps that position.
+7. Connect the appropriate hose to the fitted container. Each fitting represents one dedicated store. Fresh and salt water share the Water Tank skill and keep separate ports. Leave existing deck plumbing connected if you want automatic balancing. Shipboard gauges, reserves, PECO controls and removable trim are planned for M3.
 
 Take the illuminated stairs at the east end of either quay to the yellow rooftop construction square. You can place your own power equipment there. For a longer walk, take the western stairs to the gallery, then follow the bridge to the roof stairs.
 
@@ -18,7 +20,7 @@ Follow the upper corridor above the switchboard to find the recovery room. Power
 
 Salvage the crates, furniture and old electronics with your normal tools. Look for loose supplies around the work areas. Explore off the main route for higher-value finds, including human growth supplies. Each spot is stocked once per world. Returning to the yard or loading a saved game preserves what you took. For the new layout start with a fresh copy of a save from before your first visit. Older visits keep loose objects in their old positions.
 
-M1 uses keyboard controls and a switchboard-controlled lead. The hangar uses industrial parts from the installed game. See the [first refit tests](docs/m1.md#sy-107--acceptance) for the original gameplay checks. The design below includes later milestones.
+M2 uses keyboard controls and a switchboard-controlled lead. The hangar uses industrial parts from the installed game. See the [first refit tests](docs/m1.md#sy-107--acceptance) for the original gameplay checks. The design below includes later milestones.
 
 [Roadmap](ROADMAP.md) · [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) · [Issues](https://github.com/Janglinator/tlc-shipyard/issues) · [Playtests](planning/playtests.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
