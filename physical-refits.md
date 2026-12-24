@@ -35,7 +35,9 @@ Players should be able to remove an unwanted change at any time, including at se
 
 ## Adaptive installation
 
-**Preferred approach, subject to a complexity review.** The sequence below describes the desired experience. If automatic selection proves too complex, offer a few predefined mounts and let the player choose one that passes the fit check. In either case, preserve existing builds and verify clearance before charging.
+**M2 implementation.** Use [22 fixed forward stations](docs/m2.md#sy-204), a full or compact fit, and a preview that follows the ship. Reuse native battery and diesel connections. Keep the stern clear. The broader design follows.
+
+ The sequence below describes the desired experience. If automatic selection proves too complex, offer a few predefined mounts and let the player choose one that passes the fit check. In either case, preserve existing builds and verify clearance before charging.
 
 From [Ship Engineering](progression.md), select a refit and see the change outlined on the actual vessel. Preview from the yard and allow the player to walk aboard to inspect it. Nothing is installed during the preview.
 
