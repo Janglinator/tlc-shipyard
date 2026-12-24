@@ -106,6 +106,37 @@ local function sideshell(s,v)
     end
 end
 
+-- The inboard face of the east portal forms the receiving bays. Two
+-- task lights per quay hang from a shared steel header over the freight.
+local function receiving(s,v)
+    local m=s.mesh
+    local y=v*3580
+    for _,u in ipairs({2640,3540,4530}) do
+        m("girder",4720,v*u,417,634,76,96,G.rot(0,90))
+        m("yellow",4677,v*u,180,22,85,160)
+        s.solid(4714,v*u,417,99,85,634)
+    end
+    m("beam",4708,y,688,2030,121,92,90)
+    s.solid(4708,y,688,121,2030,92)
+    for _,u in ipairs({2940,4210}) do
+        -- Recess the paired returns in the wall with a small electrical
+        -- cabinet between them, clear of loose salvage on the floor.
+        m("steel",4755,v*u,398,620,72,351,90)
+        s.solid(4755,v*u,398,72,620,351)
+        for _,offset in ipairs({-172,172}) do
+            m("vent",4718,v*(u+offset),401,64,204,261,180)
+            s.solid(4718,v*(u+offset),401,64,204,261)
+        end
+        m("box",4712,v*u,365,106,68,162,90)
+        s.solid(4712,v*u,365,68,106,162)
+        m("beam",4580,v*u,677,281,64,63)
+        m("strip",4470,v*u,631,370,106,31,90)
+        s.solid(4580,v*u,677,281,64,63)
+        s.solid(4470,v*u,631,106,370,31)
+        s.light(4440,v*u,526,780,5100)
+    end
+end
+
 local function portal(s,dir)
     local m=s.mesh
     local yaw=dir==1 and 0 or 180
@@ -143,7 +174,6 @@ local function portal(s,dir)
         for k=-1,1 do
             m("girder",dir*5510,y,1080+k*120,975,80,65,G.rot(yaw-90,24))
         end
-        s.label(dir*5530,y,1570,yaw,378,dir==1 and "01" or "02")
         for k=-1,1 do
             m("vent",dir*5460,y+k*525,3010,105,491,296,yaw)
             m("girder",dir*5457,y+k*294,40,1420,150,164,G.rot(yaw,90))
@@ -152,7 +182,7 @@ local function portal(s,dir)
         -- Bolted corner beacons replace the former offshore guides.
         for _,h in ipairs({408,1930}) do
             m("lamp",dir*5495,v*2590,h,45,85,155,yaw)
-            s.light(dir*5625,v*2590,h,990,5400,true)
+            s.beacons[#s.beacons+1] = s.light(dir*5625,v*2590,h,990,5400,true)
         end
         m("yellow",dir*5110,v*2520,1245,653,102,2960)
         m("girder",dir*5110,v*2475,1200,3000,72,78,G.rot(90,90))
@@ -163,14 +193,13 @@ local function portal(s,dir)
     m("girder",dir*5384,0,2740,5220,180,137,90)
     m("yellow",dir*5470,0,2720,5150,67,72,90)
     m("wall",dir*5460,0,3076,4410,123,377,yaw-90)
-    s.label(dir*5528,0,2988,yaw,284,"S H I P Y A R D")
+    s.label(dir*5528,0,3018,yaw,154,"SHIPYARD")
     for _,z in ipairs({2888,3258}) do m("girder",dir*5510,0,z,4520,124,64,90) end
     for _,v in ipairs(sides) do
         m("strip",dir*5545,v*1450,3220,770,134,25,90)
         s.light(dir*5760,v*1450,3250,1750,11900)
     end
     m("girder",dir*5510,0,2770,3580,73,161,90)
-    s.signs[#s.signs+1]=s.label(dir*5550,0,2710,yaw,94,"APPROACH")
 end
 
 function S.build(s)
@@ -179,6 +208,7 @@ function S.build(s)
         apron(s,v)
         sideshell(s,v)
         portal(s,v)
+        receiving(s,v)
     end
 end
 return S

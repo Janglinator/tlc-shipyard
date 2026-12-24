@@ -130,7 +130,7 @@ local function modular(site,spawn)
 end
 
 function G.new(world)
-    local site = {world=world, actors={}, colors={}, signs={}}
+    local site = {world=world, actors={}, colors={}, beacons={}}
     local function spawn(kind,x,y,z,rotation)
         local class = StaticFindObject("/Script/Engine." .. kind)
         local a = world:SpawnActor(class,G.at(x,y,z),rotation or G.rot())
@@ -139,6 +139,7 @@ function G.new(world)
         return a
     end
     function site.remove()
+        if site.stopAnimation then site.stopAnimation() end
         for _, a in ipairs(site.actors) do
             if a:IsValid() and not a:IsActorBeingDestroyed() then a:K2_DestroyActor() end
         end

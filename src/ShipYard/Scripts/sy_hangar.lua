@@ -77,8 +77,8 @@ local function gallery(s,v)
         s.light(x,v*3840,589,950,4700,true)
     end
 
-    -- Chamber under the western landing, with a concealed maintenance
-    -- record behind the pump drives. Accessible from the cross aisle.
+    -- The amber task lamp picks out a service panel in the recess
+    -- behind the pump drives. Accessible from the cross aisle.
     m("liner",-4150,v*3060,405,1050,74,610,v>0 and 0 or 180)
     s.solid(-4150,v*3060,405,1050,74,610)
     for _,x in ipairs({-4390,-3890}) do
@@ -86,12 +86,18 @@ local function gallery(s,v)
         s.solid(x,v*2880,358,446,338,521)
     end
     m("panel",-4140,v*3110,396,802,60,389,v>0 and 0 or 180)
-    m("wall",-4140,v*3150,386,810,46,320,v>0 and 0 or 180)
+    for _,x in ipairs({-4380,-3900}) do
+        m("box",x,v*3150,386,112,46,213,v>0 and 0 or 180)
+    end
     s.solid(-4140,v*3128,390,811,110,405)
-    local function record(z,size,str) s.label(-4140,v*3176,z,v*90,size,str) end
-    record(458,44,v<0 and "NIGHT WATCH    01" or "NIGHT WATCH    02")
-    record(373,29,v<0 and "THE LAST TUG NEVER LEFT." or "WE BUILT HER FROM MEMORY.")
-    record(300,29,v<0 and "ASK THE PUMP CREW." or "FOLLOW THE LOW AMBER LIGHT.")
+    -- Fixed worktop under the panel. The loose contents can be picked up
+    -- independently and have a solid surface after the gallery streams back.
+    m("deck",-4140,v*3260,180,340,160,20)
+    s.solid(-4140,v*3260,180,340,160,20)
+    for _,x in ipairs({-4270,-4010}) do
+        m("steel",x,v*3260,135,52,136,70)
+        s.solid(x,v*3260,135,52,136,70)
+    end
     m("beam",-4140,v*3094,627,162,84,139)
     m("lamp",-4140,v*3140,625,47,83,110,v*90)
     s.light(-4140,v*3360,470,657,3040,true)
@@ -100,17 +106,6 @@ end
 local function rig(s,v)
     local m=s.mesh
     local yaw=-v*90
-    -- The signs sit on steel posts bolted to the gallery edge.
-    for _,x in ipairs({-1110,1110}) do
-        m("girder",x,3040*v,1000,545,73,73,G.rot(0,90))
-        s.solid(x,v*3040,1000,75,75,545)
-    end
-    m("wall",0,v*3030,1090,2270,80,342,v<0 and 0 or 180)
-    m("girder",0,v*3030,1260,2370,96,50)
-    m("yellow",0,v*3030,936,2290,94,35)
-    s.solid(0,v*3030,1090,2330,88,391)
-    s.label(0,v*2984,1085,yaw,111,v<0 and "01   /   SERVICE HALL" or "02   /   PUMP HOUSE")
-    s.signs[#s.signs+1]=s.label(0,v*2984,965,yaw,62,"APPROACH")
     -- Pipes pass through both end walls. Clamps bridge to the wall
     -- brackets. No cut elbows or loose vertical extensions.
     for _,z in ipairs({1680,1900}) do

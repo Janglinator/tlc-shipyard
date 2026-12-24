@@ -70,7 +70,7 @@ function T.build(site,install)
         local stage = S.read("Intro")
         return {on and "Level 1   /   Powered" or "Level 0   /   Offline",
             on and "Diagnostics + Diesel Mk I" or "01   Enter the power room",
-            "", "Back in Service",({[0]="Activate Beacon 49",[1]="Active",[2]="Complete",[3]="F6   Accept again"})[stage],
+            site.blocked and "CHECK LANE" or "", "Back in Service",({[0]="Activate Beacon 49",[1]="Active",[2]="Complete",[3]="F6   Accept again"})[stage],
             "","Refits at Ship Engineering"}
     end,function(key)
         if key==6 and S.read("Intro")==3 then

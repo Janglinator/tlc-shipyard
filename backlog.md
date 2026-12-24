@@ -4,7 +4,7 @@ These decisions preserve the scope of the [yard](README.md) and [ship systems](s
 
 ## Enhancements
 
-- **Environmental storytelling.** Build on the [night shift clues](docs/m1.md#sy-109--expanded-shipyard) with collectible memories and further hidden rooms. Regular exploration, salvage and machinery coming back to life already belong in the core design.
+- **Environmental storytelling.** Build on the [workshop and supplies](docs/m1.md#sy-110--wayfinding-and-salvage) with original narrative memories and further hidden rooms. Regular exploration, salvage and machinery coming back to life already belong in the core design.
 - **Second-story deck.** Revisit an elevated building platform if its benefit justifies clearance, collision, navigation and attachment work.
 - **Additional engineering compartment.** Explore a hatch and a separate room beneath the engine room for visible tanks, processing machinery, distribution panels and maintenance access. Check hull space and conflicts with existing builds first. The approved [integrated machinery cabinet](systems.md#integrated-machinery-cabinet) fits into the existing lower-deck design independently.
 - **Extra visual detail.** Revisit manufacturer plates, engraved capacity ratings, resource-colored pipework, decorative gauge lighting, moving machine internals, reinforcement seams and a ShipYard certification plate with refit history. Keep the functional gauges, cabinet state indicators and Rivet's animations in scope.

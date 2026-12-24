@@ -69,10 +69,5 @@ return function(s)
             m("lamp",dir*5080,v*4620,H+641,68,96,101,dir>0 and 0 or 180)
             s.solid(dir*5080,v*4620,H+345,94,94,690)
         end
-        m("wall",v*4430,0,H+153,1320,69,310,90)
-        m("yellow",v*4430,0,H+303,1357,90,36,90)
-        s.label(v*4388,0,H+176,v<0 and 0 or 180,82,"POWER DECK")
-        s.label(v*4388,0,H+68,v<0 and 0 or 180,45,"BUILD INSIDE YELLOW LINES")
-        s.solid(v*4430,0,H+165,80,1350,330)
     end
 end

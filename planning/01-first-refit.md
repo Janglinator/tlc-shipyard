@@ -147,3 +147,19 @@ Rework the first playable yard using the latest playtest findings. Compare scale
 - [ ] Widen and lengthen the bay, remove approach piles and test both directions. Anchor pipes, fixtures and foundations, and check collisions on foot and underwater.
 - [ ] Add a separate power room with a repairable, powered switch. Keep commissioning and refits working. Provide connected routes, hidden areas and walkable roof access.
 - [ ] Leave clear rooftop space for player-built power. Check placement and reload, update the requirements and stage an isolated playtest.
+
+## SY-110
+
+**Match Dock 37 signage and stock the yard with recoverable salvage**
+
+P1 · Feature · World
+
+Finish the two halls using Sanctuary Dock 37 as a reference. Preserve legibility at interactive equipment while reducing environmental text. Investigate reported inspection crashes separately from gameplay.
+
+**Depends on** [SY-109](01-first-refit.md#sy-109)
+
+**Reference** [Service bay](../README.md#a-drive-through-industrial-complex) · [T03](playtests.md#t03)
+
+- [ ] Compare in-game wayfinding and resource interactions. Remove excessive text and refit the surfaces that carried it.
+- [ ] Add native harvestable junk and pickups with higher value finds in hidden spaces, including human growth supplies.
+- [ ] Check collection, persistence and safe re-entry on disposable saves. Record crash findings and retest the isolated build.

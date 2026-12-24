@@ -21,7 +21,6 @@ function R.build(s)
     m("wiring",401,-2726,299,73,86,131)
     m("lamp",468,-2648,328,22,47,48,90)
     m("yellow",476,-2700,261,181,30,39)
-    s.label(476,-2683,249,90,24,"R I V E T")
     -- The recessed service cradle keeps the walkway outside the arm sweep.
     m("grate",570,-2815,114,574,350,28)
     m("yellow",570,-2638,113,579,17,28)
@@ -47,25 +46,22 @@ function R.build(s)
     end
     pose(-57,-58)
     local active, idle, startAngle = nil, false, -57
+    local timer
+    function s.stopAnimation()
+        if timer then CancelDelayedAction(timer) end
+        timer = nil
+    end
     function s.animate(time)
         startAngle = idle and 24 or -57
         active, idle = time, false
-        local pending, done
-        LoopAsync(50,function()
-            if done then return true end
-            if not pending then
-                pending = true
-                ExecuteInGameThread(function()
-                    done = true
-                    if not idle and arm:IsValid() and not arm:IsActorBeingDestroyed() then
-                        local clock = StaticFindObject("/Script/Engine.Default__GameplayStatics")
-                        s.frame(clock:GetTimeSeconds(arm))
-                        done = idle
-                    end
-                    pending = false
-                end)
+        if timer then return end
+        timer = LoopInGameThreadWithDelay(50,function()
+            if not idle and arm:IsValid() and not arm:IsActorBeingDestroyed() then
+                local clock = StaticFindObject("/Script/Engine.Default__GameplayStatics")
+                s.frame(clock:GetTimeSeconds(arm))
+                if not idle then return end
             end
-            return false
+            s.stopAnimation()
         end)
     end
     function s.frame(time)

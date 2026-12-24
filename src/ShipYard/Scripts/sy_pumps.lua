@@ -29,7 +29,6 @@ local function shell(s)
         s.solid(-1900,y,284,100,48,368)
     end
     m("beam",-1900,4150,480,505,116,44,90)
-    s.label(-1840,4150,470,0,29,"WEST EXIT")
 
     -- Roof doubles as the first landing of the gallery circuit.
     for i=-2,2 do
@@ -50,10 +49,9 @@ end
 local function intake(s)
     local m = s.mesh
     m("girder",0,2982,485,1200,113,56)
-    m("wall",0,2965,590,1180,80,176,180)
     m("strip",0,2939,451,352,68,20)
-    s.solid(0,2970,560,1200,90,238)
-    s.label(0,2920,565,-90,86,"02   /   PUMP HOUSE")
+    s.solid(0,2982,485,1200,113,56)
+    s.solid(0,2939,451,352,68,20)
     s.light(0,2840,404,740,2800,true)
     for _,side in ipairs({-1,1}) do
         -- The feed passes through both tank shells. The return crosses
@@ -115,10 +113,7 @@ local function workshop(s)
     -- A scale tug pieced together on two chocks. Its small fenders and
     -- single lit mast face the open aisle, away from the tool boards.
     m("gearbox",1470,4627,303,685,146,370,180)
-    m("wall",1470,4630,545,712,140,145,180)
-    s.solid(1470,4627,365,712,146,510)
-    s.label(1470,4555,553,-90,45,"FIREFLY   /   TUG 04")
-    s.label(1470,4555,507,-90,24,"Built from spare parts on the night shift")
+    s.solid(1470,4627,303,685,146,370)
     m("deck",1470,4420,193,632,292,24)
     for _,x in ipairs({1210,1730}) do
         m("steel",x,4420,148,98,236,105)

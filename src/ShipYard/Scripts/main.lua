@@ -8,7 +8,8 @@ local diesel = require("sy_diesel")
 diesel.observe()
 intro.observeAbandonment()
 
-local synced, pending, lastError
+local salvage = require("sy_salvage")
+local synced, lastError
 local function fitOut(site)
     service.build(site)
     terminals.build(site,diesel.install)
@@ -41,6 +42,7 @@ local function tick(key)
     end
     if key==9 and S.read("Pinned")==1 then S.set("Pinned",0) end
     terminals.pin()
+    if current and not key then salvage.update(current,player) end
 end
 
 local function run(key)
@@ -55,13 +57,5 @@ for _, key in ipairs({6,7,8,9}) do
     end)
 end
 
-LoopAsync(500, function()
-    if pending then return false end
-    pending = true
-    ExecuteInGameThread(function()
-        run()
-        pending = false
-    end)
-    return false
-end)
-print("[ShipYard] 0.1.2-m1 ready\n")
+LoopInGameThreadWithDelay(500,function() run() end)
+print("[ShipYard] 0.1.3-m1 ready\n")

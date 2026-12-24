@@ -40,7 +40,6 @@ local function shell(s)
         end
         m("girder",side*1900,-3680,493,586,114,47,90)
         m("lamp",side*1950,-3680,649,32,60,112,side==1 and 0 or 180)
-        s.label(side*1944,-3680,548,side==1 and 0 or 180,51,"POWER")
         s.solid(side*1900,-3680,581,132,590,224)
         local x=-1015+side*251
         m("yellow",x,-3020,300,46,114,400)
@@ -50,8 +49,7 @@ local function shell(s)
     m("girder",-1015,-3020,493,584,114,47)
     m("yellow",-1015,-2960,499,580,18,22)
     s.solid(-1015,-3014,493,584,128,47)
-    s.label(-1015,-2977,552,90,65,"POWER ROOM")
-    s.label(-1015,-3063,552,-90,57,"SERVICE HALL")
+    s.label(-1015,-2977,552,90,49,"POWER")
     s.light(-1015,-2820,386,577,2400,true):SetSpecularScale(0)
     -- Two recessed lighting rails span the room. Each strip seats against
     -- a rail, each rail against the ceiling and the end walls.
@@ -101,7 +99,6 @@ local function plant(s)
     s.solid(0,-4544,228,278,260,256)
     m("leverBase",0,-4391,243,102,75,158)
     s.solid(0,-4384,245,107,126,173)
-    s.label(0,-4408,127,90,21,"F6   SWITCH")
     -- Cabinet row on the service side of the cross-aisle.
     for i=0,3 do
         local x=-374+i*589
@@ -122,10 +119,8 @@ local function controls(s)
     m("beam",0,-4409,425,982,27,25)
     s.solid(0,-4549,457,1150,288,200)
     for i=-5,5 do m("yellow",i*93,-4410,447,9,18,i%5==0 and 44 or 22) end
-    s.label(0,-4410,489,90,42,"STARTER BANK")
     s.label(-465,-4410,480,90,23,"0")
     s.label(465,-4410,480,90,23,"1 kWh")
-    local state=s.label(0,-4410,372,90,27,"")
     local input=s.light(-702,-4312,225,265,0)
     local pilot=s.light(0,-4256,268,322,0,true)
     local wash={}
@@ -134,7 +129,7 @@ local function controls(s)
         lamp:SetSpecularScale(0)
         wash[#wash+1]=lamp
     end
-    local oldCharge,oldPower,oldStatus
+    local oldCharge,oldPower,oldInput
     function s.indicate(repaired,wh,online)
         if oldPower~=online then
             -- The handle pivots around the fixed shaft, 15 cm below the
@@ -150,16 +145,13 @@ local function controls(s)
         end
         if oldCharge~=wh then
             pointer(-465+wh*.93,-4389,429,G.rot())
+            pilot:SetIntensity(wh==1000 and 720 or 0)
             oldCharge=wh
         end
-        local status=online and "ONLINE" or not repaired and "REPAIR  01"
-            or wh==1000 and "CHARGED" or s.source=="Ship" and "SHIP LEAD"
-            or s.source=="Solar" and "SOLAR INPUT" or "DISCONNECTED"
-        if status~=oldStatus then
-            state:K2_SetText(FText(status))
-            input:SetIntensity(repaired and (s.source=="Ship" and 1260 or 440) or 0)
-            pilot:SetIntensity(wh==1000 and 720 or 0)
-            oldStatus=status
+        local intensity=repaired and (s.source=="Ship" and 1260 or 440) or 0
+        if oldInput~=intensity then
+            input:SetIntensity(intensity)
+            oldInput=intensity
         end
     end
 end

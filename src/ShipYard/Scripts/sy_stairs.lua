@@ -22,6 +22,10 @@ local function flight(s,side,index)
     for step=1,30 do
         local t = (step-.5)/30-.5
         s.mesh("step",x,y+direction*t*run,z+t*rise-10,654,49,20,direction>0 and 180 or 0)
+        -- A safety edge on the first and last tread marks each turn.
+        if step==1 or step==30 then
+            s.mesh("yellow",x,y+direction*(t*run-16),z+t*rise-6,633,16,16)
+        end
     end
     for _,edge in ipairs(edges) do
         local post = x+edge*320
@@ -76,15 +80,7 @@ local function landing(s,side,index)
         rail(s,2416,y,z,depth,false)
     end
 
-    -- Each turn has a sign panel bolted to the rear railing. A task light
-    -- is recessed into the underside of its front girder.
-    local facing = outer and -side or side
-    local function board(u,text)
-        s.mesh("wall",u,back,z+73,490,26,98)
-        s.label(u,back+facing*16,z+59,90*facing,35,text)
-    end
-    board(2750,index==1 and "GALLERY" or "0"..index)
-    board(3450,"ROOF  /  05")
+    -- Keep the rails open so the next flight is visible across the landing.
     s.mesh("strip",3100,lip,z-80,276,51,19)
     s.solid(3100,lip,z-80,276,51,19)
     s.light(3100,lip,z-126,1010,4700,true)
@@ -107,9 +103,8 @@ return function(s,side)
     -- A lit lintel spans the two channel-facing columns. Keep the path
     -- below it free even when the main switch is open.
     s.mesh("girder",3100,2635*side,506,1380,63,146)
-    s.mesh("wall",3100,2606*side,503,1310,37,129)
+    s.mesh("yellow",2750,2605*side,464,632,32,30)
     s.solid(3100,2623*side,506,1380,89,146)
-    s.label(3100,2584*side,472,-90*side,64,"ROOF ACCESS")
     s.mesh("strip",2750,2635*side,425,354,53,22)
     s.light(2750,2635*side,356,760,3100,true)
 
@@ -125,6 +120,4 @@ return function(s,side)
     s.solid(3100,2635*side,3488,1400,65,74)
     rail(s,3100,2635*side,3525,1400,true)
     rail(s,3450,4110*side,3525,700,true)
-    s.mesh("wall",3100,2635*side,3598,712,26,98)
-    s.label(3100,2618*side,3580,-90*side,42,side<0 and "SERVICE HALL" or "PUMP HOUSE")
 end

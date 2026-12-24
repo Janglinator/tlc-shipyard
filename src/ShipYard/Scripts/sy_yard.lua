@@ -2,7 +2,7 @@ local G = require("sy_geometry")
 local hangar = require("sy_hangar")
 local boat = require("sy_boat")
 local Y = {}
-local site, token, previous, retryAt
+local site, token, retryAt
 
 local function nearby(p, radius)
     return (p.X-470000)^2+(p.Y-86000)^2 < radius^2
@@ -53,12 +53,13 @@ function Y.update(worldId,player,install)
     local world = player:GetWorld()
     if worldId~=token or (site and (not site.world:IsValid()
         or site.world:GetAddress()~=world:GetAddress())) then
-        site, previous, token, retryAt = nil, nil, worldId, nil
+        if site and site.stopAnimation then site.stopAnimation() end
+        site, token, retryAt = nil, worldId, nil
     end
     local pos = player:K2_GetActorLocation()
     if site and (not site.actors[1]:IsValid() or not nearby(pos,site.ready and 90000 or 150000)) then
         site.remove()
-        site,previous = nil,nil
+        site = nil
     end
     if not site then
         if not nearby(pos,135000) or (retryAt and os.clock()<retryAt) then return end
@@ -74,16 +75,18 @@ function Y.update(worldId,player,install)
         end
         if not ok then
             site.remove()
-            site,previous,retryAt = nil,nil,os.clock()+10
+            site,retryAt = nil,os.clock()+10
             error(err)
         end
         if not inRange then return end
     end
-    local status = Y.berth()
-    if Y.blocked(player) then status = status .. "  /  CHECK LANE" end
-    if status ~= previous then
-        for _,sign in ipairs(site.signs) do sign:K2_SetText(FText(status)) end
-        previous = status
+    site.blocked = Y.blocked(player)
+    local signal = site.blocked and "stop" or (Y.berth()=="READY" and "ready" or "approach")
+    if signal ~= site.signal then
+        local color = signal=="stop" and {R=1,G=.025,B=.01,A=1}
+            or signal=="ready" and {R=.03,G=1,B=.35,A=1} or {R=1,G=.46,B=.08,A=1}
+        for _,lamp in ipairs(site.beacons) do lamp:SetLightColor(color,false) end
+        site.signal = signal
     end
     return site
 end
