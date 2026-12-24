@@ -264,6 +264,7 @@ function G.new(world)
         light:SetAttenuationRadius(radius)
         light:SetLightColor(warm and {R=1,G=.46,B=.08,A=1} or {R=.72,G=.92,B=1,A=1},false)
         light:SetIntensity(power)
+        if site.circuit and power>0 then site.circuit(light,x,y,z,power) end
         return light
     end
     -- Give rooftop fabrication its own world-static surface. A build

@@ -1,9 +1,14 @@
 -- Rivet listens to the same game-time poses as the crane. No delayed
 -- actions, timers, saved objects or audio files of our own.
 local G=require("sy_geometry")
+local audio=require("sy_audio")
 local systems="Audio/SFX/World/Systems/"
 local doors=systems.."Sys_Doors/SW_Sys_Door_Gen_Sml_"
 local ram="Audio/SFX/World/Enemies/Ene_LaserBob/SW_Ene_Rolling_Hydraulics_"
+local robot="Audio/SFX/World/Enemies/Ene_RollerBoi/SW_Ene_Rolling_Rollerboi_"
+local chirp=robot.."Mode_Idle_Beep_01"
+local rails=systems.."Sys_Anchors/SW_Sys_Anchor_Gen_Up_Loop"
+local reel=systems.."Sys_Cables/SW_Sys_Cables_"
 local motor="Audio/SFX/Player/Pla_Foley/Pla_Fol_Footsteps/Pla_Fol_FS_Movement/SW_Pla_Fol_Movement_Motor_"
 local knock="Audio/SFX/World/Physics/Phy_Metal_Solid/SW_Phy_Metal_S_L_Impact_L_"
 local stress="Audio/SFX/Player/Pla_Damage/SW_Pla_Damage_Cold_Metal_Stress_Click_"
@@ -17,16 +22,16 @@ local flash="VFX/Environment/Interactive/NS_PowerSwitchOnSparks"
 
 -- Primary voice, gain, pitch. Reserve the heaviest impacts for stops.
 local sounds={
-    ignition={systems.."Sys_Outlets/SW_Sys_Outlet_Power_On_02",.32,.89},
-    release={ram.."03",.45,.93},
-    scan={motor.."06",.23,.75},
-    hoist={systems.."Sys_Anchors/SW_Sys_Anchor_Gen_Up_Start",.38,.77},
-    traverse={doors.."Moving_03",.44,.84},
-    align={doors.."CloseStop_03",.28,.90},
-    extend={ram.."06",.47,1.04},
-    withdraw={ram.."05",.45,1.11},
-    ["return"]={doors.."Moving_01",.38,.91},
-    settle={systems.."Sys_Refiners/SW_Sys_Refiner_Large_Steam_Outlet_01",.21,1.05}
+    ignition={systems.."Sys_Outlets/SW_Sys_Outlet_Power_On_02",.56,.89},
+    release={ram.."03",.64,.93},
+    scan={motor.."06",.54,.75},
+    hoist={systems.."Sys_Anchors/SW_Sys_Anchor_Gen_Up_Start",.69,.77},
+    traverse={doors.."OpenStart_02",.56,.84},
+    align={doors.."CloseStop_03",.47,.90},
+    extend={ram.."06",.70,1.04},
+    withdraw={ram.."05",.63,1.11},
+    ["return"]={doors.."CloseStart_01",.52,.91},
+    settle={systems.."Sys_Refiners/SW_Sys_Refiner_Large_Steam_Outlet_01",.46,1.05}
 }
 
 -- Idle one-shots share a separate voice. Each entry gives its attachment,
@@ -34,20 +39,31 @@ local sounds={
 local device=systems.."Sys_Device_Gen/SW_Sys_Gen_"
 local outlet=systems.."Sys_Outlets/SW_Sys_Outlet_Power_"
 local gestures={
-    lift   ={"hoist", .21,1.03,.62,sounds.hoist[1]},
-    dip    ={"hoist", .18, .93,.77,systems.."Sys_Anchors/SW_Sys_Anchor_Gen_Down_Start"},
-    slide  ={"rail",  .23,1.09,.72,doors.."OpenStart_02"},
-    brake  ={"rail",  .20, .85,.48,"Audio/SFX/World/Physics/Phy_Metal_Solid/SW_Phy_Metal_S_M_Impact_L_03"},
-    peek   ={"eye",   .13,1.26,.32,motor.."05"},
-    blink  ={"eye",   .10,1.28,.16,device.."Button_Metal_Off_01"},
-    flip   ={"hinge", .17,1.13,.47,ram.."07"},
-    click  ={"lamp",  .14,1.04,.19,device.."Button_Metal_On_01"},
-    fold   ={"hinge", .15, .93,.55,ram.."09"},
-    ratchet={"wrist", .16,1.19,.23,device.."Wheel_Turn_StartStop_05"},
-    rattle ={"body",  .18, .89,.57,"Audio/SFX/Player/Pla_Foley/Pla_Fol_Footsteps/Pla_Fol_FS_Movement/SW_Pla_Fol_Movement_Rattle_02"},
-    hiss   ={"vent",  .14,1.19,.54,sounds.settle[1]},
-    droop  ={"body",  .17, .86,.83,outlet.."Off_02"},
-    snap   ={"eye",   .19,1.26,.51,outlet.."On_04"}
+    lift   ={"hoist", .55,1.03,.62,sounds.hoist[1]},
+    dip    ={"hoist", .50, .93,.77,systems.."Sys_Anchors/SW_Sys_Anchor_Gen_Down_Start"},
+    slide  ={"rail",  .64,1.09,.72,doors.."OpenStart_02"},
+    brake  ={"rail",  .52, .85,.48,"Audio/SFX/World/Physics/Phy_Metal_Solid/SW_Phy_Metal_S_M_Impact_L_03"},
+    peek   ={"eye",   .44,1.26,.32,motor.."05"},
+    blink  ={"eye",   .36,1.28,.16,device.."Button_Metal_Off_01"},
+    flip   ={"hinge", .54,1.13,.47,ram.."07"},
+    click  ={"lamp",  .46,1.04,.19,device.."Button_Metal_On_01"},
+    fold   ={"hinge", .48, .93,.55,ram.."09"},
+    ratchet={"wrist", .53,1.19,.23,device.."Wheel_Turn_StartStop_05"},
+    rattle ={"body",  .51, .89,.57,"Audio/SFX/Player/Pla_Foley/Pla_Fol_Footsteps/Pla_Fol_FS_Movement/SW_Pla_Fol_Movement_Rattle_02"},
+    hiss   ={"vent",  .46,1.19,.54,sounds.settle[1]},
+    droop  ={"body",  .49, .86,.83,outlet.."Off_02"},
+    snap   ={"eye",   .53,1.26,.51,outlet.."On_04"}
+}
+
+-- A separate robot reply at the telling beat of each action. The short
+-- clips leave space for the catch, brake, relay and other physical sounds.
+local replies={
+    wave   ={"peek",  "02",1.14},
+    ratchet={"rattle","11", .93},
+    peek   ={"blink", "04",1.16},
+    sneeze ={"hiss",  "10", .85},
+    doze   ={"snap",  "14",1.27},
+    lamp   ={"fold",  "12",1.01}
 }
 
 local function joint(name,d)
@@ -131,13 +147,64 @@ local function sparks(s,idx,main)
     end
 end
 
+-- Measure motion after the hull and rail constraints are applied. In
+-- particular a blocked wrist can fold as the carriage keeps travelling.
+-- Ease the two drivetrains down independently and ignore idle sway.
+local function motors(mix,idx,main,tuning)
+    local roll=idx%2==0 and robot.."Mode_Move_Loop_01" or rails
+    local servo=idx%2==0 and reel.."Extract_Loop_02" or reel.."Retract_Loop_02"
+    local function drive(id,sound,at,speed,gain,pitch)
+        if speed<.035 then
+            if mix.voices[id] then mix.stop(id) end
+            return
+        end
+        gain=gain*math.sqrt(speed)
+        pitch=pitch*tuning
+        if not mix.track(id,at,gain,pitch) then mix.play(id,at,sound,gain,pitch) end
+    end
+    local last,x,y,z,reach,yaw,pitch,boom,curl
+    local rail,arm=0,0
+    return function(time,p,dir)
+        if not p then
+            last,rail,arm=nil,0,0
+            return
+        end
+        local dt=last and time-last
+        -- Sample audio at up to 40 Hz, leaving pose updates at render rate.
+        if dt and dt<.025 then return end
+        if dt then
+            local idle=p.phase=="idle"
+            local speed=math.abs(p.x-x)/dt
+            local lift=math.max(math.abs(p.z-z)/500,math.abs(p.y-y)/460,math.abs(p.reach-reach)*1.4)
+            if main then
+                lift=math.max(lift,math.abs(p.yaw-yaw)/210,math.abs(p.pitch-pitch)/140,
+                    math.abs(p.boom-boom)/210,math.abs(p.curl-curl)/180)
+            end
+            local gain=1-math.exp(-dt*12)
+            rail=rail+gain*(math.min(1,math.max(0,speed-9)/(idle and 170 or 930))-rail)
+            arm=arm+gain*(math.min(1,math.max(0,lift/dt-.055))-arm)
+            if idle and not (p.gesture or p.nextShow) then rail,arm=0,0 end
+            if rail>=.035 or mix.voices.rail then
+                drive("rail",roll,G.at(p.x,-2330*dir,2660),rail,main and .57 or .125,.66+.47*rail)
+            end
+            if arm>=.035 or mix.voices.arm then
+                local at=G.at(p.x,p.y+dir*(100+395*p.reach),p.z-80)
+                drive("arm",servo,at,arm,main and .48 or .105,.92+.48*arm)
+            end
+        end
+        last,x,y,z,reach=time,p.x,p.y,p.z,p.reach
+        yaw,pitch,boom,curl=p.yaw,p.pitch,p.boom,p.curl
+    end
+end
+
 return function(s,anchor,idx,kind)
     idx,kind=idx or 3,kind or "weld"
     local main=idx==3
     local torch=kind=="weld" or kind=="main"
     local strength=main and 1 or .48
     local voicePitch=main and 1 or .87+(idx*5%13)*.021
-    local api=StaticFindObject("/Script/Engine.Default__GameplayStatics")
+    local mix=audio(anchor)
+    local move=motors(mix,idx,main,voicePitch)
     local niagara=StaticFindObject("/Script/Niagara.Default__NiagaraFunctionLibrary")
     local core,spill,draw
     if torch then
@@ -150,33 +217,14 @@ return function(s,anchor,idx,kind)
         draw=sparks(s,idx,main)
     end
     local fx={}
-    local voices,particles={},{}
+    local voices,particles=mix.voices,{}
     local stage,started,nextTick,active,pass,burst,nextBurst
     local take,lastStrike=0,0
-    local impactAt,taps,pc
-
-    local function stopSound(id,immediate)
-        local c=voices[id]
-        voices[id]=nil
-        if c and c:IsValid() and c:IsPlaying() then
-            if immediate then c:Stop() else c:FadeOut(.085,0,0) end
-        end
-    end
+    local impactAt,taps,trackArc
+    local stopSound=mix.stop
 
     local function play(id,at,name,gain,pitch,range)
-        stopSound(id)
-        if not pc or not pc:IsValid() then pc=FindFirstOf("PlayerController") end
-        if not pc:IsValid() or not pc.PlayerCameraManager:IsValid() then return end
-        local p=pc.PlayerCameraManager:GetCameraLocation()
-        local dist=(at.X-p.X)^2+(at.Y-p.Y)^2+(at.Z-p.Z)^2
-        local falloff=1-dist/(range or 6500)^2
-        if falloff<=0 then return end
-        local sound=asset(name)
-        if sound then
-            local space=asset("Audio/Shares/Attenuations/Aten_Gen/SAT_Gen_Wide_600_8000")
-            voices[id]=api:SpawnSoundAtLocation(anchor,sound,at,G.rot(),gain*falloff,
-                pitch*voicePitch,0,space,nil,true)
-        end
+        mix.play(id,at,name,gain,pitch*voicePitch,range)
     end
 
     local function spray(id,path,at,yaw,pitch,size)
@@ -190,9 +238,23 @@ return function(s,anchor,idx,kind)
     end
 
     local emote,source,untilTime,ventUntil
+    local rest,restCount=nil,0
     local variation=0
     local function idleEffects(time,phase,p)
         local name=phase=="idle" and p.gesture or nil
+        if not name and (phase~="idle" or not p.nextShow) then
+            rest=nil
+            stopSound("robot")
+        elseif p.nextShow and not name and rest~=p.nextShow and time>=p.nextShow-1.55 then
+            rest=p.nextShow
+            -- A little acknowledgment before the first wave and in
+            -- alternate pauses once Rivet has settled in.
+            restCount=restCount+1
+            if restCount%2==1 then
+                play("robot",joint("eye",p),chirp,.40,1+(restCount%5-2)*.06,5000)
+            end
+        end
+        if voices.robot then mix.track("robot",joint("eye",p),.40,nil,5000) end
         if ventUntil then
             local steam=particles.steam
             if time>=ventUntil or name~=emote then
@@ -216,10 +278,14 @@ return function(s,anchor,idx,kind)
                 spray("steam","VFX/Environment/NS_PipeSteam",at,162,7,1.05)
                 ventUntil=time+.44
             end
-            play("gesture",at,cue[5],cue[2],cue[3]*(1+(variation-3)*.012),4400)
+            play("gesture",at,cue[5],cue[2],cue[3]*(1+(variation-3)*.012),5500)
+            local reply=replies[name]
+            if reply and p.cue==reply[1] then
+                play("robot",joint("eye",p),robot.."VO_"..reply[2],.40,reply[3],5000)
+            end
         elseif source then
-            local c=voices.gesture
-            if c and c:IsValid() and c:IsPlaying() then
+            local c=mix.current("gesture")
+            if c then
                 c:K2_SetWorldLocation(joint(source,p),false,{},true)
             else
                 source,voices.gesture=nil,nil
@@ -240,6 +306,8 @@ return function(s,anchor,idx,kind)
     function fx.stop()
         dark()
         for id in pairs(voices) do stopSound(id,true) end
+        move(nil,nil)
+        rest,restCount=nil,0
         source,emote,ventUntil=nil,nil,nil
         stage,impactAt,lastStrike=nil,nil,0
     end
@@ -252,11 +320,18 @@ return function(s,anchor,idx,kind)
             pass=(number and number>0) and number or ((pass or 0)%3+1)
             active,burst,nextBurst=true,0,time
             local sample=main and pass or 1+(idx+pass)%5
-            play("arc",hit,arc.."0"..sample,main and .29 or .076,1.13+pass*.06)
+            play("arc",hit,arc.."0"..sample,main and .56 or .18,1.13+pass*.06)
+            play("buzz",hit,current,main and .42 or .13,1.31-pass*.065)
+            trackArc=time+.05
             if main then
-                play("buzz",hit,current,.18,1.31-pass*.065)
                 spray("trail",shower,hit,-90*dir,-16,1.25)
             end
+        elseif time>=trackArc then
+            -- Follow the seam while the barge rolls. The sizzle lives
+            -- only for the current pass, with distinct crackle on top.
+            trackArc=time+.05
+            mix.track("arc",hit,main and .56 or .18)
+            mix.track("buzz",hit,main and .42 or .13)
         end
         if time>=nextBurst then
             -- Alternating jets fan out from each pass. Two slots let the
@@ -278,7 +353,7 @@ return function(s,anchor,idx,kind)
     end
 
     -- Follow the contact count, even on frames that skip part of a stroke.
-    -- A driver seats with a puff of air, then rattles twice under load.
+    -- A driver seats with a puff of air, then chatters under load.
     -- Never replay missed beats or send percussion through Rivet's rail mix.
     local function percussion(time,p,tip,dir)
         local count=p.strike or 0
@@ -296,9 +371,9 @@ return function(s,anchor,idx,kind)
             impactAt,taps=time,0
             local sample="0"..(1+(idx+count)%6)
             if kind=="hammer" then
-                play("hit",hit,hammer..sample,.17,.76+.03*(count%3))
+                play("hit",hit,hammer..sample,.58,.76+.03*(count%3))
             else
-                play("air",hit,air..sample,.068,1.45)
+                play("air",hit,air..sample,.42,1.33+.05*(count%3))
             end
             spray("chips",flash,hit,-90*dir,-36,kind=="hammer" and .43 or .23)
             active=true
@@ -312,10 +387,10 @@ return function(s,anchor,idx,kind)
                 stopSound("air")
                 stopSound("hit")
                 impactAt=nil
-            elseif age>.08+.105*taps and taps<2 then
+            elseif age>=.045+.064*taps and taps<4 then
                 local hit=G.at(tip.x,tip.y-7*dir,tip.z)
-                taps=age>.185 and 2 or 1
-                play("hit",hit,driver.."0"..(1+(idx+count+taps)%6),.10,1.22+.14*taps)
+                taps=math.min(4,1+math.floor((age-.045)/.064))
+                play("hit",hit,driver.."0"..(1+(idx+count+taps)%6),.39-.035*taps,1.68-.08*taps)
             end
         end
     end
@@ -327,6 +402,7 @@ return function(s,anchor,idx,kind)
             return
         end
         local dir=p.dir or (idx<=6 and 1 or -1)
+        move(time,p,dir)
         if not torch then
             stage=step
             percussion(time,p,tip,dir)
@@ -342,32 +418,25 @@ return function(s,anchor,idx,kind)
             stage=step
             return
         end
-        if source or ventUntil or p.gesture then idleEffects(time,phase,p) end
+        idleEffects(time,phase,p)
         if step~=stage then
             stage,started,nextTick=step,time,time+.36
             if stage=="hoist" then take=take+1 end
             if stage=="align" or stage=="settle" then
-                play("brake",G.at(p.x,p.y,p.z),knock..(stage=="align" and "02" or "05"),.36,.76)
+                play("brake",G.at(p.x,p.y,p.z),knock..(stage=="align" and "02" or "05"),.57,.76)
             end
             local cue=sounds[stage]
             if cue then play("stage",G.at(p.x,p.y,p.z),table.unpack(cue)) end
-        end
-        if stage=="traverse" or stage=="return" then
-            local cart=voices.stage
-            if cart and cart:IsValid() and cart:IsPlaying() then
-                cart:K2_SetWorldLocation(G.at(p.x,p.y,p.z),false,{},true)
-                cart:SetPitchMultiplier(.8+.23*drive)
-            end
         end
         -- Roller chatter follows travel speed. Each inspection has one
         -- answering servo movement, separate from the idle beats.
         if time>=nextTick then
             if stage=="scan" and time-started>1.35 then
-                play("servo",G.at(p.x,p.y,p.z),motor.."03",.25,.88)
+                play("servo",G.at(p.x,p.y,p.z),motor.."03",.55,.88)
                 nextTick=math.huge
             elseif (stage=="traverse" or stage=="return") and drive>.15 then
                 take=take+1
-                play("roller",G.at(p.x,p.y,p.z),stress..("0%d"):format(1+take%8),.26,.68+.29*drive)
+                play("roller",joint("rail",p),stress..("0%d"):format(1+take%8),.46,.68+.29*drive)
                 nextTick=time+.68-.32*drive
             end
         end

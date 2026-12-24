@@ -1,5 +1,5 @@
 -- Exercise the starter on fake native components. No save or game required.
-local data,save,fault,starts={Switch=1,Rail=1,Charge=990,Level=0},false,false,0
+local data,save,fault,starts={Switch=1,Rail=1,Engineering=0,Charge=990,Level=0},false,false,0
 local state={
     read=function(k) return data[k] or 0 end,
     set=function(k,v)
@@ -32,7 +32,10 @@ local lever={IsValid=yes,IsActorBeingDestroyed=no,GetAddress=function() return 2
 actor.ModuleComponent={IsValid=yes,Sockets={x},SetReceiveResourcesState=function(_,v) assert(not v) end}
 actor.ChildActor_Lever={IsValid=yes,ChildActor=lever}
 local env=setmetatable({
-    require=function(id) if id=="sy_state" then return state end end,
+    require=function(id)
+        if id=="sy_state" then return state end
+        if id=="sy_repair" then return {update=function()end} end
+    end,
     FindFirstOf=function() return {IsValid=yes,HasPendingSaveGame=function() return save end} end,
     FindAllOf=function() return {actor} end
 },{__index=_G})
@@ -46,8 +49,10 @@ tick()
 assert(data.Charge==990)
 save=false
 tick()
+assert(data.Charge==990 and not s.released,"Engineering interlock")
+data.Engineering=1
+tick()
 assert(data.Charge==996 and a:GetResourceAmount()==0 and b:GetResourceAmount()==47)
-inlet.throw(s)
 assert(not lever.on and not lever.live)
 x.IsSocketConnected=no
 tick()
@@ -69,11 +74,11 @@ tick()
 assert(s.released and lever.live)
 actor.ChildActor_Lever.IsValid=no
 tick()
-inlet.throw(s)
 assert(not s.released and not lever.on)
 actor.ChildActor_Lever.IsValid=yes
 tick()
-inlet.throw(s)
+assert(s.released and lever.live)
+lever:TurnON()
 tick()
 tick()
 assert(data.Level==1 and starts==1 and not lever.live and b:GetResourceAmount()==43)

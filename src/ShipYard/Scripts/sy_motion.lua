@@ -4,6 +4,9 @@ local Idle=require("sy_idle")
 local M={}
 M.__index=M
 local home,back,rest=460,-2360,735
+-- Leave room for a 162 cm sideways gesture and at least 7 m between
+-- centres with the two parked cars at -3440 and 2550.
+local west,east=-2550,1650
 local function clamp(x,a,b) return math.max(a,math.min(x,b)) end
 local function mix(a,b,w) return a+(b-a)*w end
 local function unit(t) return clamp(t,0,1) end
@@ -16,9 +19,9 @@ local function pulse(t) return math.sin(math.pi*unit(t))^2 end
 local function travel(a,b) return 1.3+math.abs(b-a)/1600 end
 
 function M.new()
-    return setmetatable({phase="offline",stage="offline",x=home,y=back,z=690,progress=0,
-        neutralBoom=86,wave=0,curl=0,out=0,elbow=0,turn=0,light=0,
-        boom=86,yaw=0,pitch=-53,roll=-9,sway=0,drive=0,reach=0,lens=0,arc=false,pass=0,
+    return setmetatable({phase="offline",stage="offline",x=home,y=back,z=650,progress=0,
+        neutralBoom=89,wave=0,curl=-60,out=0,elbow=-23,turn=0,light=0,
+        boom=89,yaw=0,pitch=-70,roll=-15,sway=0,drive=0,reach=0,lens=0,arc=false,pass=0,
         tx=home,ty=-700,tz=260},M)
 end
 
@@ -30,16 +33,25 @@ function M:resume()
     self.yaw,self.pitch,self.roll,self.sway=0,-16,0,0
     self.drive,self.reach,self.lens,self.arc,self.pass=0,0,1,false,0
     self.last,self.heading,self.idleSince,self.bearing=nil,nil,nil,nil
+    self.rail,self.speed,self.flank,self.walk,self.clearance=nil,nil,nil,nil,nil
     self.flair,self.gesture,self.show,self.nextShow,self.cue=nil,nil,nil,nil,nil
     Idle.apply(self,0,nil)
 end
 
 local function begin(d,phase,time)
     d.phase,d.since,d.idleSince=phase,time,nil
+    d.rail,d.speed,d.flank,d.walk,d.clearance=nil,nil,nil,nil,nil
     d.progress0=d.progress
     d.x0,d.y0,d.z0,d.r0,d.bank=d.x,d.y,d.z,d.reach,d.sway
     d.pass,d.arc=0,false
 end
+
+-- The heavy crosshead can swing up to 11.8 m off the track. Hold its
+-- position once seated and let the lighter forearm ride the waves.
+function M.station(y)
+    return math.min(-1180,y-715)
+end
+
 function M:start(kind,time,target)
     self.progress=0
     begin(self,kind,time)
@@ -50,6 +62,7 @@ function M:start(kind,time,target)
         self.fold=self.reach>0 and .95 or 0
         self.goal=target
         self.stop=target and clamp(target.x,-2740,1090) or home
+        self.workY=target and M.station(target.y) or back
         self.run=travel(self.x,self.stop)
     end
 end
@@ -83,6 +96,42 @@ local function look(d,x,y,z,roll,dt,g)
     d.roll=mix(d.roll,roll,1-math.exp(-5*dt))
 end
 
+-- Approach from the nearer side, then trail a walking operator. The
+-- dead band keeps footsteps and boat roll from swapping sides repeatedly.
+local function follow(d,time,player,dt)
+    local x=d.rail or home
+    local v=d.speed or 0
+    local target=home
+    if player then
+        local dx=player.x-x
+        local gap=480-260*ease((math.abs(player.y-back)-180)/800)
+        if not d.flank then d.flank=dx>=0 and -1 or 1 end
+        d.walk=d.walk or player.x
+        if math.abs(player.x-d.walk)>82 then
+            if player.z<rest then d.flank=player.x>d.walk and -1 or 1 end
+            d.walk=player.x
+        end
+        if player.x>east-gap*.8 then d.flank=-1
+        elseif player.x<west+gap*.8 then d.flank=1 end
+        -- Cruise a little farther out and back even when the operator
+        -- stands still.
+        local drift=58*math.sin(time*.89)+30*math.sin(time*1.37)
+        target=clamp(player.x+d.flank*(gap+drift),west,east)
+    else
+        d.flank,d.walk=nil,nil
+    end
+    -- Critically damped rail follower. Bound the target displacement so
+    -- a teleport does not turn into a high speed dash down the track.
+    local rate=4
+    local delta=clamp(x-target,-195,195)
+    local decay=math.exp(-rate*dt)
+    local impulse=(v+rate*delta)*dt
+    d.rail=x+(delta+impulse)*decay-delta
+    d.speed=(v-rate*impulse)*decay
+    d.x=d.rail
+    d.sway=d.sway-d.speed*.006
+end
+
 local function idle(d,time,player,dt)
     d.progress=0
     d.idleSince=d.idleSince or time
@@ -92,11 +141,20 @@ local function idle(d,time,player,dt)
     d.y=back+(3+3*math.sin(time*.83))*settle
     d.x,d.sway=home,.55*drift
     d.lens=.88+.05*drift
-    local near=player and (player.x-home)^2+(player.y-back)^2+(player.z-rest)^2<3800^2
+    local near=player and (player.x-clamp(player.x,west,east))^2+
+        (player.y-back)^2+(player.z-rest)^2<3800^2
     local g=Idle.apply(d,time,Idle.sample(d,time,near))
+    follow(d,time,near and player or nil,math.min(dt,time-d.idleSince))
     if g then
         d.x,d.z,d.sway=d.x+(g.x or 0),d.z+(g.z or 0),d.sway+(g.bank or 0)
     end
+    -- On reversals, arc out toward the water as the player passes.
+    -- All folded parts remain on the quay side of the channel.
+    local pass=near and (1-ease((math.abs(d.x-player.x)-135)/290))*
+        (1-ease((math.abs(player.y-back)-55)/105)) or 0
+    d.clearance=mix(d.clearance or 0,pass,1-math.exp(-6*math.min(dt,time-d.idleSince)))
+    d.y=d.y+168*d.clearance
+    d.z=d.z+68*d.clearance
     if near then
         look(d,player.x,player.y,player.z,-2,dt,g)
     else
@@ -109,7 +167,7 @@ local function inspect(d,t,heading,dt)
     local sweep=pulse(u)
     local side=heading>0 and 1 or -1
     d.stage,d.drive="scan",pulse((2*u)%1)*.75
-    d.x=mix(d.x0,home,ease(u))+(side==1 and 505 or -1190)*sweep
+    d.x=mix(mix(d.x0,home,ease(u)),home+(side==1 and 505 or -1190),sweep)
     d.y=mix(d.y0,back,ease(u))+68*sweep
     d.z=mix(d.z0,rest,ease(u))+247*sweep
     d.sway=d.bank*(1-ease(t/.6))-side*4*math.sin(4*math.pi*u)*sweep
@@ -147,6 +205,7 @@ local function install(d,t,target,dt)
     if t<d.fold then
         d.stage,d.drive="withdraw",pulse(t/d.fold)
         d.reach=d.r0*(1-ease(t/d.fold))
+        d.y=mix(d.y0,back,ease(t/d.fold))
         return
     end
     t=t-d.fold
@@ -159,8 +218,9 @@ local function install(d,t,target,dt)
     local extend=brake-1
     d.progress=ease(rail)
     d.x=mix(d.x0,d.stop,d.progress)
-    d.y=mix(d.y0,back,lift)+95*lower
-    d.z=mix(d.z0,1260,lift)-451*lower
+    local advance=ease((extend+.46)/1.93)
+    d.y=mix(mix(d.fold>0 and back or d.y0,back,lift)+95*lower,d.workY,advance)
+    d.z=mix(d.z0,1260,lift)-363*lower-88*advance
     -- A suspended body trails acceleration and catches up at the stop.
     local sign=d.stop>d.x0 and 1 or -1
     d.sway=d.bank*(1-lift)-sign*5*math.sin(2*math.pi*unit(rail))
@@ -240,10 +300,12 @@ function M:step(time,heading,player,clear,target)
                 look(self,player.x,player.y,player.z,7,dt)
             else
                 local lift=ease((t-.65)/.75)
-                self.pitch=mix(-53,-13,lift)
-                self.roll=mix(-9,7,lift)
+                self.pitch=mix(-70,-13,lift)
+                self.roll=mix(-15,7,lift)
             end
             Idle.apply(self,time,nil)
+            self.curl=-60*(1-release)
+            self.elbow=-23*(1-release)
             return self
         end
         if heading then
@@ -268,6 +330,15 @@ function M:step(time,heading,player,clear,target)
         idle(self,time,player,dt)
     else
         Idle.apply(self,time,nil)
+        if self.reach>0 then
+            -- Keep the inspection arm aimed at the same seam as the
+            -- torch. The folded lamp swings down again on withdrawal.
+            local dx,dy=self.tx-self.x+185,self.ty-self.y-125
+            local angle=math.deg(math.atan(self.z-141-self.tz,math.sqrt(dx*dx+dy*dy)))
+            self.boom=mix(self.boom,angle,self.reach)
+            self.wave=-math.deg(math.atan(dx,dy))*self.reach
+            self.light=1.25*self.reach
+        end
     end
     return self
 end

@@ -2,15 +2,15 @@
 
 A ship refit facility for *The Last Caretaker*. Bring your ship to a dormant industrial complex, restore its machinery and work with Rivet to fit new storage.
 
-**[M2 · Yard progression and storage](docs/m2.md)** · Playtest `0.2.2-m2` on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+**[M2 · Yard progression and storage](docs/m2.md)** · Playtest `0.2.3-m2` on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
 ## Playing the development build
 
 Stand close to a cabinet, aim the reticle at a control and tap **E** when the action appears. The two shore terminals use PECO-style pages with highlighted controls on the screen. You can look away or walk off at any time.
 
 1. Complete the Beacon 49 relay task or load an eligible save. Follow *Back in Service* to (47, 8.6). Enter from east or west and lower both anchors when centered. The entrance lamps cast amber light on approach, red if the lane check detects an obstruction and green when ready. Ship Engineering displays the berth status. Yard Operations shows any lane warning.
-2. Bring **8 Iron, 4 Copper, 4 Plastic**, electrical cable and a source of power. Swim to a ramp on Rivet’s quay. Aim at **02 Carriage** and press **E** to repair it. Follow the green lights under the west stairs through the maintenance passage to **01 Switchboard**. Repair it the same way.
-3. Use the standard cable tool to connect a powered battery or generator to the **blue wall socket**. Watch the starter gauge. At 1,000 Wh with both repairs done, aim at the **lever** to the left of display 03 and press **E** to throw it. You can disconnect the cable after startup.
+2. Bring **12 Iron, 4 Copper, 4 Plastic**, a power cable and a source of electricity. On Rivet’s quay, hold **T**, equip the repair wrench and repair the two yellow cabinets marked **01 Rivet** and **02 Engineering**. Follow the green lights under the west stairs through the maintenance passage and repair **03**, the power switch.
+3. Connect a battery or generator to the **blue wall socket** with the standard cable tool. When the green bar reaches **1 kWh**, aim at the yellow lever and press **E**. You can disconnect the cable after startup.
 4. At **Ship Engineering**, select **Diagnose** to finish *Back in Service* for free. If you dismissed the quest, select **Resume** at **Yard Operations**. To expand the facility, use **Quests** and **Locations** there to check the next unlock. Choose **Review**, then **Upgrade** to pay for one [yard level](progression.md#expansion-prices).
 5. At Ship Engineering, use **Prev** and **Next** to browse the nine resources. **Pin List** puts a shopping list on the HUD. Return to the same resource and choose **Unpin** to hide it. For Diesel Mk I, learn Diesel Tank and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Choose **Review**. The upgraded tank holds 2,500 L.
 6. Diesel and battery keep their existing connections. For a new resource, **Review** previews the fitting on the forward deck. Use **Prev** and **Next** to change position, or **Recheck** after clearing a blocked site. Compact fittings omit the collar. Choose **Install** to pay for the displayed order or **Cancel** to leave it. Later marks reuse the same position.
@@ -70,7 +70,7 @@ The [discovery experiment](research/README.md#discovery-and-credit) checks the l
 | Player dismissed the optional quest | Remove the marker and respect that choice on reload. Allow explicit reacceptance at Yard Operations. |
 | Player has already completed a qualifying challenge | Recognize it on load, even if it predates ShipYard. Keep earned credit separate from purchased upgrades. |
 
-**Proposed objectives** · Locate the yard, restore power, free Rivet's carriage, throw the breaker and run a hull diagnostic. The diagnostic completes the introduction even if the player cannot afford a refit. If an explorer has already repaired equipment, credit completed objectives when the quest starts. Leave the main story independent.
+**Proposed objectives** · Locate the yard, repair Rivet, Ship Engineering and the switch, charge the bank, throw the breaker and run a hull diagnostic. The diagnostic completes the introduction even if the player cannot afford a refit. If an explorer has already repaired equipment, credit completed objectives when the quest starts. Leave the main story independent.
 
 ## A drive-through industrial complex
 
@@ -98,18 +98,19 @@ The two freight rooms have six extra finds. Previously collected salvage stays d
 
 ## Power and repairs
 
-Start with red emergency lighting, amber approach lamps and a motionless maintenance arm. Restoring power turns the work lights cool white. The startup cost is **8 Iron, 4 Copper, 4 Plastic and 1 kWh**, paid once.
+Rivet hangs limp under the emergency lights. The monitor in the power room tracks all three repairs. Aim the **wrench** at each damaged unit and hold the repair action. The game shows durability, repair time, tool energy and materials. The two service cabinets use the game's **Communications Array** repair module. Identify each one by its overhead sign. The switch appears as **Outlet**.
 
 | Task | Cost | Visible result |
 | --- | --- | --- |
-| Repair 01 at the switchboard | 2 Iron, 2 Copper, 2 Plastic | The screen reports cable and supply status |
-| Charge the starter bank | 1 kWh through the wall socket | The gauge moves and the full-charge lamp lights at 1,000 Wh |
-| Repair 02 at the carriage | 6 Iron, 2 Copper, 2 Plastic | The screen reports the rail is unlocked |
-| Throw the lever beside 03 | Both repairs and full charge | Rivet wakes, work lights come on and level 1 opens |
+| Fix 01 under Rivet | 4 Iron, 2 Copper, 2 Plastic | The cabinet stops smoking. Rivet still needs power. |
+| Fix 02 beside Ship Engineering | 4 Iron, 2 Copper, 2 Plastic | The station reports its status. |
+| Fix 03 in the power room | 4 Iron | The input lights up. All three repairs must be complete to charge. |
+| Charge the starter | 1 kWh through the wall socket | The pitch rises as a cyan bar fills behind the needle. It turns green at 1,000 Wh. |
+| Throw the lever | Full charge | Six lighting circuits flicker on over four seconds as machinery starts up. Rivet wakes and level 1 opens. |
 
 The bank accepts up to 50 Wh per second from connected equipment with energy available to share. Use electrical extenders if needed. **No cable** means the inlet has no connection. **Waiting for supply** means a cable is connected but the bank needs power. Check the source and every segment of the line.
 
-You can repair the carriage while the bank charges. Disconnecting stops the draw and leaves the partial charge in the world save. A full bank stops drawing even if the cable stays connected. Once commissioned, the yard powers itself.
+Older saves keep previous repairs. A powered yard stays commissioned. Disconnecting stops the draw and leaves the partial charge in the world save. A full bank stops drawing even if the cable stays connected. Once commissioned, the yard powers itself.
 
 ## Rivet
 
@@ -117,14 +118,14 @@ Look up beside Ship Engineering for Rivet’s orange housing and stenciled namep
 
 | Event | Response |
 | --- | --- |
-| Unpowered | Lowered head, dark lens and a repair prompt at 02 |
+| Unpowered | Lowered head, dark lens and a smoking service cabinet at 01 |
 | First startup | The lens flickers, the hoist lifts and Rivet looks toward the operator |
-| Idle | Rivet follows nearby players with his eye. After three seconds he waves the inspection lamp. Watch for a double take, a sticky wrist, a sputtering lamp, a steam sneeze and a nap that ends with a jolt. |
+| Idle | Rivet trails you along the quay by several metres. He swings out over the water when you pass and keeps watching you during his idle routines. After three seconds he waves the inspection lamp. Watch for a double take, a sticky wrist, a sputtering lamp, a steam sneeze and a nap that ends with a jolt. |
 | Arrival | Rivet breaks off to scan the hull in the direction the bow faces. |
-| Installation | The crew finds exposed plating clear of the boarding ladders. Six welders make three passes each, four pneumatic hammers strike the plate and two impact drivers turn in short bursts. Rivet shades his lens during the weld. |
+| Installation | The crew finds exposed plating clear of the boarding ladders. Six welders make three passes each, four pneumatic hammers strike the plate and two impact drivers turn in short bursts. Rivet’s crosshead slides toward the ship. He sights along his torch, shades his lens and welds the hull. |
 | Completion or interruption | A blocked auxiliary tool stays up or folds early. Losing the berth or Rivet’s own contact stops the crew. All arms fold before returning along their rails. Extra orders wait their turn for the animation. |
 
-Stand on the quay near Ship Engineering for about 45 seconds to catch the whole set. Rivet pauses for 2.8–4.4 seconds between routines. Listen for the ratchet catching twice and the relay snapping him awake. The sounds follow the moving parts. Arrivals and refits take priority, and you can use the terminals throughout.
+Stand on the quay near Ship Engineering for about 45 seconds to catch the whole set. Rivet pauses for 2.8–4.4 seconds between routines. Listen for the ratchet catching twice and the relay snapping him awake. Short robot calls accompany his gestures. Listen for the low rollers above the joint whirr, then the arc crackle, heavy hammer blows and short pneumatic bursts at the hull. Arrivals and refits take priority, and you can use the terminals throughout.
 
 **Proposed dialogue** · The current cues are mechanical. These lines illustrate the character’s intended voice.
 

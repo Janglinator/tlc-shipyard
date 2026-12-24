@@ -3,6 +3,7 @@
 -- consumer and draw the starter's finite bill from this socket's graph.
 local G=require("sy_geometry")
 local S=require("sy_state")
+local R=require("sy_repair")
 local P={}
 
 local function spawn(s)
@@ -109,14 +110,16 @@ function P.update(s,p,time,dt)
     local game=FindFirstOf("VoyageGameStateSubsystem")
     if not game:IsValid() or game:HasPendingSaveGame() then return end
     local x,l=bind(s)
-    if not x then return end
     local online=S.read("Level")>0
+    R.update(s,online)
+    if not x then return end
     local wh=S.read("Charge")
     s.wired=x:IsSocketConnected()
-    if not online and S.read("Switch")==1 and wh<1000 and s.wired and not s.feedFault then
+    local restored=S.read("Rail")==1 and S.read("Engineering")==1 and S.read("Switch")==1
+    if not online and restored and wh<1000 and s.wired and not s.feedFault then
         wh=draw(s,x,wh,dt)
     else s.feeding=false s.fraction=0 end
-    local ready=wh==1000 and S.read("Rail")==1 and S.read("Switch")==1
+    local ready=wh==1000 and restored
     -- Wait for the native mechanical action to finish. A lever that
     -- happened to be up in an older save cannot commission a new yard.
     if not online and ready and s.released and l:IsOn() then
@@ -139,12 +142,4 @@ function P.update(s,p,time,dt)
     end
 end
 
-function P.throw(s)
-    if not s.released then return end
-    local _,lever=controls(s.inlet)
-    if not lever or not s.lever:IsValid() or lever:GetAddress()~=s.lever:GetAddress() then return end
-    if S.read("Charge")==1000 and S.read("Rail")==1 and S.read("Switch")==1 and S.read("Level")==0 then
-        if not lever:IsOn() then lever:TurnON() end
-    end
-end
 return P

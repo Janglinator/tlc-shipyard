@@ -1,12 +1,12 @@
 # ShipYard development roadmap
 
-First prove that a player can leave the yard with a better ship and exactly the agreed parts spent. Six [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) organize 47 work items. These milestones are separate from the six yard levels a player buys in the game.
+First prove that a player can leave the yard with a better ship and exactly the agreed parts spent. Six [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) organize 47 original work items. The table counts those items. The [M2 test record](docs/m2.md#sy-209) also covers three playtest follow-ups for the shore controls, Rivet and startup. These milestones are separate from the six yard levels a player buys in the game.
 
 ## First playable target
 
 Start with an ordinary boat carrying **850 L of diesel**. Activate Beacon 49, or load an existing save that has already done so. Find the yard, sail through the bay, restore power, wake Rivet and buy Diesel Mk I. With transfers isolated or matching fill ratios, on departure and after a reload the player should have **850 L in a 2,500 L tank**, one charge for parts and every deck attachment still connected.
 
-Test the full refit inside the [expanded shipyard](docs/m1.md#sy-109--expanded-shipyard), including the change from emergency lighting to powered service and Rivet's animation. [M2 results](docs/m2.md) cover the 36 storage upgrades and restored hall. Native PECO integration remains open for M3. A lost save, silent loss of contents, duplicate charge or trapped ship blocks a playable build.
+Test the full refit inside the [expanded shipyard](docs/m1.md#sy-109--expanded-shipyard), including the [three wrench repairs, charging and startup](docs/m2.md#sy-211), then Rivet’s work on the hull. [M2 results](docs/m2.md) cover the 36 storage upgrades and restored hall. Native PECO integration remains open for M3. A lost save, silent loss of contents, duplicate charge or trapped ship blocks a playable build.
 
 ## Milestones
 

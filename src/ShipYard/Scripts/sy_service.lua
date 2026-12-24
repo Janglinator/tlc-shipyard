@@ -3,18 +3,15 @@ local C=require("sy_console")
 local Y=require("sy_yard")
 local R=require("sy_rivet")
 local P=require("sy_inlet")
-local G=require("sy_geometry")
+local repair=require("sy_repair")
 local M={}
-local switch={{"Iron",2},{"Copper",2},{"Plastic",2}}
-local rail={{"Iron",6},{"Copper",2},{"Plastic",2}}
 
 function M.time(player)
     return StaticFindObject("/Script/Engine.Default__GameplayStatics"):GetTimeSeconds(player)
 end
 
-local function repair(key,cost)
-    local _,msg=S.buy(key,cost,function() return S.read("Level")==0,"Already running" end)
-    return msg
+local function status(key)
+    return S.read(key)==1 and "Ready" or "Repair"
 end
 
 function M.build(s)
@@ -22,33 +19,40 @@ function M.build(s)
     R.build(s)
     require("sy_restoration")(s)
     s.restore(S.read("Level"))
-    s.switch=C.new(s,-380,C.room,"01   SWITCHBOARD",function()
-        if S.read("Switch")==0 then
-            return {"Input damaged","2 Iron   2 Copper   2 Plastic","","[ E ]   Repair switchboard",
-                "","Connect power at wall socket","02   Carriage on quay"}
-        end
+    repair.build(s)
+    C.new(s,-380,C.room,"STARTER   /   1 kWh",function()
         local wh=S.read("Charge")
         if S.read("Level")>0 then return {"Starter charged   /   1 kWh","Input isolated","Yard supply online"} end
         if s.feedFault then return {"Starter feed paused","Check supply and reload"} end
         if not s.inlet then return {"Waiting for wall socket","Check again after loading"} end
-        if wh>=1000 then return {"Starter full   /   1 kWh","Input isolated","Check breaker 03"} end
+        if S.read("Switch")==0 then
+            return {"03   Power switch","Use the repair tool","on the damaged switch","to the right","","4 Iron"}
+        end
+        if S.read("Rail")==0 or S.read("Engineering")==0 then
+            return {"Starter offline","Service both cabinets","on the quay first"}
+        end
+        if wh>=1000 then return {"Starter full   /   1 kWh","Input isolated","Throw the yellow lever"} end
         return {"Starter   "..wh.." / 1000 Wh",s.feeding and "Charging" or s.wired and "Waiting for supply" or "No cable",
             "","Route power to the blue socket","Use a battery or generator","Extend the lead if needed"}
-    end,function()
-        if S.read("Switch")==0 then return repair("Switch",switch) end
     end)
-    s.carriage=C.new(s,0,C.quay,"02   CARRIAGE",function()
+    C.new(s,0,C.quay,"RIVET   /   SERVICE",function()
         if S.read("Level")>=1 then return {"Rail unlocked","Rivet in service"} end
-        if S.read("Rail")==1 then return {"Rail unlocked","Power room   /   Breaker 03"} end
-        return {"Carriage jammed","6 Iron   2 Copper   2 Plastic","","[ E ]   Repair carriage"}
-    end,function() if S.read("Rail")==0 then return repair("Rail",rail) end end)
-    C.new(s,380,C.room,"03   MAIN BREAKER",function()
+        if S.read("Rail")==0 then
+            return {"Rivet link offline","Use the repair tool","on cabinet 01 to the right","","4 Iron   2 Copper   2 Plastic"}
+        end
+        if S.read("Engineering")==0 then return {"Drive ready","Repair cabinet 02","by Ship Engineering"} end
+        return {"Drive ready","Awaiting power","Follow the green lights","under the west stairs"}
+    end)
+    C.new(s,380,C.room,"YARD   /   STARTUP",function()
         if S.read("Level")>=1 then return {"Level "..S.read("Level").."   /   Powered","Rivet online","Ship Engineering open"} end
-        return {"Switchboard   "..(S.read("Switch")==1 and "OK" or "Repair"),
-            "Carriage   "..(S.read("Rail")==1 and "OK" or "Repair"),
-            "Bank   "..S.read("Charge").." / 1000 Wh","",
-            s.released and "Throw the lever to your left" or "Interlock engaged"}
-    end,function()end)
+        local hint=S.read("Rail")==0 and "01   Quay below Rivet"
+            or S.read("Engineering")==0 and "02   By Ship Engineering"
+            or S.read("Switch")==0 and "03   Use wrench to the left"
+            or s.released and "Throw the yellow lever"
+            or s.feeding and "Charging" or "Supply power to the socket"
+        return {"01   Rivet   /   "..status("Rail"),"02   Engineering   /   "..status("Engineering"),
+            "03   Switch   /   "..status("Switch"),"","Bank   "..S.read("Charge").." / 1000 Wh","",hint}
+    end)
 end
 
 function M.update(s,player)
@@ -67,10 +71,7 @@ function M.update(s,player)
 end
 
 function M.frame(s,player,time,dt)
-    if s.needle and s.needle~=s.gauge then
-        s.needle=math.min(s.gauge,s.needle+dt*math.max(55,(s.gauge-s.needle)*10))
-        s.pointer(-465+s.needle*.93,-4389,429,G.rot())
-    end
+    s.powerFrame(time,dt)
     if s.online then s.frame(time,s.ship,player) end
 end
 return M

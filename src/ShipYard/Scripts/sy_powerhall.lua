@@ -103,9 +103,47 @@ local function plant(s)
     end
 end
 
+-- Keep the lit insert seated in the scale. Its left edge is fixed and its
+-- right edge stays under the index, including on a partial-charge reload.
+local function meter(s)
+    local _,move=s.moving("yellow",30,24,73)
+    local fill,glass,visible,full
+    local tip=s.light(-465,-4364,425,136,0)
+    tip:SetLightColor({R=.08,G=.84,B=1,A=1},false)
+    return function(wh)
+        local width=.93*wh
+        local x=-465+width
+        move(x,-4385,429,G.rot())
+        tip:GetOwner():K2_SetActorLocation(G.at(x,-4364,425),false,{},true)
+        if visible~=(wh>0) then
+            visible=wh>0
+            tip:SetIntensity(visible and 206 or 0)
+            if fill then fill:SetActorHiddenInGame(not visible) end
+        end
+        if not visible then return end
+        if not fill then
+            fill=s.part(-465+width/2,-4394,425,width,7,16,"trim",false)
+            local c=fill.StaticMeshComponent
+            c:SetCastShadow(false)
+            local path="/Game/ModulesAnimations/Common/Materials/FakeEmissive_Inst.FakeEmissive_Inst"
+            local base=StaticFindObject(path)
+            if not base:IsValid() then base=LoadAsset(path) end
+            if base and base:IsValid() then
+                glass=c:CreateDynamicMaterialInstance(0,base,FName("None"))
+            end
+        end
+        fill:SetActorScale3D({X=width/100,Y=.07,Z=.16})
+        fill:K2_SetActorLocation(G.at(-465+width/2,-4394,425),false,{},true)
+        if full~=(wh==1000) and glass and glass:IsValid() then
+            full=wh==1000
+            glass:SetVectorParameterValue(FName("Color"),full and
+                {R=.08,G=2.2,B=.54,A=1} or {R=.038,G=1.08,B=1.8,A=1})
+        end
+    end
+end
+
 local function controls(s)
     local m = s.mesh
-    local _,pointer=s.moving("yellow",30,24,73)
     -- A moving index and engraved scale show the starter charge even
     -- from the far door. The numeric reading stays on both monitors.
     m("wall",0,-4500,457,1150,168,197)
@@ -118,12 +156,13 @@ local function controls(s)
     local pilot=s.light(0,-4256,268,322,0,true)
     local wash={}
     for i=-1,1 do
-        local lamp=s.light(i*1210,-3860,552,1050,4800)
+        local lamp=s.light(i*1210,-3860,552,1050,0)
+        s.circuit(lamp,i*1210,-3860,552,6800)
         lamp:SetSpecularScale(0)
         wash[#wash+1]=lamp
     end
     local oldCharge,oldPower,oldInput
-    s.pointer=pointer
+    s.pointer=meter(s)
     function s.indicate(repaired,wh,online)
         if oldPower~=online then
             for _,lamp in ipairs(wash) do
@@ -134,7 +173,7 @@ local function controls(s)
         end
         if oldCharge~=wh then
             s.gauge=wh
-            if not s.needle then s.needle=wh pointer(-465+wh*.93,-4389,429,G.rot()) end
+            if not s.needle then s.needle=wh s.pointer(wh) end
             pilot:SetIntensity(wh==1000 and 720 or 0)
             oldCharge=wh
         end

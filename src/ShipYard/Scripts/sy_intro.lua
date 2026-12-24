@@ -48,7 +48,7 @@ end
 local function create(q, class)
     local obj = StaticConstructObject(class, q, FName(intro))
     obj.Name = FText("Back in Service")
-    obj.Description = FText("Sail to ShipYard (47, 8.6). Repair the switchboard and carriage, charge the bank and throw the breaker. Run the diagnostic at Ship Engineering.")
+    obj.Description = FText("Sail to ShipYard (47, 8.6). Repair Rivet, Ship Engineering and the power switch with the wrench. Supply 1 kWh, throw the switch and run the ship diagnostic.")
     obj.Type.Name = FName("Quest")
     obj.PrimaryAssetNameOverride = FName(intro)
     obj.QuestType = 2

@@ -21,6 +21,7 @@ local function sync()
     current=nil
     game=FindFirstOf("VoyageGameInstance")
     if not game:IsValid() or game:GetCurrentState():ToString()~="Playing" then
+        use.reset()
         synced=nil
         return
     end
@@ -76,4 +77,4 @@ RegisterKeyBind(Key.E,function()
 end)
 LoopInGameThreadWithDelay(500,function() run(sync) end)
 LoopInGameThreadAfterFrames(1,function() if current then run(frame,false) end end)
-print("[ShipYard] 0.2.2-m2 ready\n")
+print("[ShipYard] 0.2.3-m2 ready\n")

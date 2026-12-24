@@ -143,18 +143,18 @@ return function(s)
     local cart,body,head=s.rig(),s.rig(),s.rig()
     local elbow,wrist,tool,probe=s.rig(),s.rig(),s.rig(),s.rig()
     local drive,fore=hydraulic(s,77),hydraulic(s,57)
+    local ram=hydraulic(s,103)
     local struts={}
-    for _,x in ipairs({-110,0,110}) do
-        local id="pole"
-        local w=x==0 and 86 or 19
-        local _,move=s.moving(id,w,w,1600)
-        struts[x]=move
+    for _,v in ipairs(sides) do
+        local _,move=s.moving("pole",19,19,1600)
+        struts[v*110]=move
     end
     -- Bogies clasp the existing rail. Twin wire runs flank the lift.
     cart.add("gearbox",0,0,0,608,294,251)
     cart.add("yellow",0,149,20,603,33,42)
     cart.add("pipe",0,0,-511,814,124,124,V)
     for _,z in ipairs({-207,-816,-892}) do cart.add("coupler",0,0,z,58,148,148,V) end
+    cart.add("gears",0,0,-830,150,154,154)
     for _,v in ipairs(sides) do
         cart.add("gears",v*193,114,85,82,142,143,90)
         cart.add("beam",v*112,0,-115,85,225,82)
@@ -167,11 +167,22 @@ return function(s)
     body.add("coupler",0,0,213,85,144,144,V)
     body.add("pole",0,20,17,96,96,119)
     body.add("gears",0,20,38,39,154,154,V)
+    local running,signal
+    local warm={R=1,G=.58,B=.22,A=1}
     for _,v in ipairs(sides) do
         body.add("gears",v*167,9,12,85,142,151)
         body.add("box",v*158,-53,36,58,73,154)
         body.add("wiring",v*162,-70,2,74,82,181)
-        body.add("lamp",v*165,110,109,25,41,41,90)
+        local lamp=body.add("lamp",v*165,110,109,25,41,41,90)
+        if not running then
+            running=lamp:CreateDynamicMaterialInstance(1,lamp:GetMaterial(1),FName("None"))
+            if running:IsValid() then
+                running:SetVectorParameterValue(FName("Color"),warm)
+                running:SetVectorParameterValue(FName("BaseColor"),warm)
+            end
+        elseif running:IsValid() then
+            lamp:SetMaterial(1,running)
+        end
         body.add("hose",v*129,-107,113,110,113,214)
     end
     body.add("arm02",-185,60,-61,59,54,186,G.rot(90,-145))
@@ -185,7 +196,6 @@ return function(s)
     probe.add("box",0,160,0,64,56,60)
     local bulb=probe.add("lamp",0,188,0,25,50,43,90)
     local glass=bulb:CreateDynamicMaterialInstance(1,bulb:GetMaterial(1),FName("None"))
-    local warm={R=1,G=.58,B=.22,A=1}
     local power
     if glass:IsValid() then
         glass:SetVectorParameterValue(FName("Color"),warm)
@@ -223,8 +233,11 @@ return function(s)
         local x,y,z=d.x,d.y,d.z
         cart.move(x,-2330,2660,G.rot())
         body.move(x,y,z,G.rot(0,d.sway))
+        -- The ram pivots at the end of the mast as the body reaches
+        -- toward the ship. The outboard lift lines pay out on either side.
+        ram(point(x,-2330,1830),point(x,y,z+205))
         for offset,move in pairs(struts) do
-            local a=point(x+offset,-2330,offset==0 and 1830 or 2575)
+            local a=point(x+offset,-2330,2575)
             local b=point(x+offset,y,z+141)
             local length,r=span(a,b)
             move(a.x,(a.y+b.y)/2,(a.z+b.z)/2,r,length)
@@ -244,8 +257,15 @@ return function(s)
             z-95+157*math.sin(math.rad(d.pitch)))
         lens:GetOwner():K2_SetActorLocation(p,false,{},true)
         lens:SetIntensity(840*d.lens)
+        -- Leave the powered-down carriage in the room's emergency light.
+        -- The paired running lamps sputter in sync with the ignition.
+        local voltage=d.phase=="offline" and 0 or d.phase=="wake" and d.lens or 1
+        if voltage~=signal and running:IsValid() then
+            signal=voltage
+            running:SetScalarParameterValue(FName("emission"),voltage*1450)
+        end
         wash:GetOwner():K2_SetActorLocation(G.at(x,y+302,z+158),false,{},true)
-        wash:SetIntensity(2670+1050*d.lens)
+        wash:SetIntensity(2670*voltage+1050*d.lens)
 
         local k=d.reach
         local tilt=math.rad(d.sway)
@@ -265,7 +285,7 @@ return function(s)
         end
         local function mix(a,b) return a+(b-a)*k end
         local shoulder=point(x+191,y+14,z)
-        local joint=point(x+254+d.out*.52,y+180+k*470,z+92+d.elbow*.4-k*98)
+        local joint=point(x+254+d.out*.52,y+180+k*190,z+92+d.elbow*.4-k*98)
         local tip=point(mix(x+215+d.out,d.tx),mix(y+288,d.ty),mix(z-171+d.elbow,d.tz))
         local w=point(tip.x,tip.y-148,tip.z)
         drive(shoulder,joint)

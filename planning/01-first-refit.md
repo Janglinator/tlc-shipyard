@@ -64,8 +64,8 @@ Commission the yard once using common salvage, an electrical connection and an a
 
 **Reference** [Repairs](../README.md#power-and-repairs) · [T04](playtests.md#t04)
 
-- [ ] Charge the switchboard repair 2 Iron, 2 Copper and 2 Plastic and the carriage repair 6 Iron, 2 Copper and 2 Plastic. Require 1 kWh total from the ship or solar source.
-- [ ] Allow simultaneous repairs and charging. Save partial work, stop charging at capacity and require both repairs and a full bank before the breaker works.
+- [ ] Use the native wrench to repair Rivet and Engineering (4 Iron, 2 Copper and 2 Plastic each), then the switch (4 Iron). See [SY-211](../docs/m2.md#sy-211) for the M2 change.
+- [ ] Save partial work. After all three repairs, accept 1 kWh from the player's supply, stop charging at capacity and release the lever.
 - [ ] Power the work lights, wake a simple Rivet model and open level 1. Keep the lane clear and the yard self-powered thereafter, without supplying free ship power.
 
 ## SY-105

@@ -35,13 +35,14 @@ local function parts(q,hud)
     return lines, complete
 end
 
-local pin
+local pin,pinOwner
 function T.pin(warning)
     local hud = FindFirstOf("BP_VoyageIngameHud_C")
     if not hud:IsValid() or not hud:IsInViewport() then return end
     local canvas = hud.CanvasPanel_0
     if not canvas:IsValid() then return end
-    if pin and (not pin:IsValid() or pin:GetParent():GetAddress()~=canvas:GetAddress()) then pin=nil end
+    if pin and (pinOwner~=canvas:GetAddress() or not pin:IsValid()
+        or pin:GetClass():GetFName():ToString()~="TextBlock") then pin=nil end
     if not warning then
         local r = K.list[S.read("Pinned")]
         if not r then
@@ -69,7 +70,7 @@ function T.pin(warning)
         text:SetFont(font)
         text:SetShadowOffset({X=2,Y=2})
         text:SetShadowColorAndOpacity({R=0,G=0,B=0,A=1})
-        pin = text
+        pin,pinOwner=text,canvas:GetAddress()
     end
     pin:SetVisibility(3)
     pin:SetText(FText(warning))
@@ -98,6 +99,10 @@ function T.build(site,install)
     local function draw()
         local status,b,r,mark,q,ship=selection()
         local level=S.read("Level")
+        if level==0 and S.read("Engineering")==0 then
+            return {"Engineering link offline","","Use the repair tool","on cabinet 02 to the left","",
+                "4 Iron   2 Copper   2 Plastic","",actions={}}
+        end
         local diag=level>0 and S.read("Intro")==1
         local pinned=S.read("Pinned")==index
         local fit=quote and quote.fit

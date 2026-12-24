@@ -9,8 +9,9 @@ end
 local M=assert(loadfile("src/ShipYard/Scripts/sy_motion.lua","t",env))()
 local operator={x=1220,y=-2380,z=266}
 local function check(p)
-    assert(p.x>=-2740.001 and p.x<=1090.001,"Rail limit")
-    assert(p.y>=-2360.001 and p.y<=-2250 and p.z>=675 and p.z<=1800,"Hoist limit")
+    assert(p.x>=-2740.001 and p.x<=1812.001,"Rail limit")
+    assert(p.y>=-2360.001 and p.y<=-1180 and p.z>=650 and p.z<=1800,"Hoist limit")
+    if p.y> -2100 then assert(p.phase=="install" or p.stage=="withdraw") end
     assert(p.reach>=0 and p.reach<=1 and p.drive>=0 and p.drive<=1,
         ("%s reach %.16g drive %.16g"):format(p.stage,p.reach,p.drive))
     assert(p.lens>=0 and p.lens<=1 and math.abs(p.pitch)<=70.001)
@@ -22,8 +23,11 @@ end
 
 local d=M.new()
 assert(d:step(0,1,operator,true).phase=="offline" and d.lens==0)
+assert(d.pitch==-70 and d.curl< -45 and d.z<700)
 d:start("wake",1)
 assert(d:step(1,nil,operator,true).phase=="wake")
+assert(d.curl< -45 and d.pitch==-70,"Jumped to upright on power")
+assert(d:step(2.8,nil,operator,true).curl> -5)
 assert(d:step(8,nil,operator,true).phase=="idle")
 for _,heading in ipairs({-1,1}) do
     local t=heading==-1 and 10 or 20
@@ -51,7 +55,7 @@ local function trial(hz,heading,mode)
     robot:step(0,heading,operator,true)
     robot:step(5,heading,operator,true)
     robot:start("install",6,point)
-    local interrupted,returned,pass,accepted=nil,false,0,0
+    local interrupted,returned,parked,pass,accepted=nil,false,false,0,0
     local seen={}
     for i=0,23*hz do
         local t=6+i/hz
@@ -60,10 +64,11 @@ local function trial(hz,heading,mode)
         local clear=mode~="blocked" or not interrupted
         -- Move the contact with the wave during the sweep and check the tip.
         local live={x=point.x,y=point.y+11*math.sin(t),z=point.z+24*math.cos(t)}
-        local x,z,yaw=robot.x,robot.z,robot.yaw
+        local x,y,z,yaw=robot.x,robot.y,robot.z,robot.yaw
         local p=robot:step(t,direction,operator,clear,live)
         check(p)
         assert(math.abs(p.x-x)*hz<2150,"Rail jump")
+        assert(math.abs(p.y-y)*hz<1800,"Crosshead jump")
         assert(math.abs(p.z-z)*hz<1200,"Hoist jump")
         assert(math.abs(p.yaw-yaw)*hz<156,"Lens jump")
         seen[p.stage]=true
@@ -73,6 +78,7 @@ local function trial(hz,heading,mode)
         end
         if p.arc then
             assert(p.tx==live.x and p.ty==live.y and math.abs(p.tz-live.z)<8.001)
+            assert(p.y==point.y-715 and p.light>=1 and p.wave<0,"Rivet too far from weld")
             if p.pass~=pass then
                 assert(p.pass==pass+1,"Skipped weld stroke")
                 pass=p.pass
@@ -81,8 +87,9 @@ local function trial(hz,heading,mode)
             if mode=="leave" then interrupted=t end
         elseif mode=="blocked" and p.reach>.33 and not interrupted then interrupted=t end
         if p.phase=="retract" then returned=true end
+        if returned and p.phase=="idle" and p.x==460 then parked=true end
     end
-    assert(returned and robot.phase=="idle" and robot.x==460 and robot.reach==0)
+    assert(returned and parked and robot.phase=="idle" and robot.reach==0)
     if mode=="full" then
         assert(pass==3 and accepted>2.9*hz)
         for _,stage in ipairs({"hoist","traverse","align","extend","weld","withdraw","return","settle"}) do
@@ -140,7 +147,7 @@ local function group(hz,center)
         local t=frame/hz
         lead:step(t,1,operator,true,target)
         assert(lead.progress>=0 and lead.progress<=1)
-        assert(close(lead.x,460+(center-460)*lead.progress))
+        if lead.phase~="idle" then assert(close(lead.x,460+(center-460)*lead.progress)) end
         local last,working=nil,lead.arc and 1 or 0
         for i=1,12 do
             local x=lead.x
@@ -282,9 +289,9 @@ for _,hz in ipairs({20,60,144}) do
         local t=frame/hz
         local x,z,yaw=p.x,p.z,p.yaw
         check(p:step(t,nil,operator,true))
-        assert(p.reach==0 and not p.arc and p.z>=730 and p.z<925 and p.y< -2340)
-        assert(p.x>=290 and p.x<=630 and math.abs(yaw-p.yaw)<=155/hz+.001)
-        assert(math.abs(x-p.x)<410/hz and math.abs(z-p.z)<800/hz)
+        assert(p.reach==0 and not p.arc and p.z>=730 and p.z<990 and p.y<= -2186)
+        assert(p.x>=290 and operator.x-p.x>=225 and math.abs(yaw-p.yaw)<=155/hz+.001)
+        assert(math.abs(x-p.x)<490/hz and math.abs(z-p.z)<800/hz)
         if p.gesture and not last then
             if ending then
                 assert(t-ending>=2.799 and t-ending<=4.4+1/hz)
@@ -332,3 +339,50 @@ assert(not skipped.cue and skipped.gesture=="wave","Stale sound after a hitch")
 skipped:step(30,nil,operator,true)
 assert(not skipped.cue and not skipped.gesture)
 print("Checked all six idle routines, timed sounds, quiet rests and mid-gesture interruptions at 20, 60 and 144 Hz")
+
+-- Approach from the west, walk the length of the service counters,
+-- double back, then leave the area. Check both trailing directions,
+-- outward clearance on the pass and a controlled return to the cradle.
+local function walk(hz)
+    local p=M.new()
+    p:resume()
+    local traveled,passes=0,0
+    for frame=0,46*hz do
+        local t=frame/hz
+        local x=-1700+math.max(0,math.min(3000,(t-5)*250,(32-t)*250))
+        local who=t<34 and {x=x,y=-2380,z=266} or nil
+        local old=p.x
+        check(p:step(t,nil,who,true))
+        assert(p.phase=="idle" and p.y<= -2186 and p.reach==0 and not p.arc)
+        assert(math.abs(p.x-old)*hz<800,"Glide interrupted")
+        assert(p.x+3440>=700 and 2550-p.x>=700)
+        if t>=8 and t<=17 then assert(x-p.x>300 and x-p.x<880,"Failed eastbound trail") end
+        if t>=23 and t<=32 then assert(p.x-x>300 and p.x-x<880,"Failed westbound trail") end
+        if math.abs(x-p.x)<40 and who then
+            assert(p.y-who.y>125,"Passed directly overhead")
+            passes=passes+1
+        end
+        if p.gesture then traveled=traveled+math.abs(p.x-old) end
+        if t>=34 then assert(not p.gesture and not p.cue) end
+    end
+    assert(passes>0 and traveled>1800 and close(p.x,460))
+
+    -- Even an instant change of position should keep the two
+    -- longitudinal end stops and neighbouring cars clear.
+    for _,x in ipairs({4500,-4500}) do
+        p:resume()
+        for frame=0,14*hz do
+            check(p:step(frame/hz,nil,{x=x,y=-2400,z=267},true))
+            assert(p.x+3440>=700 and 2550-p.x>=700)
+        end
+        assert(close(p.rail,x>0 and 1650 or -2550))
+        local from=p.x
+        local goal=x>0 and west or east
+        p:start("install",14,goal)
+        assert(close(p:step(14,1,operator,true,goal).x,from))
+        assert(p:step(14+p.run+4.2,1,operator,true,goal).arc)
+    end
+end
+for _,hz in ipairs({20,60,144}) do walk(hz) end
+assert(M.station(530)==-1180 and M.station(-1520)==-2235)
+print("Checked powerless droop, trailing both ways, gestures in motion, end stops and crosshead travel")

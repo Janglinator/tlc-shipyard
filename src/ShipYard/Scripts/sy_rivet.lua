@@ -46,11 +46,17 @@ local function contact(job,x,h,margin)
         return k:SphereTraceSingleByProfile(anchor,G.at(x1,y1,z1),G.at(x2,y2,z2),radius,
             FName("BlockAll"),false,{},0,{},true,{},{},0)
     end
-    local sx,sy,sz=p.x+191,-2251,809
-    local ex,ey,ez=p.x+254,-1615,803
+    local sx,sy,sz,ex,ey,ez
     if h then
         sx,sy,sz=p.x,h.y+dir*46,h.height-37
         ex,ey,ez=p.x+h.side*128,h.y+dir*610,h.height-224
+    else
+        -- Sweep the moving crosshead's path as well as the torch.
+        -- Follow the fixed swivel point selected at the start of the job.
+        local y=job.workY or Motion.station(p.y)
+        if p.y-y<600 or blocked(p.x,-2265,845,p.x,y,845,221) then return end
+        sx,sy,sz=p.x+191,y+14,809
+        ex,ey,ez=p.x+254,y+370,803
     end
     local wrist=p.y-dir*148
     if blocked(sx,sy,sz,ex,ey,ez,74) or blocked(ex,ey,ez,p.x,wrist,p.z,60)
@@ -84,6 +90,7 @@ local function plan(k,anchor,b,store,arms)
     -- Reserve Rivet's larger carriage first, then fit its neighbours.
     job[3]=station(3,nil,centre-486,centre-170)
     if job[3].stow then return end
+    job.workY=Motion.station(job[3].y)
     for _,i in ipairs({2,1,4,5,6,7,8,9,10,11,12}) do
         local lo,hi=-3160,3080
         if i==2 then hi=job[3].x-580
@@ -113,6 +120,7 @@ function R.build(s)
     pose(motion)
     s.motion=motion
     function s.stopAnimation()
+        if s.stopPower then s.stopPower() end
         job,queue=nil,{}
         fx.stop()
         for _,arm in pairs(arms) do arm.fx.stop() end

@@ -66,8 +66,8 @@ function L.panel(site,C,intro)
             return {head,status,"","Back in Service","","","Introduction dismissed",actions=actions}
         end
         if level==0 or level==6 then
-            return {head,status,"",level==0 and "Repair 01 + 02" or "All marks available",
-                level==0 and "Throw breaker 03" or "Visit Ship Engineering","",n.." / 4 complete",actions=actions}
+            return {head,status,"",level==0 and "Repair 01, 02 and 03" or "All marks available",
+                level==0 and "Charge and throw switch" or "Visit Ship Engineering","",n.." / 4 complete",actions=actions}
         end
         local rows={head,status,actions=actions}
         local ready=true

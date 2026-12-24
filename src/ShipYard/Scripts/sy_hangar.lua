@@ -8,6 +8,7 @@ local access = require("sy_access")
 local clinic = require("sy_clinic")
 local laboratory = require("sy_pumplab")
 local freight = require("sy_freight")
+local startup = require("sy_startup")
 local H = {}
 
 local function rail(s,x,y,len,alongX)
@@ -196,7 +197,9 @@ local function lighting(s)
     end
     for _,v in ipairs(sides) do
         local function row(x,y,z,r,power)
-            lights[#lights+1]={s.light(x,y*v,z,r,0),power}
+            local lamp=s.light(x,y*v,z,r,0)
+            s.circuit(lamp,x,y*v,z,power)
+            lights[#lights+1]={lamp,power}
         end
         for i=-2,2 do
             local x=1830*i
@@ -221,11 +224,13 @@ local function lighting(s)
             lamp[1]:SetLightColor(color,false)
             lamp[1]:SetIntensity(lamp[2]*(on and 1 or .55))
         end
+        if enabled then s.energize(fixtures) end
     end
     s.power(false)
 end
 
 function H.build(s)
+    startup(s)
     shell.build(s)
     roof(s)
     pumps(s)
