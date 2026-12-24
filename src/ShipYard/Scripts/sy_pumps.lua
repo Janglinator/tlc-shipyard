@@ -150,4 +150,24 @@ return function(s)
     intake(s)
     machinery(s)
     workshop(s)
+    s.find("Workshop","crayon",1200,4330,205,24)
+    s.find("PumpA","pipe",-1715,3290,100)
+    s.find("PumpB","scrap",-1625,3280,100)
+    s.find("PumpTube","pipe",-1540,3280,100,4)
+    s.find("PumpCrate","case",-1670,3490,100)
+    s.find("PumpSpare","crate",-1550,3490,100,-5)
+    -- Spares rack backing onto the intake wall.
+    for _,u in ipairs({-1280,-860}) do
+        s.mesh("steel",u,3150,220,38,130,240)
+        s.solid(u,3150,220,38,130,240)
+    end
+    for _,z in ipairs({188,290}) do
+        s.mesh("deck",-1070,3150,z-7,405,128,14)
+        s.solid(-1070,3150,z-7,405,128,14)
+    end
+    s.find("PumpC","iron",-1210,3160,188,11)
+    s.find("PumpHub","iron",-1120,3160,188)
+    s.find("PumpFuse","circuitry",-949,3160,188)
+    s.find("PumpLead","copper",-1190,3160,290)
+    s.find("PumpCharge","battery",-1100,3160,290)
 end

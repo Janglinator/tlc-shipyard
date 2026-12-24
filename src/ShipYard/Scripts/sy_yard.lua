@@ -1,6 +1,8 @@
 local G = require("sy_geometry")
 local hangar = require("sy_hangar")
 local boat = require("sy_boat")
+local gates = require("sy_gates")
+local salvage = require("sy_salvage")
 local Y = {}
 local site, token, retryAt
 
@@ -43,6 +45,8 @@ function Y.blocked(player)
 end
 
 local function assemble(s,install)
+    salvage.plan(s)
+    gates(s)
     hangar.build(s)
     install(s)
     s.flush()

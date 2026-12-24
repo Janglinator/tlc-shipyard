@@ -4,6 +4,10 @@ local stairs = require("sy_stairs")
 local roof = require("sy_roof")
 local pumps = require("sy_pumps")
 local sides = {-1,1}
+local access = require("sy_access")
+local clinic = require("sy_clinic")
+local laboratory = require("sy_pumplab")
+local freight = require("sy_freight")
 local H = {}
 
 local function rail(s,x,y,len,alongX)
@@ -79,24 +83,44 @@ local function gallery(s,v)
 
     -- The amber task lamp picks out a service panel in the recess
     -- behind the pump drives. Accessible from the cross aisle.
-    m("liner",-4150,v*3060,405,1050,74,610,v>0 and 0 or 180)
-    s.solid(-4150,v*3060,405,1050,74,610)
-    for _,x in ipairs({-4390,-3890}) do
-        m("generator",x,v*2880,358,446,338,521,v>0 and 180 or 0)
-        s.solid(x,v*2880,358,446,338,521)
+    -- A person-sized opening in the drive bank leads under the landing.
+    -- Give the portal an actual header and leave the outer pillar intact.
+    local yaw=v>0 and 0 or 180
+    m("liner",-3935,v*3060,405,620,74,610,yaw)
+    s.solid(-3935,v*3060,405,620,74,610)
+    m("liner",-4465,v*3060,548,440,74,324,yaw)
+    s.solid(-4465,v*3060,548,440,74,324)
+    for _,x in ipairs({-4090,-3790}) do
+        m("generator",x,v*2880,330,290,338,399,yaw+180)
+        s.solid(x,v*2880,330,290,338,399)
+        m("girder",x,v*2900,116,291,325,34)
+        s.solid(x,v*2900,116,291,325,34)
     end
-    m("panel",-4140,v*3110,396,802,60,389,v>0 and 0 or 180)
-    for _,x in ipairs({-4380,-3900}) do
-        m("box",x,v*3150,386,112,46,213,v>0 and 0 or 180)
+    m("girder",-4438,v*3022,389,444,124,39)
+    s.solid(-4438,v*3022,389,444,124,39)
+    m("vent",-4450,v*3022,521,102,324,188,-90*v)
+    s.solid(-4450,v*3022,521,102,324,188)
+    m("strip",-4450,v*3015,362,215,68,19)
+    local pilot=s.light(-4450,v*2900,288,520,1450,true)
+    if v<0 then pilot:SetLightColor({R=.08,G=1,B=.34,A=1},false) end
+    m("panel",-3940,v*3110,396,591,60,389,yaw)
+    for _,x in ipairs({-4100,-3820}) do
+        m("box",x,v*3150,386,112,46,213,yaw)
     end
-    s.solid(-4140,v*3128,390,811,110,405)
-    -- Fixed worktop under the panel. The loose contents can be picked up
-    -- independently and have a solid surface after the gallery streams back.
-    m("deck",-4140,v*3260,180,340,160,20)
-    s.solid(-4140,v*3260,180,340,160,20)
-    for _,x in ipairs({-4270,-4010}) do
+    s.solid(-3940,v*3128,390,591,110,405)
+    m("deck",-4030,v*3260,180,388,160,20)
+    s.solid(-4030,v*3260,180,388,160,20)
+    for _,x in ipairs({-4180,-3880}) do
         m("steel",x,v*3260,135,52,136,70)
         s.solid(x,v*3260,135,52,136,70)
+    end
+    if v<0 then
+        s.find("InfirmaryA","book",-4160,-3270,190,168)
+        s.find("InfirmaryB","hormone",-4060,-3295,190)
+        s.find("InfirmaryC","battery",-3950,-3250,190)
+    else
+        s.find("StoresA","growth",-3950,3260,190,155)
+        s.find("StoresB","nutrient",-4060,3290,190)
     end
     m("beam",-4140,v*3094,627,162,84,139)
     m("lamp",-4140,v*3140,625,47,83,110,v*90)
@@ -217,6 +241,10 @@ function H.build(s)
         gallery(s,v)
         rig(s,v)
     end
+    access(s)
+    laboratory(s)
+    clinic(s)
+    freight(s)
     overhead(s)
     lighting(s)
 end

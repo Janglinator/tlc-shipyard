@@ -48,7 +48,7 @@ Confirm the running executable is the copy and that settings appear under `Test\
 Launch twice, exiting between runs. After each startup save the current log outside Git and check the count below. Expect exactly one on each run, including after changing maps.
 
 ```powershell
-@(Select-String -LiteralPath $log -SimpleMatch '[ShipYard] 0.1.3-m1 ready').Count
+@(Select-String -LiteralPath $log -SimpleMatch '[ShipYard] 0.1.4-m1 ready').Count
 ```
 
 **Stop before disabling.** Keep every upgraded save paired with its matching package. At 2,300 L a stock tank would be 300 L over capacity. M1 has no in-place downgrade and cannot protect a save once the loader has been removed. Archive the entire profile, verify its hashes and test [restoration](m1.md#sy-107--acceptance) with the matching mod enabled. Use a separate clean pre-mod profile for the disabled control. Reverting to that older profile also reverts later game progress.

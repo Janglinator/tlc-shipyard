@@ -26,15 +26,17 @@ Swim against the underwater returns, both inner faces and the underside. Check c
 
 Compare environmental text and recoverable objects with Dock 37. Check the amber, red and green approach lights against the lane and berth readings at the terminals. Look for loose materials, dismantlable objects and a higher-value find off the main route. Break a crate, collect items, save and reload. Cross the 900 m teardown boundary and return. Check that the remaining items keep their IDs, quantities and support surfaces. Leave a placement occupied, clear it later and check for a single spawn. Confirm a different world has its own stock.
 
+On a fresh world, walk through the receiving bay, dispatch, both galleries and the rooftop workshop. Check each vent from both ends. Look at the screens from the chairs and at the shelves from the side. Check that the checkpoint touches its backing, the healing station sits on the floor and the supplies rest on the bench. Use the equipment, wire the recycler to the workshop battery and inspect the damaged generators. Save and reload after moving or dismantling items. Verify that the damage, charge and remaining contents persist.
+
 In an isolated build with an inspection camera, fly through the yard, pause and resume, allow the HUD to fade, toggle back and check movement and UI recovery. Also change maps in flight. Record elapsed time, errors, build and whether a remote client was connected.
 
 Expect clear passage, four usable boarding ramps and access to both [yard terminals](../progression.md#two-terminals-ashore). Only the anchored main vessel qualifies for refits. Confirm that loss of power and closing the menu never trap the ship.
 
 ## T04
 
-**Repairs and Rivet.** Enter the power room. Repair the switchboard with 2 Iron, 2 Copper and 2 Plastic. Partially charge the bank, leave and reload. Return to the quay. Repair the carriage with 6 Iron, 2 Copper and 2 Plastic. Finish charging, then return inside and throw the breaker. Test ship power and solar on separate runs.
+**Repairs and Rivet.** Start offline. Check both switch room doors and the shutters at recovery, reclaim, the pump lab and rooftop stores. Follow the green lights behind the west machinery to the switch room. Walk the passage in reverse. Repair the switchboard with 2 Iron, 2 Copper and 2 Plastic. Partially charge the bank, leave and reload. Return to the quay. Repair the carriage with 6 Iron, 2 Copper and 2 Plastic. Finish charging, then return inside and throw the breaker. Test ship power and solar on separate runs.
 
-Expect [startup](../README.md#power-and-repairs) to consume 1 kWh total and each repair bill once. The breaker waits for both repairs and a full bank. Rivet wakes, the bay lights up, Yard Operations shows level 1 and a diagnostic can finish the quest without a purchase. Revisit without supplying power again.
+Expect [startup](../README.md#power-and-repairs) to consume 1 kWh total and each repair bill once. The breaker waits for both repairs and a full bank. Rivet wakes, the bay lights up, Yard Operations shows level 1 and a diagnostic can finish the quest without a purchase. Check that all six shutters open, their lights turn green and the bypasses remain clear. Revisit without supplying power again. Load an older unpowered save inside the new recovery room and check that the player can get out.
 
 ## T05
 

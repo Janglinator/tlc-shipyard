@@ -1,5 +1,4 @@
--- Switchgear behind the service quay. The two end doors share a clear
--- cross-aisle, so the stairs and waterside entrance work in the dark.
+-- The west duct stays open. Power releases the east and quay shutters.
 local G = require("sy_geometry")
 local H = {}
 local sides = {-1,1}

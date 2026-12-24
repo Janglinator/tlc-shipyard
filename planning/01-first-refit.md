@@ -163,3 +163,19 @@ Finish the two halls using Sanctuary Dock 37 as a reference. Preserve legibility
 - [ ] Compare in-game wayfinding and resource interactions. Remove excessive text and refit the surfaces that carried it.
 - [ ] Add native harvestable junk and pickups with higher value finds in hidden spaces, including human growth supplies.
 - [ ] Check collection, persistence and safe re-entry on disposable saves. Record crash findings and retest the isolated build.
+
+## SY-111
+
+**Redesign the yard for exploration and powered shortcuts**
+
+P1 · Feature · World
+
+Use a new game to study Sanctuary Dock 37 before redesigning the yard. Give players reasons to leave the quay and to revisit after restoring power.
+
+**Depends on** [SY-110](01-first-refit.md#sy-110)
+
+**Reference** [Service bay](../README.md#a-drive-through-industrial-complex) · [T03](playtests.md#t03) · [T04](playtests.md#t04)
+
+- [ ] Record a fresh-save comparison of power access, vents, rooms, equipment, salvage and the roof.
+- [ ] Build distinct rooms, multi-turn service tunnels, optional finds and shortcuts that open with power. Preserve the drive-through lane, both stairs, roof building space and refit loop.
+- [ ] Add usable facilities and organized salvage on appropriate surfaces, including the roof. Verify movement, placement and persistence in isolation and record limits.

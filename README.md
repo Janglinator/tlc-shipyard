@@ -2,18 +2,20 @@
 
 A ship refit facility for *The Last Caretaker*. The player brings their vessel to an industrial complex, restores its machinery and works with Rivet to improve the ship. Players buy upgrades at the yard and can remove unwanted visual changes while at sea.
 
-**[M1 · Wayfinding and salvage](docs/m1.md#sy-110--wayfinding-and-salvage)** is ready for a small playtest on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+**[M1 · Explorable shipyard](docs/m1.md#sy-111--explorable-shipyard)** is ready for a small playtest on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
 ## Playing M1
 
 1. Complete the Beacon 49 relay task or load an eligible save. Follow *Back in Service* to (47, 8.6). Enter from east or west and lower both anchors when centered. The entrance lamps cast amber light on approach, red if the lane check detects an obstruction and green when ready. Ship Engineering displays the berth status. Yard Operations shows any lane warning.
-2. Swim to a ramp on the side with Rivet. Holster your tool for a clear view. Go through the lit **POWER** entrance and stand close to station 01. Use **F6** to repair the switchboard, then **F6** for the ship lead or **F7** for solar. **F8** disconnects. Use **F6** to repair carriage 02 beside Rivet on the quay while charging. Return to the power room and press **F6** at the switch or breaker screen 03. Bring 8 Iron, 4 Copper and 4 Plastic in total.
+2. Swim to a ramp on Rivet’s quay. Bring 8 Iron, 4 Copper and 4 Plastic. Repair carriage 02 beside Rivet with **F6**. The power room shutters need electricity. Look for green work lights under the west stairs and follow the maintenance passage. Stand close to switchboard 01. Use **F6** to repair it, then **F6** for the ship lead or **F7** for solar. **F8** disconnects. At 1,000 Wh press **F6** at the breaker or screen 03 to put the yard online.
 3. Run the free **F6** diagnostic at Ship Engineering. A dismissed quest can be accepted again at Yard Operations. **F7** pins the parts list and **F9** hides it from anywhere.
 4. Learn Small Diesel Container and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. **F6** requests a quote, **F8** cancels and a second **F6** confirms Diesel Mk I. The new tank limit is 2,500 L. Normal connected tanks continue balancing.
 
 Take the illuminated stairs at the east end of either quay to the yellow rooftop construction square. You can place your own power equipment there. For a longer walk, take the western stairs to the gallery, then follow the bridge to the roof stairs.
 
-Salvage the crates, furniture and old electronics with your normal tools. Look for loose supplies around the work areas. Explore off the main route for higher-value finds, including human growth supplies. Each spot is stocked once per world. Returning to the yard or loading a saved game preserves what you took.
+Follow the upper corridor above the switchboard to find the recovery room. Power opens the shutter to the healing station and checkpoint. Next door, connect the workshop battery to the recycler with a normal power cable. The pump lab across the channel and the rooftop workshop each have more than one way in.
+
+Salvage the crates, furniture and old electronics with your normal tools. Look for loose supplies around the work areas. Explore off the main route for higher-value finds, including human growth supplies. Each spot is stocked once per world. Returning to the yard or loading a saved game preserves what you took. For the new layout start with a fresh copy of a save from before your first visit. Older visits keep loose objects in their old positions.
 
 M1 uses keyboard controls and a switchboard-controlled lead. The hangar uses industrial parts from the installed game. See the [first refit tests](docs/m1.md#sy-107--acceptance) for the original gameplay checks. The design below includes later milestones.
 
@@ -83,7 +85,7 @@ The yard takes its shape from [Sanctuary Dock 37's hangar](https://thelastcareta
 
 **Clearance.** The roughly [30 m stock hull](https://thelastcaretaker.wiki.gg/wiki/Boat) has room to line up before stopping between the 96 m quays. A ramp at each corner leads up from the water. The foundation closes 39 m below the surface. The center channel has about 31 m of water above the sill and 26 m of headroom below the portal beams. Allow room for tall equipment and under-hull attachments. The walls, beams and underwater faces have collision.
 
-The power room has a front entrance and two side exits. The pump house has a second way out and a concealed work area. Each gallery connects to one of two five-flight stairs. The two routes meet on the roof, where the marked 44 m square is reserved for player construction. The existing starter array and player-built equipment operate independently.
+Show the switch room through the closed shutters. Leave a walkable maintenance route behind the west generators. After startup, open both direct entrances and the shutters at recovery, reclaim, the pump lab and rooftop stores. Furnish the work areas with usable equipment, salvage and supplies. Computers belong on desks, parts on racks and scrap in piles away from walking routes. Each gallery connects to one of two five-flight stairs. The two routes meet on the roof, where the marked 44 m square is reserved for player construction. The starter array, damaged rooftop equipment and player-built power operate independently.
 
 M2 expands the rooms and develops the restoration stages. Give each yard level a visible change, such as a newly lit workshop, moving machinery or a restored testing bench. Keep both terminals near the ship for repeat trips. Save original narrative memories and additional secrets for [enhancements](backlog.md).
 

@@ -107,6 +107,7 @@ function M.update(site,player)
     site.last = time
     if site.source then charge(site,dt) end
     local online = S.read("Level")==1
+    site.shutters(online,player)
     site.indicate(S.read("Switch")==1, S.read("Charge"), online)
     if online then
         site.power(true)

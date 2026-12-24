@@ -1,4 +1,5 @@
 local G=require("sy_geometry")
+local roofworks=require("sy_roofworks")
 local sides={-1,1}
 local H=3525
 
@@ -47,16 +48,14 @@ return function(s)
         end
         -- Low plinths tie the starter array and collector cabinet to the deck.
         for row=0,1 do
-            for i=0,3 do
-                local x,y=-4470+row*855,v*(1220+i*739)
-                m("deck",x,y,H+35,803,680,76)
-                m("girder",x,y,H+117,506,155,119)
-                m("solar",x,y,H+186,765,653,64,G.rot(0,0,v*10))
-                s.solid(x,y,H+135,773,657,270)
-            end
+            local x,y=-4470+row*855,v*3437
+            m("deck",x,y,H+35,803,680,76)
+            m("girder",x,y,H+117,506,155,119)
+            m("solar",x,y,H+186,765,653,64,G.rot(0,0,v*10))
+            s.solid(x,y,H+135,803,680,270)
         end
-        m("power",-3130,v*1220,H+118,170,150,250,90)
-        s.solid(-3130,v*1220,H+125,170,150,250)
+        m("power",-3130,v*3437,H+118,170,150,250,90)
+        s.solid(-3130,v*3437,H+125,150,170,250)
         -- The red tanks rise over the projecting hangar ends.
         for _,dir in ipairs(sides) do
             local x,y=dir*4700,4240*v
@@ -70,4 +69,11 @@ return function(s)
             s.solid(dir*5080,v*4620,H+345,94,94,690)
         end
     end
+    -- Independent damaged equipment opposite the intact starter array.
+    for i,y in ipairs({-1780,-1110,-460}) do
+        s.find("EastPanel"..i,"solar",4610,y,H)
+    end
+    s.find("EastWindA","turbine",4570,650,H)
+    s.find("EastWindB","turbine",4570,1780,H)
+    roofworks(s,H)
 end
