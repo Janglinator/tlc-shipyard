@@ -65,11 +65,11 @@ local function eligible()
 end
 
 function T.build(site,install)
-    C.new(site,-570,"YARD OPERATIONS",function()
+    C.new(site,-1550,C.quay,"YARD OPERATIONS",function()
         local on = S.read("Level")==1
         local stage = S.read("Intro")
         return {on and "Level 1   /   Powered" or "Level 0   /   Offline",
-            on and "Diagnostics + Diesel Mk I" or "Start at switchboard 01",
+            on and "Diagnostics + Diesel Mk I" or "01   Enter the power room",
             "", "Back in Service",({[0]="Activate Beacon 49",[1]="Active",[2]="Complete",[3]="F6   Accept again"})[stage],
             "","Refits at Ship Engineering"}
     end,function(key)
@@ -93,7 +93,7 @@ function T.build(site,install)
         elseif quote then action="F6 Confirm   F8 Cancel" end
         return {status,title,skill,list[1],list[2],list[3],list[4],action}
     end
-    panel = C.new(site,1210,"SHIP ENGINEERING",draw,function(key,time)
+    panel = C.new(site,1210,C.quay,"SHIP ENGINEERING",draw,function(key,time)
         if key==8 then quote=nil return "Canceled" end
         if key==7 then
             quote=nil

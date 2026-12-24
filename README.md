@@ -2,14 +2,16 @@
 
 A ship refit facility for *The Last Caretaker*. The player brings their vessel to an industrial complex, restores its machinery and works with Rivet to improve the ship. Players buy upgrades at the yard and can remove unwanted visual changes while at sea.
 
-**[M1 · Enclosed shipyard](docs/m1.md#sy-108--enclosed-hangar)** is ready for a small playtest on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+**[M1 · Expanded shipyard](docs/m1.md#sy-109--expanded-shipyard)** is ready for a small playtest on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
 ## Playing M1
 
 1. Complete the Beacon 49 relay task or load an eligible save. Follow *Back in Service* to (47, 8.6). Enter from east or west and lower both anchors when centered. Check for READY.
-2. Swim to a ramp at either end of the Service Hall quay. Holster your tool for a clear view. Stand close to the front of each station. Use **F6** to repair the switchboard, then **F6** for the ship lead or **F7** for solar. **F8** disconnects. Repair the carriage while charging, then use **F6** at the breaker. Bring 8 Iron, 4 Copper and 4 Plastic in total.
+2. Swim to a ramp at either end of the Service Hall quay. Holster your tool for a clear view. Go through the lit **POWER ROOM** entrance and stand close to station 01. Use **F6** to repair the switchboard, then **F6** for the ship lead or **F7** for solar. **F8** disconnects. Use **F6** to repair carriage 02 beside Rivet on the quay while charging. Return to the power room and press **F6** at the switch or breaker screen 03. Bring 8 Iron, 4 Copper and 4 Plastic in total.
 3. Run the free **F6** diagnostic at Ship Engineering. A dismissed quest can be accepted again at Yard Operations. **F7** pins the parts list and **F9** hides it from anywhere.
 4. Learn Small Diesel Container and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. **F6** requests a quote, **F8** cancels and a second **F6** confirms Diesel Mk I. The new tank limit is 2,500 L. Normal connected tanks continue balancing.
+
+Follow **ROOF ACCESS** on either quay to the yellow construction square. You can place your own power equipment there. For a longer walk, take the western stairs to the gallery, then follow the bridge to the roof stairs. Look under the landings for clues from the night shift.
 
 M1 uses keyboard controls and a switchboard-controlled lead. The hangar uses industrial parts from the installed game. See the [first refit tests](docs/m1.md#sy-107--acceptance) for the original gameplay checks. The design below includes later milestones.
 
@@ -33,7 +35,7 @@ ShipYard is an independent, community-developed mod. The MIT license covers orig
 
 ## Location and discovery
 
-**Selected site** · Build an east–west lane at **(47, 8.6)**, 40 m north of the original **(47, 9)** pin. [M0 clearance tests](research/README.md#two-way-survey--4) found a floating obstruction on the original eastern approach. The straight-line distances use the surveyed locator positions. Build [visible guide piles](research/README.md#spawn-clearance) to reduce new debris along both approaches. Leave 24 m clear between the 50 m quays. Keep both ends open and use water-accessible boarding routes. Never remove drift, wildlife or player builds to clear the lane. Keep drifting objects and nearby sharks in the arrival check. Give ShipYard its own silhouette and marker. Keep the site and discovery trigger independently adjustable.
+**Selected site** · Build an east–west lane at **(47, 8.6)**, 40 m north of the original **(47, 9)** pin. [M0 clearance tests](research/README.md#two-way-survey--4) found a floating obstruction on the original eastern approach. The straight-line distances use the surveyed locator positions. Keep both approaches free of guide piles and buoys. Mount lights on the entrances. Leave 40 m clear between the 96 m quays. Keep both ends open and use water-accessible boarding routes. Never remove drift, wildlife or player builds to clear the lane. Keep drifting objects and nearby sharks in the arrival check. Give ShipYard its own silhouette and marker. Keep the site and discovery trigger independently adjustable.
 
 | Straight-line leg | Approx. distance |
 | --- | ---: |
@@ -66,20 +68,22 @@ The [discovery experiment](research/README.md#discovery-and-credit) checks the l
 The yard takes its shape from [Sanctuary Dock 37's hangar](https://thelastcaretakergame.org/guides/light-the-way-home). A continuous roof and two solid side walls enclose **both working quays and the full water lane**. Yellow guards, recessed vents and numbered entrances stand out from the weathered concrete. Inside, steel trusses span the bay above two rows of work lights. The east and west entrances stay open even during a blackout. Enter from either direction, stop and leave straight ahead.
 
 ```text
-            ┌────────────── Service Hall ──────────────┐
- Service    │ Switchboard   Yard terminal   Rivet rail │
- quay       │   Ramp      Ship terminal          Ramp  │
-            └──────────────────────────────────────────┘
- Open sea ⇄    Approach lights    ANCHOR    Exit lights    ⇄ Open sea
-            ┌──────────────────────────────────────────┐
- Opposite   │   Ramp       Service walkway       Ramp  │
- quay       │ Pump stairs    Tank racks    Pump stairs │
-            └──────────────────────────────────────────┘
+ West           01  SERVICE HALL                         East
+         Stairs ─── Gallery over power room ─── Roof stairs
+ Ramp      Yard Ops   Carriage   Rivet   Engineering      Ramp
+
+ Open sea  ⇄         40 m clear   /   ANCHOR             ⇄  Open sea
+
+ Ramp           Pumps    Intake hall    Workshop          Ramp
+         Stairs ─── Gallery over pump house ─── Roof stairs
+                02  PUMP HOUSE
 ```
 
-**Clearance.** Two 50 m quays leave 24 m of clear water around the roughly [30 m stock hull](https://thelastcaretaker.wiki.gg/wiki/Boat). Four ramps lead up from the water, one at each end of each quay. Keep the central channel free of underwater structures. The portal beams sit about 24 m above the water. Overhead details let vessels pass through them so unusually tall builds can overlap the beams visually.
+**Clearance.** The roughly [30 m stock hull](https://thelastcaretaker.wiki.gg/wiki/Boat) has room to line up before stopping between the 96 m quays. A ramp at each corner leads up from the water. The foundation closes 39 m below the surface. The center channel has about 31 m of water above the sill and 26 m of headroom below the portal beams. Allow room for tall equipment and under-hull attachments. The walls, beams and underwater faces have collision.
 
-M2 adds explorable rooms and salvage to the existing quays and galleries. Give each yard level a visible change, such as a newly lit workshop, moving machinery or a restored testing bench. Put both terminals near the ship for repeat trips. Save the hidden memories and secret areas for [enhancements](backlog.md).
+The power room has a front entrance and two side exits. The pump house has a second way out and a concealed work area. Each gallery connects to one of two five-flight stairs. The two routes meet on the roof, where the marked 44 m square is reserved for player construction. The existing starter array and player-built equipment operate independently.
+
+M2 expands the rooms and adds salvage. Give each yard level a visible change, such as a newly lit workshop, moving machinery or a restored testing bench. Put both terminals near the ship for repeat trips. Save collectible memories and additional secrets for [enhancements](backlog.md).
 
 ## Power and repairs
 

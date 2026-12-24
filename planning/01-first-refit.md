@@ -42,7 +42,7 @@ Use the live switch, saved relay task or completed story quest. Keep one registe
 
 P0 · Feature · World
 
-Construct an east–west bay at (47, 8.6) with 50 m quays, 24 m clear water, visible guide piles, water access and clear exits. Warn about obstacles and preserve existing objects.
+Construct an east–west bay at (47, 8.6) with 96 m quays, 40 m clear water, lights mounted on the entries, water access and clear exits. Warn about obstacles and preserve existing objects.
 
 **Depends on** [SY-004](00-feasibility.md#sy-004)
 
@@ -131,3 +131,19 @@ Enclose the service quays and the full drive-through channel under one industria
 - [ ] Enclose both sides and roof the whole bay. Frame two always-open ship portals and retain safe access from the water.
 - [ ] Compare the approach and interior with the installed game's industrial architecture. Use detailed surfaces, structure, machinery, wayfinding and distinct emergency and operational lighting.
 - [ ] Verify clear passage, working stations, reload and performance on the private game copy. Document visual comparisons, tested limits and installation.
+
+## SY-109
+
+**Expand the yard, support the structure and open the roof to builders**
+
+P0 · Feature · World
+
+Rework the first playable yard using the latest playtest findings. Compare scale, underwater construction, routes and detail placement with Sanctuary Dock 37. Retain the working drive-through refit.
+
+**Depends on** [SY-108](01-first-refit.md#sy-108)
+
+**Reference** [Service bay](../README.md#a-drive-through-industrial-complex) · [T03](playtests.md#t03) · [T04](playtests.md#t04)
+
+- [ ] Widen and lengthen the bay, remove approach piles and test both directions. Anchor pipes, fixtures and foundations, and check collisions on foot and underwater.
+- [ ] Add a separate power room with a repairable, powered switch. Keep commissioning and refits working. Provide connected routes, hidden areas and walkable roof access.
+- [ ] Leave clear rooftop space for player-built power. Check placement and reload, update the requirements and stage an isolated playtest.

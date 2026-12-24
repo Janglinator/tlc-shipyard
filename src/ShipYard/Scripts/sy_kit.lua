@@ -1,5 +1,9 @@
 -- References only. Unreal loads the modular pieces from the installed game.
 return {
+    lever="AssetSets/Modules/PowerCabinet/Button_Lever/Button_And_Lever_SM_Switch_Lever",
+    leverBase="AssetSets/Modules/PowerCabinet/Button_Lever/Button_And_Lever_SM_Switch_Base_Large",
+    underside="AssetSets/CoreModularPieces/PlatformPieces/ModularPlatform/Meshes/SM_Plat_Concr_UnderStructure_Middle_800x800_01",
+    concrete="AssetSets/CoreModularPieces/Large_Supports/Concrete_Blocks/SM_Concrete_Block_Plain_Half_400x400",
     wall="AssetSets/CoreModularPieces/Wall_System/Meshes/SM_Ext_Wall_800x900_01",
     plinth="AssetSets/CoreModularPieces/PlatformPieces/ModularPlatform/Meshes/SM_Plat_Concr_Middle_800x900_01",
     liner="AssetSets/CoreModularPieces/Wall_System/Meshes/SM_Int_Wall_800x900_01",

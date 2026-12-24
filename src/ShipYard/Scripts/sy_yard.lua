@@ -12,7 +12,7 @@ function Y.berth()
     local b = boat()
     if not b then return "MAIN SHIP REQUIRED" end
     local p = b:K2_GetActorLocation()
-    if math.abs(p.X-470000)>1450 or math.abs(p.Y-86000)>300 or math.abs(p.Z)>850 then
+    if math.abs(p.X-470000)>2700 or math.abs(p.Y-86000)>1000 or math.abs(p.Z)>850 then
         return "CENTER MAIN SHIP"
     end
     if math.abs(math.sin(math.rad(b:K2_GetActorRotation().Yaw))) > .13 then return "ALIGN EAST / WEST" end
@@ -39,7 +39,7 @@ function Y.blocked(player)
         ignore[#ignore+1] = b
     end
     return k:BoxTraceSingleByProfile(player,G.at(-15500,0,0),G.at(15500,0,0),
-        {X=25,Y=1000,Z=145},G.rot(),FName("TrashSpawner"),false,ignore,0,{},true,{},{},0)
+        {X=25,Y=1820,Z=145},G.rot(),FName("TrashSpawner"),false,ignore,0,{},true,{},{},0)
 end
 
 local function assemble(s,install)

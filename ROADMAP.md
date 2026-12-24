@@ -1,19 +1,19 @@
 # ShipYard development roadmap
 
-First prove that a player can leave the yard with a better ship and exactly the agreed parts spent. Six [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) organize 44 work items. These milestones are separate from the six yard levels a player buys in the game.
+First prove that a player can leave the yard with a better ship and exactly the agreed parts spent. Six [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) organize 45 work items. These milestones are separate from the six yard levels a player buys in the game.
 
 ## First playable target
 
 Start with an ordinary boat carrying **850 L of diesel**. Activate Beacon 49, or load an existing save that has already done so. Find the yard, sail through the bay, restore power, wake Rivet and buy Diesel Mk I. With transfers isolated or matching fill ratios, on departure and after a reload the player should have **850 L in a 2,500 L tank**, one charge for parts and every deck attachment still connected.
 
-Test the full refit inside the [enclosed hangar](docs/m1.md#sy-108--enclosed-hangar), including the change from emergency lighting to powered service and Rivet's animation. Further rooms, all 36 storage upgrades and native PECO integration follow separately. A lost save, silent loss of contents, duplicate charge or trapped ship blocks a playable build.
+Test the full refit inside the [expanded shipyard](docs/m1.md#sy-109--expanded-shipyard), including the change from emergency lighting to powered service and Rivet's animation. Further rooms, all 36 storage upgrades and native PECO integration follow separately. A lost save, silent loss of contents, duplicate charge or trapped ship blocks a playable build.
 
 ## Milestones
 
 | Milestone and work items | Items | Completion evidence |
 | --- | ---: | --- |
 | [M0 · Technical feasibility](planning/00-feasibility.md) | 6 | Repeatable test setup and documented results for save identity, capacity, placement, PECO and quest state. Record an alternative for any unsupported operation. |
-| [M1 · First playable refit](planning/01-first-refit.md) | 8 | Stock and crowded ships clear the roofed bay in either direction. Both starting saves complete the Diesel Mk I loop, including interrupted payments, reload and safe recovery. |
+| [M1 · First playable refit](planning/01-first-refit.md) | 9 | Stock and crowded ships clear the roofed bay in either direction. Both starting saves complete the Diesel Mk I loop, including interrupted payments, reload and safe recovery. |
 | [M2 · Yard progression and storage](planning/02-yard-storage.md) | 8 | Six yard levels, four challenge credits, 36 verified quotes, nine working storage lines, crowded-ship fit checks, an explorable complex and animated Rivet. |
 | [M3 · Onboard controls and plumbing](planning/03-ship-controls.md) | 8 | PECO-style navigation, reversible Appearance, working gauges and reserves, dedicated outlets, flow limits and retractable lines. |
 | [M4 · Production and distribution](planning/04-production.md) | 9 | Nine machines, measured 50% / 100% / 200% output, isolated universal cable channels and limited wireless power. |
@@ -25,7 +25,8 @@ Milestone order expresses delivery priority. Use the dependencies on each issue 
 
 - Use world-local native save variables, a schema version and a persistent vessel key for the mark. Keep M0 fixtures separate. Complete each payment before animating the work.
 - Restore the named capacity bonus before the tank begins play. Verify the live main hull again after streaming. Keep normal balancing enabled.
-- Enclose both quays and the east–west channel at (47, 8.6) under one roof. Keep two always-open ship entrances, lit guide piles and four boarding ramps. Preserve existing salvage, builds and wildlife.
+- Enclose both quays and the east–west channel at (47, 8.6) under one roof. Leave a 40 m lane between 96 m quays. Keep both approaches clear of buoys and piles. Fit lights to the portals and keep four boarding ramps. Preserve existing salvage, builds and wildlife.
+- Place the switchboard and breaker in the power room. Connect both halls to the roof by stairs, include maintenance detours and leave a 44 m square open for independent power builds. Check the mounts, submerged foundation and wall collision on foot and in the water.
 - Prefer the ship’s native PECO desktop for onboard Engineering. Keep [#5](https://github.com/Janglinator/tlc-shipyard/issues/5) open for T09. Only the two shore consoles authorize purchases.
 
 ## Feasibility questions

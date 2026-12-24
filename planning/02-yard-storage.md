@@ -90,7 +90,7 @@ Extend the proven diesel path to battery, petrol, oil, two water types, oxygen, 
 
 P1 · Feature · World
 
-Turn the working bay into a multi-floor facility inspired by the starting dock, with original assets and navigable service areas.
+Expand the [M1 complex](01-first-refit.md#sy-109) with salvage and visible repairs inspired by the starting dock. Keep the two stair routes, hidden workshop and roof construction space usable at every level.
 
 **Depends on** [SY-202](02-yard-storage.md#sy-202)
 
@@ -98,7 +98,7 @@ Turn the working bay into a multi-floor facility inspired by the starting dock, 
 
 - [ ] Provide salvage, rooms, access from the water and readable signs to both terminals. Preserve the clear through lane with the facility dark or lit.
 - [ ] Give each level a recognizable physical change that persists on reload. Keep recurring services close to the berth.
-- [ ] Recheck both docking directions with the largest test builds. Keep optional memories and secret areas in the backlog.
+- [ ] Recheck both docking directions with the largest test builds. Keep collectible memories and further secrets in the backlog.
 
 ## SY-207
 

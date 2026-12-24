@@ -77,7 +77,29 @@ local function modular(site,spawn)
     -- One instanced mesh per model. Keep gameplay collision on the simple
     -- shapes below so art and service animation cannot snag a vessel.
     function site.model(id) return batches[id].component end
+    -- Batch physical proxies independently from art. Matching the visible
+    -- footprint matters on both sides of walls and below the waterline.
+    local blocks = {}
+    local cube = {x=100,y=100,z=100,cx=0,cy=0,cz=0}
+    function site.solid(x,y,z,l,w,h,r)
+        assert(l>0 and w>0 and h>0,"Empty collision box")
+        blocks[#blocks+1]=placement(cube,x,y,z,l,w,h,r)
+    end
     function site.flush()
+        if #blocks>0 then
+            local actor=spawn("StaticMeshActor",0,0,0)
+            actor.StaticMeshComponent:SetMobility(2)
+            local c=actor:AddComponentByClass(class,false,identity,false)
+            c:SetMobility(2)
+            assert(c:SetStaticMesh(StaticFindObject("/Engine/BasicShapes/Cube.Cube")))
+            c:SetCollisionProfileName(FName("BlockAll"),true)
+            c:SetCollisionEnabled(3)
+            c:SetCastShadow(false)
+            actor:SetActorHiddenInGame(true)
+            c:AddInstances(blocks,false,false,false)
+            assert(c:GetInstanceCount()==#blocks,"Collision assembly")
+            blocks={}
+        end
         for id,b in pairs(batches) do
             local count = #b.instances
             if count>0 then
@@ -157,20 +179,19 @@ function G.new(world)
         light:SetMobility(2)
         light:SetCastShadows(false)
         -- Local floods and panels fade out well before the navigation lights.
-        if math.abs(x)<4000 then light:SetMaxDrawDistance(radius<1000 and 9500 or 16000) end
+        light:SetMaxDrawDistance(radius<1000 and 11500 or 20000)
         light:SetAttenuationRadius(radius)
         light:SetLightColor(warm and {R=1,G=.46,B=.08,A=1} or {R=.72,G=.92,B=1,A=1},false)
         light:SetIntensity(power)
         return light
     end
-    function site.solid(x,y,z,l,w,h,rotation)
-        -- UE4SS SpawnActor reverses pitch on this build. Set the final
-        -- transform with Unreal's rotator API, as used by the visible kit.
-        local a = site.part(x,y,z,l,w,h,"dark",true)
-        if rotation then a:K2_SetActorRotation(rotation,true) end
+    -- Give rooftop fabrication its own world-static surface. A build
+    -- trace must see a real floor even in the middle of the open span.
+    function site.pad(x,y,z,l,w,h)
+        local a=site.part(x,y,z,l,w,h,"dark",true)
         a:SetActorHiddenInGame(true)
         a.StaticMeshComponent:SetCastShadow(false)
-        return a.StaticMeshComponent
+        a.StaticMeshComponent:SetMobility(0)
     end
     modular(site,spawn)
     return site

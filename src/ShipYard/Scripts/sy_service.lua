@@ -2,6 +2,7 @@ local S = require("sy_state")
 local C = require("sy_console")
 local Y = require("sy_yard")
 local R = require("sy_rivet")
+local hall = require("sy_powerhall")
 local M = {}
 local switch = {{"Iron",2},{"Copper",2},{"Plastic",2}}
 local rail = {{"Iron",6},{"Copper",2},{"Plastic",2}}
@@ -52,25 +53,12 @@ local function repair(key,cost)
 end
 
 function M.build(s)
+    hall.build(s)
     R.build(s)
-    -- Reusable shore lead, captive at the switchboard and clear of the lane.
-    s.mesh("power",-1960,-1887,205,130,118,204)
-    s.mesh("reel",-1960,-1798,220,105,105,60,{Pitch=0,Yaw=0,Roll=90})
-    s.mesh("beam",-1960,-1965,161,314,65,51,90)
-    local cable = s.part(-1960,-1375,220,9,810,9,"trim")
-    local input = s.light(-1928,-1630,235,235,0)
-    local starter = s.light(-1080,-1670,275,275,0,true)
-    input:SetSpecularScale(0)
-    starter:SetSpecularScale(0)
-    s.indicate = function()
-        cable:SetActorHiddenInGame(s.source~="Ship")
-        input:SetIntensity(S.read("Switch")==1 and 580 or 0)
-        starter:SetIntensity(S.read("Charge")==1000 and 900 or 0)
-    end
-    C.new(s,-1700,"01   SWITCHBOARD",function()
+    C.new(s,-380,C.room,"01   SWITCHBOARD",function()
         if S.read("Switch")==0 then
             return {"No power","2 Iron   2 Copper   2 Plastic","","F6   Repair with carried parts",
-                "","Then select ship or solar","and service the carriage."}
+                "","Then select ship or solar","02   Carriage on quay"}
         end
         local wh = S.read("Charge")
         local source = s.source or "Disconnected"
@@ -90,12 +78,12 @@ function M.build(s)
             elseif key==8 then s.source=nil end
         end
     end)
-    C.new(s,0,"02   CARRIAGE",function()
+    C.new(s,0,C.quay,"02   CARRIAGE",function()
         if S.read("Level")==1 then return {"Rail unlocked","Rivet in service"} end
-        if S.read("Rail")==1 then return {"Rail unlocked","Return to main breaker"} end
+        if S.read("Rail")==1 then return {"Rail unlocked","Power room   /   Breaker 03"} end
         return {"Carriage jammed","6 Iron   2 Copper   2 Plastic","","F6   Repair with carried parts"}
     end,function(key) if key==6 then return repair("Rail",rail) end end)
-    C.new(s,-1150,"03   MAIN BREAKER",function()
+    local breaker = C.new(s,380,C.room,"03   MAIN BREAKER",function()
         if S.read("Level")==1 then return {"Level 1   /   Powered","Rivet online","Ship Engineering open"} end
         return {"Switchboard   "..(S.read("Switch")==1 and "OK" or "Repair"),
                 "Carriage   "..(S.read("Rail")==1 and "OK" or "Repair"),
@@ -109,6 +97,8 @@ function M.build(s)
         s.animate(time)
         return "Starting Rivet"
     end)
+    -- F6 works in front of the pivot as well as in front of its monitor.
+    breaker.left = 550
 end
 
 function M.update(site,player)
@@ -116,8 +106,9 @@ function M.update(site,player)
     local dt = math.min(1,math.max(0,time-(site.last or time)))
     site.last = time
     if site.source then charge(site,dt) end
-    site.indicate()
-    if S.read("Level")==1 then
+    local online = S.read("Level")==1
+    site.indicate(S.read("Switch")==1, S.read("Charge"), online)
+    if online then
         site.power(true)
         site.frame(time)
     end

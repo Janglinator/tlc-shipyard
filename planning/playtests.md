@@ -18,15 +18,17 @@ Compare saves immediately before and after the final relay task with the story q
 
 ## T03
 
-**Location and berth.** Compare ambient spawn candidates with and without the guide piles. Repeat with existing debris, sharks and a blocked approach. Verify that the yard leaves existing actors alone and the player can always leave. Survey both approaches near grid (47, 8.6) with a stock vessel, then a wide build with a gyro deck, tall equipment and under-hull attachments. Enter from both ends with the yard dark and powered. Try a skimmer, an unanchored ship and a correctly anchored main hull in waves.
+**Location and berth.** Verify that both approaches are free of guide piles and buoys. Check for drifting objects in the wider channel. Repeat with existing debris, sharks and a blocked approach. Verify that the yard leaves existing actors alone and the player can always leave. Survey both approaches near grid (47, 8.6) with a stock vessel, then a wide build with a gyro deck, tall equipment and under-hull attachments. Enter from both ends with the yard dark and powered. Try a skimmer, an unanchored ship and a correctly anchored main hull in waves.
 
 Inspect the roof, side walls and both numbered portals from the sea. Compare the approach, trusses, walkways and lighting with Sanctuary Dock 37. Check the red emergency lights and cool white work lights from the deck and both quays. Look for gaps, placeholder materials, unreadable panels or equipment passing through the beams. Leave the area and reload nearby. Check for duplicate structures and stalls on both a cold load and a normal approach.
+
+Swim against the underwater returns, both inner faces and the underside. Check collision in both directions at the side walls, door jambs, equipment, railings and roof openings. With the inspection camera off, walk up both sets of stairs, cross the galleries, follow the maintenance clues and return through the other wing. Inspect pipe joints, lamps and hoists from below. Place a solar blueprint inside the yellow roof boundary, save and reload. Check attachment, placement conflicts and clear walking space.
 
 Expect clear passage, four usable boarding ramps and access to both [yard terminals](../progression.md#two-terminals-ashore). Only the anchored main vessel qualifies for refits. Confirm that loss of power and closing the menu never trap the ship.
 
 ## T04
 
-**Repairs and Rivet.** Repair the switchboard with 2 Iron, 2 Copper and 2 Plastic. Partially charge the bank, leave and reload. Repair the carriage with 6 Iron, 2 Copper and 2 Plastic. Finish charging, then throw the breaker. Test ship power and solar on separate runs.
+**Repairs and Rivet.** Enter the power room. Repair the switchboard with 2 Iron, 2 Copper and 2 Plastic. Partially charge the bank, leave and reload. Return to the quay. Repair the carriage with 6 Iron, 2 Copper and 2 Plastic. Finish charging, then return inside and throw the breaker. Test ship power and solar on separate runs.
 
 Expect [startup](../README.md#power-and-repairs) to consume 1 kWh total and each repair bill once. The breaker waits for both repairs and a full bank. Rivet wakes, the bay lights up, Yard Operations shows level 1 and a diagnostic can finish the quest without a purchase. Revisit without supplying power again.
 
