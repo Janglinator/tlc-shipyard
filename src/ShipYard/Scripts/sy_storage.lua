@@ -148,7 +148,7 @@ function D.install(b,q,fit,near,site,time)
         return fresh or resize(a,r,q.before,q.total)
     end,old,q.mark)
     if not ok then return why end
-    site.animate(time)
+    site.animate(time,b,a)
     return r.label.." Mk "..K.marks[q.mark].." fitted"
 end
 

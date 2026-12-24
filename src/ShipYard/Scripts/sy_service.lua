@@ -114,7 +114,7 @@ function M.update(site,player)
     site.shutters(online,player)
     site.indicate(S.read("Switch")==1, S.read("Charge"), online)
     if online then
-        site.frame(time)
+        site.frame(time,select(2,Y.berth()))
     end
     C.refresh(site,time)
 end

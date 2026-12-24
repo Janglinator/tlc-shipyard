@@ -107,15 +107,15 @@ Provide a reusable cable at the switchboard. Charge only the remaining amount. L
 
 ## Rivet
 
-Build and animate a weathered orange service robot on a traveling rail, with an identification plate, oversized articulated welding arm and a single bright optical sensor. Rivet provides the personality and physical work. The terminals handle orders.
+Look for the orange mechanic on the rail beside Ship Engineering. Rivet works from a protected cradle on the quay. The terminal finishes payment and installation before the animation starts, so you can leave at once.
 
 | Event | Response |
 | --- | --- |
 | Unpowered | Slumped carriage, dark lens, visible repair point |
 | First startup | Lens flickers, arm frees itself, scans the player and sweeps the hull as the bay lights come on |
 | Idle and arrival | Tracks the player curiously, moves alongside the vessel and signals readiness in either orientation |
-| Installation | Travels to the relevant section, aims the tool, welds with synchronized light, sparks and sound, then retracts |
-| Completion or interruption | Indicates the outcome and returns clear of the lane. The animation never charges for a job. |
+| Installation | Slides toward the ordered fitting, aims the tool, welds with light, sparks and sound, then retracts. If the sweep is occupied, the tool stays inside the cradle. |
+| Completion or interruption | The arc switches off and the arm folds back. The animation never charges for a job. |
 
 **Tone sample** · “Vessel identified. I was beginning to think you'd walked.”
 
