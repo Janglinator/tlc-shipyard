@@ -2,7 +2,7 @@
 
 A ship refit facility for *The Last Caretaker*. Bring your ship to a dormant industrial complex, restore its machinery and work with Rivet to fit new storage.
 
-**[M2 · Yard progression and storage](docs/m2.md)** · Playtest `0.2.1-m2` on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+**[M2 · Yard progression and storage](docs/m2.md)** · Playtest `0.2.2-m2` on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
 ## Playing the development build
 
@@ -119,9 +119,12 @@ Look up beside Ship Engineering for Rivet’s orange housing and stenciled namep
 | --- | --- |
 | Unpowered | Lowered head, dark lens and a repair prompt at 02 |
 | First startup | The lens flickers, the hoist lifts and Rivet looks toward the operator |
-| Idle and arrival | The head swivels, tilts and follows nearby players. Rivet sweeps the hull according to the direction the bow faces. |
+| Idle | Rivet follows nearby players with his eye. After three seconds he waves the inspection lamp. Watch for a double take, a sticky wrist, a sputtering lamp, a steam sneeze and a nap that ends with a jolt. |
+| Arrival | Rivet breaks off to scan the hull in the direction the bow faces. |
 | Installation | The crew finds exposed plating clear of the boarding ladders. Six welders make three passes each, four pneumatic hammers strike the plate and two impact drivers turn in short bursts. Rivet shades his lens during the weld. |
 | Completion or interruption | A blocked auxiliary tool stays up or folds early. Losing the berth or Rivet’s own contact stops the crew. All arms fold before returning along their rails. Extra orders wait their turn for the animation. |
+
+Stand on the quay near Ship Engineering for about 45 seconds to catch the whole set. Rivet pauses for 2.8–4.4 seconds between routines. Listen for the ratchet catching twice and the relay snapping him awake. The sounds follow the moving parts. Arrivals and refits take priority, and you can use the terminals throughout.
 
 **Proposed dialogue** · The current cues are mechanical. These lines illustrate the character’s intended voice.
 

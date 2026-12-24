@@ -183,8 +183,16 @@ return function(s)
     probe.add("coupler",0,42,0,32,47,47,90)
     probe.add("gears",0,140,0,49,63,63)
     probe.add("box",0,160,0,64,56,60)
-    probe.add("lamp",0,188,0,25,50,43,90)
+    local bulb=probe.add("lamp",0,188,0,25,50,43,90)
+    local glass=bulb:CreateDynamicMaterialInstance(1,bulb:GetMaterial(1),FName("None"))
+    local warm={R=1,G=.58,B=.22,A=1}
+    local power
+    if glass:IsValid() then
+        glass:SetVectorParameterValue(FName("Color"),warm)
+        glass:SetVectorParameterValue(FName("BaseColor"),warm)
+    end
     local search=s.light(0,0,0,390,0)
+    search:SetLightColor(warm,false)
 
     -- The entire optical barrel is gimballed, including its protective
     -- brow, cheek vents and illuminated centre.
@@ -244,20 +252,32 @@ return function(s)
         local ax=x-185*math.cos(tilt)+141*math.sin(tilt)
         local az=z-185*math.sin(tilt)-141*math.cos(tilt)
         local angle=math.rad(d.boom)
-        probe.move(ax,y+125,az,G.rot(0,0,d.boom))
-        search:GetOwner():K2_SetActorLocation(G.at(ax,y+125+211*math.cos(angle),
-            az-211*math.sin(angle)),false,{},true)
-        search:SetIntensity(d.lens*(260+930*k))
+        local sweep=math.rad(d.wave)
+        local beam=211*math.cos(angle)
+        probe.move(ax,y+125,az,G.rot(d.wave,0,d.boom))
+        search:GetOwner():K2_SetActorLocation(G.at(ax-beam*math.sin(sweep),
+            y+125+beam*math.cos(sweep),az-211*math.sin(angle)),false,{},true)
+        search:SetIntensity(d.lens*(260+930*k)+1800*d.light)
+        local glow=(d.lens>0 and 140 or 0)+d.light*1780+k*900
+        if glow~=power and glass:IsValid() then
+            power=glow
+            glass:SetScalarParameterValue(FName("emission"),glow)
+        end
         local function mix(a,b) return a+(b-a)*k end
         local shoulder=point(x+191,y+14,z)
-        local joint=point(x+254,y+180+k*470,z+92-k*98)
-        local tip=point(mix(x+215,d.tx),mix(y+288,d.ty),mix(z-171,d.tz))
+        local joint=point(x+254+d.out*.52,y+180+k*470,z+92+d.elbow*.4-k*98)
+        local tip=point(mix(x+215+d.out,d.tx),mix(y+288,d.ty),mix(z-171+d.elbow,d.tz))
         local w=point(tip.x,tip.y-148,tip.z)
         drive(shoulder,joint)
         elbow.move(joint.x,joint.y,joint.z,G.rot(0,0,-40*k))
         fore(joint,w)
         wrist.move(w.x,w.y,w.z,G.rot(0,0,-85*k))
-        tool.move(w.x,w.y,w.z,G.rot())
+        tool.move(w.x,w.y,w.z,G.rot(d.turn,0,-d.curl))
+        if d.turn~=0 or d.curl~=0 then
+            local turn,curl=math.rad(d.turn),math.rad(d.curl)
+            local shaft=148*math.cos(curl)
+            return point(w.x-shaft*math.sin(turn),w.y+shaft*math.cos(turn),w.z+148*math.sin(curl))
+        end
         return tip
     end
     return pose,cart.actor,auxiliary

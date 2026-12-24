@@ -1,5 +1,6 @@
 -- A pose is evaluated from game time, in centimetres relative to the yard.
 -- No world references, sound playback, payment or saved state live here.
+local Idle=require("sy_idle")
 local M={}
 M.__index=M
 local home,back,rest=460,-2360,735
@@ -16,6 +17,7 @@ local function travel(a,b) return 1.3+math.abs(b-a)/1600 end
 
 function M.new()
     return setmetatable({phase="offline",stage="offline",x=home,y=back,z=690,progress=0,
+        neutralBoom=86,wave=0,curl=0,out=0,elbow=0,turn=0,light=0,
         boom=86,yaw=0,pitch=-53,roll=-9,sway=0,drive=0,reach=0,lens=0,arc=false,pass=0,
         tx=home,ty=-700,tz=260},M)
 end
@@ -27,7 +29,9 @@ function M:resume()
     self.x,self.y,self.z=home,back,rest
     self.yaw,self.pitch,self.roll,self.sway=0,-16,0,0
     self.drive,self.reach,self.lens,self.arc,self.pass=0,0,1,false,0
-    self.last,self.heading,self.idleSince=nil,nil,nil
+    self.last,self.heading,self.idleSince,self.bearing=nil,nil,nil,nil
+    self.flair,self.gesture,self.show,self.nextShow,self.cue=nil,nil,nil,nil,nil
+    Idle.apply(self,0,nil)
 end
 
 local function begin(d,phase,time)
@@ -52,11 +56,26 @@ end
 
 -- The lens leads the carriage. Keep yaw continuous across the back of the
 -- bearing. Slew limits avoid a near-instant flip when someone walks under it.
-local function look(d,x,y,z,roll,dt)
+local function look(d,x,y,z,roll,dt,g)
     local dx,dy=x-d.x,y-d.y-20
     local flat=math.sqrt(dx*dx+dy*dy)
-    local yaw=flat>12 and math.deg(math.atan(-dx,dy)) or d.yaw
+    -- Never feed an expressive offset back into the gaze straight down.
+    if flat>12 then d.bearing=math.deg(math.atan(-dx,dy)) end
+    local yaw=d.bearing or 0
     local pitch=clamp(math.deg(math.atan(z-d.z+95,flat)),-70,65)
+    if g then
+        if g.focus then
+            -- Look away from the player to inspect a specific tool.
+            yaw=yaw+((g.yaw-yaw+180)%360-180)*g.focus
+            pitch=mix(pitch,g.pitch,g.focus)
+        else
+            yaw=yaw+(g.yaw or 0)
+            pitch=pitch+(g.pitch or 0)
+        end
+        yaw=yaw+(g.glance or 0)
+        pitch=clamp(pitch+(g.nod or 0),-70,65)
+        roll=roll+(g.roll or 0)
+    end
     local gain=1-math.exp(-8*dt)
     local turn=(yaw-d.yaw+180)%360-180
     d.yaw=d.yaw+clamp(turn*gain,-155*dt,155*dt)
@@ -73,11 +92,15 @@ local function idle(d,time,player,dt)
     d.y=back+(3+3*math.sin(time*.83))*settle
     d.x,d.sway=home,.55*drift
     d.lens=.88+.05*drift
-    if player and (player.x-home)^2+(player.y-back)^2+(player.z-rest)^2<3000^2 then
-        -- Brief inquisitive tilt, then hold the operator's gaze.
-        look(d,player.x,player.y,player.z,9*pulse((time%9.7)/2.4)-2,dt)
+    local near=player and (player.x-home)^2+(player.y-back)^2+(player.z-rest)^2<3800^2
+    local g=Idle.apply(d,time,Idle.sample(d,time,near))
+    if g then
+        d.x,d.z,d.sway=d.x+(g.x or 0),d.z+(g.z or 0),d.sway+(g.bank or 0)
+    end
+    if near then
+        look(d,player.x,player.y,player.z,-2,dt,g)
     else
-        look(d,home+820*math.sin(time*.36),0,260+130*drift,2*drift,dt)
+        look(d,home+820*math.sin(time*.36),0,260+130*drift,2*drift,dt,g)
     end
 end
 
@@ -89,7 +112,7 @@ local function inspect(d,t,heading,dt)
     d.x=mix(d.x0,home,ease(u))+(side==1 and 505 or -1190)*sweep
     d.y=mix(d.y0,back,ease(u))+68*sweep
     d.z=mix(d.z0,rest,ease(u))+247*sweep
-    d.sway=-side*4*math.sin(4*math.pi*u)*sweep
+    d.sway=d.bank*(1-ease(t/.6))-side*4*math.sin(4*math.pi*u)*sweep
     look(d,home+side*2400*(1-2*ease(u)),-520,225+95*math.cos(9*u),side*7*sweep,dt)
     d.lens=.8+.2*sweep
 end
@@ -188,12 +211,13 @@ end
 -- heading is ±1 for a moored ship and nil otherwise. A blocked path or
 -- departure extinguishes the arc on this frame, then withdraws in place.
 function M:step(time,heading,player,clear,target)
+    self.cue=nil
     if self.phase=="offline" then return self end
     local dt=clamp(time-(self.last or time),0,.2)
     self.last=time
     local watch=self.phase=="inspect" or self.phase=="wake"
     local angle=watch and 39 or 71-54*math.sqrt(self.reach)+3*math.sin(time*1.4)
-    self.boom=mix(self.boom,angle,1-math.exp(-4*dt))
+    self.neutralBoom=mix(self.neutralBoom,angle,1-math.exp(-4*dt))
     self.arc,self.pass,self.drive,self.lens=false,0,0,1
     if self.phase=="idle" and heading and heading~=self.heading then
         begin(self,"inspect",time)
@@ -219,6 +243,7 @@ function M:step(time,heading,player,clear,target)
                 self.pitch=mix(-53,-13,lift)
                 self.roll=mix(-9,7,lift)
             end
+            Idle.apply(self,time,nil)
             return self
         end
         if heading then
@@ -241,6 +266,8 @@ function M:step(time,heading,player,clear,target)
     if self.phase=="idle" then
         self.stage,self.drive="idle",0
         idle(self,time,player,dt)
+    else
+        Idle.apply(self,time,nil)
     end
     return self
 end

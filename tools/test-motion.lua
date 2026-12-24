@@ -2,6 +2,10 @@
 -- arithmetic and tables only, without inventory, billing or world access.
 local env={math=math,table=table,setmetatable=setmetatable,assert=assert,
     type=type,error=error,pairs=pairs,ipairs=ipairs}
+function env.require(name)
+    assert(name=="sy_idle")
+    return assert(loadfile("src/ShipYard/Scripts/sy_idle.lua","t",env))()
+end
 local M=assert(loadfile("src/ShipYard/Scripts/sy_motion.lua","t",env))()
 local operator={x=1220,y=-2380,z=266}
 local function check(p)
@@ -228,3 +232,103 @@ assert(close(lead.progress,.5))
 lead:step(19,nil,operator,false)
 assert(lead.progress==0)
 print("Checked twelve simultaneous tools, two rails, staggered hits and independent loss of contact")
+
+-- All six beats must be legible at the same moments across frame rates.
+-- Exercise interruption at the apex as well as the whole shuffle cycle.
+local sounds={
+    wave="lift flip peek click blink fold",
+    ratchet="peek flip ratchet ratchet rattle fold",
+    peek="peek slide brake blink slide brake",
+    sneeze="lift lift blink hiss rattle blink",
+    lamp="click flip click ratchet ratchet click fold",
+    doze="lift droop dip snap peek peek fold"
+}
+local function copyPose(p)
+    local q=M.new()
+    for name,v in pairs(p) do q[name]=v end
+    return q
+end
+local function interrupt(p,t)
+    for _,order in ipairs({"inspect","install","away"}) do
+        local q=copyPose(p)
+        local player,heading=operator,1
+        if order=="install" then
+            q:start(order,t,west)
+        elseif order=="away" then
+            player,heading=nil,nil
+        end
+        q:step(t,heading,player,true,west)
+        assert(not q.gesture and not q.cue and not q.show and not q.arc)
+        for _,key in ipairs({"x","y","z","sway","wave","boom","out","elbow","turn","curl"}) do
+            assert(close(p[key],q[key]),"Jump on "..order.." in "..key)
+        end
+        q:step(t+.55,heading,player,true,west)
+        assert(q.wave==0 and q.turn==0 and q.curl==0 and q.out==0 and q.light==0)
+        assert(not q.cue and not q.gesture and not q.arc)
+        if order=="away" then
+            q:step(t+100,nil,operator,true)
+            assert(not q.gesture and not q.cue)
+        else
+            assert(q.phase==order)
+        end
+    end
+end
+for _,hz in ipairs({20,60,144}) do
+    local p=M.new()
+    p:resume()
+    local count,batch,cues=0,{},{}
+    local last,previous,ending,interrupted
+    for frame=0,120*hz do
+        local t=frame/hz
+        local x,z,yaw=p.x,p.z,p.yaw
+        check(p:step(t,nil,operator,true))
+        assert(p.reach==0 and not p.arc and p.z>=730 and p.z<925 and p.y< -2340)
+        assert(p.x>=290 and p.x<=630 and math.abs(yaw-p.yaw)<=155/hz+.001)
+        assert(math.abs(x-p.x)<410/hz and math.abs(z-p.z)<800/hz)
+        if p.gesture and not last then
+            if ending then
+                assert(t-ending>=2.799 and t-ending<=4.4+1/hz)
+            else assert(t==3 and p.gesture=="wave") end
+            assert(not batch[p.gesture] and p.gesture~=previous)
+            batch[p.gesture]=true
+            cues,interrupted={},false
+        end
+        if p.cue then
+            cues[#cues+1]=p.cue
+            p:step(t,nil,operator,true)
+            assert(not p.cue,"Cue repeated while paused")
+        end
+        if p.gesture and not interrupted and t-p.started>=1.55 then
+            interrupt(p,t)
+            interrupted=true
+        end
+        if last and not p.gesture then
+            assert(interrupted and table.concat(cues," ")==sounds[last],last)
+            previous,ending=last,t
+            count=count+1
+            if count%6==0 then batch={} end
+            if count==12 then break end
+        end
+        last=p.gesture
+    end
+    assert(count==12)
+end
+-- A player straight below the lens supplies no horizontal direction.
+-- Do not accumulate the head tilt each frame until it spins.
+local under=M.new()
+under:resume()
+local below={x=460,y=-2340,z=255}
+for frame=0,60*60 do
+    under:step(frame/60,nil,below,true)
+    -- The side step moves the lens off axis and can leave a new bearing.
+    assert(math.abs(under.yaw)<160,"Gaze kept winding around the bearing")
+end
+local skipped=M.new()
+skipped:resume()
+skipped:step(0,nil,operator,true)
+skipped:step(3,nil,operator,true)
+skipped:step(4.18,nil,operator,true)
+assert(not skipped.cue and skipped.gesture=="wave","Stale sound after a hitch")
+skipped:step(30,nil,operator,true)
+assert(not skipped.cue and not skipped.gesture)
+print("Checked all six idle routines, timed sounds, quiet rests and mid-gesture interruptions at 20, 60 and 144 Hz")
