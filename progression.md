@@ -11,7 +11,12 @@ The player improves the facility to make new work possible, then chooses which e
 | Required for payment | At the yard, commissioned facility, sufficient challenge credit and carried parts | At the yard, main vessel anchored in the bay, all listed prerequisites and carried parts |
 | Result | Increase the yard level by one, activate the restored area and reveal new choices | Apply the quoted change to the docked ship once and cue Rivet |
 
-The separate [shipboard Engineering interface](systems.md#shipboard-engineering) follows PECO navigation and operates installed equipment. Players can [remove modifications](physical-refits.md#removing-modifications) aboard the ship and review pinned parts lists. New capability purchases and installation remain at the yard. Access by a small vehicle or gate alone never authorizes work on an absent ship.
+Aim at a highlighted control and tap **E**. The shore cabinets have their own PECO-style menus. **Review** opens an order on the right. Confirm with **Upgrade** or **Install** on the left. The right control becomes **Cancel**, so a second press in the same spot cancels the review.
+
+- **Yard Operations** · Choose **Quests** to see credit, **Locations** to find the sites and **Back** to return. **Resume** restores a dismissed introduction. Paid expansions require a commissioned yard.
+- **Ship Engineering** · Complete the free **Diagnose** action when prompted. **Prev** and **Next** browse resources. **Pin List** tracks one bill on the HUD. Use **Unpin** on that resource to remove it. In a first-fitting preview the arrows browse mounting positions instead. Clear an obstruction and use **Recheck** before approving the new fit.
+
+The separate [shipboard Engineering interface](systems.md#shipboard-engineering) and [removal controls](physical-refits.md#removing-modifications) are planned for M3. New capability purchases and installation remain at the yard. Access by a small vehicle or gate alone never authorizes work on an absent ship.
 
 ## What the player pays
 
@@ -29,6 +34,8 @@ On Steam 27464364 the [standard Diesel Tank](https://thelastcaretaker.wiki.gg/wi
 Count distinct qualifying quests completed in this save, in any order permitted by the game. A player's **maximum purchasable yard level** rises by one for each completion above the initial ceiling of level 2. Grant credit both on quest completion and when loading older saves. Each quest counts once, even if it contains multiple scans. Credit never expires or gets spent.
 
 **Starting progression** · Six yard levels, four distinct challenge completions to reach the top. The ceiling is `min(6, 2 + distinct completions)`. Buying levels still requires paying for each expansion in sequence. A player who arrives with all four complete can purchase every eligible expansion in one visit. Use the four quests below.
+
+The table includes planned unlocks for later milestones. In `0.2.1-m2`, players can restore the yard and buy storage marks. Commission level 1 by [wiring the starter and throwing the breaker](README.md#power-and-repairs).
 
 | Yard level | Distinct quests needed | Restored area | Included service or new purchase choices |
 | --- | ---: | --- | --- |
@@ -101,7 +108,7 @@ Keep remaining parts list pinned
 
 ## Carry, craft and confirm
 
-The original bin proposal would have pooled supplies at both terminals. **Use carried inventory for the initial design.** The player checks a quote, returns to the ship's fabricator, carries the requested components back and confirms at the relevant terminal.
+Repairs and upgrades take parts from carried inventory. Check the bill, craft aboard the ship, carry the components back and confirm at the relevant cabinet. The separate 1 kWh startup charge comes through the power room socket.
 
 - Keep shopping lists separate from payment. Browsing, pinning, canceling or leaving the area consumes nothing. Never draw from an attached module, nearby chest, ship inventory or a shared bin.
 - For jobs with physical changes, check [fit and clearance](physical-refits.md#adaptive-installation) before confirmation.

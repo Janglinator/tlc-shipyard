@@ -1,121 +1,76 @@
-local S = require("sy_state")
-local C = require("sy_console")
-local Y = require("sy_yard")
-local R = require("sy_rivet")
-local hall = require("sy_powerhall")
-local M = {}
-local switch = {{"Iron",2},{"Copper",2},{"Plastic",2}}
-local rail = {{"Iron",6},{"Copper",2},{"Plastic",2}}
+local S=require("sy_state")
+local C=require("sy_console")
+local Y=require("sy_yard")
+local R=require("sy_rivet")
+local P=require("sy_inlet")
+local G=require("sy_geometry")
+local M={}
+local switch={{"Iron",2},{"Copper",2},{"Plastic",2}}
+local rail={{"Iron",6},{"Copper",2},{"Plastic",2}}
 
 function M.time(player)
     return StaticFindObject("/Script/Engine.Default__GameplayStatics"):GetTimeSeconds(player)
 end
 
-local function battery()
-    local _, b = Y.berth()
-    if not b then return end
-    for _, v in ipairs(FindAllOf("BP_Module_Battery_C") or {}) do
-        if v:GetOwner()==b and v:GetAttachParentActor()==b
-            and v:GetFName():ToString():find("LevelInstance",1,true) then
-            return v.ModuleComponent
-        end
-    end
-end
-
-local function solar()
-    local spawner = FindFirstOf("BP_LocationSpawner_C")
-    return spawner:IsValid() and spawner:IsDayTime()
-end
-
-local function charge(s,dt)
-    local remaining = 1000-S.read("Charge")
-    if remaining<=0 or S.read("Switch")==0 then s.source=nil return end
-    local amount = math.min(remaining, math.floor(dt*(s.source=="Ship" and 50 or 20)))
-    if amount<=0 or FindFirstOf("VoyageGameStateSubsystem"):HasPendingSaveGame() then return end
-    if s.source=="Ship" then
-        local m = battery()
-        if not m then s.source=nil return end
-        local before = m:GetResourceAmount(0)
-        amount = math.min(amount,math.floor(before))
-        if amount<=0 or not m:RemoveResource(0,amount,0) then s.source=nil return end
-        if math.abs(before-m:GetResourceAmount(0)-amount)>.01 then
-            s.source=nil
-            error("Check shore power transfer")
-        end
-    elseif s.source~="Solar" or not solar() then return end
-    S.set("Charge",1000-remaining+amount)
-    if remaining==amount then s.source=nil end
-end
-
 local function repair(key,cost)
-    local _,msg = S.buy(key,cost,function() return S.read("Level")==0,"Already running" end)
+    local _,msg=S.buy(key,cost,function() return S.read("Level")==0,"Already running" end)
     return msg
 end
 
 function M.build(s)
-    hall.build(s)
+    require("sy_powerhall").build(s)
     R.build(s)
     require("sy_restoration")(s)
     s.restore(S.read("Level"))
-    C.new(s,-380,C.room,"01   SWITCHBOARD",function()
+    s.switch=C.new(s,-380,C.room,"01   SWITCHBOARD",function()
         if S.read("Switch")==0 then
-            return {"No power","2 Iron   2 Copper   2 Plastic","","F6   Repair with carried parts",
-                "","Then select ship or solar","02   Carriage on quay"}
+            return {"Input damaged","2 Iron   2 Copper   2 Plastic","","[ E ]   Repair switchboard",
+                "","Connect power at wall socket","02   Carriage on quay"}
         end
-        local wh = S.read("Charge")
-        local source = s.source or "Disconnected"
-        if source=="Solar" and not solar() then source="Waiting for daylight" end
-        if S.read("Level")>=1 then return {"Starter charged   /   1 kWh","Shore lead isolated","Yard supply online"} end
-        if wh>=1000 then return {"Starter full   /   1 kWh","Supply isolated","Check main breaker"} end
-        return {"Starter   "..wh.." / 1000 Wh",source,"","F6   Ship lead   /   50 Wh/s",
-                "F7   Solar   /   20 Wh/s","F8   Disconnect","Ship must be ready"}
-    end,function(key)
-        if S.read("Switch")==0 then
-            if key==6 then return repair("Switch",switch) end
-        elseif S.read("Charge")<1000 then
-            if key==6 then
-                if not battery() then return "Anchor main ship in bay" end
-                s.source="Ship"
-            elseif key==7 then s.source="Solar"
-            elseif key==8 then s.source=nil end
-        end
+        local wh=S.read("Charge")
+        if S.read("Level")>0 then return {"Starter charged   /   1 kWh","Input isolated","Yard supply online"} end
+        if s.feedFault then return {"Starter feed paused","Check supply and reload"} end
+        if not s.inlet then return {"Waiting for wall socket","Check again after loading"} end
+        if wh>=1000 then return {"Starter full   /   1 kWh","Input isolated","Check breaker 03"} end
+        return {"Starter   "..wh.." / 1000 Wh",s.feeding and "Charging" or s.wired and "Waiting for supply" or "No cable",
+            "","Route power to the blue socket","Use a battery or generator","Extend the lead if needed"}
+    end,function()
+        if S.read("Switch")==0 then return repair("Switch",switch) end
     end)
-    C.new(s,0,C.quay,"02   CARRIAGE",function()
+    s.carriage=C.new(s,0,C.quay,"02   CARRIAGE",function()
         if S.read("Level")>=1 then return {"Rail unlocked","Rivet in service"} end
         if S.read("Rail")==1 then return {"Rail unlocked","Power room   /   Breaker 03"} end
-        return {"Carriage jammed","6 Iron   2 Copper   2 Plastic","","F6   Repair with carried parts"}
-    end,function(key) if key==6 then return repair("Rail",rail) end end)
-    local breaker = C.new(s,380,C.room,"03   MAIN BREAKER",function()
+        return {"Carriage jammed","6 Iron   2 Copper   2 Plastic","","[ E ]   Repair carriage"}
+    end,function() if S.read("Rail")==0 then return repair("Rail",rail) end end)
+    C.new(s,380,C.room,"03   MAIN BREAKER",function()
         if S.read("Level")>=1 then return {"Level "..S.read("Level").."   /   Powered","Rivet online","Ship Engineering open"} end
         return {"Switchboard   "..(S.read("Switch")==1 and "OK" or "Repair"),
-                "Carriage   "..(S.read("Rail")==1 and "OK" or "Repair"),
-                "Bank   "..S.read("Charge").." / 1000 Wh","","F6   Throw breaker"}
-    end,function(key,time)
-        if key~=6 or S.read("Level")>=1 then return end
-        if S.read("Switch")~=1 or S.read("Rail")~=1 or S.read("Charge")~=1000 then
-            return "Finish repairs and charging"
-        end
-        S.set("Level",1)
-        s.animate(time)
-        return "Starting Rivet"
-    end)
-    -- F6 works in front of the pivot as well as in front of its monitor.
-    breaker.left = 550
+            "Carriage   "..(S.read("Rail")==1 and "OK" or "Repair"),
+            "Bank   "..S.read("Charge").." / 1000 Wh","",
+            s.released and "Throw the lever to your left" or "Interlock engaged"}
+    end,function()end)
 end
 
-function M.update(site,player)
-    local time = M.time(player)
-    local dt = math.min(1,math.max(0,time-(site.last or time)))
-    site.last = time
-    if site.source then charge(site,dt) end
-    local level = S.read("Level")
-    local online = level>=1
-    site.restore(level)
-    site.shutters(online,player)
-    site.indicate(S.read("Switch")==1, S.read("Charge"), online)
-    if online then
-        site.frame(time,select(2,Y.berth()))
+function M.update(s,player)
+    local time=M.time(player)
+    local dt=math.min(.5,math.max(0,time-(s.last or time)))
+    s.last=time
+    P.update(s,player,time,dt)
+    local level=S.read("Level")
+    local online=level>=1
+    s.restore(level)
+    s.shutters(online,player)
+    s.indicate(S.read("Switch")==1,S.read("Charge"),online)
+    s.online=online
+    if online then s.ship=select(2,Y.berth()) end
+    C.refresh(s,time)
+end
+
+function M.frame(s,player,time,dt)
+    if s.needle and s.needle~=s.gauge then
+        s.needle=math.min(s.gauge,s.needle+dt*math.max(55,(s.gauge-s.needle)*10))
+        s.pointer(-465+s.needle*.93,-4389,429,G.rot())
     end
-    C.refresh(site,time)
+    if s.online then s.frame(time,s.ship,player) end
 end
 return M

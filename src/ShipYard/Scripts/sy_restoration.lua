@@ -93,24 +93,25 @@ stages[5]=function(s)
     end
 end
 
--- A twin lift on the travelling crane above Rivet. The lowest point is
--- over 16 m above water and entirely landward of the 40 m clear lane.
+-- Keep the full length of the tracks free. The final twin drive bank
+-- stands on the reinforced gallery eave, outside both trolley runs.
 stages[6]=function(s)
     local m=s.mesh
     for _,x in ipairs({-530,530}) do
-        m("gearbox",x,-2330,2670,546,274,252)
-        s.solid(x,-2330,2670,546,274,252)
-        for _,d in ipairs({-62,62}) do
-            m("pole",x+d,-2330,2290,25,25,614)
+        for _,dx in ipairs({-172,172}) do
+            m("girder",x+dx,2960,1588,486,97,98,vertical)
+            s.solid(x+dx,2960,1588,98,97,486)
         end
-        s.solid(x,-2330,2290,154,25,614)
-        m("crane",x,-2330,1770,198,210,310,90)
-        s.solid(x,-2330,1770,210,198,310)
-        s.light(x,-2100,1890,970,8400,true)
+        m("wiring",x,2950,1588,184,110,431)
+        s.solid(x,2950,1588,184,110,431)
+        m("gearbox",x,2930,1900,546,274,252,180)
+        m("winch",x,2750,1890,244,142,162,180)
+        s.solid(x,2890,1900,546,428,252)
+        s.light(x,2610,1890,970,8400,true)
     end
-    m("girder",0,-2330,1960,1520,185,146)
-    m("yellow",0,-2230,1960,1520,28,88)
-    s.solid(0,-2326,1960,1520,203,146)
+    m("girder",0,2960,2020,1620,260,146)
+    m("yellow",0,2810,2020,1620,42,88)
+    s.solid(0,2940,2020,1620,301,146)
 end
 
 return function(s)

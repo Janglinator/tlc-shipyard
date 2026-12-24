@@ -31,11 +31,12 @@ local function modular(site,spawn)
         return data
     end
 
-    local function placement(d,x,y,z,l,w,h,r)
+    local function placement(d,x,y,z,l,w,h,r,pivotOnly)
         r = type(r)=="table" and r or G.rot(r)
         local scale = {X=(l or d.x)/d.x,Y=(w or d.y)/d.y,Z=(h or d.z)/d.z}
         local offset = mathLib:GreaterGreater_VectorRotator(
             {X=d.cx*scale.X,Y=d.cy*scale.Y,Z=d.cz*scale.Z},r)
+        if pivotOnly then return {X=x-offset.X,Y=y-offset.Y,Z=z-offset.Z} end
         local q = mathLib:Conv_RotatorToQuaternion(r)
         return {Translation={X=x-offset.X,Y=y-offset.Y,Z=z-offset.Z},
             Rotation={X=q.X,Y=q.Y,Z=q.Z,W=q.W},Scale3D=scale}
@@ -81,6 +82,42 @@ local function modular(site,spawn)
     -- footprint matters on both sides of walls and below the waterline.
     local blocks = {}
     local cube = {x=100,y=100,z=100,cx=0,cy=0,cz=0}
+    -- The glowing material is not cooked for instancing. Reuse a small pool
+    -- of ordinary components on one movable parent, only moving them on arc.
+    function site.trails(glow)
+        local pool,mat={}
+        local mesh=StaticFindObject("/Engine/BasicShapes/Cube.Cube")
+        local kind=StaticFindObject("/Script/Engine.StaticMeshComponent")
+        local active=false
+        return function(list)
+            if not list then
+                for _,c in ipairs(pool) do if c:IsValid() then c:SetVisibility(false,false) end end
+                active=false
+                return
+            end
+            for i,tf in ipairs(list) do
+                local c=pool[i]
+                if not c then
+                    c=holder:AddComponentByClass(kind,false,tf,false)
+                    c:SetMobility(2)
+                    c:SetCollisionEnabled(0)
+                    c:SetCastShadow(false)
+                    c:SetStaticMesh(mesh)
+                    if not mat then
+                        mat=c:CreateDynamicMaterialInstance(0,glow,FName("None"))
+                        mat:SetVectorParameterValue(FName("Color"),{R=3.2,G=.22,B=.006,A=1})
+                    end
+                    c:SetMaterial(0,mat)
+                    pool[i]=c
+                else
+                    c:K2_SetRelativeTransform(tf,false,{},true)
+                    if not active then c:SetVisibility(true,false) end
+                end
+            end
+            active=true
+        end
+    end
+
     function site.solid(x,y,z,l,w,h,r)
         assert(l>0 and w>0 and h>0,"Empty collision box")
         blocks[#blocks+1]=placement(cube,x,y,z,l,w,h,r)
@@ -111,6 +148,46 @@ local function modular(site,spawn)
         end
     end
 
+    -- Keep each rigid assembly on a single movable root. Its local
+    -- detailing follows the joint without a Lua transform per fastener.
+    function site.rig()
+        local a=spawn("StaticMeshActor",0,0,0)
+        a.StaticMeshComponent:SetMobility(2)
+        a:SetActorEnableCollision(false)
+        local r={actor=a}
+        local colors={}
+        function r.add(id,x,y,z,l,w,h,rot)
+            local d=load(id)
+            local tf=placement(d,x,y,z,l,w,h,rot)
+            local c=a:AddComponentByClass(StaticFindObject("/Script/Engine.StaticMeshComponent"),false,tf,false)
+            c:SetMobility(2)
+            c:SetCollisionEnabled(0)
+            assert(c:SetStaticMesh(d.mesh))
+            if id=="gearbox" then c:SetMaterial(2,c:GetMaterial(1)) end
+            return c
+        end
+        function r.mark(x,y,z,l,w,h,rot,color)
+            local tf=placement(cube,x,y,z,l,w,h,rot)
+            local c=a:AddComponentByClass(StaticFindObject("/Script/Engine.StaticMeshComponent"),false,tf,false)
+            c:SetMobility(2)
+            c:SetCollisionEnabled(0)
+            c:SetCastShadow(false)
+            assert(c:SetStaticMesh(StaticFindObject("/Engine/BasicShapes/Cube.Cube")))
+            if not colors[color] then
+                local mat=c:CreateDynamicMaterialInstance(0,
+                    StaticFindObject("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"),FName("None"))
+                mat:SetVectorParameterValue(FName("Color"),color)
+                colors[color]=mat
+            end
+            c:SetMaterial(0,colors[color])
+            return c
+        end
+        function r.move(x,y,z,rot)
+            a:K2_SetActorLocationAndRotation(G.at(x,y,z),rot,false,{},true)
+        end
+        return r
+    end
+
     function site.moving(id,l,w,h)
         local d = load(id)
         local a = spawn("StaticMeshActor",0,0,0)
@@ -119,9 +196,12 @@ local function modular(site,spawn)
         m:SetCollisionEnabled(0)
         a:SetActorEnableCollision(false)
         assert(m:SetStaticMesh(d.mesh),id)
-        local function move(x,y,z,r)
-            local t = placement(d,x,y,z,l,w,h,r)
-            local p = t.Translation
+        local function move(x,y,z,r,length)
+            if length and math.abs(length-h)>.02 then
+                h=length
+                a:SetActorScale3D({X=l/d.x,Y=w/d.y,Z=h/d.z})
+            end
+            local p = placement(d,x,y,z,l,w,h,r,true)
             a:K2_SetActorLocationAndRotation(G.at(p.X,p.Y,p.Z),r,false,{},true)
         end
         a:SetActorScale3D({X=l/d.x,Y=w/d.y,Z=h/d.z})

@@ -34,13 +34,19 @@ Expect clear passage, four usable boarding ramps and access to both [yard termin
 
 ## T04
 
-**Repairs and Rivet.** Start offline. Check both switch room doors and the shutters at recovery, reclaim, the pump lab and rooftop stores. Follow the green lights behind the west machinery to the switch room. Walk the passage in reverse. Repair the switchboard with 2 Iron, 2 Copper and 2 Plastic. Partially charge the bank, leave and reload. Return to the quay. Repair the carriage with 6 Iron, 2 Copper and 2 Plastic. Finish charging, then return inside and throw the breaker. Test ship power and solar on separate runs.
+**Repairs and manual power.** Start offline. Check both switch room doors and the shutters at recovery, reclaim, the pump lab and rooftop stores. Follow the green lights behind the west machinery to the switch room. Walk the passage in reverse. Aim at **01 Switchboard** and press **E** to repair it with 2 Iron, 2 Copper and 2 Plastic. Try the lever before charging. Expect the interlock to hold.
 
-Expect [startup](../README.md#power-and-repairs) to consume 1 kWh total and each repair bill once. The breaker waits for both repairs and a full bank. Rivet wakes, the bay lights up, Yard Operations shows level 1 and a diagnostic can finish the quest without a purchase. Check that all six shutters open, their lights turn green and the bypasses remain clear. Revisit without supplying power again. Load an older unpowered save inside the new recovery room and check that the player can get out.
+- Check for zero charge in daylight with an unwired socket. Connect an empty source to the blue inlet with a standard cable and look for **Waiting for supply**. Repeat with a charged battery, then with a working source through an extender. Log the gauge and source readings with other loads isolated. Check that the needle moves smoothly between readings.
+- Unplug partway through, leave and reload. Confirm that the partial charge is intact and only one inlet remains. Reconnect and check the remaining draw. Try the lever at full charge while the carriage is still broken. Repeat with **02 Carriage** repaired first and the bank partially charged. Its repair costs 6 Iron, 2 Copper and 2 Plastic.
+- When both repairs are done and the bank holds 1,000 Wh, aim at the physical lever beside display 03 and press **E**. Confirm that pressing the display itself cannot throw the switch. Expect [startup](../README.md#power-and-repairs) to consume 1 kWh total and each repair bill once. Leave the cable connected and verify that the starter stops drawing.
+
+Check that Rivet wakes, the bay lights up and Yard Operations shows level 1. Inspect all six shutters, their green lights and both bypasses. Use **Diagnose** at Ship Engineering to finish the quest without a purchase. Return after disconnecting the cable. Load an older offline save inside the new recovery room and check that the player can get out.
+
+**Rivet on the rail.** Check the nameplate and lens from the quay. Walk around Rivet, including directly beneath the carriage. Look for smooth turns and tilts without a sudden spin. Approach with the barge facing each direction. During a paid refit, watch the hoist, travel, braking and tool extension from the quay and ship. Check six carriages on each rail, a common drop, a shaded lens and independent strokes. Look along both sides for three passes from each of six torches, four hammer heads pulling back and two rotating impact sockets. Check ladder clearance as the hull pitches. Obstruct one auxiliary and verify it folds without stopping its neighbours. Compare frame rates and listen for roller, hydraulic, brake, welding and percussion cues. Repeat with the approach blocked, then raise anchor mid-weld. Expect no exposed arc once the target is lost. Check that the arm retracts and no sound loops remain after departure or a reload. Record visual and audio results separately.
 
 ## T05
 
-**First diesel refit.** Unlock the standard Diesel Tank skill. With the engine off and external flows paused, record 850 L in the 2,000 L internal tank, any connected deck tank contents and hose endpoints. Carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Confirm [Diesel Mk I](../balance.md#worked-quotes) at Ship Engineering.
+**First diesel refit.** Unlock the standard Diesel Tank skill. With the engine off and external flows paused, record 850 L in the 2,000 L internal tank, any connected deck tank contents and hose endpoints. Carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. At Ship Engineering, aim at **Prev** or **Next** and press **E** to select diesel. Try **Pin List**, check the HUD and choose **Unpin**. Aim at **Review** on the right, then **Install** on the left to purchase [Diesel Mk I](../balance.md#worked-quotes).
 
 Expect one parts charge and 850 L in 2,500 L internally. Verify unchanged deck equipment, external capacities and connections. Reload before restarting the engine. Resume normal balancing and account for transfers across the whole network. Sail out and return to confirm Mk I stays installed.
 
@@ -48,13 +54,13 @@ Expect one parts charge and 850 L in 2,500 L internally. Verify unchanged deck e
 
 ## T06
 
-**Interrupted orders and recovery.** Repeat T05 with a locked skill, a missing carried part in a nearby chest, a canceled quote and an anchor raised before confirmation. Double-confirm a valid order and reload during Rivet's animation. Expect either the original inventory and capacity or exactly one completed refit and charge. Failed checks cost nothing.
+**Interrupted orders and recovery.** Repeat T05 with a locked skill, a missing carried part in a nearby chest, a canceled quote and an anchor raised before confirmation. Tap **E** twice without moving the reticle off **Review**. The second press should cancel. Aim away, step out of reach, put an obstruction in front of the cabinet and open inventory. Check each case for accidental actions. Repeat a valid confirmation and reload during Rivet's animation. Expect either the original inventory and capacity or exactly one completed refit and charge. Failed checks cost nothing.
 
 On a separate copy, fill the upgraded tank above stock capacity, for example 2,300 L. Exercise the documented rollback or uninstall procedure. Expect a safe transfer path or a clear stop before reducing capacity, with the 300 L surplus preserved. Verify recovery from the matching backup. Flag silent loss, duplication or an unloadable save as a release blocker.
 
 ## T07
 
-**Yard progression and large orders.** Start with zero challenge credit. Complete the selected quests in different valid orders, repeat a scan, then load a fixture with all four already complete. Check [progression](../progression.md#how-challenges-work) after each event.
+**Yard progression and large orders.** Start with zero challenge credit. Complete the selected quests in different valid orders, repeat a scan, then load a fixture with all four already complete. Check [progression](../progression.md#how-challenges-work) after each event. At Yard Operations, compare **Quests** and **Locations** with the world state. Try **Back**, then **Review** and **Cancel**. Complete one expansion with **Review** and **Upgrade** and check the next bill.
 
 Expect ceilings of 2, 3, 4, 5 and 6 for zero through four distinct completions. Only sequential paid expansions raise the actual level. Locked quotes identify missing quests and parts. At level 6, try carrying the entire 121-piece Oxygen Mk IV order. Record encumbrance, trips, time and any inability to confirm with carried parts alone.
 
@@ -62,7 +68,7 @@ Expect ceilings of 2, 3, 4, 5 and 6 for zero through four distinct completions. 
 
 **Storage and crowded builds.** Check all [nine storage lines and four marks](../balance.md) against the tables. For each of 36 quotes, compare prerequisites, parts multiplied by 1, 2, 4 or 8 plus one fitting, prior and final capacity, absolute contents and independence from other lines.
 
-Repeat on a [crowded vessel](../physical-refits.md) with a blocked wall, a crossing hose and every usable mount obstructed. Add a crate between preview and confirmation. Test both installation orders with the Gyro Deck. Expect valid compact alternatives where available, no charge for an unusable mount, fixed footprints through Mk IV and no displaced builds or broken links after reload.
+Repeat on a [crowded vessel](../physical-refits.md) with a blocked wall, a crossing hose and every usable mount obstructed. Use **Prev** and **Next** in a new fitting preview. Confirm they switch mounts and leave the quoted resource unchanged. Add a crate between preview and confirmation. Remove it, choose **Recheck** and verify that payment still needs explicit confirmation. Test both installation orders with the Gyro Deck. Expect valid compact alternatives where available, no charge for an unusable mount, fixed footprints through Mk IV and no displaced builds or broken links after reload.
 
 ## T09
 

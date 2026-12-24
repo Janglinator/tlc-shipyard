@@ -89,15 +89,10 @@ local function plant(s)
             m("beam",i*546,-4640,z,120,25,26,90)
         end
     end
-    -- Captive charge lead sits on the input cabinet. Its feed runs
-    -- through the back wall instead of crossing the walking route.
-    m("reel",-702,-4443,225,134,134,96,G.rot(0,0,90))
-    s.solid(-702,-4443,225,134,96,134)
+    -- A saved RoomOutlet provides the real lever and electrical input.
     m("panel",0,-4638,342,1150,119,487)
-    m("steel",0,-4540,228,278,253,256)
-    s.solid(0,-4544,228,278,260,256)
-    m("leverBase",0,-4391,243,102,75,158)
-    s.solid(0,-4384,245,107,126,173)
+    m("steel",0,-4524,228,278,159,256)
+    s.solid(0,-4524,228,278,159,256)
     -- Cabinet row on the service side of the cross-aisle.
     for i=0,3 do
         local x=-374+i*589
@@ -110,7 +105,6 @@ end
 
 local function controls(s)
     local m = s.mesh
-    local _,throw=s.moving("lever",80,32,77)
     local _,pointer=s.moving("yellow",30,24,73)
     -- A moving index and engraved scale show the starter charge even
     -- from the far door. The numeric reading stays on both monitors.
@@ -120,7 +114,7 @@ local function controls(s)
     for i=-5,5 do m("yellow",i*93,-4410,447,9,18,i%5==0 and 44 or 22) end
     s.label(-465,-4410,480,90,23,"0")
     s.label(465,-4410,480,90,23,"1 kWh")
-    local input=s.light(-702,-4312,225,265,0)
+    local input=s.light(42,-4260,225,216,0)
     local pilot=s.light(0,-4256,268,322,0,true)
     local wash={}
     for i=-1,1 do
@@ -129,25 +123,22 @@ local function controls(s)
         wash[#wash+1]=lamp
     end
     local oldCharge,oldPower,oldInput
+    s.pointer=pointer
     function s.indicate(repaired,wh,online)
         if oldPower~=online then
-            -- The handle pivots around the fixed shaft, 15 cm below the
-            -- manufactured mesh centre, and stays thrown on reload.
-            local angle=online and 38 or 142
-            local t=math.rad(angle)
-            throw(0,-4357+15*math.sin(t),243+15*math.cos(t),G.rot(0,0,angle))
             for _,lamp in ipairs(wash) do
                 lamp:SetLightColor(online and {R=.72,G=.92,B=1,A=1} or {R=1,G=.14,B=.05,A=1},false)
-                lamp:SetIntensity(online and 6800 or 4100)
+                lamp:SetIntensity(online and 6800 or 2200)
             end
             oldPower=online
         end
         if oldCharge~=wh then
-            pointer(-465+wh*.93,-4389,429,G.rot())
+            s.gauge=wh
+            if not s.needle then s.needle=wh pointer(-465+wh*.93,-4389,429,G.rot()) end
             pilot:SetIntensity(wh==1000 and 720 or 0)
             oldCharge=wh
         end
-        local intensity=repaired and (s.source=="Ship" and 1260 or 440) or 0
+        local intensity=repaired and (s.feeding and 1260 or 440) or 0
         if oldInput~=intensity then
             input:SetIntensity(intensity)
             oldInput=intensity

@@ -1,171 +1,183 @@
-local G = require("sy_geometry")
-local Motion = require("sy_motion")
-local R = {}
+local G=require("sy_geometry")
+local Motion=require("sy_motion")
+local rig=require("sy_rig")
+local effects=require("sy_rivetfx")
+local R={}
+local function valid(a) return a and a:IsValid() and not a:IsActorBeingDestroyed() end
+local function localPoint(p) return {x=p.X-470000,y=p.Y-86000,z=p.Z} end
+local function mix(a,b,t) return a+(b-a)*t end
+local function clamp(x,lo,hi) return math.max(lo,math.min(x,hi)) end
 
--- Reference the installed game's existing one-shot effects. Missing VFX
--- or muted audio must never prevent a mechanical action.
-local function effect(anchor,weld,p,g)
-    local function asset(q)
-        local path="/Game/"..q.."."..q:match("[^/]+$")
-        local a=StaticFindObject(path)
-        if not a:IsValid() then a=LoadAsset(path) end
-        return a
-    end
-    local sound=asset(weld and "Audio/SFX/Player/Pla_Weapons/Pla_Wpn_Grenade/SW_Wep_Grenade_Electric_Explosion_Sparks_Large_02"
-        or "Audio/SFX/World/Systems/Sys_Device_Gen/SW_Sys_Gen_Button_Metal_Activate_01")
-    local pc=FindFirstOf("PlayerController")
-    local camera=pc.PlayerCameraManager
-    if camera:IsValid() and sound:IsValid() then
-        local pos=camera:GetCameraLocation()
-        local falloff=math.max(0,1-((pos.X-p.X)^2+(pos.Y-p.Y)^2+(pos.Z-p.Z)^2)/3800^2)
-        if falloff>0 then
-            g:PlaySoundAtLocation(anchor,sound,p,G.rot(),falloff*(weld and .16 or .38),
-                weld and 1.23 or 1,0,nil,nil,anchor,nil)
-        end
-    end
-    if weld then
-        local fx=asset("VFX/Environment/Interactive/NS_PowerSwitchOnSparks")
-        local lib=StaticFindObject("/Script/Niagara.Default__NiagaraFunctionLibrary")
-        if lib:IsValid() and fx:IsValid() then
-            lib:SpawnSystemAtLocation(anchor,fx,p,G.rot(),{X=.32,Y=.32,Z=.32},true,true,0,true)
-        end
+-- Sample common geometry once for the whole crew. A boarding ladder may
+-- be climbable even when a normal hull trace goes straight through it.
+local function sample(job,b)
+    job.base=localPoint(b:K2_GetActorLocation())
+    job.up=b:GetActorUpVector()
+    for _,ladder in ipairs(job.ladders) do
+        if valid(ladder.actor) then ladder.p=localPoint(ladder.actor:K2_GetActorLocation()) end
     end
 end
 
-function R.build(s)
-    local m = s.mesh
-    m("girder",410,-2790,515,1450,112,96)
-    m("yellow",410,-2736,513,1440,17,39)
-    s.solid(410,-2778,515,1450,137,96)
-    for _,x in ipairs({-264,420,1085}) do
-        -- Cantilever brackets tie the carriage rail into the power room.
-        m("girder",x,-2982,577,287,120,48,G.rot(0,90,90))
-        m("beam",x,-2880,582,268,63,50,90)
-        m("beam",x,-2880,635,246,42,42,G.rot(90,-30))
-        m("gears",x,-2730,523,66,70,72,90)
+-- Require bare plating on the actual order's vessel. Keep away from the
+-- bow taper, protrusions and boarding routes on both sides of the ship.
+local function contact(job,x,h,margin)
+    local dir=h and h.dir or 1
+    local k,anchor=job.api,job.anchor
+    -- Intersect a plane 83 cm below the ship's local origin. With pitch
+    -- and roll the two ends can differ in height by well over a metre.
+    local base,n=job.base,job.up
+    if n.Z<.94 then return end
+    local function seam(y)
+        return G.at(x,y,base.z+(-83-n.X*(x-base.x)-n.Y*(y-base.y))/n.Z)
     end
-    -- The recessed service cradle keeps the walkway outside the arm sweep.
-    m("grate",570,-2815,114,574,350,28)
-    m("yellow",570,-2638,113,579,17,28)
-    m("panel",567,-2962,288,566,84,375)
-    s.solid(570,-2810,286,574,374,372)
-    local tag=s.label(570,-2626,157,90,13,"RIVET")
-    tag:SetTextRenderColor({R=245,G=220,B=159,A=255})
-    m("beam",570,-2646,157,107,37,64)
-    local anchor,car=s.moving("gearbox",252,160,84)
-    local _,neck=s.moving("smallArm",128,110,134)
-    local _,case=s.moving("gearbox",195,149,141)
-    local _,head=s.moving("generator",134,70,133)
-    local _,box=s.moving("box",44,49,99)
-    local _,wire=s.moving("wiring",73,86,131)
-    local bulb,eye=s.moving("lamp",22,47,48)
-    local _,chin=s.moving("yellow",181,30,39)
-    local lens=s.light(468,-2590,328,192,0)
-    local arc=s.light(717,-2625,260,296,0)
-    local _,moveArm=s.moving("smallArm",49,47,152)
-    local _,moveElbow=s.moving("gears",63,59,59)
-    local _,moveWrist=s.moving("arm02",34,39,127)
-    local _,moveTool=s.moving("crane",52,39,75)
-    local motion=Motion.new()
-    local clock=StaticFindObject("/Script/Engine.Default__GameplayStatics")
-    local sys=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
-    local function pose(d,time)
-        local x=475+d.slide
-        local yaw=-d.look*32
-        local rad=math.rad(yaw)
-        car(x,-2784,451,G.rot())
-        neck(x,-2787,402,G.rot())
-        case(x-9,-2760,330,G.rot())
-        box(x-92,-2686,352,G.rot())
-        wire(x-74,-2726,299,G.rot())
-        chin(x+1,-2700,261,G.rot())
-        local function focus(dist)
-            return x-7-dist*math.sin(rad),-2718+dist*math.cos(rad)
-        end
-        local hx,hy=focus(30)
-        head(hx,hy,328,G.rot(yaw))
-        local ex,ey=focus(70)
-        eye(ex,ey,328,G.rot(90+yaw))
-        bulb:SetActorHiddenInGame(d.lens<.2)
-        local lx,ly=focus(116)
-        lens:GetOwner():K2_SetActorLocation(G.at(lx,ly,328),false,{},true)
-        lens:SetIntensity(380*d.lens)
-        local side=46*d.reach
-        local function segment(move,ax,ay,az,length,pitch)
-            local dz=length*math.sin(math.rad(pitch))
-            local h=length*math.cos(math.rad(pitch))
-            local dx,dy=h*math.cos(math.rad(side)),h*math.sin(math.rad(side))
-            move(ax+dx/2,ay+dy/2,az+dz/2,G.rot(side,pitch-90))
-            return ax+dx,ay+dy,az+dz
-        end
-        local ax,ay,az=segment(moveArm,x+80,-2720,333,119,d.angle)
-        moveElbow(ax,ay,az,G.rot(side+90))
-        ax,ay,az=segment(moveWrist,ax,ay,az,96,d.bend)
-        moveTool(ax,ay,az,G.rot(side,d.bend+90))
-        local tip=G.at(ax,ay+33,az)
-        arc:GetOwner():K2_SetActorLocation(tip,false,{},true)
-        arc:SetIntensity(d.arc and (1310+530*math.sin(time*38)) or 0)
-        return tip
+    local hit={}
+    if not k:LineTraceSingleByProfile(anchor,seam(-1890*dir),seam(900*dir),
+        FName("BlockAll"),false,{},0,hit,true,{},{},0) then return end
+    local part=hit.Component:get()
+    if not part:IsValid() or part:GetOwner():GetAddress()~=job.id or hit.ImpactNormal.Y*dir>-.72 then return end
+    local p=localPoint(hit.ImpactPoint)
+    if p.z<45 or p.z>500 or p.y*dir< -1520 or p.y*dir>540 then return end
+    for _,ladder in ipairs(job.ladders) do
+        local v=ladder.p
+        if v and (v.x-p.x)^2+(v.y-p.y)^2<(margin or 90)^2 then return end
     end
-    pose(motion,0)
 
-    local timer,ship,sparked,lit
-    local function cue(weld,p)
-        local ok,err=pcall(effect,anchor,weld,p,clock)
-        if not ok then print("[ShipYard] Service effect unavailable: "..tostring(err).."\n") end
+    local function blocked(x1,y1,z1,x2,y2,z2,radius)
+        return k:SphereTraceSingleByProfile(anchor,G.at(x1,y1,z1),G.at(x2,y2,z2),radius,
+            FName("BlockAll"),false,{},0,{},true,{},{},0)
     end
+    local sx,sy,sz=p.x+191,-2251,809
+    local ex,ey,ez=p.x+254,-1615,803
+    if h then
+        sx,sy,sz=p.x,h.y+dir*46,h.height-37
+        ex,ey,ez=p.x+h.side*128,h.y+dir*610,h.height-224
+    end
+    local wrist=p.y-dir*148
+    if blocked(sx,sy,sz,ex,ey,ez,74) or blocked(ex,ey,ez,p.x,wrist,p.z,60)
+        or blocked(p.x,wrist,p.z,p.x,p.y-dir*46,p.z,24) then return end
+    return p
+end
+
+-- Trolleys cannot overtake. Start with six ordered work areas on each
+-- rail, then move the contact within each area to clear ladders and kit.
+local function plan(k,anchor,b,store,arms)
+    local job={id=b:GetAddress(),api=k,anchor=anchor,ladders={}}
+    for _,a in ipairs(FindAllOf("BP_Ladder_Boat_C") or {}) do
+        if valid(a) and a:GetAttachParentActor()==b then job.ladders[#job.ladders+1]={actor=a} end
+    end
+    sample(job,b)
+    local heading=math.cos(math.rad(b:K2_GetActorRotation().Yaw))>0 and 1 or -1
+    local centre=clamp(b:K2_GetActorLocation().X-470000-heading*340,-1350,1300)
+    local preferred=store:K2_GetActorLocation().X-470000
+    local function station(i,hand,lo,hi)
+        local x=centre+((i-1)%6-2.5)*656
+        local first=i==3 and clamp(preferred,x-72,x+72) or x
+        for _,offset in ipairs({first-x,62,-62,118,-118,172,-172,0}) do
+            local px=x+offset
+            if px>=lo and px<=hi then
+                local hit=contact(job,px,hand,135)
+                if hit then return hit end
+            end
+        end
+        return {x=clamp(x,lo,hi),y=0,z=job.base.z-83,stow=true}
+    end
+    -- Reserve Rivet's larger carriage first, then fit its neighbours.
+    job[3]=station(3,nil,centre-486,centre-170)
+    if job[3].stow then return end
+    for _,i in ipairs({2,1,4,5,6,7,8,9,10,11,12}) do
+        local lo,hi=-3160,3080
+        if i==2 then hi=job[3].x-580
+        elseif i==1 then hi=job[2].x-435
+        elseif i==4 then lo=job[3].x+580
+        elseif i~=7 then lo=job[i-1].x+435 end
+        job[i]=station(i,arms[i].d,lo,hi)
+    end
+    return job
+end
+
+function R.build(s)
+    local pose,anchor,auxiliary=rig(s)
+    local fx=effects(s,anchor)
+    local motion=Motion.new()
+    local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+    local job
+    local arms,queue={},{}
+    for i=1,12 do
+        if i~=3 then
+            local h=Motion.helper(i)
+            local move,cart=auxiliary(s,h)
+            move(h,h.x)
+            arms[i]={d=h,move=move,fx=effects(s,cart,i,h.kind)}
+        end
+    end
+    pose(motion)
+    s.motion=motion
     function s.stopAnimation()
-        if timer then CancelDelayedAction(timer) end
-        timer=nil
+        job,queue=nil,{}
+        fx.stop()
+        for _,arm in pairs(arms) do arm.fx.stop() end
     end
-    local function frame(time)
-        local pc=FindFirstOf("PlayerController")
-        local look=0
-        if pc:IsValid() and pc:K2_GetPawn():IsValid() then
-            local p=pc:K2_GetPawn():K2_GetActorLocation()
-            if math.abs(p.Y-83300)<1800 then look=(p.X-470475)/700 end
+
+    function s.animate(time,b,store)
+        if not store then motion:start("wake",time) return end
+        -- A second paid order waits for the entire bank to fold and clear.
+        -- Only the performance is queued. Orders never run in a callback.
+        if job then
+            queue[#queue+1]={id=b:GetAddress(),store=store}
+            return
         end
+        job=plan(k,anchor,b,store,arms)
+        motion:start("install",time,job and job[3])
+        if job then
+            for i,arm in pairs(arms) do
+                arm.d:start(time,job[i],motion.run+motion.fold,motion.fold,job[i].stow)
+            end
+        end
+    end
+
+    function s.frame(time,b,player)
+        if motion.phase=="offline" then motion:resume() end
         local heading
-        if ship and ship:IsValid() and not ship:IsActorBeingDestroyed() and ship.AnchorsDropped then
-            heading=math.cos(math.rad(ship:K2_GetActorRotation().Yaw))>=0 and 1 or -1
+        if valid(b) and b.AnchorsDropped then
+            heading=math.cos(math.rad(b:K2_GetActorRotation().Yaw))>=0 and 1 or -1
         end
-        -- The protected cradle ends at y=-2623. Recheck the entire
-        -- outward sweep each frame, including the player and loose gear.
-        local clear=motion.phase~="install" or not sys:BoxTraceSingleByProfile(anchor,
-            G.at(683,-2616,298),G.at(683,-2460,298),{X=244,Y=5,Z=147},
-            G.rot(),FName("BlockAll"),false,{},0,{},false,{},{},0)
-        local d=motion:step(time,heading,look,clear)
-        local tip=pose(d,time)
-        if d.arc and not sparked then
-            sparked=true
-            cue(true,tip)
+        local target
+        if job and motion.phase=="install" and heading and b:GetAddress()==job.id then
+            sample(job,b)
+            target=contact(job,job[3].x)
+        end
+        local p=localPoint(player:K2_GetActorLocation())
+        p.z=p.z+58
+        local d=motion:step(time,heading,p,target~=nil,target)
+        local tip=pose(d)
+        fx.update(time,d.phase,d,tip,d.arc,d.drive,d.stage,d.pass)
+        if not job then return end
+        for i,arm in pairs(arms) do
+            local h=arm.d
+            local hit
+            if d.phase=="install" and h.phase=="install" and not h.stow then
+                hit=contact(job,job[i].x,h)
+            end
+            h:step(time,hit~=nil,hit)
+            -- One rail clock keeps every cart in its own lane even on
+            -- departure or when a single obstructed tool has folded early.
+            h.x=mix(h.park,h.stop,d.progress)
+            local endPoint=arm.move(h,h.x)
+            arm.fx.update(time,h.phase,h,endPoint,h.arc,h.drive,h.stage,h.pass)
         end
         if d.phase=="idle" then
-            s.stopAnimation()
-        elseif not timer then
-            timer=LoopInGameThreadWithDelay(50,function()
-                if not anchor:IsValid() or anchor:IsActorBeingDestroyed() then s.stopAnimation() return end
-                local ok,err=pcall(frame,clock:GetTimeSeconds(anchor))
-                if not ok then
-                    s.stopAnimation()
-                    print("[ShipYard] Rivet paused: "..tostring(err).."\n")
-                end
-            end)
+            for i,arm in pairs(arms) do
+                arm.fx.stop()
+                arm.d=Motion.helper(i)
+                arm.move(arm.d,arm.d.park)
+            end
+            job=nil
+            if not heading then queue={} end
+            local nextOrder=table.remove(queue,1)
+            if nextOrder and nextOrder.id==b:GetAddress() and valid(nextOrder.store) then
+                s.animate(time,b,nextOrder.store)
+            end
         end
-    end
-    -- Called at the service tick. A restored yard resumes without replaying
-    -- the breaker, an interrupted order or any startup sound.
-    function s.frame(time,b)
-        ship=b
-        if not lit then motion:resume() lit=true end
-        frame(time)
-    end
-    function s.animate(time,b,store)
-        lit,sparked,ship=true,false,b
-        local target=store and store:K2_GetActorLocation().X or 470475
-        motion:start(store and "install" or "wake",time,target>=470475 and 1 or -1)
-        cue(false,G.at(475,-2680,366))
-        frame(time)
     end
 end
 return R

@@ -52,24 +52,37 @@ function L.panel(site,C,intro)
         local head="Level "..level.."   /   Limit "..cap
         local nextJob=level==6 and "Final assembly online" or ("L"..(level+1).."   "..works[level+1])
         local status=site.blocked and "CHECK LANE" or (level==0 and "West stairs / green duct" or nextJob)
+        local actions={left={7,"QUESTS","View challenges"}}
         if page>1 then
-            local rows={head,n.." / 4 challenges",nil,nil,nil,nil,nextJob,"F7 Next   F8 Back"}
+            local rows={page==2 and "Challenges" or "Locations",n.." / 4 complete",
+                nil,nil,nil,nil,nextJob,actions=actions}
             for i,r in ipairs(quests) do rows[i+2]=(done[i] and "OK   " or "--   ")..r[page] end
+            actions.left={8,"BACK","Back to yard status"}
+            actions.right=page==2 and {7,"LOCATIONS","Find challenges"} or {7,"STATUS","View yard status"}
             return rows
         end
-        if S.read("Intro")==3 then return {head,status,"Back in Service","F6 Accept again","","","","F7 Challenges"} end
-        if level==0 or level==6 then
-            return {head,status,level==0 and "Repair 01 + 02" or "All marks available",
-                level==0 and "Throw breaker 03" or "Visit Ship Engineering","","",n.." / 4 complete","F7 Challenges"}
+        if S.read("Intro")==3 then
+            actions.right={6,"RESUME","Resume Back in Service"}
+            return {head,status,"","Back in Service","","","Introduction dismissed",actions=actions}
         end
-        local rows={head,status}
+        if level==0 or level==6 then
+            return {head,status,"",level==0 and "Repair 01 + 02" or "All marks available",
+                level==0 and "Throw breaker 03" or "Visit Ship Engineering","",n.." / 4 complete",actions=actions}
+        end
+        local rows={head,status,actions=actions}
         local ready=true
         for i,r in ipairs(S.quote(L.cost(level+1))) do
             if r.have<r.need then ready=false end
             rows[2+i]=names[i].."   "..r.have.." / "..r.need
         end
         rows[7]=level>=cap and "Need "..(level-1).." quests / have "..n or (ready and "Ready" or "Bring missing parts")
-        rows[8]=quote and "F6 Buy   F8 Cancel" or "F6 Quote   F7 Challenges"
+        if quote then
+            rows[1]="Level "..level.."  >  Level "..quote
+            rows[7]=ready and "Confirm expansion" or "Bring missing parts"
+            if ready then actions.left={6,"UPGRADE","Pay for yard level "..quote}
+            else actions.left=nil end
+            actions.right={8,"CANCEL","Cancel quote"}
+        elseif level<cap then actions.right={6,"REVIEW","Review yard level "..(level+1)} end
         return rows
     end
     panel=C.new(site,-1550,C.quay,"YARD OPERATIONS",draw,function(key)
@@ -83,11 +96,11 @@ function L.panel(site,C,intro)
         local target=S.read("Level")+1
         if target==1 then return "Restore power first" end
         if target>6 then return "Fully restored" end
-        if target>2+L.credit(FindFirstOf("PlayerController")) then quote=nil return "F7 Check challenges" end
-        if quote~=target then quote=target return "F6 Buy   F8 Cancel" end
+        if target>2+L.credit(FindFirstOf("PlayerController")) then quote=nil return "Check challenges" end
+        if quote~=target then quote=target return end
         quote=nil
         local ok,why=L.purchase(target,near)
         return ok and ("Level "..target.." restored") or why
-    end)
+    end,true)
 end
 return L

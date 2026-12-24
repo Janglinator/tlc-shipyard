@@ -157,14 +157,7 @@ local function rig(s,v)
     m("girder",0,2330*v,2870,9570,140,178)
     s.solid(0,2330*v,2867,9570,172,186)
     m("yellow",0,2330*v,2806,9570,172,64)
-    for _,x in ipairs({-3820,1740}) do
-        m("gearbox",x,2330*v,2670,583,269,272,v<0 and 0 or 180)
-        m("pole",x,2330*v,2160,23,23,912)
-        m("crane",x,2330*v,1660,112,123,193,90)
-        s.solid(x,2330*v,2670,583,269,272)
-        s.solid(x,2330*v,2160,23,23,912)
-        s.solid(x,2330*v,1660,123,112,193)
-    end
+    -- The moving service crew occupies both rails.
 end
 
 local function overhead(s)

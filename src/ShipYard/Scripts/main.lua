@@ -1,61 +1,79 @@
-local S = require("sy_state")
-local yard = require("sy_yard")
-local intro = require("sy_intro")
-local service = require("sy_service")
-local console = require("sy_console")
-local terminals = require("sy_terminals")
-local storage = require("sy_storage")
+local S=require("sy_state")
+local yard=require("sy_yard")
+local intro=require("sy_intro")
+local service=require("sy_service")
+local terminals=require("sy_terminals")
+local storage=require("sy_storage")
+local salvage=require("sy_salvage")
+local use=require("sy_use")
 storage.observe()
 intro.observeAbandonment()
 
-local salvage = require("sy_salvage")
-local synced, lastError
+local synced,lastError,current,game,pc,loc,player
+local nextService,lastFrame
 local function fitOut(site)
     service.build(site)
     terminals.build(site,storage.install)
 end
 
-local function tick(key)
-    local game = FindFirstOf("VoyageGameInstance")
-    if not game:IsValid() or game:GetCurrentState():ToString() ~= "Playing" then
-        synced = nil
+-- Slow stream, inventory and quest checks stay off the animation path.
+local function sync()
+    current=nil
+    game=FindFirstOf("VoyageGameInstance")
+    if not game:IsValid() or game:GetCurrentState():ToString()~="Playing" then
+        synced=nil
         return
     end
-    local loc = FindFirstOf("VoyageLocatorSubsystem")
-    local pc = FindFirstOf("PlayerController")
-    if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() or not pc:K2_GetPawn():IsValid() then return end
-    local world = loc:GetFullName()
-    local safe, why = S.check()
-    if safe then safe, why = storage.verify() end
-    if not safe then
-        terminals.pin(why)
-        error(why)
-    end
+    loc=FindFirstOf("VoyageLocatorSubsystem")
+    pc=FindFirstOf("PlayerController")
+    if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() then return end
+    player=pc:K2_GetPawn()
+    if not player:IsValid() then return end
+    local safe,why=S.check()
+    if safe then safe,why=storage.verify() end
+    if not safe then terminals.pin(why) error(why) end
     if not synced or not synced:IsValid() or synced:GetAddress()~=loc:GetAddress() then
         if intro.sync()~="waiting" then synced=loc end
     end
-    local player = pc:K2_GetPawn()
-    local current = yard.update(world,player,fitOut)
-    if current then
-        service.update(current,player)
-        if key then console.input(current,player,key,service.time(player)) end
-    end
-    if key==9 and S.read("Pinned")~=0 then S.set("Pinned",0) end
+    local s=yard.update(loc:GetFullName(),player,fitOut)
     terminals.pin()
-    if current and not key then salvage.update(current,player) end
+    if s then
+        salvage.update(s,player)
+        if not s.last then nextService,lastFrame=nil,nil end
+        current=s
+    else use.clear() end
 end
 
-local function run(key)
-    local ok, err = pcall(tick,key)
-    if not ok and err ~= lastError then print("[ShipYard] " .. tostring(err) .. "\n") end
-    lastError = err
+local function frame(pressed)
+    local s=current
+    if not s then return end
+    if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() or not player:IsValid()
+        or not s.actors[1]:IsValid() or not game:IsValid() or game:GetCurrentState():ToString()~="Playing"
+        or pc:K2_GetPawn():GetAddress()~=player:GetAddress() then current=nil return end
+    local time=service.time(player)
+    -- Dispatch against the actual glass. C.use revalidates its old action.
+    if pressed then return use.check(s,pc,player,time,true) end
+    if not nextService or time>=nextService then
+        service.update(s,player)
+        nextService=time+.12
+    end
+    if lastFrame and lastFrame==time then return end
+    local dt=math.min(.1,math.max(0,time-(lastFrame or time)))
+    lastFrame=time
+    service.frame(s,player,time,dt)
+    use.check(s,pc,player,time,false)
 end
 
-for _, key in ipairs({5,6,7,8,9}) do
-    RegisterKeyBind(Key["F"..key],function()
-        ExecuteInGameThread(function() run(key) end)
-    end)
+local function run(fn,pressed)
+    local ok,err=pcall(fn,pressed)
+    if not ok and err~=lastError then
+        print("[ShipYard] "..tostring(err).."\n")
+        lastError=err
+    end
 end
-
-LoopInGameThreadWithDelay(500,function() run() end)
-print("[ShipYard] 0.2.0-m2 ready\n")
+RegisterKeyBind(Key.E,function()
+    ExecuteInGameThread(function() run(frame,true) end)
+end)
+LoopInGameThreadWithDelay(500,function() run(sync) end)
+LoopInGameThreadAfterFrames(1,function() if current then run(frame,false) end end)
+print("[ShipYard] 0.2.1-m2 ready\n")

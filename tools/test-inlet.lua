@@ -1,0 +1,80 @@
+-- Exercise the starter on fake native components. No save or game required.
+local data,save,fault,starts={Switch=1,Rail=1,Charge=990,Level=0},false,false,0
+local state={
+    read=function(k) return data[k] or 0 end,
+    set=function(k,v)
+        assert(not fault,"Write rejected")
+        data[k]=v
+    end
+}
+local function yes() return true end
+local function no() return false end
+local room={IsValid=yes,GetAddress=function() return 1 end}
+local pl={K2_GetActorLocation=function() return {X=470000,Y=86000,Z=202} end}
+local actor={IsValid=yes,IsActorBeingDestroyed=no,GetWorld=function() return room end,
+    K2_GetActorLocation=function() return {X=469958,Y=81555,Z=100} end,
+    DestructibleObjectComponent={}}
+local function cell(wh)
+    return {IsValid=yes,GetOwner=function() return actor end,
+        GetShareableResourceAmount=function() return wh end,GetResourceAmount=function() return wh end,
+        RemoveResource=function(_,_,n) wh=wh-n return true end,
+        ForceAddResource=function(_,_,n) wh=wh+n end}
+end
+local a,b=cell(3),cell(50)
+local x={Port={ResourceType=0},IsValid=yes,IsSocketConnected=yes,
+    GetReachableModules=function(_,list)
+        list[1]={get=function() return a end}
+        list[2]={get=function() return b end}
+    end}
+local lever={IsValid=yes,IsActorBeingDestroyed=no,GetAddress=function() return 2 end,
+    IsOn=function(l) return l.on end,ToggleInteract=function(l,v) l.live=v end,
+    TurnOFF=function(l) l.lowering=true end,TurnON=function(l) l.on=true end}
+actor.ModuleComponent={IsValid=yes,Sockets={x},SetReceiveResourcesState=function(_,v) assert(not v) end}
+actor.ChildActor_Lever={IsValid=yes,ChildActor=lever}
+local env=setmetatable({
+    require=function(id) if id=="sy_state" then return state end end,
+    FindFirstOf=function() return {IsValid=yes,HasPendingSaveGame=function() return save end} end,
+    FindAllOf=function() return {actor} end
+},{__index=_G})
+local inlet=assert(loadfile("src/ShipYard/Scripts/sy_inlet.lua","t",env))()
+local function yard() return {world=room,animate=function() starts=starts+1 end} end
+local s=yard()
+local t=0
+local function tick() t=t+.12 inlet.update(s,pl,t,.12) end
+save=true
+tick()
+assert(data.Charge==990)
+save=false
+tick()
+assert(data.Charge==996 and a:GetResourceAmount()==0 and b:GetResourceAmount()==47)
+inlet.throw(s)
+assert(not lever.on and not lever.live)
+x.IsSocketConnected=no
+tick()
+assert(not s.feeding and data.Charge==996)
+x.IsSocketConnected=yes
+fault=true
+assert(not pcall(tick))
+fault=false
+tick()
+assert(s.feedFault and data.Charge==996 and b:GetResourceAmount()==47)
+s=yard()
+lever.on=true
+tick()
+tick()
+assert(data.Charge==1000 and b:GetResourceAmount()==43)
+assert(lever.lowering and not s.released and data.Level==0)
+lever.on=false
+tick()
+assert(s.released and lever.live)
+actor.ChildActor_Lever.IsValid=no
+tick()
+inlet.throw(s)
+assert(not s.released and not lever.on)
+actor.ChildActor_Lever.IsValid=yes
+tick()
+inlet.throw(s)
+tick()
+tick()
+assert(data.Level==1 and starts==1 and not lever.live and b:GetResourceAmount()==43)
+print("Checked upstream debits, save guard, disconnect, rollback, stale lever, streaming and one startup")

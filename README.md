@@ -2,16 +2,18 @@
 
 A ship refit facility for *The Last Caretaker*. Bring your ship to a dormant industrial complex, restore its machinery and work with Rivet to fit new storage.
 
-**[M2 · Yard progression and storage](docs/m2.md)** is ready for a small playtest on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+**[M2 · Yard progression and storage](docs/m2.md)** · Playtest `0.2.1-m2` on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
 ## Playing the development build
 
+Stand close to a cabinet, aim the reticle at a control and tap **E** when the action appears. The two shore terminals use PECO-style pages with highlighted controls on the screen. You can look away or walk off at any time.
+
 1. Complete the Beacon 49 relay task or load an eligible save. Follow *Back in Service* to (47, 8.6). Enter from east or west and lower both anchors when centered. The entrance lamps cast amber light on approach, red if the lane check detects an obstruction and green when ready. Ship Engineering displays the berth status. Yard Operations shows any lane warning.
-2. Swim to a ramp on Rivet’s quay. Bring 8 Iron, 4 Copper and 4 Plastic. Repair carriage 02 beside Rivet with **F6**. The power room shutters need electricity. Look for green work lights under the west stairs and follow the maintenance passage. Stand close to switchboard 01. Use **F6** to repair it, then **F6** for the ship lead or **F7** for solar. **F8** disconnects. At 1,000 Wh press **F6** at the breaker or screen 03 to put the yard online.
-3. Use Yard Operations after commissioning. **F7** cycles through the challenge checklist, location hints and bill. Use **F6** to quote and again to pay for one level, or **F8** to cancel. Repeat for the next unlocked level. See [expansion prices](progression.md#expansion-prices).
-4. Run the free **F6** diagnostic at Ship Engineering. A dismissed quest can be accepted again at Yard Operations. **F7** pins the parts list and **F9** hides it from anywhere.
-5. Learn Diesel Tank and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. **F6** requests a quote, **F8** cancels and a second **F6** confirms Diesel Mk I. The new tank limit is 2,500 L. Normal connected tanks continue balancing.
-6. At Ship Engineering press **F5** to cycle through all nine resources. Diesel and battery reuse their existing connections. For the other seven, **F6** previews a fixed service fitting on the forward deck. Inspect the outline and use **F5** for a different position. A compact fit omits the collar. **F8** cancels, **F6** buys the displayed installation when clear. Each later mark keeps that position.
+2. Bring **8 Iron, 4 Copper, 4 Plastic**, electrical cable and a source of power. Swim to a ramp on Rivet’s quay. Aim at **02 Carriage** and press **E** to repair it. Follow the green lights under the west stairs through the maintenance passage to **01 Switchboard**. Repair it the same way.
+3. Use the standard cable tool to connect a powered battery or generator to the **blue wall socket**. Watch the starter gauge. At 1,000 Wh with both repairs done, aim at the **lever** to the left of display 03 and press **E** to throw it. You can disconnect the cable after startup.
+4. At **Ship Engineering**, select **Diagnose** to finish *Back in Service* for free. If you dismissed the quest, select **Resume** at **Yard Operations**. To expand the facility, use **Quests** and **Locations** there to check the next unlock. Choose **Review**, then **Upgrade** to pay for one [yard level](progression.md#expansion-prices).
+5. At Ship Engineering, use **Prev** and **Next** to browse the nine resources. **Pin List** puts a shopping list on the HUD. Return to the same resource and choose **Unpin** to hide it. For Diesel Mk I, learn Diesel Tank and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Choose **Review**. The upgraded tank holds 2,500 L.
+6. Diesel and battery keep their existing connections. For a new resource, **Review** previews the fitting on the forward deck. Use **Prev** and **Next** to change position, or **Recheck** after clearing a blocked site. Compact fittings omit the collar. Choose **Install** to pay for the displayed order or **Cancel** to leave it. Later marks reuse the same position.
 7. Connect the appropriate hose to the fitted container. Each fitting represents one dedicated store. Fresh and salt water share the Water Tank skill and keep separate ports. Leave existing deck plumbing connected if you want automatic balancing. Shipboard gauges, reserves, PECO controls and removable trim are planned for M3.
 
 Take the illuminated stairs at the east end of either quay to the yellow rooftop construction square. You can place your own power equipment there. For a longer walk, take the western stairs to the gallery, then follow the bridge to the roof stairs.
@@ -20,7 +22,7 @@ Follow the upper corridor above the switchboard to find the recovery room. Power
 
 Salvage the crates, furniture and old electronics with your normal tools. Look for loose supplies around the work areas. Explore off the main route for higher-value finds, including human growth supplies. Each spot is stocked once per world. Returning to the yard or loading a saved game preserves what you took. For the new layout start with a fresh copy of a save from before your first visit. Older visits keep loose objects in their old positions.
 
-M2 uses keyboard controls and a switchboard-controlled lead. The hangar uses industrial parts from the installed game. See the [first refit tests](docs/m1.md#sy-107--acceptance) for the original gameplay checks. The design below includes later milestones.
+The hangar uses industrial parts from the installed game. See the [first refit tests](docs/m1.md#sy-107--acceptance) for the original gameplay checks. The design below includes later milestones.
 
 [Roadmap](ROADMAP.md) · [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) · [Issues](https://github.com/Janglinator/tlc-shipyard/issues) · [Playtests](planning/playtests.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
@@ -88,9 +90,9 @@ The yard takes its shape from [Sanctuary Dock 37's hangar](https://thelastcareta
 
 **Clearance.** The roughly [30 m stock hull](https://thelastcaretaker.wiki.gg/wiki/Boat) has room to line up before stopping between the 96 m quays. A ramp at each corner leads up from the water. The foundation closes 39 m below the surface. The center channel has about 31 m of water above the sill and 26 m of headroom below the portal beams. Allow room for tall equipment and under-hull attachments. The walls, beams and underwater faces have collision.
 
-Show the switch room through the closed shutters. Leave a walkable maintenance route behind the west generators. After startup, open both direct entrances and the shutters at recovery, reclaim, the pump lab and rooftop stores. Furnish the work areas with usable equipment, salvage and supplies. Computers belong on desks, parts on racks and scrap in piles away from walking routes. Each gallery connects to one of two five-flight stairs. The two routes meet on the roof, where the marked 44 m square is reserved for player construction. The starter array, damaged rooftop equipment and player-built power operate independently.
+Show the switch room through the closed shutters. Leave a walkable maintenance route behind the west generators. After startup, open both direct entrances and the shutters at recovery, reclaim, the pump lab and rooftop stores. Furnish the work areas with usable equipment, salvage and supplies. Computers belong on desks, parts on racks and scrap in piles away from walking routes. Each gallery connects to one of two five-flight stairs. The two routes meet on the roof, where the marked 44 m square is reserved for player construction. To charge the starter with your own rooftop equipment, route a cable to the switch room. Daylight alone leaves the starter empty.
 
-Look for the **two amber lamps** over Yard Operations and **three blue lamps** over Ship Engineering. Both counters face the water beside the carriage. Restoring power opens the shutters and lights the bay. Each expansion adds visible equipment in order, starting with a control bank over Operations, then a pressure header above the tanks, wall drives on the pump lab, lit gallery eaves and a twin lift above Rivet.
+Look for the **two amber lamps** over Yard Operations and **three blue lamps** over Ship Engineering. Both counters face the water beside the carriage. Restoring power opens the shutters and lights the bay. Each expansion adds visible equipment in order, starting with a control bank over Operations, then a pressure header above the tanks, wall drives on the pump lab, lit gallery eaves and a pair of winch drives above the opposite gallery.
 
 The two freight rooms have six extra finds. Previously collected salvage stays depleted. Original narrative memories and additional secrets remain [enhancements](backlog.md).
 
@@ -100,28 +102,31 @@ Start with red emergency lighting, amber approach lamps and a motionless mainten
 
 | Task | Cost | Visible result |
 | --- | --- | --- |
-| Repair the switchboard | 2 Iron, 2 Copper, 2 Plastic | Charge gauge and input socket light up |
-| Charge the starter bank | 1 kWh from the ship or the yard's solar array | Starter lamp turns steady |
-| Repair Rivet's rail carriage | 6 Iron, 2 Copper, 2 Plastic | Rail latch releases |
-| Throw the main breaker | Both repairs and full charge | Rivet wakes, work lights come on and level 1 opens |
+| Repair 01 at the switchboard | 2 Iron, 2 Copper, 2 Plastic | The screen reports cable and supply status |
+| Charge the starter bank | 1 kWh through the wall socket | The gauge moves and the full-charge lamp lights at 1,000 Wh |
+| Repair 02 at the carriage | 6 Iron, 2 Copper, 2 Plastic | The screen reports the rail is unlocked |
+| Throw the lever beside 03 | Both repairs and full charge | Rivet wakes, work lights come on and level 1 opens |
 
-Provide a reusable cable at the switchboard. Charge only the remaining amount. Let the player repair the rail while charging and retain partial progress across visits. Once commissioned, the yard powers itself. Keep the workshop supply isolated from the ship after startup. No recurring activation fee.
+The bank accepts up to 50 Wh per second from connected equipment with energy available to share. Use electrical extenders if needed. **No cable** means the inlet has no connection. **Waiting for supply** means a cable is connected but the bank needs power. Check the source and every segment of the line.
+
+You can repair the carriage while the bank charges. Disconnecting stops the draw and leaves the partial charge in the world save. A full bank stops drawing even if the cable stays connected. Once commissioned, the yard powers itself.
 
 ## Rivet
 
-Look for the orange mechanic on the rail beside Ship Engineering. Rivet works from a protected cradle on the quay. The terminal finishes payment and installation before the animation starts, so you can leave at once.
+Look up beside Ship Engineering for Rivet’s orange housing and stenciled nameplate. **Six tools work from each side** of the bay. Rivet controls the lead torch. The other eleven carriages share his cue to lower, then work at their own pace. The terminal commits the purchase before Rivet moves, so you can leave without waiting for the animation.
 
 | Event | Response |
 | --- | --- |
-| Unpowered | Slumped carriage, dark lens, visible repair point |
-| First startup | Lens flickers, arm frees itself, scans the player and sweeps the hull as the bay lights come on |
-| Idle and arrival | Tracks the player curiously, moves alongside the vessel and signals readiness in either orientation |
-| Installation | Slides toward the ordered fitting, aims the tool, welds with light, sparks and sound, then retracts. If the sweep is occupied, the tool stays inside the cradle. |
-| Completion or interruption | The arc switches off and the arm folds back. The animation never charges for a job. |
+| Unpowered | Lowered head, dark lens and a repair prompt at 02 |
+| First startup | The lens flickers, the hoist lifts and Rivet looks toward the operator |
+| Idle and arrival | The head swivels, tilts and follows nearby players. Rivet sweeps the hull according to the direction the bow faces. |
+| Installation | The crew finds exposed plating clear of the boarding ladders. Six welders make three passes each, four pneumatic hammers strike the plate and two impact drivers turn in short bursts. Rivet shades his lens during the weld. |
+| Completion or interruption | A blocked auxiliary tool stays up or folds early. Losing the berth or Rivet’s own contact stops the crew. All arms fold before returning along their rails. Extra orders wait their turn for the animation. |
 
-**Tone sample** · “Vessel identified. I was beginning to think you'd walked.”
+**Proposed dialogue** · The current cues are mechanical. These lines illustrate the character’s intended voice.
 
-**Returning with a crowded deck** · “I see you've continued to disregard the manufacturer's recommendations.”
+- On arrival, “Vessel identified. I was beginning to think you'd walked.”
+- Returning with a crowded deck, “I see you've continued to disregard the manufacturer's recommendations.”
 
 ## A visit to the yard
 
@@ -130,4 +135,4 @@ Look for the orange mechanic on the rail beside Ship Engineering. Rivet works fr
 3. Review the effect, prerequisites and missing parts. Check [fit and clearance](physical-refits.md#adaptive-installation) before paying. Craft aboard, carry parts back and confirm. Rivet performs the approved work. Allow several purchases per visit.
 4. Raise anchor and continue out the far end. A closed terminal, power loss or incomplete job must never trap the boat.
 
-**Checks for the design** · Approach from both ends with a stock boat and a tall, wide build. Verify access to both terminals, clear departure with a dead yard, correct quest credit on older saves and a single charge per successful job. Test an interrupted purchase, a second click and a reload during Rivet's animation.
+**Checks for the design** · Approach from both ends with a stock boat and a tall, wide build. Verify access to both terminals, clear departure with a dead yard, correct quest credit on older saves and a single charge per successful job. Test an interrupted purchase, a repeated press of E and a reload during Rivet's animation.
