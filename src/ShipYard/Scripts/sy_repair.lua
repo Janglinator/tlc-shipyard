@@ -6,7 +6,7 @@ local S=require("sy_state")
 local R={}
 local path="/Game/Blueprints/Props/BP_DamagedPart_Module_Navigation_Array.BP_DamagedPart_Module_Navigation_Array_C"
 local kind="BP_DamagedPart_Module_Navigation_Array_C"
-local drives={{"Rail",430,"01   RIVET"},{"Engineering",917,"02   ENGINEERING"}}
+local drives={{"Rail",430,"01   RIVET","Rivet"},{"Engineering",917,"02   ENGINEERING","Ship Engineering"}}
 local function durable(a)
     return a and a:IsValid() and not a:IsActorBeingDestroyed() and a.ModuleComponent:IsValid()
 end
@@ -14,7 +14,7 @@ end
 function R.build(s)
     s.drives={}
     for _,row in ipairs(drives) do
-        local key,x,title=table.unpack(row)
+        local key,x,title,display=table.unpack(row)
         -- A recessed trunk returns the back of each pedestal to the wall.
         -- Keep collision and lettering behind the wrench target.
         s.mesh("gearbox",x,-2840,182,113,223,143)
@@ -28,7 +28,22 @@ function R.build(s)
         s.solid(x,-2855,241,110,240,278)
         s.label(x,-2796,448,90,19,title)
         local lamp=s.light(x,-2540,364,382,0,true)
-        s.drives[key]={x=x,lamp=lamp}
+        s.drives[key]={x=x,lamp=lamp,display=display}
+    end
+end
+
+-- Both wrench prompts read ItemAsset.Name. The installed asset is also
+-- used by every real navigation array, so give just this actor a transient
+-- copy. The template keeps the stock recipe, tool targeting and costs.
+local function label(a,part,key)
+    local c=a.ModuleComponent
+    local item=c.ItemAsset
+    local id="ShipYard"..key
+    if not item or not item:IsValid() or item:GetFName():ToString()==id then return end
+    local copy=StaticConstructObject(item:GetClass(),a,FName(id),0x40,0,false,false,item)
+    if copy and copy:IsValid() and copy:GetAddress()~=item:GetAddress() then
+        copy.Name=FText(part.display)
+        c.ItemAsset=copy
     end
 end
 
@@ -57,6 +72,7 @@ local function bind(s,part,key,paid)
     a.bCollectable=false
     a.DestructibleObjectComponent.bIsDestructible=false
     s.actors[#s.actors+1]=a
+    label(a,part,key)
     local c=a.ModuleComponent
     local health=paid and c:GetMaxDurability() or S.read(key.."Progress")/100
     if health>c:GetDurability() then c:Repair(health-c:GetDurability()) end

@@ -24,6 +24,9 @@ function M.build(s)
         local wh=S.read("Charge")
         if S.read("Level")>0 then return {"Starter charged   /   1 kWh","Input isolated","Yard supply online"} end
         if s.feedFault then return {"Starter feed paused","Check supply and reload"} end
+        if s.refused and not s.feeding and wh<1000 then
+            return {"Transfer declined","Reconnect the cable","or change the supply"}
+        end
         if not s.inlet then return {"Waiting for wall socket","Check again after loading"} end
         if S.read("Switch")==0 then
             return {"03   Power switch","Use the repair tool","on the damaged switch","to the right","","4 Iron"}
@@ -32,8 +35,12 @@ function M.build(s)
             return {"Starter offline","Service both cabinets","on the quay first"}
         end
         if wh>=1000 then return {"Starter full   /   1 kWh","Input isolated","Throw the yellow lever"} end
-        return {"Starter   "..wh.." / 1000 Wh",s.feeding and "Charging" or s.wired and "Waiting for supply" or "No cable",
-            "","Route power to the blue socket","Use a battery or generator","Extend the lead if needed"}
+        local gauge="Starter   "..wh.." / 1000 Wh"
+        if s.feeding then
+            return {gauge,"Charging","","Stops at 1 kWh","Unplug to pause","Charge retained"}
+        end
+        return {gauge,s.wired and "Waiting for supply" or "No cable",
+            "","Connect the blue socket","to your power port, ship","or a charged battery"}
     end)
     C.new(s,0,C.quay,"RIVET   /   SERVICE",function()
         if S.read("Level")>=1 then return {"Rail unlocked","Rivet in service"} end
@@ -49,7 +56,9 @@ function M.build(s)
             or S.read("Engineering")==0 and "02   By Ship Engineering"
             or S.read("Switch")==0 and "03   Use wrench to the left"
             or s.released and "Throw the yellow lever"
-            or s.feeding and "Charging" or "Supply power to the socket"
+            or s.feedFault and "Check supply and reload"
+            or s.feeding and "Charging" or s.refused and "Reconnect the cable"
+            or "Supply power to the socket"
         return {"01   Rivet   /   "..status("Rail"),"02   Engineering   /   "..status("Engineering"),
             "03   Switch   /   "..status("Switch"),"","Bank   "..S.read("Charge").." / 1000 Wh","",hint}
     end)

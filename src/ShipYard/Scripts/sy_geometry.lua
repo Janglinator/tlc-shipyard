@@ -225,6 +225,20 @@ function G.new(world)
         end
         site.actors = {}
     end
+    -- Same dynamic exclusion as Dock 37. Its cube is centred and 1 m
+    -- across. Keep the native water-only query profile for swimming and
+    -- rendering. Destruction unregisters it when the yard streams out.
+    function site.dry(x,y,z,l,w,h)
+        local path="/Game/Blueprints/BP_WaterBodyExclusionVolumeDynamicVoyage.BP_WaterBodyExclusionVolumeDynamicVoyage_C"
+        local class=StaticFindObject(path)
+        if not class:IsValid() then class=LoadAsset(path) end
+        assert(class and class:IsValid(),"Water exclusion unavailable")
+        local volume=world:SpawnActor(class,G.at(x,y,z),G.rot())
+        assert(volume and volume:IsValid(),"Water exclusion placement failed")
+        site.actors[#site.actors+1]=volume
+        volume.bHideWater=true
+        volume:SetActorScale3D({X=l/100,Y=w/100,Z=h/100})
+    end
     local base = StaticFindObject("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")
     function site.part(x,y,z,l,w,h,color,solid,rotation,shape)
         local a = spawn("StaticMeshActor",x,y,z,rotation)

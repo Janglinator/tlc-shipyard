@@ -5,6 +5,9 @@ local G=require("sy_geometry")
 local S=require("sy_state")
 local R=require("sy_repair")
 local P={}
+-- EModuleResourceRemovalType.Transfer. Consumption (0) applies character
+-- efficiency perks and can debit as little as half the requested amount.
+local transfer=2
 
 local function spawn(s)
     local path="/Game/Data/Assets/Modules/DA_Item_Module_RoomOutlet.DA_Item_Module_RoomOutlet"
@@ -70,22 +73,34 @@ local function draw(s,socket,wh,dt)
     local allowance=math.min(1000-wh,50*dt+(s.fraction or 0))
     local due=math.floor(allowance)
     s.fraction=allowance-due
-    local taken=0
+    local taken,refused=0,nil
     for _,v in ipairs(sources) do
         if taken==due then break end
         local c=v:get()
         if c:IsValid() and c:GetOwner():IsValid() and not c:GetOwner():IsActorBeingDestroyed() then
             local before=c:GetResourceAmount(0)
             local n=math.min(due-taken,math.floor(c:GetShareableResourceAmount(0)),math.floor(before))
-            if n>0 then
+            local id=c:GetAddress()
+            if s.refused and s.refused[id] then
+                -- Don't retry a rejected transfer every frame. If the
+                -- source goes away (even behind a splitter) forget it.
+                refused=refused or {}
+                refused[id]=true
+            elseif n>0 then
                 -- Reconcile one source at a time on the game thread. Stop on
                 -- unexpected native results instead of retrying a partial debit.
                 local old=wh+taken
                 local ok,err=pcall(function()
-                    c:RemoveResource(0,n,0)
+                    c:RemoveResource(0,n,transfer)
                     local debit=before-c:GetResourceAmount(0)
                     if debit==0 then return end
-                    assert(math.abs(debit-n)<.01,"Unexpected starter debit")
+                    if math.abs(debit-n)>=.01 then
+                        if debit>0 then c:ForceAddResource(0,debit) end
+                        assert(math.abs(c:GetResourceAmount(0)-before)<.01,"Starter refund failed")
+                        refused=refused or {}
+                        refused[id]=true
+                        return
+                    end
                     S.set("Charge",old+n)
                     taken=taken+n
                 end)
@@ -100,7 +115,10 @@ local function draw(s,socket,wh,dt)
             end
         end
     end
-    if due>0 then s.feeding=taken>0 end
+    if due>0 then
+        s.feeding=taken>0
+        s.refused=refused
+    end
     return wh+taken
 end
 
@@ -115,6 +133,7 @@ function P.update(s,p,time,dt)
     if not x then return end
     local wh=S.read("Charge")
     s.wired=x:IsSocketConnected()
+    if not s.wired then s.refused=nil end
     local restored=S.read("Rail")==1 and S.read("Engineering")==1 and S.read("Switch")==1
     if not online and restored and wh<1000 and s.wired and not s.feedFault then
         wh=draw(s,x,wh,dt)

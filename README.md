@@ -2,7 +2,7 @@
 
 A ship refit facility for *The Last Caretaker*. Bring your ship to a dormant industrial complex, restore its machinery and work with Rivet to fit new storage.
 
-**[M2 · Yard progression and storage](docs/m2.md)** · Playtest `0.2.3-m2` on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+**[M2 · Yard progression and storage](docs/m2.md)** · Playtest `0.2.4-m2` on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
 ## Playing the development build
 
@@ -10,7 +10,7 @@ Stand close to a cabinet, aim the reticle at a control and tap **E** when the ac
 
 1. Complete the Beacon 49 relay task or load an eligible save. Follow *Back in Service* to (47, 8.6). Enter from east or west and lower both anchors when centered. The entrance lamps cast amber light on approach, red if the lane check detects an obstruction and green when ready. Ship Engineering displays the berth status. Yard Operations shows any lane warning.
 2. Bring **12 Iron, 4 Copper, 4 Plastic**, a power cable and a source of electricity. On Rivet’s quay, hold **T**, equip the repair wrench and repair the two yellow cabinets marked **01 Rivet** and **02 Engineering**. Follow the green lights under the west stairs through the maintenance passage and repair **03**, the power switch.
-3. Connect a battery or generator to the **blue wall socket** with the standard cable tool. When the green bar reaches **1 kWh**, aim at the yellow lever and press **E**. You can disconnect the cable after startup.
+3. Connect your character’s power port, the ship or a battery to the **blue wall socket** with the cable tool. Use extenders for a long run. When the bar turns green at **1 kWh**, aim at the yellow lever and press **E**. You can disconnect the cable after startup.
 4. At **Ship Engineering**, select **Diagnose** to finish *Back in Service* for free. If you dismissed the quest, select **Resume** at **Yard Operations**. To expand the facility, use **Quests** and **Locations** there to check the next unlock. Choose **Review**, then **Upgrade** to pay for one [yard level](progression.md#expansion-prices).
 5. At Ship Engineering, use **Prev** and **Next** to browse the nine resources. **Pin List** puts a shopping list on the HUD. Return to the same resource and choose **Unpin** to hide it. For Diesel Mk I, learn Diesel Tank and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Choose **Review**. The upgraded tank holds 2,500 L.
 6. Diesel and battery keep their existing connections. For a new resource, **Review** previews the fitting on the forward deck. Use **Prev** and **Next** to change position, or **Recheck** after clearing a blocked site. Compact fittings omit the collar. Choose **Install** to pay for the displayed order or **Cancel** to leave it. Later marks reuse the same position.
@@ -94,11 +94,13 @@ Show the switch room through the closed shutters. Leave a walkable maintenance r
 
 Look for the **two amber lamps** over Yard Operations and **three blue lamps** over Ship Engineering. Both counters face the water beside the carriage. Restoring power opens the shutters and lights the bay. Each expansion adds visible equipment in order, starting with a control bank over Operations, then a pressure header above the tanks, wall drives on the pump lab, lit gallery eaves and a pair of winch drives above the opposite gallery.
 
+The two lower wings use the same local water exclusions as Sanctuary Dock 37. Waves still pass through the bay and reach all four boarding ramps.
+
 The two freight rooms have six extra finds. Previously collected salvage stays depleted. Original narrative memories and additional secrets remain [enhancements](backlog.md).
 
 ## Power and repairs
 
-Rivet hangs limp under the emergency lights. The monitor in the power room tracks all three repairs. Aim the **wrench** at each damaged unit and hold the repair action. The game shows durability, repair time, tool energy and materials. The two service cabinets use the game's **Communications Array** repair module. Identify each one by its overhead sign. The switch appears as **Outlet**.
+Rivet hangs limp under the emergency lights. The monitor in the power room tracks all three repairs. Aim the **wrench** at each damaged unit and hold the repair action. The game shows durability, repair time, tool energy and materials. The two quay cabinets appear as **Rivet** and **Ship Engineering** in the wrench HUD. The switch appears as **Outlet**.
 
 | Task | Cost | Visible result |
 | --- | --- | --- |
@@ -110,7 +112,7 @@ Rivet hangs limp under the emergency lights. The monitor in the power room track
 
 The bank accepts up to 50 Wh per second from connected equipment with energy available to share. Use electrical extenders if needed. **No cable** means the inlet has no connection. **Waiting for supply** means a cable is connected but the bank needs power. Check the source and every segment of the line.
 
-Older saves keep previous repairs. A powered yard stays commissioned. Disconnecting stops the draw and leaves the partial charge in the world save. A full bank stops drawing even if the cable stays connected. Once commissioned, the yard powers itself.
+Older saves keep previous repairs. A powered yard stays commissioned. Disconnecting stops the draw and leaves the partial charge in the world save. You can start with your own battery and finish from the ship. Allow enough energy for your character’s other needs. If the panel reports **Transfer declined**, reconnect the supply or change sources. A full bank stops drawing even if the cable stays connected. Once commissioned, the yard powers itself.
 
 ## Rivet
 

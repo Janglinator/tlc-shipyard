@@ -1,6 +1,6 @@
 # ShipYard development roadmap
 
-First prove that a player can leave the yard with a better ship and exactly the agreed parts spent. Six [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) organize 47 original work items. The table counts those items. The [M2 test record](docs/m2.md#sy-209) also covers three playtest follow-ups for the shore controls, Rivet and startup. These milestones are separate from the six yard levels a player buys in the game.
+First prove that a player can leave the yard with a better ship and exactly the agreed parts spent. Six [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) organize 47 original work items. The table counts those items. The [M2 test record](docs/m2.md#sy-209) also covers four playtest follow-ups for the shore controls, Rivet, startup and [lower-deck fixes](docs/m2.md#sy-212). These milestones are separate from the six yard levels a player buys in the game.
 
 ## First playable target
 

@@ -22,6 +22,9 @@ local function foundation(s)
     end
     for _,v in ipairs(sides) do
         s.solid(0,v*3400,-1510,9600,2800,3220)
+        -- Stay 2 cm inside the concrete. Leave the channel, both ends
+        -- and the submerged sections of the four ramps in open water.
+        s.dry(0,v*3400,0,9596,2796,1600)
         for j=-2,2 do m("plinth",v*4762,j*800,-3510,801,78,781,v*90) end
         -- Continuous end caps beneath the boarding ramps. The gap below
         -- the lane stays open all the way down to the submerged sill.

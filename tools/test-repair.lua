@@ -5,8 +5,13 @@ local function no() return false end
 local function nop() end
 local function at(x,y,z) return {X=x,Y=y,Z=z} end
 local world={GetAddress=function() return 42 end}
+local function item(id,title)
+    return {Name=title,IsValid=yes,GetClass=nop,GetAddress=function(self) return self end,
+        GetFName=function() return {ToString=function() return id end} end}
+end
+local stock=item("array","Communications Array")
 local function module(p,hp)
-    local c={IsValid=yes,hp=hp,GetDurability=function(self) return self.hp end,
+    local c={ItemAsset=stock,IsValid=yes,hp=hp,GetDurability=function(self) return self.hp end,
         GetMaxDurability=function() return 100 end,IsBroken=function(self) return self.hp==0 end,
         Repair=function(self,n) self.hp=self.hp+n end}
     local d={Health=hp,TakeDamage=function(self,n,forced)
@@ -27,6 +32,11 @@ end
 local deps={sy_geometry={at=at,rot=nop},sy_state={
     set=function(k,v) flags[k]=v end,read=function(k) return flags[k] or 0 end}}
 local env=setmetatable({require=function(n) return assert(deps[n]) end,
+    FName=tostring,FText=tostring,
+    StaticConstructObject=function(_,owner,id,mask,_,_,_,template)
+        assert(owner.ModuleComponent.ItemAsset==stock and template==stock and mask==0x40)
+        return item(id,template.Name)
+    end,
     FindAllOf=function() return actors end,StaticFindObject=function() return {IsValid=yes} end},{__index=_G})
 local r=assert(loadfile("src/ShipYard/Scripts/sy_repair.lua","t",env))()
 local outlet=module({},100)
@@ -41,6 +51,8 @@ local unrelated=module(at(530,-2730,100),100)
 actors={unrelated}
 local s,a,b=yard(false)
 assert(spawns==2 and damage==1 and not flags.Switch and not flags.Rail)
+assert(a.ItemAsset.Name=="Rivet" and b.ItemAsset.Name=="Ship Engineering")
+assert(unrelated.ModuleComponent.ItemAsset.Name=="Communications Array")
 a:Repair(31.25)
 b:Repair(100)
 outlet.ModuleComponent:Repair(5)
@@ -51,6 +63,7 @@ assert(spawns==2 and damage==1 and a.hp==31.25 and b.hp==100)
 actors={}
 s,a,b=yard(false)
 assert(spawns==4 and a.hp==31.25 and b.hp==100 and not flags.Switch)
+assert(a.ItemAsset.Name=="Rivet" and b.ItemAsset.Name=="Ship Engineering")
 a:Repair(68.75)
 outlet.ModuleComponent:Repair(95)
 r.update(s,false)

@@ -15,9 +15,15 @@ local actor={IsValid=yes,IsActorBeingDestroyed=no,GetWorld=function() return roo
     K2_GetActorLocation=function() return {X=469958,Y=81555,Z=100} end,
     DestructibleObjectComponent={}}
 local function cell(wh)
-    return {IsValid=yes,GetOwner=function() return actor end,
+    return {IsValid=yes,GetOwner=function() return actor end,GetAddress=function(self) return self end,
         GetShareableResourceAmount=function() return wh end,GetResourceAmount=function() return wh end,
-        RemoveResource=function(_,_,n) wh=wh-n return true end,
+        RemoveResource=function(self,_,n,mode)
+            self.requests=(self.requests or 0)+1
+            -- This player's efficiency halves ordinary consumption.
+            wh=wh-n*((mode==0 or self.partial) and .5 or 1)
+            self.mode=mode
+            return true
+        end,
         ForceAddResource=function(_,_,n) wh=wh+n end}
 end
 local a,b=cell(3),cell(50)
@@ -82,4 +88,27 @@ lever:TurnON()
 tick()
 tick()
 assert(data.Level==1 and starts==1 and not lever.live and b:GetResourceAmount()==43)
+assert(a.mode==2 and b.mode==2,"Use transfer even on a character with efficiency perks")
 print("Checked upstream debits, save guard, disconnect, rollback, stale lever, streaming and one startup")
+
+-- A bad supplier must not disable a replacement behind the same extender.
+s=yard()
+data.Level,data.Charge,lever.on=0,0,false
+a,b=cell(1500),cell(2400)
+a.partial,b.partial=true,true
+tick()
+tick()
+assert(data.Charge==0 and a:GetResourceAmount()==1500 and b:GetResourceAmount()==2400)
+assert(s.refused and not s.feedFault and a.requests==1 and b.requests==1)
+b=cell(1050)
+tick()
+assert(data.Charge==6 and b:GetResourceAmount()==1044 and a.requests==1)
+x.IsSocketConnected=no
+tick()
+assert(not s.refused and not s.feeding)
+a.partial=false
+x.IsSocketConnected=yes
+for i=1,180 do tick() end
+assert(data.Charge==1000 and a:GetResourceAmount()==506 and b:GetResourceAmount()==1044)
+assert(s.released and not s.feedFault and not s.feeding)
+print("Checked partial refunds, supplier replacement, reconnection and 1 kWh cap")

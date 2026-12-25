@@ -59,6 +59,14 @@ local stub = {SetSpecularScale=noop,SetLightColor=noop,SetIntensity=noop,GetMate
 function stub:CreateDynamicMaterialInstance() return {IsValid=function() return false end} end
 local function fixture() return stub,noop end
 local s = {beacons={},label=fixture,pad=fixture,light=fixture,model=fixture,moving=fixture,solid=noop}
+local dry={}
+function s.dry(x,y,z,l,w,h)
+    assert(x==0 and abs(y)==3400 and not dry[y])
+    assert(l/2<4800 and l/2>=4795,"Water exclusion reaches a ramp or misses deck")
+    assert(abs(y)-w/2>2000 and abs(y)+w/2>=4795,"Water exclusion in lane or misses deck")
+    assert(z-h/2<0 and z+h/2>400,"Exclusion must span waves above the floor")
+    dry[y]=true
+end
 function s.mesh(...)
     boxes[#boxes+1] = bounds(...)
     return stub
@@ -91,6 +99,7 @@ local function assemble()
     end
 end
 assemble()
+assert(dry[-3400] and dry[3400],"Both lower wings must be dry")
 
 local function location(p)
     return ("%s at %.2f, %.2f, %.2f"):format(p.id,p.x,p.y,p.z)
