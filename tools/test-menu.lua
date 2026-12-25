@@ -33,6 +33,26 @@ local function scan(_,i)
     return {index=i or 1,name="Mount "..(i or 1)}
 end
 local hull={}
+local branches={}
+local flow={}
+function flow.quote(r)
+    return {resource=r,kind="flow",cost={{"ConnectorPorts",3},{"AlloyFrame",2}},level=2,
+        rate=r.id=="Battery" and "1 MW" or "20 L/s"}
+end
+function flow.owned(b,r) return branches[r.id]==b end
+function flow.allowed(b,r)
+    if state.Level<2 then return false,"Yard L2" end
+    if r.id=="Salt" then return false,"Install salt water first" end
+    if flow.owned(b,r) then return false,"Already fitted" end
+    return true
+end
+function flow.buy(b,r,near,where,time)
+    assert(near() and ready and b==hull and parts and where==site and time==1)
+    assert(flow.allowed(b,r))
+    branches[r.id]=b
+    debits=debits+1
+    return "Installed"
+end
 local modules={
     sy_state={read=function(k) return state[k] or 0 end,set=function(k,v) state[k]=v end,
         check=yes,hull=function() return "A" end,quote=quote,
@@ -44,6 +64,7 @@ local modules={
         end},
     sy_intro={diagnose=function() state.Intro=2 return true end},
     sy_storage={mark=function() return mark end},
+    sy_flow=flow,
     sy_boat=function() return hull end,
     sy_yard={berth=function()
         if ready then return "READY",hull end
@@ -143,6 +164,50 @@ parts=true
 C.refresh(site,5)
 use(left,"Pay for yard")
 assert(state.Level==2 and debits==2)
+
+-- Level 2 adds a second group after the nine storage orders.
+eye.X=470000+1210
+local panel
+for _,p in ipairs(site.panels) do if p.x==1210 then panel=p end end
+for i=4,10 do use(nextItem,"Next resource") end
+local rows=panel.draw()
+assert(rows[1]=="Diesel High flow" and rows[2]:find("20 L/s shared"))
+assert(rows[4]:find("Ports 3/3") and rows[4]:find("Frame 2/2"))
+use(left,"Pin parts")
+assert(state.Pinned==10 and state.PinnedMark==0)
+use(right,"Review Diesel High flow")
+assert(not aim(nextItem))
+use(right,"Cancel")
+assert(debits==2)
+use(right,"Review Diesel High flow")
+assert(aim(left):find("Pay"))
+parts=false
+assert(not C.use(site,player,1) and debits==2)
+parts=true
+C.refresh(site,6)
+ready=false
+assert(not C.use(site,player,1) and debits==2)
+ready=true
+C.refresh(site,7)
+use(right,"Review Diesel High flow")
+use(left,"Pay and fit Diesel High flow")
+assert(debits==3 and state.Pinned==0 and branches.Diesel==hull)
+assert(not aim(right) and not aim(left) and panel.draw()[6]=="PECO > Plumbing")
+use(nextItem,"Next resource")
+assert(panel.draw()[2]:find("1 MW shared"))
+use(right,"Review Battery High flow")
+use(right,"Cancel")
+use(nextItem,"Next resource")
+use(nextItem,"Next resource")
+assert(aim(right):find("Review Fresh water High flow"))
+use(nextItem,"Next resource")
+assert(panel.draw()[7]=="Install salt water first" and not aim(right))
+for i=6,9 do use(nextItem,"Next resource") end
+assert(aim(right):find("Review Crude oil High flow"))
+use(nextItem,"Next resource")
+assert(panel.draw()[1]=="Diesel Mk II" and debits==3)
+use(prev,"Previous resource")
+assert(aim(right):find("Review Crude oil High flow"))
 eye.Y=eye.Y+150
 assert(not aim(right) and not C.use(site,player,6))
-print("Checked aimed menus, bidirectional browsing, diagnostics, pin, cancellation, mount, quote invalidation and payment")
+print("Checked aimed menus, diagnostics, storage and high-flow orders, pins, mounts, cancellation and payment")

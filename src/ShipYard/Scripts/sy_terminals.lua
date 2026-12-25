@@ -7,6 +7,7 @@ local D = require("sy_storage")
 local K = require("sy_catalog")
 local F = require("sy_fit")
 local P = require("sy_preview")
+local flow = require("sy_flow")
 local T = {}
 local names = {AlloyFrame="Frame", ConnectorPorts="Ports", FilteringSystem="Filter",
     StorageCylinder="Cylinder", AdvancedAlloyMesh="Alloy mesh", BatteryCell="Cell",
@@ -14,7 +15,16 @@ local names = {AlloyFrame="Frame", ConnectorPorts="Ports", FilteringSystem="Filt
 
 function T.skill(r) return K.skill(r or K.list[1]) end
 
+-- Saved pins use 1..9 for storage. Append hardware groups after these
+-- indices so adding another group never reinterprets an existing bill.
+local hardware = {flow}
+local function page(index)
+    if index<1 or index>#K.list*(1+#hardware) then return end
+    return K.list[(index-1)%#K.list+1],hardware[(index-1)//#K.list]
+end
+
 local function title(q)
+    if q.kind=="flow" then return q.resource.label.." High flow" end
     return q.resource.label.." Mk "..K.marks[q.mark]
 end
 
@@ -29,7 +39,7 @@ local function parts(q,hud)
         else
             local row = (i+1)//2
             local counts = math.min(r.have,r.need).."/"..r.need
-            lines[row] = (lines[row] and lines[row].."   " or "")..names[r.id].." "..counts
+            lines[row] = (lines[row] and lines[row].."   " or "")..(names[r.id] or r.id).." "..counts
         end
     end
     return lines, complete
@@ -44,14 +54,14 @@ function T.pin(warning)
     if pin and (pinOwner~=canvas:GetAddress() or not pin:IsValid()
         or pin:GetClass():GetFName():ToString()~="TextBlock") then pin=nil end
     if not warning then
-        local r = K.list[S.read("Pinned")]
+        local r,service = page(S.read("Pinned"))
         if not r then
             if pin then pin:SetVisibility(1) end
             return
         end
         -- M1 pinned Diesel I without a separate mark. Keep the bill readable
         -- while the ship is out of streaming range.
-        local q = K.quote(r,math.max(1,S.read("PinnedMark")))
+        local q = service and service.quote(r) or K.quote(r,math.max(1,S.read("PinnedMark")))
         if not q then
             if pin then pin:SetVisibility(1) end
             return
@@ -78,7 +88,8 @@ end
 
 function T.build(site,install)
     require("sy_levels").panel(site,C,intro)
-    local index = K.list[S.read("Pinned")] and S.read("Pinned") or 1
+    local pinnedIndex=S.read("Pinned")
+    local index = page(pinnedIndex) and pinnedIndex or 1
     local quote, panel
     local function cancel()
         if quote and quote.fit then P.clear(site) end
@@ -90,14 +101,16 @@ function T.build(site,install)
     local function selection()
         local status,ready=Y.berth()
         local b=ready or boat()
-        local r=K.list[index]
-        local mark=b and D.mark(b,r) or 0
-        if quote and (not ready or S.hull(ready)~=quote.hull or quote.q.mark~=mark+1
-            or quote.q.resource~=r) then cancel() end
-        return status,ready,r,mark,K.quote(r,mark+1),b
+        local r,service=page(index)
+        local mark=not service and b and D.mark(b,r) or 0
+        local q=service and service.quote(r) or K.quote(r,mark+1)
+        if quote and (not ready or S.hull(ready)~=quote.hull or not q
+            or quote.q.resource~=r or quote.q.kind~=q.kind or quote.q.mark~=q.mark
+            or (service and service.owned(ready,r))) then cancel() end
+        return status,ready,r,mark,q,b,service
     end
     local function draw()
-        local status,b,r,mark,q,ship=selection()
+        local status,b,r,mark,q,ship,service=selection()
         local level=S.read("Level")
         if level==0 and S.read("Engineering")==0 then
             return {"Engineering link offline","","Use the repair tool","on cabinet 02 to the left","",
@@ -116,6 +129,31 @@ function T.build(site,install)
         local pinAction=pinned and {7,"UNPIN","Unpin parts list"} or {7,"PIN LIST","Pin parts to HUD"}
         if pinned or (q and ship) then actions.left=pinAction end
         if diag and b then actions.right={6,"DIAGNOSE","Run free diagnostic"} end
+        if service then
+            local rows={title(q),q.rate.." shared   /   in and out",
+                "L2 fixed tap   /   L3 two movable",actions=actions}
+            if ship and service.owned(ship,r) then
+                if not pinned then actions.left=nil end
+                rows[4]="Installed"
+                rows[5]="Original ports unchanged"
+                rows[6]="PECO > Plumbing"
+                rows[7]=level<3 and "Yard L3 to move both taps" or "Move taps aboard ship"
+                return rows
+            end
+            local list,enough=parts(q)
+            rows[4],rows[5],rows[6],rows[7]=list[1],list[2],list[3],status
+            if not b then return rows end
+            if diag then rows[7]="Run the free diagnostic first" return rows end
+            local ok,why=service.allowed(b,r)
+            rows[7]=why or (not enough and "Bring missing parts") or "Ready to install"
+            if quote then
+                actions.right={8,"CANCEL","Cancel quote"}
+                if ok and enough then actions.left={6,"INSTALL","Pay and fit "..title(q)} end
+            elseif ok then
+                actions.right={6,"REVIEW","Review "..title(q)}
+            end
+            return rows
+        end
         if not q then
             return {r.label.." Mk "..K.marks[mark],"Storage   /   "..index.." of "..#K.list,
                 "",K.format(r,K.capacity(r,mark)),"Fully upgraded","",status,actions=actions}
@@ -158,14 +196,15 @@ function T.build(site,install)
     end
     panel = C.new(site,1210,C.quay,"SHIP ENGINEERING",draw,function(key,time)
         if key==8 then cancel() return end
-        local status,b,r,mark,q=selection()
+        local status,b,r,mark,q,_,service=selection()
         if key==4 or key==5 then
             local step=key==5 and 1 or -1
             if quote and quote.fit then
                 quote.fit=F.preview(site,b,r,(quote.fit.index-1+step)%22+1)
             else
                 cancel()
-                index=(index-1+step)%#K.list+1
+                local groups=S.read("Level")>=2 and 1+#hardware or 1
+                index=(index-1+step)%(#K.list*groups)+1
             end
             return
         end
@@ -173,7 +212,7 @@ function T.build(site,install)
             if S.read("Pinned")==index then S.set("Pinned",0) return "List hidden" end
             if not q then return "Fully upgraded" end
             if not boat() then return status end
-            S.set("PinnedMark",q.mark)
+            S.set("PinnedMark",q.mark or 0)
             S.set("Pinned",index)
             return "Pinned to HUD"
         end
@@ -186,6 +225,19 @@ function T.build(site,install)
         end
         if not q then return "Fully upgraded" end
         local _,enough=parts(q)
+        if service then
+            local ok,why=service.allowed(b,r)
+            if not ok then return why end
+            if not quote then
+                quote={hull=S.hull(b),q=q}
+                return
+            end
+            if not enough then return "Bring missing parts" end
+            cancel()
+            local msg=service.buy(b,r,near,site,time)
+            if S.read("Pinned")==index and service.owned(b,r) then S.set("Pinned",0) end
+            return msg
+        end
         local learned=K.skill(r)
         -- Allow inspection before crafting. The second press requires every
         -- part and rechecks the original station inside the transaction.

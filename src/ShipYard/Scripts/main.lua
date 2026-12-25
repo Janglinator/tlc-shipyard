@@ -6,6 +6,7 @@ local terminals=require("sy_terminals")
 local storage=require("sy_storage")
 local salvage=require("sy_salvage")
 local use=require("sy_use")
+local flow=require("sy_flow")
 local gauges=require("sy_gauges")
 local peco=require("sy_peco")
 storage.observe()
@@ -23,6 +24,7 @@ local function sync()
     current=nil
     game=FindFirstOf("VoyageGameInstance")
     if not game:IsValid() or game:GetCurrentState():ToString()~="Playing" then
+        flow.reset()
         use.reset()
         peco.sync(false)
         synced=nil
@@ -58,8 +60,11 @@ local function frame(pressed)
         or pc:K2_GetPawn():GetAddress()~=player:GetAddress() then current=nil return end
     local time=service.time(player)
     peco.frame(pc,player,pressed,time)
+    local placement=flow.frame(pc,player,pressed,time)
+    if placement then use.prompt(placement) elseif not s then use.clear() end
     if not s then return end
     -- Dispatch against the actual glass. C.use revalidates its old action.
+    if pressed and placement then return end
     if pressed then return use.check(s,pc,player,time,true) end
     if not nextService or time>=nextService then
         service.update(s,player)
@@ -69,7 +74,7 @@ local function frame(pressed)
     local dt=math.min(.1,math.max(0,time-(lastFrame or time)))
     lastFrame=time
     service.frame(s,player,time,dt)
-    use.check(s,pc,player,time,false)
+    if not placement then use.check(s,pc,player,time,false) end
 end
 
 local function run(fn,pressed)

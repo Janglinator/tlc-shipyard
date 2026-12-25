@@ -36,6 +36,7 @@ local function prompt(value)
     end
 end
 
+U.prompt=prompt
 function U.check(s,pc,pl,time,use)
     local detector=pl.InteractiveDetectorPointerComponent
     if not s or not s.last or pc.bShowMouseCursor or not pc.PlayerCameraManager:IsValid()

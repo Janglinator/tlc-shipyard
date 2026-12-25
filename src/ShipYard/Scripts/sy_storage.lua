@@ -173,6 +173,8 @@ function D.verify()
             local msg=r.label.." mismatch. Restore backup."
             if not a or mark<0 or mark>4 then return false,msg end
             local t=spec[r.id][1]
+            local flow=require("sy_flow")
+            flow.restore(b,r,a)
             if r.stock==0 then
                 if S.read(portKey(a))~=mark then return false,msg end
                 if a.ModuleComponent:GetMaxResourceAmount(t)~=K.capacity(r,mark) then restorePort(a,r) end
@@ -182,7 +184,7 @@ function D.verify()
                 local p=lib:InverseTransformLocation(b:GetTransform(),a:K2_GetActorLocation())
                 local c=a.ModuleComponent
                 if math.abs(p.X-f.x)>1 or math.abs(p.Y-f.y)>1 or math.abs(p.Z-f.z)>1
-                    or c:GetNumSockets()~=1 or c.Sockets[1].Port.ResourceType~=t
+                    or not flow.valid(a,r) or c.Sockets[1].Port.ResourceType~=t
                     or c.Sockets[1].Port.Type~=0 then return false,msg end
                 local key=portKey(a)
                 if not f.compact and not trimFailed[key] then
