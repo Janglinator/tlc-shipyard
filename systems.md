@@ -67,7 +67,7 @@ Make room for petrol to resume refining.
 
 **Routing example.** Feed power, salt water and fresh water into one extender. Run a single cable to a second extender. Deliver salt water to the purifier feed, fresh water to a separate outlet and electricity to the power lead. If fresh water runs out, that outlet stops while the other two continue.
 
-**Open decision.** The universal cable's output selection mechanism remains unresolved. One option is a resource selector on each output of the receiving extender. Ordinary ship sockets would keep their dedicated resource types.
+**[Output selection](docs/m4.md#sy-407--pick-a-port).** Aim at a permanently labelled port on the receiving bank. The port chooses the resource before the lead connects. Disconnect to pick another port. Ordinary ship sockets keep their dedicated resource types.
 
 **Proposed safeguards.** Label outputs with a symbol and a resource name. For selectable outputs, require disconnection before reassignment and preserve selections on reload. Reject incompatible connections. Test a connected retractable socket at the end of its reach. A loose end should return to the reel without spawning a spare inventory cable.
 
