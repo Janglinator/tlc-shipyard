@@ -1,6 +1,6 @@
 # ShipYard · Fitting upgrades around player builds
 
-**Agreed direction** · Preserve player construction, keep one footprint across all marks and let players remove modifications from aboard the ship. Rivet never moves, scraps, hides, unplugs or replaces anything the player placed. The exact placement technique and the exceptions for functional equipment remain open.
+**Agreed direction** · Preserve player construction, keep one footprint across all marks and let players remove modifications from aboard the ship. Rivet never moves, scraps, hides, unplugs or replaces anything the player placed. The [M3 decision](docs/m3.md#sy-307--removal-decision) protects functional equipment.
 
 ## One footprint, several marks
 
@@ -18,13 +18,15 @@ Players should be able to remove an unwanted change at any time, including at se
 | --- | --- | --- |
 | Cosmetic | Remove or restore an individual visual change aboard the ship at any time. | Keep the paid upgrade, performance, underlying paint and player attachments. A removed visual leaves no collision or occupied build space. |
 | Structural | Allow removal aboard the ship. If something depends on the structure, identify the exact attachment or occupied area to clear first. | Preserve supported builds and occupants. Remove the physical structure and its collision together once clear. |
-| Functional | Keep switches and normal machine controls available. Whether to allow removal of working equipment is **undecided**. | Protect stored resources, live connections, installed dependencies and access to essential controls. |
+| Functional | Keep switches and normal machine controls available. Removal and downgrades are unavailable, including when empty. | Protect stored resources, live connections, installed dependencies and access to essential controls. |
 
 **Appearance page.** In [shipboard Engineering](systems.md#shipboard-engineering), provide individual toggles and *Hide all optional visuals*. Keep cosmetic changes free and reversible. Remember the player's choices per vessel across saves, refits and later marks. If an obstruction prevents restoring a visual, leave it off and show the conflict. Clearing an obstruction must never re-enable trim the player deliberately removed.
 
 **Example.** A player dislikes the new armor panels. They switch off the armor appearance while underway. The original hull finish is visible, protection stays active and the choice survives the next armor upgrade.
 
-**If functional removal is supported**, show its consequences before confirmation. For example, reverting a 2,500 L diesel tank holding 2,300 L to its 2,000 L stock capacity requires transferring or using at least 300 L first. Never discard the surplus, unplug hoses or dismantle dependent equipment automatically. Refunds and reinstallation terms for physical hardware remain open.
+**Functional removal is unavailable.** Show any excess before a player tries to revert. For example, reverting a 2,500 L diesel tank holding 2,300 L to its 2,000 L stock capacity requires transferring or using at least 300 L first. Never discard the surplus, unplug hoses or dismantle dependent equipment automatically. No parts are refunded or sold back. No reinstall action exists for functional items. Keep a matching pre-refit backup for rollback. An unplugged movable outlet can still be repositioned at level 3.
+
+**Structural parts.** A new forward tank fitting includes one optional shared service step per hull. It starts stowed. Deploy it on an unobstructed station and remove or reinstall it from Engineering at sea for free. The paid fitting stays put. No inventory item changes hands. Show the selected station and require confirmation. Cancel on exit. Refuse to remove a support under attachments, occupants, equipment or crossing lines. Recheck on confirmation and preserve the saved station through reload.
 
 ## Physical design limits
 

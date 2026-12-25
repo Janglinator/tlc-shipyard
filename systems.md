@@ -81,7 +81,7 @@ Use one cabinet in the existing lower deck. Unused positions start with blank co
 
 The cabinet keeps the same footprint as machines are added and upgraded. A compact version must expose the same controls and states. If the preferred wall is occupied, use the [fit check](physical-refits.md#adaptive-installation) to find an accessible location. The cabinet works without adding a new room.
 
-Keep functional switches, gauges and warning indicators available when optional visuals are hidden. Turning a machine off preserves its installation and settings. Physical removal of working machinery remains an open question.
+Keep functional switches, gauges and warning indicators available when optional visuals are hidden. Turning a machine off preserves its installation and settings. Functional removal is unavailable under the [M3 policy](physical-refits.md#removing-modifications).
 
 ## Integrated production
 
