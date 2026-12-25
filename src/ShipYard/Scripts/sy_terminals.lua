@@ -9,25 +9,59 @@ local F = require("sy_fit")
 local P = require("sy_preview")
 local flow = require("sy_flow")
 local reel = require("sy_reel")
+local recipes = require("sy_recipes")
+local machines = require("sy_machines")
 local T = {}
 local names = {Plastic="Plastic", AlloyFrame="Frame", ConnectorPorts="Ports", FilteringSystem="Filter",
     StorageCylinder="Cylinder", AdvancedAlloyMesh="Alloy mesh", BatteryCell="Cell",
-    LogicChip="Logic", NanoFabricMesh="Nano", StorageMatrix="Matrix"}
+    LogicChip="Logic", NanoFabricMesh="Nano", StorageMatrix="Matrix",
+    CompressionPump="Pump", CoolingRadiator="Cooler", PowerCore="Core",
+    IsotopeStabilizer="Stabilizer", MagneticCoil="Coil", SolarCells="Solar",
+    TurbineBlade="Blade"}
 
 function T.skill(r) return K.skill(r or K.list[1]) end
 
--- Saved pins use 1..9 for storage. Append hardware groups after these
--- indices so adding another group never reinterprets an existing bill.
-local hardware = {flow,reel}
+-- Append groups in unlock order. Existing saved pins keep their numbers.
+local groups={
+    {level=0,catalog=K},
+    {level=2,catalog=K,service=flow},
+    {level=4,catalog=K,service=reel},
+    {level=4,catalog=recipes,service=machines}
+}
+local function count(level)
+    local n=0
+    for _,g in ipairs(groups) do
+        if level<g.level then break end
+        n=n+#g.catalog.list
+    end
+    return n
+end
 local function page(index)
-    if index<1 or index>#K.list*(1+#hardware) then return end
-    return K.list[(index-1)%#K.list+1],hardware[(index-1)//#K.list]
+    if index<1 then return end
+    for _,g in ipairs(groups) do
+        if index<=#g.catalog.list then
+            local svc=g.service
+            return g.catalog.list[index],svc,svc and not svc.mark and svc.quote or g.catalog.quote
+        end
+        index=index-#g.catalog.list
+    end
 end
 
 local function title(q)
+    if q.title then return q.title end
     if q.kind=="flow" then return q.resource.label.." High flow" end
     if q.kind=="reel" then return q.resource.label.." reels" end
     return q.resource.label.." Mk "..K.marks[q.mark]
+end
+
+local function rating(r,mark)
+    local rates={}
+    for id,amount in pairs(r.outputs) do
+        local value=amount*recipes.speed[mark]
+        rates[#rates+1]=id=="Battery" and ("%g W"):format(value) or id.." "..("%g"):format(value)
+    end
+    table.sort(rates)
+    return table.concat(rates," + ")..(r.generator and "" or " L/h")
 end
 
 -- Three lines on the cabinet, full native part names on the pinned list.
@@ -56,14 +90,14 @@ function T.pin(warning)
     if pin and (pinOwner~=canvas:GetAddress() or not pin:IsValid()
         or pin:GetClass():GetFName():ToString()~="TextBlock") then pin=nil end
     if not warning then
-        local r,service = page(S.read("Pinned"))
+        local r,_,getQuote = page(S.read("Pinned"))
         if not r then
             if pin then pin:SetVisibility(1) end
             return
         end
         -- M1 pinned Diesel I without a separate mark. Keep the bill readable
         -- while the ship is out of streaming range.
-        local q = service and service.quote(r) or K.quote(r,math.max(1,S.read("PinnedMark")))
+        local q = getQuote(r,math.max(1,S.read("PinnedMark")))
         if not q then
             if pin then pin:SetVisibility(1) end
             return
@@ -91,7 +125,7 @@ end
 function T.build(site,install)
     require("sy_levels").panel(site,C,intro)
     local pinnedIndex=S.read("Pinned")
-    local index = page(pinnedIndex) and pinnedIndex or 1
+    local index = pinnedIndex<=count(S.read("Level")) and page(pinnedIndex) and pinnedIndex or 1
     local quote, panel
     local function cancel()
         if quote and quote.fit then P.clear(site) end
@@ -103,12 +137,13 @@ function T.build(site,install)
     local function selection()
         local status,ready=Y.berth()
         local b=ready or boat()
-        local r,service=page(index)
-        local mark=not service and b and D.mark(b,r) or 0
-        local q=service and service.quote(r) or K.quote(r,mark+1)
+        local r,service,getQuote=page(index)
+        local getMark=service and service.mark or (not service and D.mark)
+        local mark=getMark and b and getMark(b,r) or 0
+        local q=getQuote(r,mark+1)
         if quote and (not ready or S.hull(ready)~=quote.hull or not q
             or quote.q.resource~=r or quote.q.kind~=q.kind or quote.q.mark~=q.mark
-            or (service and service.owned(ready,r))) then cancel() end
+            or (service and not service.mark and service.owned(ready,r))) then cancel() end
         return status,ready,r,mark,q,b,service
     end
     local function draw()
@@ -132,15 +167,28 @@ function T.build(site,install)
         if pinned or (q and ship) then actions.left=pinAction end
         if diag and b then actions.right={6,"DIAGNOSE","Run free diagnostic"} end
         if service then
+            if not q then
+                if service==machines then
+                    return {r.label.." Mk "..K.marks[mark],"Fully upgraded",rating(r,mark),
+                        "PECO > Machinery","","",status,actions=actions}
+                end
+                return {r.label,"Installed",r.installed or "","","","",status,actions=actions}
+            end
             local rows={title(q),actions=actions}
-            if q.kind=="reel" then
+            if service==machines then
+                rows[2]=("Yard L%d    %g%% rated output"):format(q.level,recipes.speed[q.mark]*100)
+                rows[3]=rating(r,q.mark)
+            elseif service.mark then
+                rows[2]="Yard L"..q.level.."    "..q.rate
+                rows[3]=q.hint
+            elseif q.kind=="reel" then
                 rows[2]=q.rate.."   /   Converts both taps"
                 rows[3]=quote and "Disconnect both taps first" or "High flow + 1 clear mounted tap"
             else
                 rows[2]=q.rate.." shared   /   in and out"
                 rows[3]="L2 fixed tap   /   L3 two movable"
             end
-            if ship and service.owned(ship,r) then
+            if ship and not service.mark and service.owned(ship,r) then
                 if not pinned then actions.left=nil end
                 if q.kind=="reel" then
                     return {title(q),q.rate.."   /   Installed on both taps","PECO > Plumbing",
@@ -157,7 +205,7 @@ function T.build(site,install)
             rows[4],rows[5],rows[6],rows[7]=list[1],list[2],list[3],status
             if not b then return rows end
             if diag then rows[7]="Run the free diagnostic first" return rows end
-            local ok,why=service.allowed(b,r)
+            local ok,why=service.allowed(b,r,q)
             rows[7]=why or (not enough and "Bring missing parts") or "Ready to install"
             if quote then
                 actions.right={8,"CANCEL","Cancel quote"}
@@ -216,9 +264,7 @@ function T.build(site,install)
                 quote.fit=F.preview(site,b,r,(quote.fit.index-1+step)%22+1)
             else
                 cancel()
-                local level=S.read("Level")
-                local groups=level>=4 and 3 or level>=2 and 2 or 1
-                index=(index-1+step)%(#K.list*groups)+1
+                index=(index-1+step)%count(S.read("Level"))+1
             end
             return
         end
@@ -240,7 +286,7 @@ function T.build(site,install)
         if not q then return "Fully upgraded" end
         local _,enough=parts(q)
         if service then
-            local ok,why=service.allowed(b,r)
+            local ok,why=service.allowed(b,r,q)
             if not ok then return why end
             if not quote then
                 quote={hull=S.hull(b),q=q}
@@ -248,8 +294,9 @@ function T.build(site,install)
             end
             if not enough then return "Bring missing parts" end
             cancel()
-            local msg=service.buy(b,r,near,site,time)
-            if S.read("Pinned")==index and service.owned(b,r) then S.set("Pinned",0) end
+            local msg=service.buy(b,r,near,site,time,q)
+            if S.read("Pinned")==index and ((service.mark and service.mark(b,r)==q.mark)
+                or (not service.mark and service.owned(b,r))) then S.set("Pinned",0) end
             return msg
         end
         local learned=K.skill(r)

@@ -45,6 +45,7 @@ function dialog:HandleNavigationInputK2(n)
 end
 local deps={
     sy_boat=function()return boat end,
+    sy_state={read=function()return 3 end},
     sy_cabinet={sync=function(b)cabinet=b end,frame=function(_,_,pressed)
         assert(cabinet==boat)
         if pressed then table.insert(actions,"cabinet") end

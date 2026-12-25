@@ -1,6 +1,5 @@
--- A second host for the same Engineering view. The caller supplies a hull
--- only while the ship's native PECO command is unavailable. No saved actor,
--- inventory item, camera focus or independent settings belong to this host.
+-- One hull-mounted panel. With cabin PECO it presents machinery switches.
+-- Without PECO it hosts the complete Engineering view. Neither owns settings.
 local F=require("sy_fit")
 local kit=require("sy_kit")
 local C={}
@@ -12,6 +11,7 @@ local buttons={
 local white={R=233,G=239,B=236,A=255}
 local amber={R=255,G=194,B=79,A=255}
 local aqua={R=103,G=235,B=246,A=255}
+local rowZ,rowPitch=163,5.1
 local function valid(a)
     return a and a:IsValid() and not a:IsActorBeingDestroyed()
 end
@@ -88,7 +88,7 @@ local function build(p)
         c:SetCollisionEnabled(0)
         return c
     end
-    local function part(id,z,l,w,h)
+    local function part(id,z,l,w,h,y)
         local path="/Game/"..kit[id].."."..kit[id]:match("[^/]+$")
         local m=StaticFindObject(path)
         if not m:IsValid() then m=LoadAsset(path) end
@@ -96,9 +96,10 @@ local function build(p)
         local bb=m:GetBoundingBox()
         local lo,hi=bb.Min,bb.Max
         local sx,sy,sz=l/(hi.X-lo.X),w/(hi.Y-lo.Y),h/(hi.Z-lo.Z)
-        local c=add("StaticMeshComponent",-(lo.X+hi.X)*sx/2,-(lo.Y+hi.Y)*sy/2,
+        local c=add("StaticMeshComponent",-(lo.X+hi.X)*sx/2,(y or 0)-(lo.Y+hi.Y)*sy/2,
             z-(lo.Z+hi.Z)*sz/2,{X=sx,Y=sy,Z=sz})
         assert(c:SetStaticMesh(m))
+        return c
     end
     part("deck",3,72,44,6)
     part("box",46,50,34,86)
@@ -113,24 +114,39 @@ local function build(p)
     end
     p.title=label(0,169,6,amber)
     p.status=label(0,162,4.4,aqua)
-    p.rows,p.keys={},{}
+    p.rows,p.keys,p.covers={},{},{}
+    for i=1,9 do
+        local cover=part("steel",rowZ-i*rowPitch,86,2.5,4.2,23.9)
+        cover:SetVisibility(false,false)
+        p.covers[i]=cover
+    end
     -- The storage overview can contain the heading and all nine lines.
-    for i=1,10 do p.rows[i]=label(0,161-i*5.1,4.3,white) end
+    for i=1,10 do p.rows[i]=label(0,rowZ-i*rowPitch-2,4.3,white) end
     for i,btn in ipairs(buttons) do p.keys[i]=label(btn[3],102,4.1,aqua) end
 end
 
-function C.sync(b)
+function C.ready(b)
+    return valid(b) and panel~=nil and panel.b==b and valid(panel.actor)
+        and panel.actor:GetAttachParentActor()==b and place(panel,panel.fit)~=nil
+end
+
+function C.sync(b,mode)
     if not valid(b) then remove() return end
     if panel and (panel.b~=b or not valid(panel.actor) or panel.actor:GetAttachParentActor()~=b) then
         remove()
     end
-    if panel then panel.dirty=true end
+    if panel then
+        panel.dirty=true
+        if panel.mode~=mode then
+            panel.mode,panel.drawn,panel.hot,panel.lines=mode,nil,nil,nil
+        end
+    end
     if retry and retry>0 then retry=retry-1 return end
     if panel then
         if place(panel,panel.fit) then retry=9 return end
         remove()
     end
-    local p={b=b,dirty=true}
+    local p={b=b,dirty=true,mode=mode}
     p.fit=place(p)
     retry=9
     if not p.fit then return end
@@ -158,19 +174,55 @@ local function aim(p,pc,player)
     if from.Y<=26 or to.Y>26 then return end
     local d=(from.Y-26)/(from.Y-to.Y)
     local x,z=from.X+(to.X-from.X)*d,from.Z+(to.Z-from.Z)*d
-    if math.abs(z-104)>5 then return end
-    for i,btn in ipairs(buttons) do
-        if math.abs(x-btn[3])<=11 then
-            local target=p.math:TransformLocation(tf,{X=x,Y=26,Z=z})
-            if not p.k:LineTraceSingleByProfile(player,eye,target,FName("BlockAll"),
-                false,{},0,{},true,{},{},0) then return i end
+    local hot
+    if p.mode=="machines" then
+        local i=math.floor((rowZ-z)/rowPitch+.5)
+        if math.abs(x)<=44 and i>=1 and i<=10 and p.lines[i] and p.lines[i]~="" then hot=i end
+    elseif math.abs(z-104)<=5 then
+        for i,btn in ipairs(buttons) do
+            if math.abs(x-btn[3])<=11 then hot=i break end
         end
     end
+    if not hot then return end
+    local target=p.math:TransformLocation(tf,{X=x,Y=26,Z=z})
+    if not p.k:LineTraceSingleByProfile(player,eye,target,FName("BlockAll"),
+        false,{},0,{},true,{},{},0) then return hot end
+end
+
+local function switches(p,pc,player,pressed)
+    local machines=require("sy_machines")
+    if p.dirty then p.lines=machines.rows(p.b) end
+    local hot=aim(p,pc,player)
+    if pressed and hot and p.drawn then
+        machines.toggle(p.b,hot)
+        p.lines=machines.rows(p.b)
+        p.dirty=true
+    end
+    if not p.drawn then
+        p.title:K2_SetText(FText("SHIP MACHINERY"))
+        p.status:K2_SetText(FText("Aim and press E or pad X"))
+        for _,t in ipairs(p.keys) do t:K2_SetText(FText("")) end
+    end
+    if p.dirty or hot~=p.hot then
+        for i,t in ipairs(p.rows) do
+            local line=p.lines[i] or ""
+            if p.covers[i] then p.covers[i]:SetVisibility(line=="",false) end
+            t:K2_SetText(FText(i==hot and "> "..line.." <" or line))
+            t:SetTextRenderColor(i==hot and amber or i==10 and aqua or white)
+        end
+        p.dirty,p.drawn,p.hot=false,true,hot
+    end
+    return hot~=nil,p.near
 end
 
 function C.frame(pc,player,pressed,view)
     local p=panel
     if not p or not valid(p.b) or not valid(p.actor) then return false end
+    if p.mode=="machines" then return switches(p,pc,player,pressed) end
+    if not p.drawn then
+        for _,cover in ipairs(p.covers) do cover:SetVisibility(false,false) end
+        for _,t in ipairs(p.rows) do t:SetTextRenderColor(white) end
+    end
     local hot=aim(p,pc,player)
     if not p.drawn or hot~=p.hot then
         for i,t in ipairs(p.keys) do

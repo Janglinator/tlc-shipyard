@@ -74,6 +74,21 @@ function reel.buy(b,r,near,where,time)
     debits=debits+1
     return "Installed"
 end
+local machineMarks,stores={},false
+local machines={}
+function machines.mark(b,r) return machineMarks[r.id] or 0 end
+function machines.allowed(b,r,q)
+    if state.Level<q.level then return false,"Yard L"..q.level end
+    if not stores then return false,"Install salt water first" end
+    return true
+end
+function machines.buy(b,r,near,where,time,q)
+    assert(near() and ready and b==hull and parts and where==site and time==1)
+    assert(q.mark==machines.mark(b,r)+1 and machines.allowed(b,r,q))
+    machineMarks[r.id]=q.mark
+    debits=debits+1
+    return "Installed"
+end
 local modules={
     sy_state={read=function(k) return state[k] or 0 end,set=function(k,v) state[k]=v end,
         check=yes,hull=function() return "A" end,quote=quote,
@@ -87,6 +102,7 @@ local modules={
     sy_storage={mark=function() return mark end},
     sy_flow=flow,
     sy_reel=reel,
+    sy_machines=machines,
     sy_boat=function() return hull end,
     sy_yard={berth=function()
         if ready then return "READY",hull end
@@ -100,7 +116,7 @@ local env=setmetatable({
     FText=tostring,FName=tostring,FindFirstOf=function(id) return assert(objects[id],id) end,
     StaticFindObject=function() return {LineTraceSingleByProfile=function() return blocked end} end
 },{__index=_G})
-for _,name in ipairs({"sy_console","sy_levels","sy_catalog","sy_terminals"}) do
+for _,name in ipairs({"sy_console","sy_levels","sy_catalog","sy_recipes","sy_terminals"}) do
     modules[name]=assert(loadfile("src/ShipYard/Scripts/"..name..".lua","t",env))()
 end
 modules.sy_catalog.skill=function() return true,"Learned" end
@@ -239,10 +255,13 @@ use(nextItem,"Next resource")
 assert(panel.draw()[1]=="Diesel Mk II")
 state.Level=4
 use(prev,"Previous resource")
+assert(panel.draw()[1]=="Compact wind Mk I" and panel.draw()[3]=="5000 W")
+for i=1,9 do use(prev,"Previous resource") end
 assert(panel.draw()[1]=="Crude oil reels" and panel.draw()[7]=="Install high flow")
 assert(not aim(right) and state.Pinned==18)
 use(left,"Pin parts")
 assert(state.Pinned==27)
+for i=28,36 do use(nextItem,"Next resource") end
 use(nextItem,"Next resource")
 for i=2,19 do use(nextItem,"Next resource") end
 rows=panel.draw()
@@ -268,6 +287,44 @@ assert(debits==4 and state.Pinned==0 and reels.Diesel==hull and branches.Diesel=
 assert(not aim(left) and not aim(right) and panel.draw()[4]:find("E to grab   /   Q to drop"))
 use(nextItem,"Next resource")
 assert(panel.draw()[1]=="Battery reels" and not aim(right))
+
+-- Machine pages use the same glass and confirmation safeguards as reels.
+for i=21,28 do use(nextItem,"Next resource") end
+rows=panel.draw()
+assert(rows[1]=="Desalination Mk I" and rows[2]:find("50%%") and rows[3]=="Fresh 5000 L/h")
+assert(rows[4]:find("Pump 2/2") and rows[7]=="Install salt water first" and not aim(right))
+use(left,"Pin parts")
+assert(state.Pinned==28 and state.PinnedMark==1)
+stores=true
+C.refresh(site,10)
+use(right,"Review Desalination Mk I")
+assert(aim(left):find("Pay"))
+machineMarks.Desal=1
+assert(not C.use(site,player,1) and debits==4,"A stale quote purchased a different mark")
+machineMarks.Desal=0
+C.refresh(site,11)
+use(right,"Review Desalination Mk I")
+use(right,"Cancel")
+use(right,"Review Desalination Mk I")
+assert(aim(left):find("Pay"))
+parts=false
+assert(not C.use(site,player,1) and debits==4)
+parts=true
+C.refresh(site,12)
+use(left,"Pay and fit Desalination Mk I")
+assert(debits==5 and state.Pinned==0 and machineMarks.Desal==1)
+assert(not aim(right) and panel.draw()[7]=="Yard L5")
+state.Level=6
+C.refresh(site,13)
+for _,roman in ipairs({"II","III"}) do
+    use(right,"Review Desalination Mk "..roman)
+    use(left,"Pay and fit Desalination Mk "..roman)
+    C.use(site,player,1)
+end
+assert(debits==7 and machineMarks.Desal==3 and panel.draw()[2]=="Fully upgraded")
+assert(not aim(left) and not aim(right))
+use(nextItem,"Next resource")
+assert(aim(right):find("Review Rain collector Mk I"))
 eye.Y=eye.Y+150
 assert(not aim(right) and not C.use(site,player,6))
-print("Checked aimed menus, diagnostics, storage, high flow, reels, pins, mounts, cancellation and payment")
+print("Checked aimed menus, diagnostics, storage, high flow, reels, machines, pins, mounts, cancellation and payment")

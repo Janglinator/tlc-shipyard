@@ -12,6 +12,7 @@ local ready
 local flow=require("sy_flow")
 local gauges=require("sy_gauges")
 local peco=require("sy_peco")
+local machines=require("sy_machines")
 storage.observe()
 intro.observeAbandonment()
 
@@ -29,6 +30,7 @@ local function sync()
     if not game:IsValid() or game:GetCurrentState():ToString()~="Playing" then
         flow.reset()
         use.reset()
+        machines.tick(nil)
         peco.sync(false)
         synced=nil
         return
@@ -44,7 +46,9 @@ local function sync()
     if safe then safe,why=storage.verify() end
     if not safe then flow.reset() peco.sync(false) terminals.pin(why) error(why) end
     gauges.helm(player:GetClass():GetFName():ToString()=="BP_Boat_Barge_C" and player or nil)
-    structure.sync(boat())
+    local b=boat()
+    structure.sync(b)
+    machines.tick(b,service.time(player))
     peco.sync(true)
     ready=true
     if not synced or not synced:IsValid() or synced:GetAddress()~=loc:GetAddress() then

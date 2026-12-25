@@ -5,6 +5,7 @@ local state={hull=function(b,k) return b.id..k end,
 local K=loadfile("src/ShipYard/Scripts/sy_catalog.lua")()
 local modules={sy_catalog=K,sy_state=state,sy_storage={mark=function() return 0 end}}
 local env=setmetatable({require=function(n) return assert(modules[n],n) end},{__index=_G})
+modules.sy_machines={summary=function()return "No integrated machines" end,page=function()return "Unlock at yard level 4."end}
 modules.sy_gauges={page=function(b,v,action,lines) return lines[1].label,0 end}
 modules.sy_flow={page=function() return "Plumbing",0 end}
 modules.sy_structure={page=function() return "Fittings",0 end}

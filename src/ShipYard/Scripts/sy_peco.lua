@@ -6,7 +6,7 @@ local heading="SHIPYARD / ENGINEERING"
 local function class(obj) return obj:GetClass():GetFName():ToString() end
 local function valid(obj) return obj and obj:IsValid() end
 local function same(a,b) return valid(a) and valid(b) and a:GetAddress()==b:GetAddress() end
-local owner,hull,screen,active,cursor
+local owner,hull,screen,active,cursor,panel
 local function install(t)
     local b=t:GetAttachParentActor()
     if not valid(b) or class(b)~="BP_Boat_Barge_C" or not t:GetOuter():GetFullName():find("TestBoat_LevelInstance",1,true)
@@ -46,7 +46,8 @@ function E.sync(ready)
     local w=host(b)
     if not same(w,screen) and (w or screen) then active=nil cursor.review,cursor.selecting=nil,nil end
     screen=w
-    cabinet.sync(not screen and b or nil)
+    panel=b and (not screen or require("sy_state").read("Level")>=4)
+    cabinet.sync(panel and b or nil,screen and "machines" or nil)
 end
 
 local function dialog(w)
@@ -105,16 +106,19 @@ local function view(action) return pages.render(hull,cursor,action) end
 
 function E.frame(pc,player,pressed,time)
     if not valid(hull) then return end
-    if not screen then
+    if panel then
         -- The UE4SS E callback still consumes a hit before shore controls.
         -- Dispatch once from the game frame for both keyboard and controller.
         local interact=not pressed and (pc:WasInputKeyJustPressed({KeyName=FName("E")})
             or pc:WasInputKeyJustPressed({KeyName=FName("Gamepad_FaceButton_Left")}))
         local handled,near=cabinet.frame(pc,player,interact,view)
-        if not near then cursor.review,cursor.selecting=nil,nil end
-        return handled
+        if not screen then
+            if not near then cursor.review,cursor.selecting=nil,nil end
+            return handled
+        end
+        if handled then return true end
     end
-    if pressed then return end
+    if pressed or not screen then return end
     local d=valid(screen) and screen.HasFocus and pc:HasCameraWidgetFocus() and dialog(screen)
     if not d then
         cursor.review,cursor.selecting=nil,nil

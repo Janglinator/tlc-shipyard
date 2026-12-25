@@ -19,7 +19,7 @@ local function overview(b,v,action,lines,level)
         "VESSEL SYSTEMS                         "..(b.AnchorsDropped and "MOORED" or "UNDER WAY"),
         ("Shipyard     %s"):format(level>0 and "Level "..level or "Offline"),
         ("Storage      %d lines installed"):format(#lines),
-        "Machinery    No integrated machines",
+        "Machinery    "..require("sy_machines").summary(b),
         "",
         "> Helm gauges    "..(compact and "Compact" or "Detailed").."    [Set]",
         "",
@@ -32,8 +32,7 @@ local function store(b,v,action,lines)
     return require("sy_gauges").page(b,v,action,lines)
 end
 local function machinery(b,v,action,lines,level)
-    return page({"PRODUCTION","","No integrated machines installed.",
-        level<4 and "Access starts at yard level 4." or "Deck equipment uses its own controls."})
+    return require("sy_machines").page(b,v,action,lines,level)
 end
 local function appearance(b,v,action,lines)
     return require("sy_cradle").page(b,v,action,lines,storage)
