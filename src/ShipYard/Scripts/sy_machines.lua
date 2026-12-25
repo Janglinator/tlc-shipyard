@@ -15,7 +15,9 @@ local function rain()
     if climate.Temperature<=0 then return 0,"Waiting for thaw" end
     return math.min(1,climate.Precipitation),"Waiting for rain"
 end
-local providers={Desal=supplied,Air=supplied,Rain=rain}
+local recovery=require("sy_recovery")
+local providers={Desal=supplied,Air=supplied,Rain=rain,
+    Exhaust=recovery.exhaust,Heat=recovery.heat}
 local last,owner,states=nil,nil,{}
 local function key(b,r) return S.hull(b,"Machine."..r.id) end
 local function paused(b) return S.read(S.hull(b,"PauseProduction"))==1 end

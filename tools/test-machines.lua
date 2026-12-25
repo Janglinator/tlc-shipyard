@@ -30,6 +30,7 @@ end
 local K,R=load("sy_catalog"),load("sy_recipes")
 local reserve=load("sy_reserve")
 load("sy_cycle")
+load("sy_recovery")
 local M=load("sy_machines")
 
 local function tank(id)
