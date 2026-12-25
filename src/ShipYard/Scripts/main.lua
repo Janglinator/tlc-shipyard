@@ -6,6 +6,7 @@ local terminals=require("sy_terminals")
 local storage=require("sy_storage")
 local salvage=require("sy_salvage")
 local use=require("sy_use")
+local peco=require("sy_peco")
 storage.observe()
 intro.observeAbandonment()
 
@@ -22,6 +23,7 @@ local function sync()
     game=FindFirstOf("VoyageGameInstance")
     if not game:IsValid() or game:GetCurrentState():ToString()~="Playing" then
         use.reset()
+        peco.sync(false)
         synced=nil
         return
     end
@@ -32,7 +34,8 @@ local function sync()
     if not player:IsValid() then return end
     local safe,why=S.check()
     if safe then safe,why=storage.verify() end
-    if not safe then terminals.pin(why) error(why) end
+    if not safe then peco.sync(false) terminals.pin(why) error(why) end
+    peco.sync(true)
     if not synced or not synced:IsValid() or synced:GetAddress()~=loc:GetAddress() then
         if intro.sync()~="waiting" then synced=loc end
     end
@@ -47,11 +50,13 @@ end
 
 local function frame(pressed)
     local s=current
-    if not s then return end
+    if not loc or not player or not pc then return end
     if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() or not player:IsValid()
-        or not s.actors[1]:IsValid() or not game:IsValid() or game:GetCurrentState():ToString()~="Playing"
+        or (s and not s.actors[1]:IsValid()) or not game:IsValid() or game:GetCurrentState():ToString()~="Playing"
         or pc:K2_GetPawn():GetAddress()~=player:GetAddress() then current=nil return end
     local time=service.time(player)
+    peco.frame(pc,player,pressed,time)
+    if not s then return end
     -- Dispatch against the actual glass. C.use revalidates its old action.
     if pressed then return use.check(s,pc,player,time,true) end
     if not nextService or time>=nextService then
@@ -76,5 +81,5 @@ RegisterKeyBind(Key.E,function()
     ExecuteInGameThread(function() run(frame,true) end)
 end)
 LoopInGameThreadWithDelay(500,function() run(sync) end)
-LoopInGameThreadAfterFrames(1,function() if current then run(frame,false) end end)
-print("[ShipYard] 0.2.4-m2 ready\n")
+LoopInGameThreadAfterFrames(1,function() run(frame,false) end)
+print("[ShipYard] 0.3.0-m3 ready\n")
