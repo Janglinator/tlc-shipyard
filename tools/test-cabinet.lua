@@ -22,7 +22,8 @@ local k={
         hit.Component=ref({GetOwner=function() return b end})
         return true
     end,
-    BoxTraceSingleByProfile=function(_,ctx,a)
+    BoxTraceSingleByProfile=function(_,ctx,a,last,size,rot,name,complex,ignore,debug,hit)
+        hit.Component=ref({GetOwner=function() return b end})
         return blocked or (crowded and a.Z<0)
     end
 }
@@ -57,8 +58,9 @@ local player={InteractiveDetectorPointerComponent={IsValid=yes,bAllowInteract=tr
 function pc:K2_GetPawn() return player end
 local objects={["/Script/Engine.Default__KismetMathLibrary"]=mathlib,
     ["/Script/Engine.Default__KismetSystemLibrary"]=k}
-local env=setmetatable({FName=tostring,FText=tostring,
-    require=function(name) return assert(loadfile(base..name..".lua"))() end,
+local env
+env=setmetatable({FName=tostring,FText=tostring,
+    require=function(name) return assert(loadfile(base..name..".lua","t",env))() end,
     FindFirstOf=function() return pc end,FindAllOf=function() return cables end,
     StaticFindObject=function(path)
         return objects[path] or path:match("^/Script/") and path or mesh

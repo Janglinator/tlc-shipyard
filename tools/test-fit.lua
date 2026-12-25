@@ -25,4 +25,62 @@ f.compact=true
 assert(F.confirm({},f))
 current.blocked="Cable"
 assert(not F.confirm({},f))
-print("Checked segments, 22 mount positions and changed clearance")
+
+-- One rotated, translated hull, a roof line and a cable under the cargo deck.
+local function pos(x,y,z) return {X=x,Y=y,Z=z} end
+local function ref(v) return {get=function() return v end} end
+local transform,rotation,player={},{Yaw=90},{}
+local hull={GetTransform=function() return transform end,K2_GetActorRotation=function() return rotation end,
+    K2_GetActorLocation=function() return pos(9000,-3000,250) end,
+    IsValid=function() return true end,IsActorBeingDestroyed=function() return false end}
+local mathlib={
+    TransformLocation=function(_,tf,p)
+        assert(tf==transform)
+        return pos(9000-p.Y,-3000+p.X,250+p.Z)
+    end,
+    InverseTransformLocation=function(_,tf,p)
+        assert(tf==transform)
+        return pos(p.Y+3000,9000-p.X,p.Z-250)
+    end
+}
+local reads=0
+local function cable(z)
+    return {GetOwner=function() return hull end,GetCableParticleLocations=function(_,out)
+        reads=reads+1
+        out[1],out[2]=ref(pos(8990,-3200,z+250)),ref(pos(8990,-2800,z+250))
+    end}
+end
+local gear={}
+function gear:GetClass() return self end
+function gear:GetFName() return self end
+function gear:ToString() return "BP_Module_Water_Pump_C" end
+local obstacle,ignored
+local k={BoxTraceSingleByProfile=function(_,pc,a,last,size,r,name,complex,ignore,debug,hit,skip)
+    assert(pc==player and r==rotation and a.X==8990 and a.Y==-2980 and a.Z==250+f.z+7)
+    assert(size.X==10 and size.Y==11 and size.Z==12 and name=="BlockAll" and not skip)
+    ignored=ignore
+    for _,actor in ipairs(ignore) do if actor==obstacle then return false end end
+    if not obstacle then return false end
+    hit.Component=ref({GetOwner=function() return obstacle end})
+    return true
+end}
+local env=setmetatable({
+    FName=tostring,FindFirstOf=function() return player end,
+    StaticFindObject=function(path) return path:match("KismetMath") and mathlib or k end,
+    FindAllOf=function() return {cable(-260),cable(610)} end
+},{__index=_G})
+local fit=assert(loadfile("src/ShipYard/Scripts/sy_fit.lua","t",env))()
+local ctx=fit.space(hull)
+f={x=20,y=10,z=-267}
+local function query(ignore) return fit.obstruction(ctx,f,10,11,12,7,ignore) end
+assert(query()=="Crossing cable" and #ignored==1 and ignored[1]==hull)
+f.z=603
+assert(query()=="Crossing cable")
+f.z=110
+assert(not query(),"Distinct cables must never be joined")
+obstacle=gear
+assert(query()=="Water Pump" and not query({hull,gear}))
+obstacle=hull
+assert(not query() and query({})=="Ship structure")
+assert(reads==2,"Multiple queries must reuse one snapshot")
+print("Checked 22 mounts, changed clearance, hull transforms, cable spans and actor exclusions")

@@ -39,8 +39,8 @@ local function machinery(b,v,action,lines,level)
     return page({"PRODUCTION","","No integrated machines installed.",
         level<4 and "Access starts at yard level 4." or "Deck equipment uses its own controls."})
 end
-local function appearance()
-    return page({"APPEARANCE","","No optional finishes installed."})
+local function appearance(b,v,action,lines)
+    return require("sy_cradle").page(b,v,action,lines,storage)
 end
 local pages={overview,store,machinery,appearance}
 

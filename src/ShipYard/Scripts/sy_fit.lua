@@ -1,4 +1,4 @@
--- All coordinates are on the forward cargo deck, in centimetres from
+-- Forward cargo deck stations are in centimetres from
 -- VehicleMesh. The gyro extension occupies the stern at X=-2180.
 local F={}
 local function station(index)
@@ -34,9 +34,7 @@ local function cables(ctx)
                 c:GetCableParticleLocations(out)
                 for _,v in ipairs(out) do
                     local p=ctx.math:InverseTransformLocation(ctx.tf,v:get())
-                    if last and math.max(p.Z,last.Z)>40 and math.min(p.Z,last.Z)<350 then
-                        points[#points+1]={last,p}
-                    end
+                    if last then points[#points+1]={last,p} end
                     last=p
                 end
             end
@@ -45,21 +43,43 @@ local function cables(ctx)
     return points
 end
 
+-- Snapshot once per clearance pass. Keep the full cable run, including
+-- sections in the lower deck, on the roof and underneath the vessel.
+function F.space(b)
+    local ctx={b=b,tf=b:GetTransform(),origin=b:K2_GetActorLocation(),rot=b:K2_GetActorRotation(),
+        math=StaticFindObject("/Script/Engine.Default__KismetMathLibrary"),
+        k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"),pc=FindFirstOf("PlayerController")}
+    ctx.cables=cables(ctx)
+    return ctx
+end
+
 local function position(ctx,x,y,z)
     return ctx.math:TransformLocation(ctx.tf,{X=x,Y=y,Z=z})
 end
 
-local function check(ctx,f)
-    local function box(y,z,w,d,h,ignore)
-        local hit={}
-        if ctx.k:BoxTraceSingleByProfile(ctx.pc,position(ctx,f.x,y,z),position(ctx,f.x,y,z+.1),
-            {X=w,Y=d,Z=h},ctx.rot,FName("BlockAll"),false,ignore or {},0,hit,false,{},{},0) then
-            local actor=hit.Component:get():GetOwner()
-            if actor==ctx.b then return "Ship structure" end
-            local n=actor:GetClass():GetFName():ToString()
-            return (n:gsub("^BP_",""):gsub("^Module_",""):gsub("_C$",""):gsub("_"," ")):sub(1,23)
-        end
+local function box(ctx,x,y,z,w,d,h,ignore)
+    local hit={}
+    -- Use the same millimetre trace as the mount check to detect initial overlaps.
+    if ctx.k:BoxTraceSingleByProfile(ctx.pc,position(ctx,x,y,z),position(ctx,x,y,z+.1),
+        {X=w,Y=d,Z=h},ctx.rot,FName("BlockAll"),false,ignore,0,hit,false,{},{},0) then
+        local actor=hit.Component:get():GetOwner()
+        if actor==ctx.b then return "Ship structure" end
+        local n=actor:GetClass():GetFName():ToString()
+        return (n:gsub("^BP_",""):gsub("^Module_",""):gsub("_C$",""):gsub("_"," ")):sub(1,23)
     end
+end
+
+-- Supply padded half-extents in hull axes. Ignoring a fixture in the
+-- physics trace never skips flexible lines connected to that fixture.
+function F.obstruction(ctx,f,rx,ry,rz,dz,ignore)
+    local reason=box(ctx,f.x,f.y,f.z+dz,rx,ry,rz,ignore or {ctx.b})
+    if reason then return reason end
+    for _,seg in ipairs(ctx.cables) do
+        if crosses(seg[1],seg[2],f,rx,ry,rz,dz) then return "Crossing cable" end
+    end
+end
+
+local function check(ctx,f)
     for _,dx in ipairs({-34,34}) do
         for _,dy in ipairs({-34,34}) do
             local hit={}
@@ -69,10 +89,10 @@ local function check(ctx,f)
         end
     end
     local access=f.y>0 and -1 or 1
-    local obstruction=box(f.y,f.z+93,43,43,92) or box(f.y,f.z-24,44,44,25,{ctx.b})
-        or box(f.y+access*100,f.z+99,42,54,98)
+    local obstruction=box(ctx,f.x,f.y,f.z+93,43,43,92,{}) or box(ctx,f.x,f.y,f.z-24,44,44,25,{ctx.b})
+        or box(ctx,f.x,f.y+access*100,f.z+99,42,54,98,{})
     if obstruction then return obstruction end
-    f.compact=box(f.y,f.z+76,55,55,75)~=nil
+    f.compact=box(ctx,f.x,f.y,f.z+76,55,55,75,{})~=nil
     local aisle={x=f.x,y=f.y+access*100,z=f.z}
     for _,seg in ipairs(ctx.cables) do
         local a,b=seg[1],seg[2]
@@ -82,10 +102,7 @@ local function check(ctx,f)
 end
 
 function F.scan(b,only)
-    local ctx={b=b,tf=b:GetTransform(),origin=b:K2_GetActorLocation(),rot=b:K2_GetActorRotation(),
-        math=StaticFindObject("/Script/Engine.Default__KismetMathLibrary"),
-        k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"),pc=FindFirstOf("PlayerController")}
-    ctx.cables=cables(ctx)
+    local ctx=F.space(b)
     local best,first
     for i=only or 1,only or 22 do
         local f=station(i)

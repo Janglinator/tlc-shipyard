@@ -20,35 +20,10 @@ local function remove()
     panel,retry=nil,nil
 end
 
--- Lower-deck local Z is below the cargo deck cable filter in F.scan.
--- Keep both endpoints even if they lie outside the footprint.
-local function spans(p)
-    local points={}
-    local origin=p.b:K2_GetActorLocation()
-    for _,c in ipairs(FindAllOf("VoyageCableComponent") or {}) do
-        local owner=c:GetOwner()
-        if valid(owner) then
-            local loc=owner:K2_GetActorLocation()
-            if math.abs(loc.X-origin.X)<5000 and math.abs(loc.Y-origin.Y)<5000 then
-                local out,last={}
-                c:GetCableParticleLocations(out)
-                for _,v in ipairs(out) do
-                    local here=p.math:InverseTransformLocation(p.tf,v:get())
-                    if last then points[#points+1]={last,here} end
-                    last=here
-                end
-            end
-        end
-    end
-    return points
-end
-
 local function place(p,prior)
-    local b,k=p.b,p.k
-    p.tf=b:GetTransform()
-    local rot=b:K2_GetActorRotation()
-    local segments=spans(p)
-    local pc=FindFirstOf("PlayerController")
+    local ctx=F.space(p.b)
+    local b,k,pc=ctx.b,ctx.k,ctx.pc
+    p.tf,p.math,p.k=ctx.tf,ctx.math,k
     local function at(x,y,z)
         return p.math:TransformLocation(p.tf,{X=x,Y=y,Z=z})
     end
@@ -65,13 +40,9 @@ local function place(p,prior)
         local sign=y<0 and 1 or -1
         local function occupied(cy,w,d)
             local base={x=x,y=cy,z=z}
-            for _,s in ipairs(segments) do
-                if F.crosses(s[1],s[2],base,w+4,d+4,105,102) then return true end
-            end
             -- During a recheck don't move the display away from its user.
             local ignore=prior and {pc:K2_GetPawn()} or {}
-            return k:BoxTraceSingleByProfile(pc,at(x,cy,z+104),at(x,cy,z+104.1),
-                {X=w,Y=d,Z=101},rot,FName("BlockAll"),false,ignore,0,{},false,{},{},0)
+            return F.obstruction(ctx,base,w,d,101,104,ignore)
         end
         local front=y+sign*87
         if occupied(y,78,28) or occupied(front,44,58) then return end
@@ -159,8 +130,7 @@ function C.sync(b)
         if place(panel,panel.fit) then retry=9 return end
         remove()
     end
-    local p={b=b,dirty=true,math=StaticFindObject("/Script/Engine.Default__KismetMathLibrary"),
-        k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")}
+    local p={b=b,dirty=true}
     p.fit=place(p)
     retry=9
     if not p.fit then return end

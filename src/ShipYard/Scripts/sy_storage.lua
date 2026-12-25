@@ -164,6 +164,8 @@ local trimFailed={}
 function D.verify()
     local b=boat()
     if not b or b:GetModuleMaxResources(16)==0 then return true end
+    local space
+    local function ctx() space=space or F.space(b) return space end
     for _,r in ipairs(K.list) do
         local mark=D.mark(b,r)
         if mark~=0 or r.stock>0 then
@@ -184,7 +186,7 @@ function D.verify()
                     or c.Sockets[1].Port.Type~=0 then return false,msg end
                 local key=portKey(a)
                 if not f.compact and not trimFailed[key] then
-                    local ok,err=pcall(trim,a,key)
+                    local ok,err=pcall(trim.refresh,b,r,a,f,ctx)
                     if not ok then
                         trimFailed[key]=true
                         print("[ShipYard] Optional collar skipped: "..tostring(err).."\n")
