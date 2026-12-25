@@ -81,11 +81,13 @@ Repeat on a [crowded vessel](../physical-refits.md) with a blocked wall, a cross
 
 Expect accessible [onboard controls](../systems.md), working original menus and no at-sea purchases. Hide individual cosmetics and then all optional visuals. Reload, upgrade and restore the appearance. Verify saved choices, original paint, unchanged performance, working indicators and no invisible collision. An obstructed restoration should explain the conflict.
 
+In Fittings, deploy a service step, reload and try to stow it with equipment on top. Check the named blocker, clear it and cancel once. Confirm removal and check that the deck has no invisible collision. Inspect a system with excess contents. No option should remove it.
+
 ## T10
 
-**Reserves and plumbing.** Set 20% on a 2,000 L tank with 550 L remaining. At a steady net draw of 30 L/min, expect 150 L available, five minutes to reserve and protected consumers paused at 400 L. Check external draws against the stated reserve scope. Test production pause and resume with one machine already off.
+**Reserves and plumbing.** Set 20% on a 2,000 L tank with 550 L remaining. At a steady net draw of 30 L/min, expect 150 L available, five minutes to reserve and protected consumers paused at 400 L. Check external draws against the stated reserve scope. For M3, exercise the automatic input guard and verify native exports and propulsion remain independent. From M4, test production pause and resume with one machine already off.
 
-Check [transfer equipment](../systems.md#plumbing-power-and-transfer) in both directions. Verify fixed and placeable sockets, shared rate limits, 20 m reels and wireless range. Send power, fresh water and salt water at once through paired extenders. Empty one supply and reload. Independent channels must remain isolated and correctly routed.
+Check [transfer equipment](../systems.md#plumbing-power-and-transfer) in both directions. Verify fixed and placeable sockets, shared rate limits, 20 m reels, disconnection and reconnection after reload. For later upgrades, verify wireless range. Send power, fresh water and salt water at once through paired extenders. Empty one supply and reload. Independent channels must remain isolated and correctly routed.
 
 ## T11
 

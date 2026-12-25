@@ -44,7 +44,7 @@ function E.sync(ready)
     local b=ready and boat() or nil
     if not same(b,hull) then cursor,hull={},b end
     local w=host(b)
-    if not same(w,screen) then active=nil end
+    if not same(w,screen) and (w or screen) then active=nil cursor.review,cursor.selecting=nil,nil end
     screen=w
     cabinet.sync(not screen and b or nil)
 end
@@ -104,11 +104,21 @@ local function view(action) return pages.render(hull,cursor,action) end
 
 function E.frame(pc,player,pressed,time)
     if not valid(hull) then return end
-    if not screen then return cabinet.frame(pc,player,pressed,view) end
-    if pressed or not valid(screen) or not screen.HasFocus or not pc:HasCameraWidgetFocus() then return end
-    local d=dialog(screen)
-    if not d then active=nil return end
-    if not active or not same(active.dialog,d) then active=buttons(d) end
+    if not screen then
+        local handled,near=cabinet.frame(pc,player,pressed,view)
+        if not near then cursor.review,cursor.selecting=nil,nil end
+        return handled
+    end
+    if pressed then return end
+    local d=valid(screen) and screen.HasFocus and pc:HasCameraWidgetFocus() and dialog(screen)
+    if not d then
+        cursor.review,cursor.selecting=nil,nil
+        return
+    end
+    if not active or not same(active.dialog,d) then
+        cursor.review,cursor.selecting=nil,nil
+        active=buttons(d)
+    end
     if active.last==time then return end
     active.last=time
     local action=input(pc,active)

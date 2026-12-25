@@ -7,7 +7,7 @@ local valid={IsValid=yes}
 local v={IsValid=yes,IntegratedCable=valid,IsSocketConnectedOrHasCable=function()return false end,
     ConnectionCable={get=function()return line end},K2_GetComponentLocation=function()return {X=0,Y=0,Z=0}end}
 local clear=true
-local deps={sy_state={read=function()return 4 end,hull=function()return "Oil" end,
+local deps={sy_service={time=function()return 40 end},sy_state={read=function()return 4 end,hull=function()return "Oil" end,
     buy=function(_,_,check,apply) assert(check()) paid=apply() return paid end},
     sy_storage={resolve=function()return {}end},sy_boat=function()return b end,
     sy_yard={berth=function()return "Ready",b end},sy_mount={free=function()return clear end},

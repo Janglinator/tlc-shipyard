@@ -2,7 +2,7 @@
 
 [Issue #1](https://github.com/Janglinator/tlc-shipyard/issues/1) · [T01](../planning/playtests.md#t01)
 
-Tested on Windows x64, Steam app 1783560 build 27464364, UE 5.8.2, PowerShell 7.7 and [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0). The `0.2.4-m2` package includes all runtime Lua modules and an enable flag. Install the entire `ShipYard` directory under `ue4ss/Mods`, including `Scripts/sy_kit.lua` and `Scripts/sy_hangar.lua`. The game supplies the models and materials at runtime. It can change player inventory and save progress. Use a separate profile with verified backup copies. Older M0 research scripts are independent and must stay disabled during an M2 run.
+Tested on Windows x64, Steam app 1783560 build 27464364, UE 5.8.2, PowerShell 7.7 and [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0). The `0.3.0-m3` package includes all runtime Lua modules and an enable flag. Install the entire `ShipYard` directory under `ue4ss/Mods`, including `Scripts/sy_kit.lua` and `Scripts/sy_hangar.lua`. The game supplies the models and materials at runtime. It can change player inventory and save progress. Use a separate profile with verified backup copies. Older M0 research scripts are independent and must stay disabled during an M3 run.
 
 ## First run
 
@@ -52,9 +52,9 @@ For [the shore controls and crane](https://github.com/Janglinator/tlc-shipyard/i
 Launch twice, exiting between runs. After each startup save the current log outside Git and check the count below. Expect exactly one on each run, including after changing maps.
 
 ```powershell
-@(Select-String -LiteralPath $log -SimpleMatch '[ShipYard] 0.2.4-m2 ready').Count
+@(Select-String -LiteralPath $log -SimpleMatch '[ShipYard] 0.3.0-m3 ready').Count
 ```
 
-**Stop before disabling.** Keep every upgraded save paired with its matching package. At 2,300 L a stock tank would be 300 L over capacity. M2 has no in-place downgrade and cannot protect a save once the loader has been removed. Archive the entire profile, verify its hashes and test [restoration](m1.md#sy-107--acceptance) with the matching mod enabled. Use a separate clean pre-mod profile for the disabled control. Reverting to that older profile also reverts later game progress.
+**Stop before disabling.** Keep every upgraded save paired with its matching package. At 2,300 L a stock tank would be 300 L over capacity. M3 has no in-place downgrade and cannot protect a save once the loader has been removed. Archive the entire profile, verify its hashes and test [restoration](m1.md#sy-107--acceptance) with the matching mod enabled. Use a separate clean pre-mod profile for the disabled control. Reverting to that older profile also reverts later game progress.
 
 Close the game. Move `$bin\ue4ss\Mods\ShipYard` outside the Mods directory. Restore the clean fixture, call `Start-ShipYardTest` again and verify a fresh log, normal startup and zero hits. The loader stays installed for the negative control. The original Steam install stays clean. Keep logs, profiles, the loader and the game copy out of contributions.

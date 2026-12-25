@@ -10,12 +10,14 @@ The [shipyard](README.md) has separate terminals for improving the facility and 
 
 **Fallback.** If the terminal is missing or extending it breaks native functions, put the same navigation on an accessible surface at the lower-deck cabinet. Use a single set of settings across both hosts. Switching hosts must preserve saved preferences. Test [SY-005](planning/00-feasibility.md#sy-005) before committing to either layout.
 
-| Proposed page | What the player can do |
+| Engineering page | What the player can do |
 | --- | --- |
-| Overview | Check active alerts, identify a stopped machine and open the affected system. |
+| Overview | Check yard level, anchoring and fitted stores. Switch between detailed and compact helm gauges. |
 | Storage | Inspect installed capacity, amount, net flow and connected storage. Set available reserve controls and check time to reserve. |
-| Machinery | Operate installed machines, inspect waiting reasons and pause or resume production. |
+| Machinery | Shows installation status. M4 adds operation, waiting reasons and pause controls. |
 | Appearance | Toggle optional visuals individually or together and restore the ship's original finish without losing paid effects. |
+| Plumbing | Choose a high-flow tap to place on the ship. Move a disconnected tap from level 3. |
+| Fittings | Deploy or stow a service step. Inspect stored amounts, stock limits, active links and auxiliary branches before considering a rollback. |
 
 Follow the game's current focus, select, back and close behavior with a mouse, keyboard and controller. Back returns to the previous view and selection. Closing returns control to the game normally. Preserve native PECO apps, cartridges and other terminals. Both purchasing interfaces stay at the yard. Use consistent navigation there without exposing remote orders.
 

@@ -142,6 +142,7 @@ end
 -- Intersect the view ray with the actual tilted cabinet, then check the
 -- sight line in world coordinates. Walking away always leaves control free.
 local function aim(p,pc,player)
+    p.near=false
     local camera=pc.PlayerCameraManager
     local detector=player.InteractiveDetectorPointerComponent
     if pc.bShowMouseCursor or pc:HasCameraWidgetFocus() or not camera:IsValid()
@@ -149,6 +150,7 @@ local function aim(p,pc,player)
     local tf=p.actor:GetTransform()
     local pos=p.math:InverseTransformLocation(tf,player:K2_GetActorLocation())
     if math.abs(pos.X)>110 or pos.Y<26 or pos.Y>260 or math.abs(pos.Z-95)>90 then return end
+    p.near=true
     local eye=camera:GetCameraLocation()
     local dir=p.math:GreaterGreater_VectorRotator({X=260,Y=0,Z=0},camera:GetCameraRotation())
     local from=p.math:InverseTransformLocation(tf,eye)
@@ -186,6 +188,6 @@ function C.frame(pc,player,pressed,view)
         for _,t in ipairs(p.rows) do t:K2_SetText(FText(lines() or "")) end
         p.dirty,p.drawn=false,true
     end
-    return hot~=nil
+    return hot~=nil,p.near
 end
 return C

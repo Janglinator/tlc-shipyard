@@ -138,6 +138,9 @@ end
 function P.place(b,r,i,m)
     local ok,why,a,v=canPlace(b,r,i)
     if not ok then return false,why end
+    if not S.check() or FindFirstOf("VoyageGameStateSubsystem"):HasPendingSaveGame() then
+        return false,"Saving / Retry later"
+    end
     if not M.free(b,m) then return false,"Mount obstructed" end
     local prefix=tap(b,r,i)
     local prior=M.read(S.read,prefix)
@@ -165,7 +168,7 @@ function P.page(b,v,action,lines,level)
             for i=1,level>=3 and 2 or 1 do options[#options+1]={r,i} end
         end
     end
-    if #options==0 then return "No auxiliary branches.\\nVisit Ship Engineering from yard level 2.",0 end
+    if #options==0 then return "No auxiliary branches.\nVisit Ship Engineering from yard level 2.",0 end
     local n=v.tap or 1
     if action=="up" or action=="down" then
         n=n+(action=="up" and -1 or 1)

@@ -6,6 +6,9 @@ local terminals=require("sy_terminals")
 local storage=require("sy_storage")
 local salvage=require("sy_salvage")
 local use=require("sy_use")
+local structure=require("sy_structure")
+local boat=require("sy_boat")
+local ready
 local flow=require("sy_flow")
 local gauges=require("sy_gauges")
 local peco=require("sy_peco")
@@ -21,7 +24,7 @@ end
 
 -- Slow stream, inventory and quest checks stay off the animation path.
 local function sync()
-    current=nil
+    ready,current=false,nil
     game=FindFirstOf("VoyageGameInstance")
     if not game:IsValid() or game:GetCurrentState():ToString()~="Playing" then
         flow.reset()
@@ -30,16 +33,20 @@ local function sync()
         synced=nil
         return
     end
+    local previous=loc
     loc=FindFirstOf("VoyageLocatorSubsystem")
     pc=FindFirstOf("PlayerController")
     if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() then return end
+    if not previous or not previous:IsValid() or previous:GetAddress()~=loc:GetAddress() then flow.reset() end
     player=pc:K2_GetPawn()
     if not player:IsValid() then return end
     local safe,why=S.check()
     if safe then safe,why=storage.verify() end
-    if not safe then peco.sync(false) terminals.pin(why) error(why) end
+    if not safe then flow.reset() peco.sync(false) terminals.pin(why) error(why) end
     gauges.helm(player:GetClass():GetFName():ToString()=="BP_Boat_Barge_C" and player or nil)
+    structure.sync(boat())
     peco.sync(true)
+    ready=true
     if not synced or not synced:IsValid() or synced:GetAddress()~=loc:GetAddress() then
         if intro.sync()~="waiting" then synced=loc end
     end
@@ -54,12 +61,13 @@ end
 
 local function frame(pressed)
     local s=current
-    if not loc or not player or not pc then return end
+    if not ready or not loc or not player or not pc then return end
     if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() or not player:IsValid()
         or (s and not s.actors[1]:IsValid()) or not game:IsValid() or game:GetCurrentState():ToString()~="Playing"
         or pc:K2_GetPawn():GetAddress()~=player:GetAddress() then current=nil return end
     local time=service.time(player)
-    peco.frame(pc,player,pressed,time)
+    local cabinet=peco.frame(pc,player,pressed,time)
+    if pressed and cabinet then return end
     local placement=flow.frame(pc,player,pressed,time)
     if placement then use.prompt(placement) elseif not s then use.clear() end
     if not s then return end

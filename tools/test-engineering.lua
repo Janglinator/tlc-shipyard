@@ -7,6 +7,7 @@ local modules={sy_catalog=K,sy_state=state,sy_storage={mark=function() return 0 
 local env=setmetatable({require=function(n) return assert(modules[n],n) end},{__index=_G})
 modules.sy_gauges={page=function(b,v,action,lines) return lines[1].label,0 end}
 modules.sy_flow={page=function() return "Plumbing",0 end}
+modules.sy_structure={page=function() return "Fittings",0 end}
 modules.sy_fit={decode=function() end}
 modules.sy_kit={}
 modules.sy_cradle=assert(loadfile("src/ShipYard/Scripts/sy_cradle.lua","t",env))()
@@ -24,10 +25,11 @@ assert(show("right","Storage"):find("Diesel"))
 assert(show("right","Machinery"):find("level 4"))
 show("right","Appearance")
 show("right","Plumbing")
+show("right","Fittings")
 assert(show("right","Overview"):find("Compact"))
 v={}
 assert(show(nil,"Overview"):find("Compact"))
 b={id="other"}
 assert(show(nil,"Overview"):find("Detailed"))
-show("left","Plumbing")
+show("left","Fittings")
 print("Engineering navigation and vessel scope passed")

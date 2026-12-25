@@ -40,6 +40,7 @@ function R.allowed(b,r)
         local v,m=P.tap(b,r,i,a)
         if m then
             if not v then return false,"Check tap "..i end
+            if require("sy_service").time(b)<30 then return false,"Waiting for saved cables" end
             if v:IsSocketConnectedOrHasCable() then return false,"Disconnect tap "..i end
             if not M.free(b,m,{a}) then return false,"Clear tap "..i end
             found[#found+1]=v
@@ -51,7 +52,7 @@ function R.allowed(b,r)
 end
 
 function R.buy(b,r,near,site,time)
-    local taps
+    local taps,prior=nil,{}
     local ok,why=S.buy(key(b,r),R.quote(r).cost,function()
         if boat()~=b or not near() or select(2,require("sy_yard").berth())~=b then
             return false,"Recheck berth"
@@ -60,13 +61,17 @@ function R.buy(b,r,near,site,time)
         eligible,msg,taps=R.allowed(b,r)
         return eligible,msg
     end,function()
-        for _,v in ipairs(taps) do R.configure(v,r) end
+        for i,v in ipairs(taps) do
+            prior[i]={v.IntegratedCable,v.IntegratedCableLength,v.bAllowMountedCable}
+            R.configure(v,r)
+        end
         return true
     end,function()
-        for _,v in ipairs(taps) do
-            v.IntegratedCable=nil
-            v.IntegratedCableLength=100
-            v.bAllowMountedCable=true
+        for i,snapshot in ipairs(prior) do
+            local v=taps[i]
+            v.IntegratedCable=snapshot[1]:IsValid() and snapshot[1] or nil
+            v.IntegratedCableLength=snapshot[2]
+            v.bAllowMountedCable=snapshot[3]
         end
         return true
     end)

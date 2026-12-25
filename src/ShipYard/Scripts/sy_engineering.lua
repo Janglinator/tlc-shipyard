@@ -3,7 +3,7 @@ local S=require("sy_state")
 local K=require("sy_catalog")
 local storage=require("sy_storage")
 local E={}
-local names={"Overview","Storage","Machinery","Appearance","Plumbing"}
+local names={"Overview","Storage","Machinery","Appearance","Plumbing","Fittings"}
 local function page(lines,progress)
     return table.concat(lines,"\n"),progress
 end
@@ -23,7 +23,7 @@ local function overview(b,v,action,lines,level)
         "",
         "> Helm gauges    "..(compact and "Compact" or "Detailed").."    [Set]",
         "",
-        "Left / Right    Storage, Machinery, Appearance",
+        "Left / Right    Browse ship systems",
         "Visit the yard for new installations."
     },level/6)
 end
@@ -38,14 +38,14 @@ end
 local function appearance(b,v,action,lines)
     return require("sy_cradle").page(b,v,action,lines,storage)
 end
-local pages={overview,store,machinery,appearance,require("sy_flow").page}
+local pages={overview,store,machinery,appearance,require("sy_flow").page,require("sy_structure").page}
 
 function E.render(b,v,action)
     local index=v.page or 1
     if action=="left" or action=="right" then
         index=(index-1+(action=="left" and -1 or 1))%#pages+1
         v.page=index
-        v.notice=nil
+        v.notice,v.review,v.selecting=nil,nil,nil
         action=nil
     end
     local lines={}
