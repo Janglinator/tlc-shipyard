@@ -13,6 +13,7 @@ local recipes = require("sy_recipes")
 local machines = require("sy_machines")
 local trunk=require("sy_trunk")
 local wireless=require("sy_wireless")
+local handling=require("sy_handling")
 local T = {}
 local names = {Plastic="Plastic", AlloyFrame="Frame", ConnectorPorts="Ports", FilteringSystem="Filter",
     StorageCylinder="Cylinder", AdvancedAlloyMesh="Alloy mesh", BatteryCell="Cell",
@@ -23,32 +24,31 @@ local names = {Plastic="Plastic", AlloyFrame="Frame", ConnectorPorts="Ports", Fi
 
 function T.skill(r) return K.skill(r or K.list[1]) end
 
--- Append groups in unlock order. Existing saved pins keep their numbers.
+-- Pin IDs are permanent, independent of when a group becomes visible.
 local groups={
     {level=0,catalog=K},
     {level=2,catalog=K,service=flow},
     {level=4,catalog=K,service=reel},
     {level=4,catalog=recipes,service=machines},
     {level=5,catalog=trunk,service=trunk},
-    {level=6,catalog=wireless,service=wireless}
+    {level=6,catalog=wireless,service=wireless},
+    {level=3,catalog=handling,service=handling}
 }
-local function count(level)
-    local n=0
-    for _,g in ipairs(groups) do
-        if level<g.level then break end
-        n=n+#g.catalog.list
+local pages={}
+for _,g in ipairs(groups) do
+    local svc=g.service
+    local quote=svc and not svc.mark and svc.quote or g.catalog.quote
+    for _,r in ipairs(g.catalog.list) do
+        pages[#pages+1]={level=g.level,resource=r,service=svc,quote=quote}
     end
-    return n
 end
 local function page(index)
-    if index<1 then return end
-    for _,g in ipairs(groups) do
-        if index<=#g.catalog.list then
-            local svc=g.service
-            return g.catalog.list[index],svc,svc and not svc.mark and svc.quote or g.catalog.quote
-        end
-        index=index-#g.catalog.list
-    end
+    local p=pages[index]
+    if p then return p.resource,p.service,p.quote end
+end
+local function turn(index,step,level)
+    repeat index=(index-1+step)%#pages+1 until pages[index].level<=level
+    return index
 end
 
 local function title(q)
@@ -129,7 +129,8 @@ end
 function T.build(site,install)
     require("sy_levels").panel(site,C,intro)
     local pinnedIndex=S.read("Pinned")
-    local index = pinnedIndex<=count(S.read("Level")) and page(pinnedIndex) and pinnedIndex or 1
+    local pinnedPage=pages[pinnedIndex]
+    local index = pinnedPage and pinnedPage.level<=S.read("Level") and pinnedIndex or 1
     local quote, panel
     local function cancel()
         if quote and quote.fit then P.clear(site) end
@@ -176,7 +177,7 @@ function T.build(site,install)
                     return {r.label.." Mk "..K.marks[mark],"Fully upgraded",rating(r,mark),
                         "PECO > Machinery","","",status,actions=actions}
                 end
-                return {r.label,"Installed",r.installed or "","","","",status,actions=actions}
+                return {r.label,"Installed",r.installed or "",r.hint or "","","",status,actions=actions}
             end
             local rows={title(q),actions=actions}
             if service==machines then
@@ -268,7 +269,7 @@ function T.build(site,install)
                 quote.fit=F.preview(site,b,r,(quote.fit.index-1+step)%22+1)
             else
                 cancel()
-                index=(index-1+step)%count(S.read("Level"))+1
+                index=turn(index,step,S.read("Level"))
             end
             return
         end

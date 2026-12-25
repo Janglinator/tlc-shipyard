@@ -19,7 +19,7 @@ local function text()
         self.value=t
     end}
 end
-local site={mesh=noop,solid=noop,label=text,light=function() return {SetSpecularScale=noop} end}
+local site={mesh=noop,solid=noop,label=text,light=function() return {SetSpecularScale=noop} end,animate=noop}
 local state={Level=1,Intro=1,Pinned=0}
 local debits,mark,mount=0,0,nil
 local function quote(cost)
@@ -91,8 +91,14 @@ function machines.buy(b,r,near,where,time,q)
 end
 local modules={
     sy_state={read=function(k) return state[k] or 0 end,set=function(k,v) state[k]=v end,
-        check=yes,hull=function() return "A" end,quote=quote,
+        check=yes,hull=function(_,key) return key or "A" end,quote=quote,
         buy=function(key,bill,validate,_,_,prior,target)
+            if key:match("^Handling%.") then
+                assert(not state[key] and parts and validate())
+                state[key]=1
+                debits=debits+1
+                return true
+            end
             assert(key=="Level" and parts and state.Level==prior and validate())
             state.Level=target
             debits=debits+1
@@ -103,6 +109,7 @@ local modules={
     sy_flow=flow,
     sy_reel=reel,
     sy_machines=machines,
+    sy_drive={supported=yes},
     sy_wireless={list={{id="Wireless",label="Wireless power"}},mark=function()return 0 end,
         allowed=yes,quote=function(r)return {kind="wireless",resource=r,level=6,mark=1,
             title=r.label,cost={{"PowerCore",2}},rate="12 m",hint="80%"} end},
@@ -122,7 +129,7 @@ local env=setmetatable({
     FText=tostring,FName=tostring,FindFirstOf=function(id) return assert(objects[id],id) end,
     StaticFindObject=function() return {LineTraceSingleByProfile=function() return blocked end} end
 },{__index=_G})
-for _,name in ipairs({"sy_console","sy_levels","sy_catalog","sy_recipes","sy_terminals"}) do
+for _,name in ipairs({"sy_console","sy_levels","sy_catalog","sy_recipes","sy_handling","sy_terminals"}) do
     modules[name]=assert(loadfile("src/ShipYard/Scripts/"..name..".lua","t",env))()
 end
 modules.sy_catalog.skill=function() return true,"Learned" end
@@ -253,13 +260,23 @@ assert(panel.draw()[1]=="Diesel Mk II" and debits==3)
 use(prev,"Previous resource")
 assert(aim(right):find("Review Crude oil High flow"))
 
--- Yard level 4 appends reels without renumbering a pinned branch.
+-- Handling unlocks before some lower pin numbers. Skip hidden groups
+-- in both directions without renumbering any earlier pins.
 state.Level=3
 use(left,"Pin parts")
 assert(state.Pinned==18)
 use(nextItem,"Next resource")
+assert(aim(right):find("Review Fuel injection") and panel.draw()[2]:find("Yard L3"))
+use(nextItem,"Next resource")
+assert(aim(right):find("Review Efficient motors"))
+use(nextItem,"Next resource")
+assert(not aim(right) and panel.draw()[7]=="Needs yard level 5")
+use(nextItem,"Next resource")
+assert(not aim(right) and panel.draw()[7]=="Needs yard level 4")
+for i=4,#modules.sy_handling.list do use(nextItem,"Next resource") end
 assert(panel.draw()[1]=="Diesel Mk II")
 state.Level=4
+for i=1,#modules.sy_handling.list do use(prev,"Previous resource") end
 use(prev,"Previous resource")
 assert(panel.draw()[1]=="Compact wind Mk I" and panel.draw()[3]=="5000 W")
 for i=1,9 do use(prev,"Previous resource") end
@@ -268,6 +285,7 @@ assert(not aim(right) and state.Pinned==18)
 use(left,"Pin parts")
 assert(state.Pinned==27)
 for i=28,36 do use(nextItem,"Next resource") end
+for i=1,#modules.sy_handling.list do use(nextItem,"Next resource") end
 use(nextItem,"Next resource")
 for i=2,19 do use(nextItem,"Next resource") end
 rows=panel.draw()
@@ -339,6 +357,18 @@ use(nextItem,"Next resource")
 assert(aim(right):find("Review Wireless power"))
 use(left,"Pin")
 assert(state.Pinned==38)
+use(nextItem,"Next resource")
+use(left,"Pin")
+assert(state.Pinned==39)
+use(right,"Review Fuel injection")
+use(right,"Cancel")
+assert(state.Pinned==39 and debits==7)
+use(right,"Review Fuel injection")
+use(left,"Pay and fit Fuel injection")
+assert(state.Pinned==0 and debits==8 and panel.draw()[2]=="Installed")
+assert(not aim(left) and not aim(right))
+use(nextItem,"Next resource")
+assert(aim(right):find("Review Efficient motors"))
 eye.Y=eye.Y+150
 assert(not aim(right) and not C.use(site,player,6))
 print("Checked aimed menus, diagnostics, storage, high flow, reels, machines, pins, mounts, cancellation and payment")
