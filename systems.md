@@ -30,7 +30,7 @@ Follow the game's current focus, select, back and close behavior with a mouse, k
 
 **Reserve proposal.** Start at 0% per resource. Let the player protect fuel and charge for the journey home while ShipYard automation operates. Leave manually commanded propulsion available with a warning when it uses the reserve. Preserve settings on reload. If an upgrade raises the threshold above the amount on hand, pause protected consumers until supplies recover. Never add fluid to satisfy a threshold.
 
-**Open decision.** Linked deck tanks and third-party consumers can change the available supply. Test whether a reserve can be enforced across the entire connected network without breaking equalization. If only integrated machines can honor the setting, label it *ShipYard machines only* and show ongoing outside draws. Avoid promising a protected quantity the game cannot enforce.
+**Reserve scope.** [M3 tests](docs/m3.md#sy-304--reserves) showed that connected deck tanks and propulsion can draw below the limit. ShipYard protects its own automatic machine inputs. Engines, cables, equalization and other mods can still consume the protected supply. Storage shows net draw, including these consumers. No reserve setting closes a native socket.
 
 ### Example in Engineering
 

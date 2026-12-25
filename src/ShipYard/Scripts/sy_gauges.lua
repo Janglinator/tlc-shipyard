@@ -2,6 +2,7 @@
 local S=require("sy_state")
 local K=require("sy_catalog")
 local D=require("sy_storage")
+local R=require("sy_reserve")
 local G={}
 function G.reading(amount,capacity,percent,rate)
     local limit=capacity*percent/100
@@ -43,7 +44,7 @@ function G.sample(b,r,now)
         prev.rate=(amount-prev.amount)/(now-prev.time)
         prev.time,prev.amount=now,amount
     end
-    local x=G.reading(amount,capacity,0,prev.rate)
+    local x=G.reading(amount,capacity,R.percent(b,r),prev.rate)
     x.actor,x.type,x.links=a,t,c:NumConnectedSockets()
     return x
 end
@@ -86,6 +87,7 @@ function G.page(b,v,action,lines)
     if action=="down" or action=="up" then index=index+(action=="down" and 1 or -1) end
     v.line=(index-1)%#lines+1
     local r=lines[v.line]
+    if action=="apply" then R.set(b,r,(R.percent(b,r)+5)%105) end
     local x=G.sample(b,r,time(b))
     if not x then return r.label.." / Check fitting at the yard",0 end
     local amount,cap=deck(b,x)
@@ -95,10 +97,11 @@ function G.page(b,v,action,lines)
         ("Internal      %.1f / %.0f %s"):format(x.amount,x.capacity,u),
         ("Net flow      %s   %s"):format(flow(r,x),x.eta),
         ("Deck total    %.1f / %.0f %s (all)"):format(amount,cap,u),
-        ("Socket links  %d"):format(x.links),
-        ("Reserve       %.1f %s"):format(x.limit,u),
+        ("Reserve       %.1f %s   (%d%%)"):format(x.limit,u,R.percent(b,r)),
         ("Available     %.1f %s for machines"):format(x.available,u),
-        alert(x)
+        alert(x),
+        S.read("Level")<2 and "Reserve controls unlock at yard level 2" or "Set  +5%   (100% wraps to 0%)   Yard machines only",
+        x.rate and x.rate<0 and "Net draw / Engines and cables bypass reserve" or "Engines and cables bypass reserve"
     },"\n"),x.amount/x.capacity
 end
 

@@ -1,5 +1,5 @@
 -- T09/T10 share the same readings on the helm and in Engineering.
-local modules={sy_state={},sy_storage={},sy_catalog={}}
+local modules={sy_state={},sy_storage={},sy_reserve={},sy_catalog={}}
 local env=setmetatable({require=function(name) return assert(modules[name],name) end},{__index=_G})
 local G=assert(loadfile("src/ShipYard/Scripts/sy_gauges.lua","t",env))()
 
