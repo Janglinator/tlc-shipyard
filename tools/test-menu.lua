@@ -103,6 +103,9 @@ local modules={
     sy_flow=flow,
     sy_reel=reel,
     sy_machines=machines,
+    sy_wireless={list={{id="Wireless",label="Wireless power"}},mark=function()return 0 end,
+        allowed=yes,quote=function(r)return {kind="wireless",resource=r,level=6,mark=1,
+            title=r.label,cost={{"PowerCore",2}},rate="12 m",hint="80%"} end},
     sy_trunk={list={{id="Trunk",label="Universal trunk"}},mark=function()return 0 end,
         allowed=yes,quote=function(r)return {kind="trunk",resource=r,level=5,mark=1,
             title=r.label,cost={{"ConnectorPorts",18}},rate="9 paired lines",hint="500 kW"} end},
@@ -332,6 +335,10 @@ for i=30,37 do use(nextItem,"Next resource") end
 assert(aim(right):find("Review Universal trunk"))
 use(left,"Pin")
 assert(state.Pinned==37)
+use(nextItem,"Next resource")
+assert(aim(right):find("Review Wireless power"))
+use(left,"Pin")
+assert(state.Pinned==38)
 eye.Y=eye.Y+150
 assert(not aim(right) and not C.use(site,player,6))
 print("Checked aimed menus, diagnostics, storage, high flow, reels, machines, pins, mounts, cancellation and payment")

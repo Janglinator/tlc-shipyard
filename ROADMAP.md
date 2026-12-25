@@ -6,7 +6,7 @@ First prove that a player can leave the yard with a better ship and exactly the 
 
 Start with an ordinary boat carrying **850 L of diesel**. Activate Beacon 49, or load an existing save that has already done so. Find the yard, sail through the bay, restore power, wake Rivet and buy Diesel Mk I. With transfers isolated or matching fill ratios, on departure and after a reload the player should have **850 L in a 2,500 L tank**, one charge for parts and every deck attachment still connected.
 
-Test the full refit inside the [expanded shipyard](docs/m1.md#sy-109--expanded-shipyard), including the [three wrench repairs, charging and startup](docs/m2.md#sy-211), then Rivet’s work on the hull. [M2 results](docs/m2.md) cover the 36 storage upgrades and restored hall. [M3 results](docs/m3.md) cover the onboard PECO app, helm gauges, reserve scope, removable fittings and live transfers. [T09](docs/m3.md#t09--rendered-input) exercised keyboard, mouse and emulated Xbox input. A lost save, silent loss of contents, duplicate charge or trapped ship blocks a playable build.
+Test the full refit inside the [expanded shipyard](docs/m1.md#sy-109--expanded-shipyard), including the [three wrench repairs, charging and startup](docs/m2.md#sy-211), then Rivet’s work on the hull. [M2 results](docs/m2.md) cover the 36 storage upgrades and restored hall. [M3 results](docs/m3.md) cover the onboard PECO app, helm gauges, reserve scope, removable fittings and live transfers. [M4 results](docs/m4.md) cover nine production lines, front corner roof brackets, two wall banks for the universal trunk and wireless coverage. [T09](docs/m3.md#t09--rendered-input) exercised keyboard, mouse and emulated Xbox input. A lost save, silent loss of contents, duplicate charge or trapped ship blocks a playable build.
 
 ## Milestones
 
@@ -52,7 +52,7 @@ Milestone order expresses delivery priority. Use the dependencies on each issue 
 | [Reserve scope](planning/03-ship-controls.md#sy-304) | Protect supplies from automatic consumption. | ShipYard automatic inputs only. Native propulsion and external transfers can draw below the reserve. |
 | [Functional removal](planning/03-ship-controls.md#sy-307) | Keep cosmetic changes reversible at sea. Preserve working systems until removal is safe. | [Removal policy](docs/m3.md#sy-307--removal-decision) keeps paid systems installed and checks blockers before stowing the service step. |
 | [Production costs](planning/04-production.md#sy-401) | Reward compactness early and throughput late. | Comparable deck output, energy and material measurements. |
-| [Universal cable selection](planning/04-production.md#sy-407) | Deliver several distinct resources simultaneously. | Player-tested selection and reconnection with two types of water on one trunk. |
+| [Universal cable selection](planning/04-production.md#sy-407) | Deliver several distinct resources simultaneously. | [Fixed labelled ports](docs/m4.md#sy-407--pick-a-port) with separate water channels and six restored leads in the mixed test. |
 
 Keep [deferred ideas](backlog.md) outside these milestones. Gas compression and icebreaking remain conditional. Record a decision before promoting either to a delivery commitment.
 

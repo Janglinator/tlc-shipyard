@@ -15,6 +15,8 @@ local peco=require("sy_peco")
 local machines=require("sy_machines")
 local generation=require("sy_generation")
 local trunk=require("sy_trunk")
+local wireless=require("sy_wireless")
+local vessel
 storage.observe()
 intro.observeAbandonment()
 
@@ -32,6 +34,8 @@ local function sync()
     if not game:IsValid() or game:GetCurrentState():ToString()~="Playing" then
         flow.reset()
         use.reset()
+        vessel=nil
+        wireless.sync(nil)
         trunk.sync(nil)
         generation.sync(nil)
         machines.tick(nil)
@@ -54,7 +58,10 @@ local function sync()
     structure.sync(b)
     trunk.sync(b)
     generation.sync(b)
-    machines.tick(b,service.time(player))
+    local now=service.time(player)
+    machines.tick(b,now)
+    vessel=b
+    wireless.sync(b,now)
     peco.sync(true)
     ready=true
     if not synced or not synced:IsValid() or synced:GetAddress()~=loc:GetAddress() then
@@ -76,6 +83,7 @@ local function frame(pressed)
         or (s and not s.actors[1]:IsValid()) or not game:IsValid() or game:GetCurrentState():ToString()~="Playing"
         or pc:K2_GetPawn():GetAddress()~=player:GetAddress() then current=nil return end
     local time=service.time(player)
+    if vessel and vessel:IsValid() then wireless.frame(vessel,time) end
     generation.frame(time)
     local cabinet=peco.frame(pc,player,pressed,time)
     if pressed and cabinet then return end
@@ -108,4 +116,4 @@ RegisterKeyBind(Key.E,function()
 end)
 LoopInGameThreadWithDelay(500,function() run(sync) end)
 LoopInGameThreadAfterFrames(1,function() run(frame,false) end)
-print("[ShipYard] 0.3.1-m3 ready\n")
+print("[ShipYard] 0.4.0-m4 ready\n")

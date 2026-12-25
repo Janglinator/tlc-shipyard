@@ -3,7 +3,7 @@ local S=require("sy_state")
 local K=require("sy_catalog")
 local storage=require("sy_storage")
 local E={}
-local names={"Overview","Storage","Machinery","Appearance","Plumbing","Fittings"}
+local names={"Overview","Storage","Machinery","Appearance","Plumbing","Fittings","Wireless"}
 local function page(lines,progress)
     return table.concat(lines,"\n"),progress
 end
@@ -37,7 +37,8 @@ end
 local function appearance(b,v,action,lines)
     return require("sy_cradle").page(b,v,action,lines,storage)
 end
-local pages={overview,store,machinery,appearance,require("sy_flow").page,require("sy_structure").page}
+local pages={overview,store,machinery,appearance,require("sy_flow").page,require("sy_structure").page,
+    require("sy_coverage").page}
 
 function E.render(b,v,action)
     local index=v.page or 1

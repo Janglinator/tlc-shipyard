@@ -40,10 +40,16 @@ local function execute(b,inputs,outputs,source,touched)
                 assert(x.list==list and positive(x.n+n))
                 x.n=x.n+n
             else
-                local a=storage.resolve(b,r)
-                if not a then return false,"Install "..r.label end
-                local c=a.ModuleComponent
-                x=snapshot(c,c:GetPrimaryResourceType(),r.label,n)
+                if list==outputs and pair.receiver then
+                    -- Wireless credits a verified native load's 0 (electric)
+                    -- buffer, which need not be its primary resource.
+                    x=snapshot(pair.receiver,0,r.label,n)
+                else
+                    local a=storage.resolve(b,r)
+                    if not a then return false,"Install "..r.label end
+                    local c=a.ModuleComponent
+                    x=snapshot(c,c:GetPrimaryResourceType(),r.label,n)
+                end
                 x.list=list
                 byId[r.id]=x
                 local target=list==outputs and credits or charges

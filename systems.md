@@ -62,7 +62,7 @@ Make room for petrol to resume refining.
 | Placeable sockets | Midgame access lets players place dedicated sockets on ship walls, ceilings and floors for resources stored internally. Each connects directly to its matching system. Early builds still require cable runs from fixed points. |
 | Retractable sockets | A proposed Mk II socket supplies up to 20 m of compatible hose or cable when grabbed. It stays extended while connected and retracts when released loose. The player need not carry a spare line. |
 | High-flow pumps and heavy-duty circuits | Let players improve transfer rates in both directions for each resource independently, including electricity. Show which resource benefits and its transfer limit. |
-| Wireless power | Late-game electrical distribution needs a range limit, higher resource cost or both. Range, cost and the boundary between onboard and shoreside equipment remain open. |
+| Wireless power | Level 6 supplies dedicated electric inputs within 12 m of the cabin doorway on the same hull. Shares 12 kW at 80% efficiency. Any electrical lead has priority. |
 | Universal cable and extenders | Late-game extenders accept separate resource connections and carry multiple resources simultaneously through one shared cable. Keep channels isolated. Each output must deliver the intended resource, even when several resources use the same hose type. |
 
 **Routing example.** Feed power, salt water and fresh water into one extender. Run a single cable to a second extender. Deliver salt water to the purifier feed, fresh water to a separate outlet and electricity to the power lead. If fresh water runs out, that outlet stops while the other two continue.
@@ -73,7 +73,7 @@ Make room for petrol to resume refining.
 
 **Flow proposal.** Treat pumps and electrical transfer as independent upgrades per resource. Improve the ship-side limit only. A weak source, a slow cable or a full destination still limits transfer. Parallel outlets share the ship-side limit. Compare the routing benefit with [the game's mounted cables and signal controls](https://steamcommunity.com/app/1783560/discussions/0/743820496266630064/). Dedicated outlets save a run back to the fixed socket. A universal cable lets several distinct resources share a run.
 
-**Wireless power proposal.** Test a ship-mounted transmitter with a short radius and a visible coverage preview. Power only receivers attached to that vessel. A connection to another platform still needs a physical cable. Measure electrical use and coverage before setting the range or build price.
+**[Wireless coverage](docs/m4.md#sy-409--wireless).** Preview each receiver in Engineering before buying. Shore connections still need a physical cable. The transmitter honors the battery reserve independently of production pause.
 
 **Conditional upgrade.** High-pressure compression is worth exploring only if it also benefits on-deck gas tanks. Test its combined effect with the largest internal tanks before choosing a bonus. Resolve what happens to extra gas when a compressed tank disconnects before adopting the feature.
 

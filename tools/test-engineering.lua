@@ -9,6 +9,15 @@ modules.sy_machines={summary=function()return "No integrated machines" end,page=
 modules.sy_gauges={page=function(b,v,action,lines) return lines[1].label,0 end}
 modules.sy_flow={page=function() return "Plumbing",0 end}
 modules.sy_structure={page=function() return "Fittings",0 end}
+local devices={}
+modules.sy_wireless={
+    preview=function()return devices end,
+    mark=function(b)return b.mark or 0 end,
+    on=function(b)return b.enabled end,
+    toggle=function(b)assert(b.mark==1) b.enabled=not b.enabled end,
+    status=function()return "Transmitting" end
+}
+modules.sy_coverage=assert(loadfile("src/ShipYard/Scripts/sy_coverage.lua","t",env))()
 modules.sy_fit={decode=function() end}
 modules.sy_kit={}
 modules.sy_cradle=assert(loadfile("src/ShipYard/Scripts/sy_cradle.lua","t",env))()
@@ -17,7 +26,9 @@ local b,v={id="main"},{}
 local function show(action,expected)
     local title,status,body,value=E.render(b,v,action)
     assert(title:find(expected) and #status>0 and value>=0 and value<=1)
-    for row in body:gmatch("[^\n]+") do assert(#row<=52,row) end
+    local _,breaks=body:gsub("\n","")
+    assert(breaks<10)
+    for row in body:gmatch("[^\n]+") do assert(utf8.len(row)<=52,row) end
     return body
 end
 assert(show(nil,"Overview"):find("Detailed"))
@@ -27,10 +38,27 @@ assert(show("right","Machinery"):find("level 4"))
 show("right","Appearance")
 show("right","Plumbing")
 show("right","Fittings")
+assert(show("right","Wireless"):find("No onboard receivers"))
+assert(show("apply","Wireless"):find("yard level 6"))
+data.Level=6
+devices={{label="Pump",metres=12},{label="Purifier",metres=12.01,reason="Out of range"},
+    {label="Sonar",metres=3,reason="Wired"}}
+assert(show("apply","Wireless"):find("Ship Engineering / 38"))
+assert(show(nil,"Wireless"):find("1 / 3 eligible"))
+assert(show("down","Wireless"):find("12.01 m   /   Out of range",1,true))
+assert(show("down","Wireless"):find("Wired"))
+assert(show("down","Wireless"):find("Eligible"))
+assert(show("up","Wireless"):find("Sonar"))
+devices={{label=string.rep("é",55).."\nlabel",metres=4}}
+b.mark=1
+assert(show(nil,"Wireless"):find("Turn on"))
+assert(show("apply","Wireless"):find("Transmitting") and b.enabled)
+assert(show("apply","Wireless"):find("Turn on") and not b.enabled)
 assert(show("right","Overview"):find("Compact"))
 v={}
 assert(show(nil,"Overview"):find("Compact"))
 b={id="other"}
 assert(show(nil,"Overview"):find("Detailed"))
+assert(show("left","Wireless"):find("PREVIEW"))
 show("left","Fittings")
 print("Engineering navigation and vessel scope passed")

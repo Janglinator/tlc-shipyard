@@ -12,6 +12,7 @@ local reel = require("sy_reel")
 local recipes = require("sy_recipes")
 local machines = require("sy_machines")
 local trunk=require("sy_trunk")
+local wireless=require("sy_wireless")
 local T = {}
 local names = {Plastic="Plastic", AlloyFrame="Frame", ConnectorPorts="Ports", FilteringSystem="Filter",
     StorageCylinder="Cylinder", AdvancedAlloyMesh="Alloy mesh", BatteryCell="Cell",
@@ -28,7 +29,8 @@ local groups={
     {level=2,catalog=K,service=flow},
     {level=4,catalog=K,service=reel},
     {level=4,catalog=recipes,service=machines},
-    {level=5,catalog=trunk,service=trunk}
+    {level=5,catalog=trunk,service=trunk},
+    {level=6,catalog=wireless,service=wireless}
 }
 local function count(level)
     local n=0

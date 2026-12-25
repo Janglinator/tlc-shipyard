@@ -2,7 +2,7 @@
 
 A ship refit facility for *The Last Caretaker*. Bring your ship to a dormant industrial complex, restore its machinery and work with Rivet to fit new storage.
 
-**[M3 · Onboard controls and plumbing](docs/m3.md)** · Playtest `0.3.1-m3` on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+**[M4 · Production and distribution](docs/m4.md)** · Playtest `0.4.0-m4` on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
 ## Playing the development build
 
@@ -18,8 +18,11 @@ Stand close to a cabinet, aim the reticle at a control and tap **E** when the ac
 8. Open **Engineering** at the ship's powered PECO. Use the arrows or D-pad to change pages (Left/Right) and rows (Up/Down). Press **X** on the keyboard or Xbox controller to apply, or click the footer. Enter or A confirms and closes the window. Escape or B goes back. Change helm gauges on Overview, check reserves on Storage and toggle collars on Appearance.
 9. Buy a high-flow branch at Ship Engineering from yard level 2. Select the matching tap in **Plumbing**, exit PECO and aim at the ship within 3 m. Press E to place or right-click to cancel. Level 3 allows a second tap and relocation. Level 4 adds purchasable 20 m reels.
 10. Visit **Fittings** to deploy or stow a service step after installing a forward store. Clear the step first. Functional upgrades stay installed.
+11. From level 4, buy a line on Ship Engineering pages 28–36. Install all of its internal stores first. Use **Machinery** or aim at the fitted cabinet row and press E or pad X. New lines start off. The last row pauses production while generators and propulsion stay available. The solar wing and turbine extend from opposite front roof corners.
+12. Level 5 adds the **Universal trunk** on page 37. Connect ordinary leads to matching labels beside the cabin entrance and the lower workshop door. The trunk runs inside the ship. Check Fresh or Salt before connecting a water hose.
+13. Preview devices on **Wireless** aboard ship. At level 6, order page 38 on shore and use Set on the Wireless page to switch it on. The ship battery supplies eligible onboard equipment within 12 m of the front cabin door. Cabled equipment takes no wireless power.
 
-Reserves apply to ShipYard automatic inputs. Connected tanks and engines can still draw below them. Integrated production starts in M4. See [M3 results and limits](docs/m3.md) and the [PECO input test](docs/m3.md#t09--rendered-input).
+Reserves apply to ShipYard automatic inputs. Connected tanks and engines can still draw below them. See [production rates, installation prices and test conditions](docs/m4.md). See [M3 results and limits](docs/m3.md) and the [PECO input test](docs/m3.md#t09--rendered-input).
 
 Take the illuminated stairs at the east end of either quay to the yellow rooftop construction square. You can place your own power equipment there. For a longer walk, take the western stairs to the gallery, then follow the bridge to the roof stairs.
 
