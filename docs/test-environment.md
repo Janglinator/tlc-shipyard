@@ -2,7 +2,7 @@
 
 [Issue #1](https://github.com/Janglinator/tlc-shipyard/issues/1) · [T01](../planning/playtests.md#t01)
 
-Tested on Windows x64, Steam app 1783560 build 27464364, UE 5.8.2, PowerShell 7.7 and [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0). The `0.4.0-m4` package includes all runtime Lua modules and an enable flag. Install the entire `ShipYard` directory under `ue4ss/Mods`, including `Scripts/sy_kit.lua` and `Scripts/sy_hangar.lua`. The game supplies the models and materials at runtime. It can change player inventory and save progress. Use a separate profile with verified backup copies. Older M0 research scripts are independent and must stay disabled during an M4 run.
+Tested on Windows x64, Steam app 1783560 build 27464364, UE 5.8.2, PowerShell 7.7 and [UE4SS v4.0.0](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0). The `0.5.0-m5` package includes all runtime Lua modules and an enable flag. Install the entire `ShipYard` directory under `ue4ss/Mods`, including `Scripts/sy_kit.lua` and `Scripts/sy_hangar.lua`. The game supplies the models and materials at runtime. It can change player inventory and save progress. Use a separate profile with verified backup copies. Older M0 research scripts are independent and must stay disabled during an M5 run.
 
 ## First run
 
@@ -52,9 +52,21 @@ For [the shore controls and crane](https://github.com/Janglinator/tlc-shipyard/i
 Launch twice, exiting between runs. After each startup save the current log outside Git and check the count below. Expect exactly one on each run, including after changing maps.
 
 ```powershell
-@(Select-String -LiteralPath $log -SimpleMatch '[ShipYard] 0.4.0-m4 ready').Count
+@(Select-String -LiteralPath $log -SimpleMatch '[ShipYard] 0.5.0-m5 ready').Count
 ```
 
-**Stop before disabling.** Keep every upgraded save paired with its matching package. At 2,300 L a stock tank would be 300 L over capacity. M4 has no in-place downgrade and cannot protect a save once the loader has been removed. Archive the entire profile, verify its hashes and test [restoration](m1.md#sy-107--acceptance) with the matching mod enabled. Use a separate clean pre-mod profile for the disabled control. Reverting to that older profile also reverts later game progress.
+**Stop before disabling.** Keep every upgraded save paired with its matching package. At 2,300 L a stock tank would be 300 L over capacity. M5 has no in-place downgrade and cannot protect a save once the loader has been removed. Archive the entire profile, verify its hashes and test [restoration](m1.md#sy-107--acceptance) with the matching mod enabled. Use a separate clean pre-mod profile for the disabled control. Reverting to that older profile also reverts later game progress.
 
 Close the game. Move `$bin\ue4ss\Mods\ShipYard` outside the Mods directory. Restore the clean fixture, call `Start-ShipYardTest` again and verify a fresh log, normal startup and zero hits. The loader stays installed for the negative control. The original Steam install stays clean. Keep logs, profiles, the loader and the game copy out of contributions.
+
+## Building a candidate
+
+Tested toolchain includes PowerShell 7.7.0, .NET 11.0.0, Git 2.56.0.windows.4 and Node 24.24.0 on Windows x64. The packaging script requires PowerShell 7.4 or later. Node is for the plan check. From a clean checkout on the candidate revision run
+
+```powershell
+node planning/issues.mjs | Select-Object -Last 1
+$zip = & ./tools/package.ps1
+Get-FileHash -LiteralPath $zip -Algorithm SHA256
+```
+
+The script reads tracked blobs from the commit, sorts entries, fixes timestamps, rejects unexpected paths and checks the archive. See [installation and recovery](install.md). Rebuild from the exact commit in revision.txt to compare ZIP digests. A later documentation commit changes the revision in the package.

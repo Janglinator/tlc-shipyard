@@ -2,7 +2,9 @@
 
 A ship refit facility for *The Last Caretaker*. Bring your ship to a dormant industrial complex, restore its machinery and work with Rivet to fit new storage.
 
-**[M4 · Production and distribution](docs/m4.md)** · Playtest `0.4.0-m4` on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+**[M5 · Handling and release checks](docs/m5.md)** · Candidate `0.5.0-m5` is on hold for testing. Follow [installation and recovery](docs/install.md) on isolated disposable saves. This build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+
+Ship Engineering adds seven [handling orders](docs/m5.md#sy-501--propulsion) starting at yard level 3. Use PECO → Engineering → Appearance to hide armor without losing protection. See [the complete economy](docs/economy.md) and [changes](docs/changes.md).
 
 ## Playing the development build
 
