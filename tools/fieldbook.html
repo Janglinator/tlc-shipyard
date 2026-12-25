@@ -23,6 +23,8 @@ input,textarea{font-weight:400;display:block;width:100%;margin-top:5px;font-size
 nav{align-self:start;position:sticky;top:12px;display:grid;gap:6px}nav button{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:13px;gap:8px;background:transparent;border-color:transparent}
 nav button[aria-current=true]{background:#0d5154;color:white}nav span{font-size:12px;white-space:nowrap}
 #lead{color:#4b6467;margin:7px 0 18px}article{border:1px solid #d5dbd6;border-left:4px solid #adbbb9;border-radius:7px;background:#fff;margin:0 0 14px;padding:18px}
+#timeline{margin-top:10px}#timeline select{max-width:100%}#timeline ol{max-height:280px;overflow:auto;padding-left:2em}
+#timeline li{margin-bottom:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 article[data-state="Flag"]{border-left-color:#bc5021}article[data-state="Done"]{border-left-color:#11836d}
 article>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .tag{color:#10635a;background:#e0f1eb;display:inline-block;padding:3px 7px;border-radius:4px}
@@ -48,6 +50,13 @@ textarea{resize:vertical;min-height:67px;line-height:1.4}#next{float:right}#prin
 <label>Input and connection<input id="input" placeholder="Keyboard / gamepad · local / Remote Play"></label>
 <label>Conditions and other mods<input id="conditions" placeholder="Weather, cargo, assists, other changes"></label>
 </div></details>
+<details id="timeline"><summary>Read automatic field notes &nbsp; · &nbsp; Optional</summary>
+<p>Open FieldNotes.csv from the playtest host. Choose a load by UTC time. Ignore the automatic berth and any prepared worlds when scoring your campaign. Copy relevant times into your notes. The CSV stays separate from your report.</p>
+<input type="file" id="events" aria-label="Open FieldNotes.csv" accept=".csv">
+<p id="timing" role="status"></p>
+<select id="segment" hidden aria-label="Load to inspect"></select>
+<ol id="changes"></ol>
+</details>
 <div class="grid"><nav aria-label="Sections"></nav>
 <section><h2 tabindex="-1"></h2><p id="lead"></p><div id="rows"></div><button id="next">Next section →</button></section></div>
 </main>
@@ -153,6 +162,58 @@ function download(text,extension){
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
 $('#next').onclick=()=>show(page+1)
+// The observer writes a fixed alphabet of labels and numbers, with no quoted fields.
+// Load numbers restart with each process. Split on load rows, never by number alone.
+function parseEvents(raw){
+  const [head,...rows]=raw.trim().split(/\r?\n/)
+  const names=head.split(',')
+  const sessions=[]
+  if(!head.startsWith('utc,load,active_s,event,yard,intro,level,charge,')||
+    names.length!==60||new Set(names).size!==60)throw Error('Wrong schema')
+  for(const row of rows){
+    const data=row.split(',')
+    if(data.length!==names.length||!/^\d+$/.test(data[2])||!Number.isFinite(Date.parse(data[0])))throw Error('Incomplete row')
+    const entry=Object.fromEntries(names.map((k,i)=>[k,data[i]]))
+    if(entry.event==='load')sessions.push([])
+    const session=sessions.at(-1)
+    if(!session||session.length&&(session[0].load!==entry.load||+entry.active_s<+session.at(-1).active_s))throw Error('Bad session')
+    session.push(entry)
+  }
+  if(!sessions.length)throw Error('No samples')
+  return sessions
+}
+function elapsed(sec){
+  return Math.floor(sec/60)+'m '+String(sec%60).padStart(2,'0')+'s'
+}
+function displayEvents(session){
+  const list=$('#changes')
+  list.replaceChildren()
+  for(const entry of session){
+    if(entry.event==='heartbeat')continue
+    const text=entry.event==='load'?'Start · '+entry.yard+' · '+entry.intro+' · Level '+entry.level:
+      entry.event.split(' + ').map(k=>Object.hasOwn(entry,k)?k+' → '+(entry[k]||'unknown'):k).join(' · ')
+    list.append(el('li',elapsed(entry.active_s)+'  —  '+text))
+  }
+  $('#timing').textContent='Last sample at '+elapsed(session.at(-1).active_s)+'. Times start at the first sample in each load. Allow up to a minute after the last row.'
+}
+$('#events').onchange=async e=>{
+  const input=e.target, file=input.files[0]
+  if(!file)return
+  const picker=$('#segment')
+  picker.replaceChildren()
+  picker.hidden=true
+  $('#changes').replaceChildren()
+  try{
+    const sessions=parseEvents(await file.text()).reverse()
+    for(const [index,[first]] of sessions.entries()){
+      picker.add(new Option(first.utc+' · Load '+first.load+' · Level '+first.level,index))
+    }
+    picker.hidden=false
+    picker.onchange=()=>displayEvents(sessions[picker.selectedIndex])
+    picker.onchange()
+  }catch{$('#timing').textContent='Could not read the event file. Select an unedited FieldNotes.csv.'}
+  finally{input.value=''}
+}
 $('#export').onclick=()=>download(JSON.stringify(log,null,2),'json')
 $('#report').onclick=()=>download(report(),'txt')
 window.onbeforeprint=()=>$('#print').textContent=report()
