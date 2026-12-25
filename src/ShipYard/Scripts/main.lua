@@ -6,6 +6,7 @@ local terminals=require("sy_terminals")
 local storage=require("sy_storage")
 local salvage=require("sy_salvage")
 local use=require("sy_use")
+local gauges=require("sy_gauges")
 local peco=require("sy_peco")
 storage.observe()
 intro.observeAbandonment()
@@ -35,6 +36,7 @@ local function sync()
     local safe,why=S.check()
     if safe then safe,why=storage.verify() end
     if not safe then peco.sync(false) terminals.pin(why) error(why) end
+    gauges.helm(player:GetClass():GetFName():ToString()=="BP_Boat_Barge_C" and player or nil)
     peco.sync(true)
     if not synced or not synced:IsValid() or synced:GetAddress()~=loc:GetAddress() then
         if intro.sync()~="waiting" then synced=loc end

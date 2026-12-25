@@ -52,6 +52,10 @@ end
 
 function S.bag()
     local player = FindFirstOf("PlayerController"):K2_GetPawn()
+    if player:IsValid() and not player.WeightInventory:IsValid()
+        and player:GetClass():GetFName():ToString()=="BP_Boat_Barge_C" then
+        player=player:GetDriver()
+    end
     assert(player:IsValid() and player.WeightInventory:IsValid(), "Inventory unavailable")
     return player.WeightInventory
 end

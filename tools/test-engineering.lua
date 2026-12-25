@@ -5,6 +5,7 @@ local state={hull=function(b,k) return b.id..k end,
 local K=loadfile("src/ShipYard/Scripts/sy_catalog.lua")()
 local modules={sy_catalog=K,sy_state=state,sy_storage={mark=function() return 0 end}}
 local env=setmetatable({require=function(n) return assert(modules[n],n) end},{__index=_G})
+modules.sy_gauges={page=function(b,v,action,lines) return lines[1].label,0 end}
 modules.sy_fit={decode=function() end}
 modules.sy_kit={}
 modules.sy_cradle=assert(loadfile("src/ShipYard/Scripts/sy_cradle.lua","t",env))()

@@ -29,11 +29,7 @@ local function overview(b,v,action,lines,level)
 end
 
 local function store(b,v,action,lines)
-    local data={"INTERNAL STORAGE"}
-    for _,r in ipairs(lines) do
-        data[#data+1]=r.label.."    "..K.format(r,K.capacity(r,storage.mark(b,r)))
-    end
-    return page(data)
+    return require("sy_gauges").page(b,v,action,lines)
 end
 local function machinery(b,v,action,lines,level)
     return page({"PRODUCTION","","No integrated machines installed.",
