@@ -68,12 +68,13 @@ function C.status(b,r)
     return item and (item.failed and "Unavailable" or item.blocked or (item.visible and "On")) or "Checking"
 end
 
-function C.page(b,v,action,lines,storage)
+function C.page(b,v,action,lines,storage,armor)
     local choices={}
     for _,r in ipairs(lines) do
         local f=F.decode(S.read(S.hull(b,r.id)..".Mount"))
         if f and not f.compact then choices[#choices+1]={r=r,f=f} end
     end
+    if armor and armor.fitted(b) then choices[#choices+1]={armor=true} end
     local n=#choices
     if n==0 then return "No optional collars fitted.\nCompact mounts leave trim off.",0 end
     local index=v.trim or 1
@@ -89,24 +90,31 @@ function C.page(b,v,action,lines,storage)
         v.notice=nil
         for i,x in ipairs(choices) do
             if index>n or index==i then
-                local a=storage.resolve(b,x.r)
-                local hide=index==n+1 or (index==i and not C.hidden(b,x.r))
                 local why
-                if not a then why="Check fixture"
-                else why=C.refresh(b,x.r,a,x.f,ctx,hide) end
-                if why and not v.notice then v.notice=x.f.name.." / "..why end
+                if x.armor then
+                    local hide=index==n+1 or (index==i and not armor.hidden(b))
+                    why=armor.change(b,hide,ctx)
+                else
+                    local a=storage.resolve(b,x.r)
+                    local hide=index==n+1 or (index==i and not C.hidden(b,x.r))
+                    if not a then why="Check fixture"
+                    else why=C.refresh(b,x.r,a,x.f,ctx,hide) end
+                    if why then why=x.f.name.." / "..why end
+                end
+                v.notice=v.notice or why
             end
         end
     end
-    local rows={"COLLARS    Up / Down to choose    Set to change"}
+    local rows={"TRIM       Up / Down to choose    Set to change"}
     local start=math.min(math.max(1,index-3),math.max(1,n-4))
     for i=start,math.min(n+2,start+6) do
         local x=choices[i]
-        local label=x and ("%-14s %s"):format(x.r.label,C.status(b,x.r))
+        local label=x and x.armor and ("%-14s %s"):format("Armor plates",armor.status(b))
+            or x and ("%-14s %s"):format(x.r.label,C.status(b,x.r))
             or (i==n+1 and "Hide all optional visuals" or "Restore all optional visuals")
         rows[#rows+1]=(index==i and "> " or "  ")..label
     end
-    rows[#rows+1]=v.notice or "Storage and connections stay in service."
+    rows[#rows+1]=v.notice or "Only appearance changes. Systems stay active."
     return table.concat(rows,"\n"),index/(n+2)
 end
 return C

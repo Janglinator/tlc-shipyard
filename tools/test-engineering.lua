@@ -20,6 +20,7 @@ modules.sy_wireless={
 modules.sy_coverage=assert(loadfile("src/ShipYard/Scripts/sy_coverage.lua","t",env))()
 modules.sy_fit={decode=function() end}
 modules.sy_kit={}
+modules.sy_armor={fitted=function() return false end}
 modules.sy_cradle=assert(loadfile("src/ShipYard/Scripts/sy_cradle.lua","t",env))()
 local E=assert(loadfile("src/ShipYard/Scripts/sy_engineering.lua","t",env))()
 local b,v={id="main"},{}

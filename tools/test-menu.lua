@@ -5,6 +5,7 @@ local function yes() return true end
 local eye={X=0,Y=86000-2510,Z=265}
 local view={Yaw=-90,Pitch=0}
 local blocked,ready,parts=false,true,true
+local stabilizer=false
 local player={K2_GetActorLocation=function() return {X=eye.X,Y=eye.Y,Z=202} end}
 local camera={IsValid=yes,GetCameraLocation=function() return eye end,GetCameraRotation=function() return view end}
 local pc={PlayerCameraManager=camera,K2_GetPawn=function() return player end}
@@ -110,6 +111,10 @@ local modules={
     sy_reel=reel,
     sy_machines=machines,
     sy_drive={supported=yes},
+    sy_hull={reinforce=function() end,supported=function(_,id)
+        if id=="Stabilizer" and not stabilizer then return false,"Check stock stabilizer" end
+        return true
+    end},
     sy_wireless={list={{id="Wireless",label="Wireless power"}},mark=function()return 0 end,
         allowed=yes,quote=function(r)return {kind="wireless",resource=r,level=6,mark=1,
             title=r.label,cost={{"PowerCore",2}},rate="12 m",hint="80%"} end},
@@ -369,6 +374,36 @@ assert(state.Pinned==0 and debits==8 and panel.draw()[2]=="Installed")
 assert(not aim(left) and not aim(right))
 use(nextItem,"Next resource")
 assert(aim(right):find("Review Efficient motors"))
+for i=41,43 do use(nextItem,"Next resource") end
+rows=panel.draw()
+assert(rows[2]:find("+25%",1,true) and rows[3]:find("damage stays"))
+use(left,"Pin")
+assert(state.Pinned==43)
+use(nextItem,"Next resource")
+rows=panel.draw()
+assert(rows[2]:find("-20%",1,true) and rows[3]:find("Appearance"))
+use(right,"Review Composite armor")
+use(left,"Pay and fit Composite armor")
+assert(panel.draw()[2]=="Installed" and not state["Handling.Hull"] and debits==9)
+use(nextItem,"Next resource")
+assert(panel.draw()[7]=="Check stock stabilizer" and not aim(right))
+stabilizer=true
+C.refresh(site,14)
+use(right,"Review Advanced stabilizer")
+assert(aim(left):find("Pay"))
+stabilizer=false
+assert(not C.use(site,player,15) and debits==9)
+use(right,"Cancel")
+use(prev,"Previous resource")
+use(prev,"Previous resource")
+use(right,"Review Reinforced hull")
+use(left,"Pay and fit Reinforced hull")
+assert(debits==10 and state.Pinned==0 and state["Handling.Armor"]==1 and state["Handling.Hull"]==1)
+use(nextItem,"Next resource")
+use(nextItem,"Next resource")
+stabilizer=true
+C.refresh(site,16)
+assert(aim(right):find("Review Advanced stabilizer"))
 eye.Y=eye.Y+150
 assert(not aim(right) and not C.use(site,player,6))
 print("Checked aimed menus, diagnostics, storage, high flow, reels, machines, pins, mounts, cancellation and payment")

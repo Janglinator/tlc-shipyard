@@ -17,12 +17,17 @@ local objects={
     VoyageGameStateSubsystem={IsValid=yes,HasPendingSaveGame=function() return false end},
     PlayerController={K2_GetPawn=function() return {IsValid=yes,WeightInventory=bag} end}
 }
+local hullOrders={Hull=true,Armor=true,Stabilizer=true}
 local modules={
     sy_boat=function() return boat end,
     sy_yard={berth=function() return "Berth",berthed end},
     sy_drive={supported=function(b,id)
-        assert(b==hull and type(id)=="string")
+        assert(b==hull and type(id)=="string" and not hullOrders[id])
         return supported,"Engine unavailable"
+    end},
+    sy_hull={reinforce=function() end,supported=function(b,id)
+        assert(b==hull and hullOrders[id])
+        return supported,"Hull unavailable"
     end}
 }
 local env=setmetatable({

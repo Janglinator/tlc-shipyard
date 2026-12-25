@@ -35,7 +35,7 @@ local function machinery(b,v,action,lines,level)
     return require("sy_machines").page(b,v,action,lines,level)
 end
 local function appearance(b,v,action,lines)
-    return require("sy_cradle").page(b,v,action,lines,storage)
+    return require("sy_cradle").page(b,v,action,lines,storage,require("sy_armor"))
 end
 local pages={overview,store,machinery,appearance,require("sy_flow").page,require("sy_structure").page,
     require("sy_coverage").page}
