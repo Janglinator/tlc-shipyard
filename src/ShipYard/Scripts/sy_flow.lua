@@ -5,6 +5,7 @@ local D=require("sy_storage")
 local K=require("sy_catalog")
 local M=require("sy_mount")
 local boat=require("sy_boat")
+local R=require("sy_reel")
 local P={}
 local function key(b,r) return S.hull(b,r.id)..".Flow" end
 local function tap(b,r,i) return key(b,r).."."..i end
@@ -42,6 +43,9 @@ local function socket(a,r,i)
     local v=sockets[id(r,i)]
     if v and v:IsValid() and v:GetOwner()==a then return v end
 end
+function P.tap(b,r,i,a)
+    return socket(a,r,i),M.read(S.read,tap(b,r,i))
+end
 local function pose(b,v,m)
     local loc,rot=M.pose(b,m)
     local lib=StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
@@ -62,6 +66,7 @@ local function create(b,a,r,i,m)
     local function mount()
         v.DataAsset=src.DataAsset
         v.bAutoInitialize=false
+        if R.owned(b,r) then R.configure(v,r) end
         v:SetSocketID(FName(id(r,i)))
         a:FinishAddComponent(v,false,xf)
         local p=v.Port
@@ -177,7 +182,7 @@ function P.page(b,v,action,lines,level)
     end
     return table.concat({
         ("%s   Tap %d   %d/%d    Up / Down"):format(r.label,i,n,#options),
-        "In / out    "..rate(r).." per tap",
+        "In / out    "..rate(r).." per tap"..(R.owned(b,r) and "    20 m reel" or ""),
         level<3 and "First mount fixed until level 3" or "Two taps share the branch",
         placed and ("Mounted   %d  %d  %d cm"):format(placed.x,placed.y,placed.z) or "Awaiting placement",
         "",
@@ -190,6 +195,7 @@ end
 
 function P.reset() pending=nil end
 function P.frame(pc,player,pressed,time)
+    if not pressed then R.check(player,sockets) end
     local p=pending
     if not p then return end
     if not p.b:IsValid() or p.b:IsActorBeingDestroyed() or player==p.b then return P.reset() end

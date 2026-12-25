@@ -53,6 +53,27 @@ function flow.buy(b,r,near,where,time)
     debits=debits+1
     return "Installed"
 end
+local reels,mounted,connected={},false,false
+local reel={}
+function reel.quote(r)
+    return {resource=r,kind="reel",cost={{"ConnectorPorts",4},{"LogicChip",1}},level=4,rate="20 m"}
+end
+function reel.owned(b,r) return reels[r.id]==b end
+function reel.allowed(b,r)
+    if state.Level<4 then return false,"Yard L4" end
+    if not flow.owned(b,r) then return false,"Install high flow" end
+    if not mounted then return false,"Mount one clear tap" end
+    if connected then return false,"Disconnect both taps first" end
+    if reel.owned(b,r) then return false,"Already fitted" end
+    return true
+end
+function reel.buy(b,r,near,where,time)
+    assert(near() and ready and b==hull and parts and where==site and time==1)
+    assert(reel.allowed(b,r))
+    reels[r.id]=b
+    debits=debits+1
+    return "Installed"
+end
 local modules={
     sy_state={read=function(k) return state[k] or 0 end,set=function(k,v) state[k]=v end,
         check=yes,hull=function() return "A" end,quote=quote,
@@ -65,6 +86,7 @@ local modules={
     sy_intro={diagnose=function() state.Intro=2 return true end},
     sy_storage={mark=function() return mark end},
     sy_flow=flow,
+    sy_reel=reel,
     sy_boat=function() return hull end,
     sy_yard={berth=function()
         if ready then return "READY",hull end
@@ -208,6 +230,44 @@ use(nextItem,"Next resource")
 assert(panel.draw()[1]=="Diesel Mk II" and debits==3)
 use(prev,"Previous resource")
 assert(aim(right):find("Review Crude oil High flow"))
+
+-- Yard level 4 appends reels without renumbering a pinned branch.
+state.Level=3
+use(left,"Pin parts")
+assert(state.Pinned==18)
+use(nextItem,"Next resource")
+assert(panel.draw()[1]=="Diesel Mk II")
+state.Level=4
+use(prev,"Previous resource")
+assert(panel.draw()[1]=="Crude oil reels" and panel.draw()[7]=="Install high flow")
+assert(not aim(right) and state.Pinned==18)
+use(left,"Pin parts")
+assert(state.Pinned==27)
+use(nextItem,"Next resource")
+for i=2,19 do use(nextItem,"Next resource") end
+rows=panel.draw()
+assert(rows[1]=="Diesel reels" and rows[2]:find("20 m") and rows[3]:find("clear mounted tap"))
+assert(rows[4]:find("Ports 4/4") and rows[7]=="Mount one clear tap" and not aim(right))
+use(left,"Pin parts")
+assert(state.Pinned==19)
+mounted=true
+C.refresh(site,8)
+use(right,"Review Diesel reels")
+assert(panel.draw()[3]=="Disconnect both taps first")
+use(right,"Cancel")
+assert(debits==3)
+use(right,"Review Diesel reels")
+assert(aim(left):find("Pay"))
+connected=true
+assert(not C.use(site,player,1) and debits==3)
+assert(panel.draw()[7]=="Disconnect both taps first")
+connected=false
+C.refresh(site,9)
+use(left,"Pay and fit Diesel reels")
+assert(debits==4 and state.Pinned==0 and reels.Diesel==hull and branches.Diesel==hull)
+assert(not aim(left) and not aim(right) and panel.draw()[4]:find("E to grab   /   Q to drop"))
+use(nextItem,"Next resource")
+assert(panel.draw()[1]=="Battery reels" and not aim(right))
 eye.Y=eye.Y+150
 assert(not aim(right) and not C.use(site,player,6))
-print("Checked aimed menus, diagnostics, storage and high-flow orders, pins, mounts, cancellation and payment")
+print("Checked aimed menus, diagnostics, storage, high flow, reels, pins, mounts, cancellation and payment")

@@ -11,7 +11,7 @@ local S={read=function(k)return data[k] or 0 end,hull=function(h,r)assert(h==b)r
 local r={id="Battery",label="Battery"}
 local water={id="Fresh",label="Fresh water"}
 local tank={}
-local modules={sy_state=S,sy_mount={},sy_catalog={},sy_boat=function()return b end,
+local modules={sy_state=S,sy_mount={},sy_reel={},sy_catalog={},sy_boat=function()return b end,
     sy_yard={berth=function()return "READY",b end},sy_storage={resolve=function(_,x) if r==x then return tank end end}}
 local env=setmetatable({require=function(n)return assert(modules[n])end},{__index=_G})
 local P=loadfile("src/ShipYard/Scripts/sy_flow.lua","t",env)()

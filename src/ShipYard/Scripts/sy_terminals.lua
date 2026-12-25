@@ -8,8 +8,9 @@ local K = require("sy_catalog")
 local F = require("sy_fit")
 local P = require("sy_preview")
 local flow = require("sy_flow")
+local reel = require("sy_reel")
 local T = {}
-local names = {AlloyFrame="Frame", ConnectorPorts="Ports", FilteringSystem="Filter",
+local names = {Plastic="Plastic", AlloyFrame="Frame", ConnectorPorts="Ports", FilteringSystem="Filter",
     StorageCylinder="Cylinder", AdvancedAlloyMesh="Alloy mesh", BatteryCell="Cell",
     LogicChip="Logic", NanoFabricMesh="Nano", StorageMatrix="Matrix"}
 
@@ -17,7 +18,7 @@ function T.skill(r) return K.skill(r or K.list[1]) end
 
 -- Saved pins use 1..9 for storage. Append hardware groups after these
 -- indices so adding another group never reinterprets an existing bill.
-local hardware = {flow}
+local hardware = {flow,reel}
 local function page(index)
     if index<1 or index>#K.list*(1+#hardware) then return end
     return K.list[(index-1)%#K.list+1],hardware[(index-1)//#K.list]
@@ -25,6 +26,7 @@ end
 
 local function title(q)
     if q.kind=="flow" then return q.resource.label.." High flow" end
+    if q.kind=="reel" then return q.resource.label.." reels" end
     return q.resource.label.." Mk "..K.marks[q.mark]
 end
 
@@ -130,10 +132,21 @@ function T.build(site,install)
         if pinned or (q and ship) then actions.left=pinAction end
         if diag and b then actions.right={6,"DIAGNOSE","Run free diagnostic"} end
         if service then
-            local rows={title(q),q.rate.." shared   /   in and out",
-                "L2 fixed tap   /   L3 two movable",actions=actions}
+            local rows={title(q),actions=actions}
+            if q.kind=="reel" then
+                rows[2]=q.rate.."   /   Converts both taps"
+                rows[3]=quote and "Disconnect both taps first" or "High flow + 1 clear mounted tap"
+            else
+                rows[2]=q.rate.." shared   /   in and out"
+                rows[3]="L2 fixed tap   /   L3 two movable"
+            end
             if ship and service.owned(ship,r) then
                 if not pinned then actions.left=nil end
+                if q.kind=="reel" then
+                    return {title(q),q.rate.."   /   Installed on both taps","PECO > Plumbing",
+                        "E to grab   /   Q to drop","Loose ends retract","Connected ends stay in place",
+                        "Shared branch limit applies",actions=actions}
+                end
                 rows[4]="Installed"
                 rows[5]="Original ports unchanged"
                 rows[6]="PECO > Plumbing"
@@ -203,7 +216,8 @@ function T.build(site,install)
                 quote.fit=F.preview(site,b,r,(quote.fit.index-1+step)%22+1)
             else
                 cancel()
-                local groups=S.read("Level")>=2 and 1+#hardware or 1
+                local level=S.read("Level")
+                local groups=level>=4 and 3 or level>=2 and 2 or 1
                 index=(index-1+step)%(#K.list*groups)+1
             end
             return
