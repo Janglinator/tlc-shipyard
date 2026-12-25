@@ -100,8 +100,8 @@ Require all internal stores used by a machine before installation. Show missing 
 | Sabatier reactor | Fresh water, CO₂ and electricity | Oxygen and methane tanks, with room in both |
 | Waste heat recovery | Available engine waste heat | Electricity for the ship's shared battery and loads |
 | Rainwater collector | Rain | Fresh water tank |
-| Solar roof | Sunlight | Battery, integrated into the cabin roof and maintenance-free |
-| Compact wind turbines | Wind | Battery, maintenance-free and operating both underway and at anchor |
+| Solar roof | Sunlight | Battery, on the forward port roof bracket and maintenance-free |
+| Compact wind turbines | Wind | Battery, on the forward starboard roof bracket, maintenance-free underway and at anchor |
 
 **Agreed output targets.** Compare each integrated machine with one equivalent deck unit operating under the same conditions. The first installation trades throughput for space. The final upgrade produces twice as much per machine as the deck equivalent. See [yard progression](progression.md) for the matching facility levels and [physical refits](physical-refits.md) for the proposed fit checks.
 

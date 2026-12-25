@@ -1,47 +1,32 @@
--- The two strips have disjoint padded footprints. Indices are saved, so
--- never reorder a strip or silently choose another position after fitting.
+-- Side faces of the forward roof lip. Nothing rests on the build surface.
 local F=require("sy_fit")
 local kit=require("sy_kit")
 local Roof={}
 local positions={Solar={},Wind={}}
 local installed={}
-local function row(id,y,xs,rx,ry,h)
-    local t=positions[id]
-    for _,x in ipairs(xs) do
-        t[#t+1]={x=x,y=y,z=805,rx=rx,ry=ry,h=h}
-    end
-end
-for _,y in ipairs({-45,-155,-248}) do
-    row("Solar",y,{-700,-520,-880,-395,-955,-610,-790},86,59,10)
-end
-for _,y in ipairs({145,78}) do
-    row("Wind",y,{-700,-550,-850,-400,-975,-625,-775,-475,-325},50,50,157)
+for i,x in ipairs({-342,-378,-414}) do
+    positions.Solar[i]={x=x,y=-465,z=800,side=-1,rx=86,ry=59,h=10}
+    positions.Wind[i]={x=x,y=277,z=800,side=1,rx=50,ry=50,h=157}
 end
 
 local function clear(ctx,f)
-    local function point(dx,dy,dz)
-        return ctx.math:TransformLocation(ctx.tf,{X=f.x+dx,Y=f.y+dy,Z=f.z+dz})
+    -- Trace across the fascia at both bolts and check the bracket back to
+    -- the hull separately from the equipment and entire swept volume.
+    local function point(dx,d)
+        return ctx.math:TransformLocation(ctx.tf,{X=f.x+dx,Y=f.y-f.side*d,Z=f.z-13})
     end
-    local function height(dx,dy)
+    for _,dx in ipairs({-24,24}) do
         local hit={}
-        if ctx.k:LineTraceSingleByProfile(ctx.pc,point(dx,dy,5),point(dx,dy,-5),
+        if not ctx.k:LineTraceSingleByProfile(ctx.pc,point(dx,55),point(dx,84),
             FName("BlockAll"),false,{},0,hit,false,{},{},0)
-            and hit.Component:get():GetOwner()==ctx.b then
-            return ctx.math:InverseTransformLocation(ctx.tf,hit.ImpactPoint).Z
-        end
+            or hit.Component:get():GetOwner()~=ctx.b then return end
+        local y=ctx.math:InverseTransformLocation(ctx.tf,hit.ImpactPoint).Y
+        if math.abs(f.y-f.side*72-y)>2 then return end
     end
-    -- Check roof contact and both the foot and entire rotor envelope.
-    local z=height(0,0)
-    if not z then return end
-    for _,dx in ipairs({4-f.rx,f.rx-4}) do
-        for _,dy in ipairs({4-f.ry,f.ry-4}) do
-            local corner=height(dx,dy)
-            if not corner or math.abs(z-corner)>1 then return end
-        end
-    end
-    if F.obstruction(ctx,f,f.rx,f.ry,3,0) then return end
-    if F.obstruction(ctx,f,f.rx,f.ry,f.h/2,f.h/2+z-f.z+1.5,{}) then return end
-    return z
+    local bracket={x=f.x,y=f.y-f.side*24,z=f.z}
+    if F.obstruction(ctx,bracket,35,51,18,-14) then return end
+    if F.obstruction(ctx,f,f.rx,f.ry,(f.h+6)/2,(f.h-6)/2,{}) then return end
+    return f.z
 end
 
 local function find(ctx,id,index)
@@ -55,7 +40,7 @@ local function find(ctx,id,index)
         local z=clear(ctx,t[index])
         if z then return index,nil,z end
     end
-    return nil,id=="Solar" and "Clear port cabin roof" or "Clear starboard rotor area"
+    return nil,id=="Solar" and "Clear front port corner" or "Clear front starboard corner"
 end
 
 function Roof.fit(b,id,index)
@@ -102,6 +87,14 @@ local function build(ctx,p,f,z)
         assert(c:SetStaticMesh(m))
         if p.rotor then assert(c:K2_AttachToComponent(p.rotor,FName("None"),0,0,0,false)) end
     end
+    local side=f.side
+    part("box",0,-side*70,-13,68,8,31)
+    for _,x in ipairs({-24,24}) do
+        part("beam",x,-side*20,-5,98,9,10,90)
+        part("beam",x,-side*45,-14,43,10,10,90)
+        part("yellow",x,-side*64,-14,12,5,23)
+        part("lid",x,-side*60,-15,7,6,7)
+    end
     if p.id=="Solar" then
         part("deck",0,0,.5,162,110,2)
         for _,sign in ipairs({-1,1}) do
@@ -112,10 +105,8 @@ local function build(ctx,p,f,z)
     end
     -- Compact vertical-axis turbine. One rotating parent keeps all three
     -- foils and their end struts aligned as the ship rolls.
-    -- Bridge the pair of factory conduits running down the starboard strip.
-    for _,y in ipairs({-23,23}) do part("beam",0,y,6,50,7,14) end
-    part("deck",0,0,14,54,54,4)
-    part("foot",0,0,19,45,45,7)
+    part("deck",0,0,1,54,54,4)
+    part("foot",0,0,11,45,45,18)
     part("pole",0,0,30,16,16,25)
     part("lid",0,0,38,25,25,10)
     local xf={Translation={X=0,Y=0,Z=0},Scale3D={X=1,Y=1,Z=1},Rotation={X=0,Y=0,Z=0,W=1}}
