@@ -2,7 +2,9 @@
 local cases={
     Desal={Salt=-10000,Battery=-8000,Fresh=10000},
     Air={Battery=-10000,Oxygen=20000},
-    Rain={Fresh=1000}
+    Rain={Fresh=1000},
+    Refine={Oil=-20000,Battery=-60000,Diesel=10000,Petrol=3600},
+    React={Fresh=-5000,CO2=-60000,Battery=-60000,Oxygen=120000,Methane=60000}
 }
 local b={}
 local game={IsValid=function()return true end,HasPendingSaveGame=function(self)return self.saving end}

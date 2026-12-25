@@ -17,7 +17,7 @@ local function rain()
 end
 local recovery=require("sy_recovery")
 local providers={Desal=supplied,Air=supplied,Rain=rain,
-    Exhaust=recovery.exhaust,Heat=recovery.heat}
+    Exhaust=recovery.exhaust,Heat=recovery.heat,Refine=supplied,React=supplied}
 local last,owner,states=nil,nil,{}
 local function key(b,r) return S.hull(b,"Machine."..r.id) end
 local function paused(b) return S.read(S.hull(b,"PauseProduction"))==1 end
