@@ -174,7 +174,7 @@ function C.frame(pc,player,pressed,view)
     local hot=aim(p,pc,player)
     if not p.drawn or hot~=p.hot then
         for i,t in ipairs(p.keys) do
-            t:K2_SetText(FText((i==hot and "E  " or "").."["..buttons[i][2].."]"))
+            t:K2_SetText(FText((i==hot and "> " or "").."["..buttons[i][2].."]"))
             t:SetTextRenderColor(i==hot and amber or aqua)
         end
         p.hot=hot
@@ -183,7 +183,7 @@ function C.frame(pc,player,pressed,view)
     if p.dirty or action then
         local title,status,text=view(action)
         p.title:K2_SetText(FText(title))
-        p.status:K2_SetText(FText(status.."      Aim and press E"))
+        p.status:K2_SetText(FText(status.."    Aim and press E or pad X"))
         local lines=(text.."\n"):gmatch("([^\n]*)\n")
         for _,t in ipairs(p.rows) do t:K2_SetText(FText(lines() or "")) end
         p.dirty,p.drawn=false,true

@@ -6,7 +6,7 @@ First prove that a player can leave the yard with a better ship and exactly the 
 
 Start with an ordinary boat carrying **850 L of diesel**. Activate Beacon 49, or load an existing save that has already done so. Find the yard, sail through the bay, restore power, wake Rivet and buy Diesel Mk I. With transfers isolated or matching fill ratios, on departure and after a reload the player should have **850 L in a 2,500 L tank**, one charge for parts and every deck attachment still connected.
 
-Test the full refit inside the [expanded shipyard](docs/m1.md#sy-109--expanded-shipyard), including the [three wrench repairs, charging and startup](docs/m2.md#sy-211), then Rivet’s work on the hull. [M2 results](docs/m2.md) cover the 36 storage upgrades and restored hall. [M3 results](docs/m3.md) cover the onboard PECO app, helm gauges, reserve scope, removable fittings and live transfers. Physical input checks remain open in [#5](https://github.com/Janglinator/tlc-shipyard/issues/5). A lost save, silent loss of contents, duplicate charge or trapped ship blocks a playable build.
+Test the full refit inside the [expanded shipyard](docs/m1.md#sy-109--expanded-shipyard), including the [three wrench repairs, charging and startup](docs/m2.md#sy-211), then Rivet’s work on the hull. [M2 results](docs/m2.md) cover the 36 storage upgrades and restored hall. [M3 results](docs/m3.md) cover the onboard PECO app, helm gauges, reserve scope, removable fittings and live transfers. [T09](docs/m3.md#t09--rendered-input) exercised keyboard, mouse and emulated Xbox input. A lost save, silent loss of contents, duplicate charge or trapped ship blocks a playable build.
 
 ## Milestones
 
@@ -27,7 +27,7 @@ Milestone order expresses delivery priority. Use the dependencies on each issue 
 - Restore the named capacity bonus before the tank begins play. Verify the live main hull again after streaming. Keep normal balancing enabled.
 - Enclose both quays and the east–west channel at (47, 8.6) under one roof. Leave a 40 m lane between 96 m quays. Keep both approaches clear of buoys and piles. Fit lights to the portals and keep four boarding ramps. Preserve existing salvage, builds and wildlife. [Use light and color for wayfinding](docs/m1.md#sy-110--wayfinding-and-salvage). Use [maintenance passages and powered shortcuts](docs/m1.md#sy-111--explorable-shipyard) to connect the working rooms. Stock recoverable junk and supplies once per world. Reserve the higher-value items for exploration.
 - Place the switchboard and breaker in the power room. Connect both halls to the roof by stairs, include maintenance detours and leave a 44 m square open for independent power builds. Check the mounts, submerged foundation and wall collision on foot and in the water.
-- Prefer the ship’s native PECO desktop for onboard Engineering. Keep [#5](https://github.com/Janglinator/tlc-shipyard/issues/5) open for T09. Only the two shore consoles authorize purchases.
+- Prefer the ship’s native PECO desktop for onboard Engineering. Repeat [T09](planning/playtests.md#t09) after input changes. Only the two shore consoles authorize purchases.
 
 ## Feasibility questions
 
@@ -40,7 +40,7 @@ Milestone order expresses delivery priority. Use the dependencies on each issue 
 | [SY-005](planning/00-feasibility.md#sy-005) | Can a ship-only Engineering app preserve PECO's native controls and applications? | Choice of onboard interface |
 | [SY-006](planning/00-feasibility.md#sy-006) | Can discovery and challenge credit be recovered on an older save? | Quest and progression rules |
 
-**M1 result.** The [two-world test record](docs/m1.md#sy-107--acceptance) supports a small playtest with isolated profiles. Prioritize human checks of keyboard focus, boarding and handling. Preserve the pre-mod recovery path and keep PECO validation in [#5](https://github.com/Janglinator/tlc-shipyard/issues/5).
+**M1 result.** The [two-world test record](docs/m1.md#sy-107--acceptance) supports a small playtest with isolated profiles. Prioritize human checks of keyboard focus, boarding and handling. Preserve the pre-mod recovery path. See [#5](https://github.com/Janglinator/tlc-shipyard/issues/5) for PECO validation.
 
 ## Decisions to make from evidence
 

@@ -77,7 +77,9 @@ Repeat on a [crowded vessel](../physical-refits.md) with a blocked wall, a cross
 
 ## T09
 
-**Onboard navigation and Appearance.** Open Engineering on the ship's PECO terminal or the selected PECO-style cabinet fallback. Use keyboard and mouse, then a controller where supported. Check selection, back, close, reopen and restoration of ship controls. Visit the original PECO functions before and after.
+**Onboard navigation and Appearance.** Open Engineering on the ship's PECO terminal or the selected PECO-style cabinet fallback. Use keyboard and mouse, then a controller where supported. Check selection, back, close, reopen and restoration of ship controls. Visit the original PECO functions before and after. Verify D-pad selection, X to apply, A to confirm and B to go back. Play a cartridge and confirm the right stick moves the camera after exiting. Repeat with keyboard X and pointer clicks. Test the fallback after detachment and verify a single icon and footer after reload.
+
+For emulated controller tests, send button and stick states through the game input system. Verify prompts, key events and visible changes. Record the input method and distinguish device discovery from in-game behavior. Direct calls to navigate or open an app skip this check. See [M3 results](../docs/m3.md#t09--rendered-input).
 
 Expect accessible [onboard controls](../systems.md), working original menus and no at-sea purchases. Hide individual cosmetics and then all optional visuals. Reload, upgrade and restore the appearance. Verify saved choices, original paint, unchanged performance, working indicators and no invisible collision. An obstructed restoration should explain the conflict.
 

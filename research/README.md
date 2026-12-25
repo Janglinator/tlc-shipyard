@@ -127,7 +127,7 @@ The [pre-BeginPlay hook](https://docs.ue4ss.com/v4.0.0/lua-api/global-functions/
 - Confirmation via `screen:GetTopDialog():HandleNavigationInputK2(1)` closed the layer and retained icon focus. Back alone left this native message open. Afterward Cartridge showed three entries, launched the rendered PECO Athletics start screen and returned through the grid to the desktop with Back. Style opened and closed, and release restored character focus.
 - On Pre, the unpowered ship still registered one command and eight icons. The shore terminal had no extra command and seven icons. Both worlds used the shared stock asset unchanged.
 - Rendered at 1600 × 900 after a fresh launch with the restore and discovery modules enabled. The Engineering window showed 2,300/2,500 L, 200 L free, zero net flow, six deck tanks at 11,040/12,000 L and anchor down. The window's status and progress bar both showed 92% internal fill. Confirm returned to Engineering. Release cleared both focus flags. Inspect these values in the rendered game because the native message window normally shows line count and message progress.
-- T09 remains open for physical input. Calling the pointer event directly failed to launch the selected icon. A gamepad was unavailable. Verify actual mouse, keyboard, controller, dialog dismissal and gameplay controls. A dedicated interactive layer for Appearance is still future work.
+- At M0 a direct pointer event failed to launch the selected icon and a controller was unavailable. [M3 T09](../docs/m3.md#t09--rendered-input) later tested the interactive Appearance page, input routing, dismissal and return to gameplay with window events and emulated Xbox input.
 
 ## Discovery and credit
 

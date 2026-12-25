@@ -2,7 +2,7 @@
 
 A ship refit facility for *The Last Caretaker*. Bring your ship to a dormant industrial complex, restore its machinery and work with Rivet to fit new storage.
 
-**[M3 · Onboard controls and plumbing](docs/m3.md)** · Playtest `0.3.0-m3` on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
+**[M3 · Onboard controls and plumbing](docs/m3.md)** · Playtest `0.3.1-m3` on [isolated disposable saves](docs/test-environment.md). This early build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
 ## Playing the development build
 
@@ -15,11 +15,11 @@ Stand close to a cabinet, aim the reticle at a control and tap **E** when the ac
 5. At Ship Engineering, use **Prev** and **Next** to browse the nine resources. **Pin List** puts a shopping list on the HUD. Return to the same resource and choose **Unpin** to hide it. For Diesel Mk I, learn Diesel Tank and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Choose **Review**. The upgraded tank holds 2,500 L.
 6. Diesel and battery keep their existing connections. For a new resource, **Review** previews the fitting on the forward deck. Use **Prev** and **Next** to change position, or **Recheck** after clearing a blocked site. Compact fittings omit the collar. Choose **Install** to pay for the displayed order or **Cancel** to leave it. Later marks reuse the same position.
 7. Connect the appropriate hose to the fitted container. Each fitting represents one dedicated store. Fresh and salt water share the Water Tank skill and keep separate ports. Leave existing deck plumbing connected if you want automatic balancing.
-8. Open **Engineering** at the ship's powered PECO. Use Left and Right for pages, Up and Down for selections, and Space or gamepad X for Set. You can also use the footer buttons. Change helm gauges on Overview, check reserves on Storage and toggle collars on Appearance.
+8. Open **Engineering** at the ship's powered PECO. Use the arrows or D-pad to change pages (Left/Right) and rows (Up/Down). Press **X** on the keyboard or Xbox controller to apply, or click the footer. Enter or A confirms and closes the window. Escape or B goes back. Change helm gauges on Overview, check reserves on Storage and toggle collars on Appearance.
 9. Buy a high-flow branch at Ship Engineering from yard level 2. Select the matching tap in **Plumbing**, exit PECO and aim at the ship within 3 m. Press E to place or right-click to cancel. Level 3 allows a second tap and relocation. Level 4 adds purchasable 20 m reels.
 10. Visit **Fittings** to deploy or stow a service step after installing a forward store. Clear the step first. Functional upgrades stay installed.
 
-Reserves apply to ShipYard automatic inputs. Connected tanks and engines can still draw below them. Integrated production starts in M4. See [M3 results and limits](docs/m3.md) and the open [PECO input checks](https://github.com/Janglinator/tlc-shipyard/issues/5).
+Reserves apply to ShipYard automatic inputs. Connected tanks and engines can still draw below them. Integrated production starts in M4. See [M3 results and limits](docs/m3.md) and the [PECO input test](docs/m3.md#t09--rendered-input).
 
 Take the illuminated stairs at the east end of either quay to the yellow rooftop construction square. You can place your own power equipment there. For a longer walk, take the western stairs to the gallery, then follow the bridge to the roof stairs.
 

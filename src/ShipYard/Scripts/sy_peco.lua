@@ -65,7 +65,8 @@ local keys={
     {"right"," Page > ","Right","Gamepad_DPad_Right"},
     {"up"," Up ","Up","Gamepad_DPad_Up"},
     {"down"," Down ","Down","Gamepad_DPad_Down"},
-    {"apply"," Space / X   Set ","SpaceBar","Gamepad_FaceButton_Left"},
+    -- PECO treats Space as Confirm, which dismisses the native dialog.
+    {"apply"," X   Set ","X","Gamepad_FaceButton_Left"},
     {"back",nil,"Escape","Gamepad_FaceButton_Right"}
 }
 
@@ -105,7 +106,11 @@ local function view(action) return pages.render(hull,cursor,action) end
 function E.frame(pc,player,pressed,time)
     if not valid(hull) then return end
     if not screen then
-        local handled,near=cabinet.frame(pc,player,pressed,view)
+        -- The UE4SS E callback still consumes a hit before shore controls.
+        -- Dispatch once from the game frame for both keyboard and controller.
+        local interact=not pressed and (pc:WasInputKeyJustPressed({KeyName=FName("E")})
+            or pc:WasInputKeyJustPressed({KeyName=FName("Gamepad_FaceButton_Left")}))
+        local handled,near=cabinet.frame(pc,player,interact,view)
         if not near then cursor.review,cursor.selecting=nil,nil end
         return handled
     end

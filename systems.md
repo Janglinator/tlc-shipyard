@@ -4,9 +4,9 @@ The [shipyard](README.md) has separate terminals for improving the facility and 
 
 ## Shipboard Engineering
 
-**Agreed navigation.** Use the navigation conventions of the ship's PECO terminal, including an **Appearance** page. [Channel37's Update 7 notes](https://steamcommunity.com/app/1783560/discussions/0/567052848806797333/) describe the PECO OS desktop and app windows. The [M0 prototype](research/README.md#native-engineering-command) adds a ship-only Engineering icon and a live readout. The [M3 app](docs/m3.md#sy-301--engineering) adds interactive pages. Physical input checks remain open.
+**Agreed navigation.** Use the navigation conventions of the ship's PECO terminal, including an **Appearance** page. [Channel37's Update 7 notes](https://steamcommunity.com/app/1783560/discussions/0/567052848806797333/) describe the PECO OS desktop and app windows. The [M0 prototype](research/README.md#native-engineering-command) adds a ship-only Engineering icon and a live readout. The [M3 app](docs/m3.md#sy-301--engineering) adds interactive pages. [T09](docs/m3.md#t09--rendered-input) covers the rendered desktop with emulated Xbox input, keyboard and pointer events.
 
-**Preferred host.** Register a ship-only *Engineering* app before the existing PECO desktop initializes. Keep [#5](https://github.com/Janglinator/tlc-shipyard/issues/5) open for hardware checks. The shore consoles work independently. Keep the physical machinery cabinet, its local switches and the helm indicators. They share the same settings with Engineering.
+**Preferred host.** Register a ship-only *Engineering* app before the existing PECO desktop initializes. Use the arrows or D-pad to navigate. Use X on keyboard or Xbox controller to apply. PECO reserves Space for Confirm. The shore consoles work independently. Keep the physical machinery cabinet, its local switches and the helm indicators. They share the same settings with Engineering.
 
 **Fallback.** If the terminal is missing or extending it breaks native functions, put the same navigation on an accessible surface at the lower-deck cabinet. Use a single set of settings across both hosts. Switching hosts must preserve saved preferences. Test [SY-005](planning/00-feasibility.md#sy-005) before committing to either layout.
 
