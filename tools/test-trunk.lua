@@ -47,11 +47,11 @@ function S.buy(k,cost,check,apply)
     return true
 end
 local F={fit=function()return route,"blocked" end,sync=function(h,index)
-    if h then assert(h==b and index==30109) end
+    if h then assert(h==b and index==11) end
 end}
 function F.slot(index,i,n)
-    assert(index==30109)
-    return {x=n*1000,y=i,z=100,yaw=90}
+    assert(index==11)
+    return {x=n*1000,y=i,z=100,yaw=0}
 end
 local deps={sy_catalog=K,sy_state=S,sy_trunk_fit=F,sy_boat=function()return b end,
     sy_yard={berth=function()return "READY",b end},
@@ -72,7 +72,7 @@ order()
 data.Level=5
 order()
 assert(paid==0 and #actors==0)
-route=30109
+route=11
 order()
 order()
 assert(paid==1 and #actors==9)

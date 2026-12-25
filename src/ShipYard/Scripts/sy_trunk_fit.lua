@@ -1,71 +1,66 @@
--- Recessed cargo-deck trunk. Both ends use the same local +Y face so the
--- grid reads in the same order from the aisle on either side of the ship.
+-- Both banks face the bow. One beside the cabin entrance, one beside
+-- the engine room door on the deck below. Never occupy a deck mount.
 local fit=require("sy_fit")
 local kit=require("sy_kit")
 local K=require("sy_catalog")
 local F={}
 local banks={}
-local deck=110
-local rows={-285,285,-110,110}
-local function x(i) return 50+125*i end
+local upper={{x=-345,y=-228,z=263},{x=-345,y=-251,z=270}}
+local lower={{x=-251,y=-236,z=-164},{x=-253,y=219,z=-164}}
 
--- The index is a saved route. Preserve row and station numbers across loads.
 local function station(index,n)
-    local row=math.floor(index/10000)
-    local y=assert(rows[row],"Unknown trunk route")
-    local i=n==1 and math.floor(index/100)%100 or index%100
-    assert(i>=1 and i<=11,"Unknown trunk station")
-    return {x=x(i),y=y,z=deck,sign=y<0 and 1 or -1}
-end
-
-local function clear(ctx,f)
-    local function at(dx,dy,dz)
-        return ctx.math:TransformLocation(ctx.tf,{X=f.x+dx,Y=f.y+dy,Z=deck+dz})
+    -- Pre-wall development saves can have connected native leads. Keep
+    -- those exact endpoints rather than stretching leads across the hull.
+    if index>=10000 then
+        local y=assert(({-285,285,-110,110})[index//10000])
+        local j=n==1 and index//100%100 or index%100
+        return {x=50+125*j,y=y,z=221,legacy=y<0 and 1 or -1}
     end
-    local access={x=f.x,y=f.y+f.sign*86,z=deck}
-    if fit.obstruction(ctx,f,58,26,92,94,{})
-        or fit.obstruction(ctx,access,47,60,98,100,{}) then return false end
-    for _,dx in ipairs({-50,50}) do
-        for _,dy in ipairs({-17,17,86*f.sign}) do
-            local hit={}
-            if not ctx.k:LineTraceSingleByProfile(ctx.pc,at(dx,dy,5),at(dx,dy,-5),
-                FName("BlockAll"),false,{},0,hit,false,{},{},0)
-                or hit.Component:get():GetOwner()~=ctx.b
-                or math.abs(ctx.math:InverseTransformLocation(ctx.tf,hit.ImpactPoint).Z-deck)>1.5 then
+    local f=n==1 and upper[index//10] or lower[index%10]
+    assert(f and index<100,"Unknown wall route")
+    return f
+end
+local function clear(ctx,f)
+    local function at(x,y,z)
+        return ctx.math:TransformLocation(ctx.tf,{X=f.x+x,Y=f.y+y,Z=f.z+z})
+    end
+    for _,y in ipairs({-50,0,50}) do
+        for _,z in ipairs({-64,0,64}) do
+            local h={}
+            if not ctx.k:LineTraceSingleByProfile(ctx.pc,at(12,y,z),at(-8,y,z),
+                FName("BlockAll"),false,{},0,h,false,{},{},0)
+                or h.Component:get():GetOwner()~=ctx.b
+                or math.abs(ctx.math:InverseTransformLocation(ctx.tf,h.ImpactPoint).X-f.x)>3 then
                 return false
             end
         end
     end
-    return true
+    local plugs={x=f.x+13,y=f.y,z=f.z}
+    local access={x=f.x+92,y=f.y,z=f.z}
+    return not fit.obstruction(ctx,plugs,17,58,73,0)
+        and not fit.obstruction(ctx,access,60,47,73,0,{})
 end
-
 function F.fit(b)
     local ctx=fit.space(b)
-    for row=1,#rows do
-        local cache={}
-        local function available(i)
-            if cache[i]==nil then cache[i]=clear(ctx,station(row*10000+i,2)) end
-            return cache[i]
-        end
-        -- Choose the longest useful run on a clear outboard strip first.
-        for gap=10,5,-1 do
-            for i=1,11-gap do
-                if available(i) and available(i+gap) then
-                    return row*10000+i*100+i+gap
-                end
-            end
+    for i,a in ipairs(upper) do
+        if clear(ctx,a) then
+            for j,d in ipairs(lower) do if clear(ctx,d) then return i*10+j end end
+            return nil,"Clear lower workshop wall"
         end
     end
-    return nil,"Clear two cargo deck bays"
+    return nil,"Clear port cabin doorway"
 end
 
 local function center(i)
-    return ((i-1)%3-1)*34,145-math.floor((i-1)/3)*40
+    return ((i-1)%3-1)*34,34-math.floor((i-1)/3)*40
 end
 function F.slot(index,i,n)
     local f=station(index,n)
     local dx,z=center(i)
-    return {x=f.x+dx*f.sign,y=f.y+14*f.sign,z=f.z+z,pitch=0,yaw=f.sign*90}
+    if f.legacy then
+        return {x=f.x+dx*f.legacy,y=f.y+14*f.legacy,z=f.z+z,pitch=0,yaw=f.legacy*90}
+    end
+    return {x=f.x+7,y=f.y-dx,z=f.z+z,pitch=0,yaw=0}
 end
 
 local function valid(a)
@@ -80,8 +75,8 @@ end
 
 local function build(b,index,n,lib)
     local f=station(index,n)
-    local pos=lib:TransformLocation(b:GetTransform(),{X=f.x,Y=f.y,Z=f.z})
-    local rot=lib:ComposeRotators({Yaw=f.sign==1 and 0 or 180,Pitch=0,Roll=0},b:K2_GetActorRotation())
+    local pos=lib:TransformLocation(b:GetTransform(),{X=f.legacy and f.x or f.x-7,Y=f.y,Z=f.z-111})
+    local rot=lib:ComposeRotators({Yaw=f.legacy and (f.legacy==1 and 0 or 180) or -90,Pitch=0,Roll=0},b:K2_GetActorRotation())
     local a=b:GetWorld():SpawnActor(StaticFindObject("/Script/Engine.StaticMeshActor"),pos,rot)
     banks[n]={actor=a,index=index}
     assert(valid(a),"Missing trunk housing")
@@ -116,16 +111,15 @@ local function build(b,index,n,lib)
         t:SetTextRenderColor(color)
         t:K2_SetText(FText(s))
     end
-    -- The single riser enters a deck gland between the two supporting legs.
-    part("deck",0,0,2,112,42,6)
-    part("foot",0,0,9,33,33,11)
-    part("pole",0,0,26,21,21,32)
-    part("lid",0,0,40,29,29,9)
-    for _,side in ipairs({-1,1}) do
-        part("beam",46*side,0,26,9,21,45)
-        part("yellow",53*side,0,111,5,27,138)
+    if f.legacy then
+        part("deck",0,0,2,112,42,6)
+        part("pole",0,9,24,21,21,46)
     end
-    part("box",0,-2,111,103,27,138)
+    -- The rear casing ends at the bulkhead, clear of the room behind it.
+    for _,side in ipairs({-1,1}) do
+        part("yellow",53*side,10,111,5,10,138)
+    end
+    part("box",0,9,111,103,10,138)
     part("steel",0,12,111,101,4,136)
     for _,h in ipairs({46,86,126,166}) do part("beam",0,13,h,102,4,2) end
     text(0,170,6,{R=255,G=195,B=80,A=255},n==1 and "TRUNK   /   A" or "TRUNK   /   B")
@@ -134,7 +128,7 @@ local function build(b,index,n,lib)
         local color=r.id=="Battery" and {R=255,G=195,B=80,A=255}
             or (r.id=="Fresh" or r.id=="Salt") and {R=116,G=231,B=255,A=255}
             or {R=233,G=239,B=236,A=255}
-        text(dx,z+14,4.6,color,r.id=="Battery" and "Power" or r.label)
+        text(dx,z+125,4.6,color,r.id=="Battery" and "Power" or r.label)
     end
 end
 

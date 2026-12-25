@@ -5,7 +5,7 @@ local K=require("sy_catalog")
 local boat=require("sy_boat")
 local F=require("sy_trunk_fit")
 local mount=require("sy_mount")
-local T={list={{id="Trunk",label="Universal trunk",installed="Cargo deck / A + B"}}}
+local T={list={{id="Trunk",label="Universal trunk",installed="Cabin / Workshop"}}}
 local channels={
     Diesel={"Fuel",16},Battery={"Electricity",0},Petrol={"Fuel",1},
     Fresh={"Water",4},Salt={"Water",3},Oxygen={"Gas",11},
@@ -86,7 +86,7 @@ local function channel(b,index,i,record,created)
     local lib=StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
     local misc=StaticFindObject("/Script/Voyage.Default__VoyageMiscBlueprintFunctionLibrary")
     local f=F.slot(index,i,1)
-    local xf={Translation=lib:TransformLocation(b:GetTransform(),{X=f.x,Y=f.y-(f.yaw/90)*14,Z=f.z}),
+    local xf={Translation=lib:TransformLocation(b:GetTransform(),{X=f.x-6,Y=f.y,Z=f.z}),
         Rotation=lib:Conv_RotatorToQuaternion(b:K2_GetActorRotation()),Scale3D={X=1,Y=1,Z=1}}
     local result=misc:SpawnActorForItem(b:GetWorld(),sys:Conv_ObjectToSoftObjectReference(data),xf,
         {ItemCount=1},{bSimulatePhysics=false,bAwake=false,bResolveOverlaps=false,bForceAutoCollect=false,AutoCollectRadius=0})
@@ -123,7 +123,7 @@ function T.buy(b,r,near,site,time,q)
     if not ok then return why end
     loaded=created
     site.animate(time,b,created[1])
-    return "Installed / Cargo deck"
+    return "Cabin + workshop walls"
 end
 
 function T.sync(b)
