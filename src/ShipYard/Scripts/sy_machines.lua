@@ -7,7 +7,15 @@ local boat=require("sy_boat")
 local M={}
 -- Each provider supplies its live fraction, wait reason and optional native
 -- byproduct debit. A family without a verified source cannot be purchased.
-local providers={}
+local function supplied() return 1 end
+local function rain()
+    local weather=FindFirstOf("VoyageWeatherSubsystem")
+    if not weather:IsValid() then return 0,"Check weather" end
+    local climate=weather.CurrentClimate
+    if climate.Temperature<=0 then return 0,"Waiting for thaw" end
+    return math.min(1,climate.Precipitation),"Waiting for rain"
+end
+local providers={Desal=supplied,Air=supplied,Rain=rain}
 local last,owner,states=nil,nil,{}
 local function key(b,r) return S.hull(b,"Machine."..r.id) end
 local function paused(b) return S.read(S.hull(b,"PauseProduction"))==1 end
