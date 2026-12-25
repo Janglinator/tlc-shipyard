@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>ShipYard · Sea trials</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152f36;background:#f5f5ee;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:#0c3439;color:#fff;border-top:5px solid #f1ac56}header>div,main{width:min(1100px,94%);margin:auto}
+header>div{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:22px 0}
+h1,h2,p{margin:0}h1{font-size:26px;font-weight:690;letter-spacing:-.7px}h2{font-size:24px;line-height:1.3}
+small,.tag{font:600 12px/1.6 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:1.2px}
+header small{color:#a1dcd0}#totals{margin-left:auto;font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #9caaa7;background:#fff;border-radius:5px;padding:8px 12px}
+button,select,summary{cursor:pointer;font-weight:600}button{background:#e7f3ef;color:#0a4647;font-size:14px}
+button:hover,summary:hover{filter:brightness(.92)}:focus-visible{outline:3px solid #ec992a;outline-offset:3px}
+#export{background:#ffc270;border-color:#ffc270;color:#122e30}main{padding-bottom:4rem}
+#notice{font-size:14px;margin:12px 0;color:#456364}details{padding:14px 18px;background:white;border:1px solid #d0d8d5;border-radius:8px}
+details p{margin:10px 0}details p:last-of-type{color:#963813}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}label{font-weight:600;font-size:14px}
+input,textarea{font-weight:400;display:block;width:100%;margin-top:5px;font-size:16px}
+.grid{display:grid;grid-template-columns:250px 1fr;gap:32px;margin-top:26px}
+nav{align-self:start;position:sticky;top:12px;display:grid;gap:6px}nav button{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:13px;gap:8px;background:transparent;border-color:transparent}
+nav button[aria-current=true]{background:#0d5154;color:white}nav span{font-size:12px;white-space:nowrap}
+#lead{color:#4b6467;margin:7px 0 18px}article{border:1px solid #d5dbd6;border-left:4px solid #adbbb9;border-radius:7px;background:#fff;margin:0 0 14px;padding:18px}
+article[data-state="Flag"]{border-left-color:#bc5021}article[data-state="Done"]{border-left-color:#11836d}
+article>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tag{color:#10635a;background:#e0f1eb;display:inline-block;padding:3px 7px;border-radius:4px}
+article strong{font-size:18px;flex:1}article p{margin:10px 0 12px}select{font-size:14px}
+textarea{resize:vertical;min-height:67px;line-height:1.4}#next{float:right}#print{display:none}
+@media(max-width:760px){.grid,.settings{grid-template-columns:1fr;gap:15px}nav{grid-template-columns:1fr 1fr;position:static}nav button{padding:7px}#totals{margin-left:0}header>div{gap:10px}article strong{min-width:140px}article{padding:13px}}
+@media print{header,main{display:none}#print{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:11pt/1.4 system-ui}}
+</style>
+<header><div>
+<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true" fill="none" stroke-width="3" stroke="#ffbf6b"><path d="M4 36V13L27 3l23 10v23M14 31l13-5 13 5-5 11H19zM19 28v-9h16v9M27 19v-7M5 46q6-3 11 0t11 0t11 0t11 0"/></svg>
+<div><small>ShipYard &nbsp; / &nbsp; M5</small><h1>Sea trials</h1></div>
+<div id="totals"></div>
+<button id="import">Open log</button><input id="file" type="file" accept=".json" hidden style="display:none">
+<button id="report">Save report</button><button id="export">Export log</button>
+</div></header>
+<main>
+<div id="notice" role="status"></div>
+<details id="setup" open><summary>Before you start &nbsp; · &nbsp; Run details</summary>
+<div id="guide"></div>
+<div class="settings">
+<label>Build, difficulty, settings<input id="build" placeholder="0.5.0-m5 · Steam 27464364 · UE4SS 4.0.0"></label>
+<label>Save, time and location<input id="slot" placeholder="New manual slot · world and start time"></label>
+<label>Input and connection<input id="input" placeholder="Keyboard / gamepad · local / Remote Play"></label>
+<label>Conditions and other mods<input id="conditions" placeholder="Weather, cargo, assists, other changes"></label>
+</div></details>
+<div class="grid"><nav aria-label="Sections"></nav>
+<section><h2 tabindex="-1"></h2><p id="lead"></p><div id="rows"></div><button id="next">Next section →</button></section></div>
+</main>
+<pre id="print"></pre>
+<script>
+'use strict'
+const {guide,groups}=/*CHECKLIST*/
+const $=selector=>document.querySelector(selector)
+const el=(tag,label)=>{const e=document.createElement(tag);e.textContent=label;return e}
+const key='shipyard.field.v1'
+const fields=['build','slot','input','conditions']
+const states=['Open','Done','Flag','Skipped']
+const checks=groups.flatMap(g=>g.items)
+const blank=()=>({version:1,meta:{},rows:{}})
+let log=blank(),page=0
+const tell=msg=>$('#notice').textContent=msg
+function decode(raw){
+  const data=JSON.parse(raw)
+  if(data?.version!==1||!data.meta||!data.rows||Array.isArray(data.rows))throw Error('Unknown log')
+  const next=blank()
+  for(const k of fields)if(typeof data.meta[k]==='string')next.meta[k]=data.meta[k]
+  for(const [id,r] of Object.entries(data.rows)){
+    if(!checks.some(c=>c.id===id)||!states.includes(r.state)||typeof r.notes!=='string')throw Error('Invalid entry')
+    next.rows[id]={state:r.state,notes:r.notes}
+  }
+  return next
+}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(log));tell('Saved in this browser. Export log keeps an editable JSON backup. Save report creates a text summary.')}
+  catch{tell('Browser storage unavailable. Use Export log before closing this page.')}
+  count()
+}
+const record=id=>log.rows[id]??{state:'Open',notes:''}
+function count(){
+  const total=(items,status)=>items.filter(c=>record(c.id).state===status).length
+  $('#totals').textContent=total(checks,'Done')+' / '+checks.length+' done  ·  '+total(checks,'Flag')+' flagged'
+  document.querySelectorAll('nav button').forEach((btn,i)=>{
+    btn.setAttribute('aria-current',i===page)
+    btn.lastChild.textContent=total(groups[i].items,'Done')+' / '+groups[i].items.length
+  })
+}
+function show(i,focus=true){
+  page=i
+  const group=groups[i]
+  $('h2').textContent=group.title
+  $('#lead').textContent=group.lead
+  $('#rows').replaceChildren()
+  for(const c of group.items){
+    const card=el('article',''),top=el('div',''),tag=el('span',c.id),status=el('select','')
+    tag.className='tag'
+    status.setAttribute('aria-label',c.id+' result')
+    for(const s of states)status.append(new Option(s,s))
+    const notes=el('textarea',''),row=record(c.id)
+    notes.setAttribute('aria-label',c.id+' measurements and observations')
+    notes.placeholder='Time, values before → after, observations or reason skipped…'
+    notes.value=row.notes
+    status.value=card.dataset.state=row.state
+    function update(){
+      if(status.value!=='Open'&&!notes.value.trim()){
+        status.value='Open'
+        tell('Add measurements or a reason before assigning a result.')
+        notes.focus()
+      }
+      card.dataset.state=status.value
+      log.rows[c.id]={state:status.value,notes:notes.value}
+      save()
+      if(!notes.value.trim())tell('Add measurements or a reason before assigning a result.')
+    }
+    status.onchange=notes.oninput=update
+    top.append(tag,el('strong',c.label),status)
+    card.append(top,el('p',c.prompt),notes)
+    $('#rows').append(card)
+  }
+  $('#next').hidden=i===groups.length-1
+  count()
+  if(focus){$('h2').focus();$('h2').scrollIntoView({block:'start'})}
+}
+function init(){
+  for(const k of fields){
+    const field=$('#'+k)
+    field.value=log.meta[k]||''
+    field.oninput=()=>{log.meta[k]=field.value;save()}
+  }
+  show(0,false)
+}
+function report(){
+  const out=['ShipYard · Sea trials',new Date().toISOString(),$('#totals').textContent]
+  for(const k of fields)out.push($('#'+k).parentElement.textContent+' — '+(log.meta[k]||'unrecorded'))
+  for(const group of groups){
+    out.push('',group.title,group.lead)
+    for(const {id,label,prompt} of group.items){
+      const row=record(id)
+      out.push('',id+' ['+row.state+'] '+label,prompt,row.notes||'—')
+    }
+  }
+  return out.join('\n')
+}
+function download(text,extension){
+  const a=el('a','')
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
+  a.download='ShipYard-'+new Date().toISOString().replace(/[.:]/g,'-')+'.'+extension
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+$('#next').onclick=()=>show(page+1)
+$('#export').onclick=()=>download(JSON.stringify(log,null,2),'json')
+$('#report').onclick=()=>download(report(),'txt')
+window.onbeforeprint=()=>$('#print').textContent=report()
+$('#import').onclick=()=>$('#file').click()
+$('#file').onchange=async e=>{
+  const file=e.target.files[0]
+  if(!file)return
+  try{
+    const next=decode(await file.text())
+    if((Object.keys(log.rows).length||Object.keys(log.meta).length)&&!confirm('Replace the current log? Export any notes you want to keep first.'))return
+    log=next;init();save()
+  }catch{tell('Could not open that log. Select an exported ShipYard JSON file.')}
+  finally{e.target.value=''}
+}
+for(const p of guide)$('#guide').append(el('p',p))
+groups.forEach((group,i)=>{
+  const b=el('button',group.title)
+  b.append(el('span',''));b.onclick=()=>show(i)
+  $('nav').append(b)
+})
+try{
+  const data=localStorage.getItem(key)
+  if(data)log=decode(data)
+  tell('Local only. Export log saves an editable backup. Open log restores it. Save report creates a text summary.')
+}catch{tell('Could not read browser storage. Export log before you close the page.')}
+init()
+</script>
+</html>

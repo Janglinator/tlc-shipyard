@@ -38,3 +38,32 @@ At level 6 the reactor needs 120,000 L/h of CO₂ while running. Even the nomina
 ## Reproduction and limits
 
 Run `lua tools/test-economy.lua` from the repository root with Lua 5.4. The [fixture](../tools/test-economy.lua) uses the real quote functions, expansion gates and payment journal with a simulated inventory. It grants exact parts and marks quest credit in the order Salvage Gyro, Ugly Work, Local Transfer Gate, MOSES. The [levels fixture](../tools/test-levels.lua) checks all 24 credit permutations and a returning world. Those permutations test counting rules independently of which routes the game allows. Eligibility assumes known skills, available mounts and ordinary prerequisites. The fixture measures bills and throughput limits. Human travel time, choices to remove equipment and progression from a fresh campaign require observation in play.
+
+## Matched voyage and alternatives
+
+[Campaign checklist](../planning/fieldwork.md) · [Optional event log](field-notes.md) · [Choice test](../tools/test-choices.lua)
+
+On the packaged M5 scripts from 9d40756, reload the same late level 6 barge before every trial. Start anchored about 5 m west of the yard center, heading east within 1°, five boosters per engine, seven diesel tanks holding 12,414.49 L. Use native full throttle on one engine, lift anchors, reset initial linear velocity and rotor speed, and record the first crossing 300 m east of the start at 2× simulation. In the upgraded trials set just the four propulsion marks on the disposable copy and allow them to synchronize. No changes to cargo or hull marks. Ambient conditions are live. These trials isolate the package's handling effects from player skill and hauling time.
+
+| Engine and marks | Game seconds | Finish km/h | Engine rate | Whole diesel network used |
+| --- | ---: | ---: | ---: | ---: |
+| Diesel, stock | 43.64 | 35.54 | 4,550 L/h | 137.12 L |
+| Diesel, four orders | 40.74 | 40.32 | 3,867.5 L/h | 108.53 L |
+| Electric, four orders | 59.76 | 26.32 | 7,735 W | 0 L |
+| Electric, stock | 64.76 | 23.25 | 9,100 W | 0 L |
+| Diesel, stock repeat | 43.71 | 35.98 | 4,550 L/h | 137.12 L |
+
+The diesel run saved 2.90 seconds and 28.59 L against the first baseline. Electric propulsion saved 5 seconds. The 15% coefficient reduction combines with less time underway. Net battery change also includes other consumers and generation. Use engine readings for the motor comparison. Do not extrapolate these brief runs to storm travel or price payback.
+
+### Choosing when to clear the deck
+
+The fixture checks 259 combinations across all six yard levels for the [proposed cargo test](../balance.md) of 12,000 L oxygen, 3,000 L methane and 60 kWh. Assume the agreed deck recipes, all skills, enough space and no travel draw. Compare the fewest deck units, then the cheapest parts bill at that count. Include previous marks and required deck units from stock. Exclude yard expansions, salvage and operating reserves. A piece count measures neither rarity nor time spent gathering.
+
+| Level | Deck modules needed | Parts | Oxygen / Methane / Battery |
+| --- | ---: | ---: | --- |
+| 1–2 | 12 | 113 | Stock on all three lines |
+| 3–4 | 9 | 187 | II / II / II |
+| 5 | 5 | 242 | III / II / III |
+| 6 | 0 | 267 | III / II / IV |
+
+At level 6 a mixed solution costs 165 pieces for Battery IV and three external tanks. Clearing those last three slots costs another 102 pieces. Maxing all three lines costs 522. Record which spaces actually matter and whether the extra plumbing is worth the cost. Separately, a full Mk IV battery with a 20% reserve powers refining 17,600 of 20,000 L crude with no other loads or generation. Processing the rest needs 7.2 kWh. These estimates use reference values. No prices changed pending player evidence.
