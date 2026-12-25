@@ -1,0 +1,119 @@
+-- T07, T08 and T11. Run with Lua 5.4 from the repository root.
+-- Buy every quote at first eligibility. Isolate costs from world geometry,
+-- crafting, travel, skill ownership and inventory weight.
+local stock,save,done={}, {["ShipYard.Level"]=1,["ShipYard.Schema"]=1}, {}
+local function yes() return true end
+local bag={IsValid=yes}
+function bag:GetNumItems(id) return stock[id] or 0 end
+function bag:RemoveItem(id,n) stock[id]=stock[id]-n end
+local quests={IsValid=yes}
+function quests:GetQuestVariable(id,fallback) return save[id] or fallback end
+function quests:SetQuestVariable(id,v) save[id]=v end
+function quests:GetQuestByPrimaryAssetId(id)
+    return {name=id.PrimaryAssetName,IsValid=yes}
+end
+function quests:IsQuestsCompletedIdGameProgress(_,asset) return done[asset.name] end
+local objects={
+    VoyageQuestSubsystem=quests,
+    PlayerController={K2_GetPawn=function() return {WeightInventory=bag,IsValid=yes} end},
+    VoyageGameStateSubsystem={IsValid=yes,HasPendingSaveGame=function() return false end}
+}
+local mods={sy_boat={},sy_storage={},sy_mount={},sy_trunk_fit={},sy_cycle={}}
+local env=setmetatable({FName=tostring,FindFirstOf=function(id)return assert(objects[id]) end,
+    require=function(id)return assert(mods[id],id) end},{__index=_G})
+local function read(name)
+    local id="sy_"..name
+    mods[id]=assert(loadfile("src/ShipYard/Scripts/"..id..".lua","t",env))()
+    return mods[id]
+end
+local S=read("state")
+S.asset=function(id) return id end
+local K,L,R=read("catalog"),read("levels"),read("recipes")
+local reel=read("reel")
+local flow,trunk,wireless,H=read("flow"),read("trunk"),read("wireless"),read("handling")
+
+-- Yard, tanks, distribution, production, running gear, number of orders.
+local expected={
+    {0,88,0,0,0,9}, {7,0,81,0,0,10}, {14,167,0,0,42,13},
+    {22,0,144,178,29,21}, {36,325,59,220,42,22}, {54,641,26,330,0,20}
+}
+local order={"CU4_Gyro_Lost_Blueprints","CU5_Dumpster","CU8_Player_Portal","CU5_5_WayofFluids"}
+local total,orders,largest=0,0,0
+local caps={}
+for level=1,6 do
+    local stage={0,0,0,0,0,0}
+    local function charge(group,id,q)
+        if q.level~=level then return end
+        local pieces=0
+        for _,part in ipairs(q.cost) do
+            local item,n=table.unpack(part)
+            assert(n>0 and bag:GetNumItems(item)==0)
+            stock[item]=n
+            pieces=pieces+n
+        end
+        if group==1 then
+            assert(L.purchase(level,yes))
+        else
+            local mark=q.mark or 1
+            assert(S.buy(id,q.cost,function()return S.read("Level")==level end,nil,nil,mark-1,mark))
+        end
+        for _,part in ipairs(q.cost) do assert(stock[part[1]]==0) end
+        if pieces>=121 then assert(id=="Oxygen" and q.mark==4) end
+        largest=math.max(largest,pieces)
+        stage[group]=stage[group]+pieces
+        stage[6]=stage[6]+1
+        orders,total=orders+1,total+pieces
+    end
+    if level>2 then
+        assert(L.credit(objects.PlayerController)==level-3)
+        done["DA_Quest_"..order[level-2]]=true
+    end
+    assert(L.credit(objects.PlayerController)==math.max(0,level-2))
+    if level>1 then charge(1,"Level",{level=level,cost=L.cost(level)}) end
+    for _,r in ipairs(K.list) do
+        for mark=1,4 do
+            local q=K.quote(r,mark)
+            if q.level==level then
+                assert(K.allowed(q,S.read(r.id),level,true,true))
+                if mark==1 then assert((q.total-q.before)*4==r.unit) end
+                charge(2,r.id,q)
+                caps[r.id]=q.total
+            end
+        end
+        charge(3,"Flow."..r.id,flow.quote(r))
+        charge(3,"Reel."..r.id,reel.quote(r))
+    end
+    for _,svc in ipairs({trunk,wireless}) do
+        local r=svc.list[1]
+        charge(3,r.id,svc.quote(r,1))
+    end
+    for _,r in ipairs(R.list) do
+        for mark=1,3 do
+            local q=R.quote(r,mark)
+            if level==q.level then
+                for id,rate in pairs(r.outputs) do
+                    assert(caps[id]>0 and R.amount(rate,mark,3600)==rate*({.5,1,2})[mark])
+                end
+                for id in pairs(r.inputs) do assert(caps[id]>0) end
+                charge(4,"Machine."..r.id,q)
+            end
+        end
+    end
+    for _,r in ipairs(H.list) do charge(5,r.id,H.quote(r,1)) end
+    for i,n in ipairs(expected[level]) do
+        assert(stage[i]==n,("Level %d column %d expected %d got %d"):format(level,i,n,stage[i]))
+    end
+    -- Full inputs, 20% electricity reserve, empty outputs. Determine
+    -- the first storage limit for an uninterrupted Sabatier run.
+    if level>=4 then
+        local r,m=R.byId.React,level-3
+        local seconds=caps.Oxygen/R.amount(r.outputs.Oxygen,m,1)
+        assert(math.abs(seconds-({540,1080,1350})[m])<1e-6)
+        assert(R.amount(r.outputs.Methane,m,seconds)<caps.Methane)
+        for id,rate in pairs(r.inputs) do
+            assert(R.amount(rate,m,seconds)<caps[id]*(id=="Battery" and .8 or 1))
+        end
+    end
+end
+assert(largest==121 and total==2505 and orders==95 and S.check())
+print("Six stages, 95 paid orders, 2505 pieces, 121-piece peak and gas throughput limits checked")
