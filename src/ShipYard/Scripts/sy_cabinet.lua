@@ -61,6 +61,13 @@ local function place(p,prior)
             if slot then return slot end
         end
     end
+    -- Try the remaining workshop recesses before taking any cargo space.
+    for _,x in ipairs({120,180,420,480,540}) do
+        for _,y in ipairs({240,-240,210,-210}) do
+            local slot=check(x,y,-330)
+            if slot then return slot end
+        end
+    end
     -- On a crowded lower deck test both sides of the cargo deck instead.
     for i=1,22 do
         local f=F.station(i)
