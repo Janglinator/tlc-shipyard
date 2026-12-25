@@ -3,12 +3,14 @@ local cases={
     Desal={Salt=-10000,Battery=-8000,Fresh=10000},
     Air={Battery=-10000,Oxygen=20000},
     Rain={Fresh=1000},
+    Solar={Battery=10000},Wind={Battery=10000},
     Refine={Oil=-20000,Battery=-60000,Diesel=10000,Petrol=3600},
     React={Fresh=-5000,CO2=-60000,Battery=-60000,Oxygen=120000,Methane=60000}
 }
 local b={}
 local game={IsValid=function()return true end,HasPendingSaveGame=function(self)return self.saving end}
-local weather={IsValid=game.IsValid,CurrentClimate={Precipitation=1,Temperature=30}}
+local weather={IsValid=game.IsValid,CurrentClimate={Precipitation=1,Temperature=30,CloudCoverage=0},
+    CurrentWind={SpeedInKm=60},sun=1,GetSunDirection=function(self)return {Z=self.sun} end}
 local services={VoyageGameStateSubsystem=game,VoyageWeatherSubsystem=weather}
 local data,tanks,writes
 local S={
@@ -19,6 +21,7 @@ local S={
 }
 local deps={
     sy_state=S,sy_storage={resolve=function(h,r)assert(h==b) return tanks[r.id] end},
+    sy_generation_fit={fit=function()return 1 end,ready=function()return true end},
     sy_boat=function()return b end,sy_cabinet={ready=function()return true end}
 }
 local env=setmetatable({
@@ -33,6 +36,7 @@ local K,R=load("sy_catalog"),load("sy_recipes")
 local reserve=load("sy_reserve")
 load("sy_cycle")
 load("sy_recovery")
+load("sy_generation")
 local M=load("sy_machines")
 
 local function tank(id)
@@ -89,7 +93,18 @@ for id,rates in pairs(cases) do
         game.saving=true
         step("Checking")
         game.saving=false
-        if id=="Rain" then
+        if id=="Solar" then
+            weather.sun=-1
+            step("Waiting")
+            weather.sun=1
+            weather.CurrentClimate.CloudCoverage=1
+            step("Waiting")
+            weather.CurrentClimate.CloudCoverage=0
+        elseif id=="Wind" then
+            weather.CurrentWind.SpeedInKm=0
+            step("Waiting")
+            weather.CurrentWind.SpeedInKm=60
+        elseif id=="Rain" then
             weather.CurrentClimate.Precipitation=0
             step("Waiting")
             weather.CurrentClimate.Precipitation=1
@@ -115,6 +130,7 @@ for id,rates in pairs(cases) do
                 end
             end
         end
+        if r.generator then M.toggle(b,10) end
         for i=1,60 do step("Running") end
         for store,a in pairs(tanks) do
             local expected=5000+(rates[store] or 0)*mult/60

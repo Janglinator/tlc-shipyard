@@ -16,7 +16,8 @@ local function rain()
     return math.min(1,climate.Precipitation),"Waiting for rain"
 end
 local recovery=require("sy_recovery")
-local providers={Desal=supplied,Air=supplied,Rain=rain,
+local generation=require("sy_generation")
+local providers={Solar=generation.source,Wind=generation.source,Desal=supplied,Air=supplied,Rain=rain,
     Exhaust=recovery.exhaust,Heat=recovery.heat,Refine=supplied,React=supplied}
 local last,owner,states=nil,nil,{}
 local function key(b,r) return S.hull(b,"Machine."..r.id) end
@@ -41,18 +42,24 @@ function M.allowed(b,r,q)
     local ok,why=stores(b,r)
     if not ok then return false,why end
     if not require("sy_cabinet").ready(b) then return false,"Clear space for cabinet" end
+    if r.id=="Solar" or r.id=="Wind" then return generation.fit(b,r) end
     return true
 end
 
 function M.buy(b,r,near,site,time,q)
     local bill=R.quote(r,q.mark)
     if not bill then return "Refresh machine quote" end
+    local index
     local ok,why=S.buy(key(b,r),bill.cost,function()
         if boat()~=b or not near() or select(2,require("sy_yard").berth())~=b then
             return false,"Recheck berth"
         end
-        return M.allowed(b,r,q)
-    end,nil,nil,q.mark-1,q.mark)
+        local eligible,reason,slot=M.allowed(b,r,q)
+        index=slot
+        return eligible,reason
+    end,function(record)
+        return not index or generation.install(b,r,index,record)
+    end,function() return true end,q.mark-1,q.mark)
     if not ok then return why end
     states[r.id]=nil
     for _,k in ipairs(K.list) do

@@ -13,6 +13,7 @@ local flow=require("sy_flow")
 local gauges=require("sy_gauges")
 local peco=require("sy_peco")
 local machines=require("sy_machines")
+local generation=require("sy_generation")
 storage.observe()
 intro.observeAbandonment()
 
@@ -30,6 +31,7 @@ local function sync()
     if not game:IsValid() or game:GetCurrentState():ToString()~="Playing" then
         flow.reset()
         use.reset()
+        generation.sync(nil)
         machines.tick(nil)
         peco.sync(false)
         synced=nil
@@ -48,6 +50,7 @@ local function sync()
     gauges.helm(player:GetClass():GetFName():ToString()=="BP_Boat_Barge_C" and player or nil)
     local b=boat()
     structure.sync(b)
+    generation.sync(b)
     machines.tick(b,service.time(player))
     peco.sync(true)
     ready=true
@@ -70,6 +73,7 @@ local function frame(pressed)
         or (s and not s.actors[1]:IsValid()) or not game:IsValid() or game:GetCurrentState():ToString()~="Playing"
         or pc:K2_GetPawn():GetAddress()~=player:GetAddress() then current=nil return end
     local time=service.time(player)
+    generation.frame(time)
     local cabinet=peco.frame(pc,player,pressed,time)
     if pressed and cabinet then return end
     local placement=flow.frame(pc,player,pressed,time)
