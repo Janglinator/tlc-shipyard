@@ -19,6 +19,7 @@ local wireless=require("sy_wireless")
 local drive=require("sy_drive")
 local hull=require("sy_hull")
 local armor=require("sy_armor")
+local cargo=require("sy_cargo")
 local vessel
 storage.observe()
 intro.observeAbandonment()
@@ -42,6 +43,7 @@ local function sync()
         drive.sync(nil)
         hull.sync(nil)
         armor.sync(nil)
+        cargo.sync(nil)
         trunk.sync(nil)
         generation.sync(nil)
         machines.tick(nil)
@@ -61,6 +63,8 @@ local function sync()
     if not safe then flow.reset() peco.sync(false) terminals.pin(why) error(why) end
     gauges.helm(player:GetClass():GetFName():ToString()=="BP_Boat_Barge_C" and player or nil)
     local b=boat()
+    -- A streamed-out container must not interrupt unrelated ship systems.
+    local _,warning=cargo.sync(b)
     drive.sync(b)
     hull.sync(b)
     armor.sync(b)
@@ -77,7 +81,7 @@ local function sync()
         if intro.sync()~="waiting" then synced=loc end
     end
     local s=yard.update(loc:GetFullName(),player,fitOut)
-    terminals.pin()
+    terminals.pin(warning)
     if s then
         salvage.update(s,player)
         if not s.last then nextService,lastFrame=nil,nil end
@@ -101,6 +105,7 @@ local function frame(pressed)
     local cabinet=peco.frame(pc,player,pressed,time)
     if pressed and cabinet then return end
     local placement=flow.frame(pc,player,pressed,time)
+    if not placement and not cabinet then placement=cargo.frame(pc,player,pressed,time) end
     if placement then use.prompt(placement) elseif not s then use.clear() end
     if not s then return end
     -- Dispatch against the actual glass. C.use revalidates its old action.

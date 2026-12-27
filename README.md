@@ -4,27 +4,51 @@ A ship refit facility for *The Last Caretaker*. Bring your ship to a dormant ind
 
 **[M5 · Handling and release checks](docs/m5.md)** · Candidate `0.5.0-m5` is on hold for testing. Follow [installation and recovery](docs/install.md) on isolated disposable saves. This build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
-Ship Engineering adds seven [handling orders](docs/m5.md#sy-501--propulsion) starting at yard level 3. Use PECO → Engineering → Appearance to hide armor without losing protection. See [the complete economy](docs/economy.md) and [changes](docs/changes.md).
+Use **Yard Operations** to inspect all six levels, including future unlocks and their costs. **Ship Engineering** offers a [shared cargo hold](#integrated-cargo-hold) from level 1 and seven [handling orders](docs/m5.md#sy-501--propulsion) starting at level 3. See [the complete economy](docs/economy.md) and [changes](docs/changes.md).
 
 ## Playing the development build
 
 Stand close to a cabinet, aim the reticle at a control and tap **E** when the action appears. The two shore terminals use PECO-style pages with highlighted controls on the screen. You can look away or walk off at any time.
 
+For an unguided visit, stop reading here. The maintenance displays report equipment condition and available power. The walkthrough below includes the route into the switch room.
+
+<details>
+<summary>First visit and repair walkthrough</summary>
+
 1. Complete the Beacon 49 relay task or load an eligible save. Follow *Back in Service* to (47, 8.6). Enter from either end. Once the whole hull is between the quays, lower both anchors and let the ship settle. Parking to one side or at an angle is fine. The entrance lamps cast amber light on approach, red if the lane check detects an obstruction and green when ready. Ship Engineering displays the berth status. Yard Operations shows any lane warning.
 2. Bring **12 Iron, 4 Copper, 4 Plastic**, a power cable and a source of electricity. On the quay, hold **T** and equip the repair wrench. Walk up to **Rivet** and aim at the sparks on his lowered head. Repair him, then fix the yellow **02 Engineering** cabinet. Follow the green lights under the west stairs through the maintenance passage and repair **03**, the power switch.
 3. Connect your character’s power port, the ship or a battery to the **blue wall socket** with the cable tool. Use extenders for a long run. Watch for pulses moving toward the wall on the last cable as the bank charges. When the bar turns green at **1 kWh**, aim at the yellow lever and press **E**. You can disconnect the cable after startup.
-4. At **Ship Engineering**, select **Diagnose** to finish *Back in Service* for free. If you dismissed the quest, select **Resume** at **Yard Operations**. To expand the facility, use **Quests** and **Locations** there to check the next unlock. Choose **Review**, then **Upgrade** to pay for one [yard level](progression.md#expansion-prices).
-5. At Ship Engineering, **Storage** on the left and **Diesel** on the right are selected by default. Aim and tap **E** on another row to change it. The center screen shows the effect, parts and next step. **Prev** and **Next** still browse the catalog. **Pin List** puts a shopping list on the HUD. Return to the same resource and choose **Unpin** to hide it. For Diesel Mk I, learn Diesel Tank and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Choose **Review**. The upgraded tank holds 2,500 L.
-6. Diesel and battery keep their existing connections. For a new resource, **Review** previews the fitting on the forward deck. Use **Prev** and **Next** to change position, or **Recheck** after clearing a blocked site. Compact fittings omit the collar. Choose **Install** to pay for the displayed order or **Cancel** to leave it. Later marks reuse the same position.
-7. Connect the appropriate hose to the fitted container. Each fitting represents one dedicated store. Fresh and salt water share the Water Tank skill and keep separate ports. Leave existing deck plumbing connected if you want automatic balancing.
-8. Open **Engineering** at the ship's powered PECO. Use the arrows or D-pad to change pages (Left/Right) and rows (Up/Down). Press **X** on the keyboard or Xbox controller to apply, or click the footer. Enter or A confirms and closes the window. Escape or B goes back. Change helm gauges on Overview, check reserves on Storage and toggle collars on Appearance.
-9. Buy a high-flow branch at Ship Engineering from yard level 2. Select the matching tap in **Plumbing**, exit PECO and aim at the ship within 3 m. Press E to place or right-click to cancel. Level 3 allows a second tap and relocation. Level 4 adds purchasable 20 m reels.
-10. Visit **Fittings** to deploy or stow a service step after installing a forward store. Clear the step first. Functional upgrades stay installed.
-11. From level 4, buy a line under **Machinery** at Ship Engineering. Install all of its internal stores first. Use **Machinery** aboard ship or aim at the fitted cabinet row and press E or pad X. New lines start off. The last row pauses production while generators and propulsion stay available. The solar wing and turbine extend from opposite front roof corners.
-12. Level 5 adds the **Universal trunk** under **Trunk**. Connect ordinary leads to matching labels beside the cabin entrance and the lower workshop door. The trunk runs inside the ship. Check Fresh or Salt before connecting a water hose.
-13. Preview devices on **Wireless** aboard ship. At level 6, buy **Wireless** on shore and use Set on the ship’s Wireless page to switch it on. The ship battery supplies eligible onboard equipment within 12 m of the front cabin door. Cabled equipment takes no wireless power.
+4. At **Ship Engineering**, select **Diagnose** to finish *Back in Service* for free. If you dismissed the quest, select **Resume** at **Yard Operations**.
+
+</details>
+
+### Planning a yard expansion
+
+At the amber **Yard Operations** console, select any level on the left. The center screen lists the requirements and the right screen shows the services and refits that level opens. The six bars above the screens show levels already restored. The moving marker shows the plan you’re reading.
+
+Choose **Quests** to check challenge credit, **Locations** for hints and **Back** to return. Each qualifying quest raises the level limit by one. Choose **Review**, then **Upgrade** to pay for the next [yard level](progression.md#expansion-prices). The refits themselves are sold separately.
+
+### Ordering and using equipment
+
+1. At Ship Engineering, **Storage** on the left and **Diesel** on the right are selected by default. Aim and tap **E** on another row to change it. The center screen shows the effect, parts and next step. **Prev** and **Next** still browse the catalog. **Pin List** puts a shopping list on the HUD. Return to the same resource and choose **Unpin** to hide it. For Diesel Mk I, learn Diesel Tank and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Choose **Review**. The upgraded tank holds 2,500 L.
+2. Diesel and battery keep their existing connections. For a new resource, **Review** previews the fitting on the forward deck. Use **Prev** and **Next** to change position, or **Recheck** after clearing a blocked site. Compact fittings omit the collar. Choose **Install** to pay for the displayed order or **Cancel** to leave it. Later marks reuse the same position.
+3. Connect the appropriate hose to the fitted container. Each fitting represents one dedicated store. Fresh and salt water share the Water Tank skill and keep separate ports. Leave existing deck plumbing connected if you want automatic balancing.
+4. Open **Engineering** at the ship's powered PECO. Use the arrows or D-pad to change pages (Left/Right) and rows (Up/Down). Press **X** on the keyboard or Xbox controller to apply, or click the footer. Enter or A confirms and closes the window. Escape or B goes back. Change helm gauges on Overview, check reserves on Storage and toggle collars or hide armor plates on Appearance. Hidden plates still protect the hull.
+5. Buy a high-flow branch at Ship Engineering from yard level 2. Select the matching tap in **Plumbing**, exit PECO and aim at the ship within 3 m. Press E to place or right-click to cancel. Level 3 allows a second tap and relocation. Level 4 adds purchasable 20 m reels.
+6. Visit **Fittings** to deploy or stow a service step after installing a forward store. Clear the step first. Functional upgrades stay installed.
+7. From level 4, buy a line under **Machinery** at Ship Engineering. Install all of its internal stores first. Use **Machinery** aboard ship or aim at the fitted cabinet row and press E or pad X. New lines start off. The last row pauses production while generators and propulsion stay available. The solar wing and turbine extend from opposite front roof corners.
+8. Level 5 adds the **Universal trunk** under **Trunk**. Connect ordinary leads to matching labels beside the cabin entrance and the lower workshop door. The trunk runs inside the ship. Check Fresh or Salt before connecting a water hose.
+9. Preview devices on **Wireless** aboard ship. At level 6, buy **Wireless** on shore and use Set on the ship’s Wireless page to switch it on. The ship battery supplies eligible onboard equipment within 12 m of the front cabin door. Cabled equipment takes no wireless power.
 
 Reserves apply to ShipYard automatic inputs. Connected tanks and engines can still draw below them. See [production rates, installation prices and test conditions](docs/m4.md). See [M3 results and limits](docs/m3.md) and the [PECO input test](docs/m3.md#t09--rendered-input).
+
+### Integrated cargo hold
+
+Learn **Durapack** and choose **Cargo → Cargo hold** at Ship Engineering. Mk I costs 2 Alloy Frames, 3 Connector Ports and 2 Plastic. Its 25 kg capacity leaves room for a small supply of tools or spare parts. Later [marks](docs/economy.md#integrated-cargo-hold) raise the shared limit to 100, 400 and 1,200 kg at yard levels 3, 5 and 6.
+
+Aim at a hatch beside the upper cabin entrance or on the bulkhead between the workshop and engine room. Press **E** or **Xbox X** to open the usual chest interface. If the wall is crowded, check its other face. Stow a stack upstairs and you can collect it below. Both hatches open the same inventory. Ordinary chests keep their contents separately. Carry parts to the yard yourself when paying for an order.
+
+### Exploring the yard
 
 Take the illuminated stairs at the east end of either quay to the yellow rooftop construction square. You can place your own power equipment there. For a longer walk, take the western stairs to the gallery, then follow the bridge to the roof stairs.
 
@@ -102,7 +126,7 @@ The yard takes its shape from [Sanctuary Dock 37's hangar](https://thelastcareta
 
 Show the switch room through the closed shutters. Leave a walkable maintenance route behind the west generators. After startup, open both direct entrances and the shutters at recovery, reclaim, the pump lab and rooftop stores. Furnish the work areas with usable equipment, salvage and supplies. Computers belong on desks, parts on racks and scrap in piles away from walking routes. Each gallery connects to one of two five-flight stairs. The two routes meet on the roof, where the marked 44 m square is reserved for player construction. To charge the starter with your own rooftop equipment, route a cable to the switch room. Daylight alone leaves the starter empty.
 
-Look for the **two amber lamps** over Yard Operations and the **blue canopy** at Ship Engineering. The drawing above the canopy tracks the ship’s position and heading between the quays. Both counters face the water beside the carriage. Restoring power opens the shutters and lights the bay. Each expansion adds visible equipment in order, starting with a control bank over Operations, then a pressure header above the tanks, wall drives on the pump lab, lit gallery eaves and a pair of winch drives above the opposite gallery.
+Look for the **six amber level indicators** over Yard Operations and the **blue canopy** at Ship Engineering. The drawing above the canopy tracks the ship’s position and heading between the quays. Both counters face the water beside the carriage. Restoring power opens the shutters and lights the bay. Each expansion adds visible equipment in order, starting with a control bank over Operations, then a pressure header above the tanks, wall drives on the pump lab, lit gallery eaves and a pair of winch drives above the opposite gallery.
 
 The two lower wings use the same local water exclusions as Sanctuary Dock 37. Waves still pass through the bay and reach all four boarding ramps.
 
@@ -110,7 +134,9 @@ The two freight rooms have six extra finds. Previously collected salvage stays d
 
 ## Power and repairs
 
-Rivet hangs limp under the emergency lights. The monitor in the power room tracks all three repairs. Aim the **wrench** at each damaged unit and hold the repair action. The game shows durability, repair time, tool energy and materials. The wrench identifies the robot as **Rivet**, the cabinet as **Ship Engineering** and the switch as **Outlet**. Existing saves keep repair progress from Rivet’s old wall cabinet.
+Rivet hangs limp under the emergency lights. Read **01 Service bay** at Yard Operations for the status of each unit and the starter bank. A red **Offline** identifies a fault. **Ready** means that unit can start when the yard receives power. **Online** means the yard has started. These are maintenance readings. The route, tool and repair sequence are left for the player to discover.
+
+Aim the **wrench** at each damaged unit and hold the repair action. The game shows durability, repair time, tool energy and materials. The wrench identifies the robot as **Rivet**, the cabinet as **Ship Engineering** and the switch as **Outlet**. Existing saves keep repair progress from Rivet’s old wall cabinet.
 
 | Task | Cost | Visible result |
 | --- | --- | --- |
@@ -120,9 +146,9 @@ Rivet hangs limp under the emergency lights. The monitor in the power room track
 | Charge the starter | 1 kWh through the wall socket | The pitch rises as a cyan bar fills behind the needle. It turns green at 1,000 Wh. |
 | Throw the lever | Full charge | Six lighting circuits flicker on over four seconds as machinery starts up. Rivet wakes and level 1 opens. |
 
-The bank accepts up to 50 Wh per second from connected equipment with energy available to share. Use electrical extenders if needed. **No cable** means the inlet has no connection. **Waiting for supply** means a cable is connected but the bank needs power. Check the source and every segment of the line.
+The bank accepts up to 50 Wh per second from connected equipment with energy available to share. Use electrical extenders if needed. **Inlet – Open** means no cable is connected. **Transfer – Interlocked** means at least one of the three units is still offline. **No supply** means a cable is connected but the bank has no incoming power.
 
-Older saves keep previous repairs. A powered yard stays commissioned. Disconnecting stops the draw and leaves the partial charge in the world save. You can start with your own battery and finish from the ship. Allow enough energy for your character’s other needs. If the panel reports **Transfer declined**, reconnect the supply or change sources. A full bank stops drawing even if the cable stays connected. Once commissioned, the yard powers itself.
+Older saves keep previous repairs. A powered yard stays commissioned. Disconnecting stops the draw and leaves the partial charge in the world save. You can start with your own battery and finish from the ship. Allow enough energy for your character’s other needs. If the transfer reads **Declined**, reconnect the supply or change sources. A full bank stops drawing even if the cable stays connected. Once commissioned, the yard powers itself.
 
 ## Rivet
 

@@ -1,5 +1,11 @@
 # ShipYard changes
 
+## 0.5.0-m5 · Yard Operations and cargo #53
+
+- Browse all six yard levels on the amber console, even with the mains offline. Compare unlocks, quest credit and carried parts before committing to the next level.
+- Read equipment state and power conditions on the maintenance screens. Red marks an offline circuit or fault.
+- Choose Cargo at Ship Engineering after learning Durapack. Four paid marks expand a shared hold from 25 to 100, 400 and 1,200 kg. Open it at the cabin entrance or workshop bulkhead. Existing chests stay separate.
+
 ## 0.5.0-m5 · Playtest follow-up #52
 
 - The whole bay is available for refits. The ship can be angled or near a quay once both anchors settle. Rivet and the other tools reach for the plating from their own rail positions.

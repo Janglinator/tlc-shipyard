@@ -4,9 +4,22 @@
 
 **Agreed starting values.** Preserve the original parts bill for each of the eight existing refit lines. Include a ninth line for optional saltwater storage using the Water Tank recipe. The capacity curve and prices below are the starting balance for playtesting.
 
+## Integrated cargo hold
+
+Buy one [hold](README.md#integrated-cargo-hold) per main vessel. Both hatches share the same limit. Each purchase increases the allowance for ordinary items while keeping the current load. The reference chests carry 50 kg and 200 kg in the tested build.
+
+| Mark | Yard | Added capacity | Total capacity | Parts this step |
+| --- | ---: | ---: | ---: | ---: |
+| I | 1 | 25 kg | 25 kg | 7 |
+| II | 3 | 75 kg | 100 kg | 13 |
+| III | 5 | 300 kg | 400 kg | 25 |
+| IV | 6 | 800 kg | 1,200 kg | 49 |
+
+At first, the benefit is access to a few supplies from either deck. Even at Mk II, one large chest carries twice as much. The final two marks offer room for two and six large chests’ worth of cargo. See the [exact bills](docs/economy.md#integrated-cargo-hold). In playtests, record peak load, trips between decks and the first chest retired. Keep ordinary chests available for overflow and sorting.
+
 ## Prices and capacity gains
 
-One capacity unit is the space in a standard deck module of that resource. One recipe is the corresponding list of loose parts below. Buy marks sequentially for each resource. Pay the listed recipe multiple plus one fitting each time. Actual modules stay on the ship.
+For tanks and batteries, one capacity unit is the space in a standard deck module of that resource. One recipe is the corresponding list of loose parts below. Buy marks sequentially for each resource. Pay the listed recipe multiple plus one fitting each time. Actual modules stay on the ship.
 
 | Purchase | Starting price | Additional fitting | Yard level | Gain | Total extra space above stock |
 | --- | ---: | --- | ---: | ---: | ---: |

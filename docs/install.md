@@ -13,7 +13,9 @@
 
 For M4 0.4.0-m4, replace the entire mod folder while closed. Keep its corresponding save tree together. Schema 1 uses world quest variables and persistent hull IDs. Unpurchased handling flags default to zero. Compare the fuel network total, storage marks, installed machines, wiring, paint and armor choices before saving in a **new** slot. Expect connected tanks to equalize normally. A pending order or unexpected schema suspends purchases. Return to the last good backup instead of editing quest variables. Other versions are unverified.
 
-After Beacon 49, find the facility at (47, 8.6). Bring the whole main hull inside and lower both anchors. Repair Rivet at the sparks on his head, fix Ship Engineering and the switch, charge the bank and start the yard. At Ship Engineering, select a system on the left and an order on the right. Review and confirm in the center. The four propulsion options and three hull options appear under Handling from yard level 3. At PECO open Engineering → Appearance for armor plates. The original powered stabilizer is required for advanced damping.
+After Beacon 49, find the facility at (47, 8.6). Bring the whole main hull inside and lower both anchors. Check the maintenance displays for offline equipment. Browse any of the six levels at Yard Operations, including its unlocks, parts and quest requirements. At Ship Engineering, select a system on the left and an order on the right. Review and confirm in the center. The four propulsion options and three hull options appear under Handling from yard level 3. At PECO open Engineering → Appearance for armor plates. The original powered stabilizer is required for advanced damping.
+
+Cargo starts uninstalled on existing vessels. After learning Durapack, choose Cargo at Ship Engineering. The cabin entrance and workshop bulkhead hatches open one saved inventory. If a wall is occupied, check the opposite face. If the game reports a missing hold, wait for the vessel to finish loading. If the warning persists, stop before saving and restore the matching backup.
 
 ## Recovery drill
 

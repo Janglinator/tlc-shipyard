@@ -6,18 +6,28 @@ local stages={}
 
 local function canopy(s,x)
     local m=s.mesh
-    -- Operations canopy. Ship Engineering has its own berth repeater.
-    for _,d in ipairs({-172,172}) do
-        m("beam",x+d,-2785,412,412,42,43,90)
+    -- Keep the 4.7 m power-room shutter and the west stair approach clear.
+    -- The wing displays sit on the same continuous sill as Engineering.
+    m("yellow",x,-2853,93,854,266,32)
+    for _,v in ipairs({{-302,240},{0,350},{302,240}}) do
+        local dx,w=table.unpack(v)
+        m("console",x+dx,-2798,236,w,159,264)
+        m("girder",x+dx,-2849,113,w,260,32)
+        m("beam",x+dx,-2916,264,w-8,138,105)
+        s.solid(x+dx,-2853,224,w,266,292)
     end
-    m("girder",x,-2600,411,456,70,76)
-    m("yellow",x,-2564,411,459,13,39)
-    s.solid(x,-2780,412,460,433,76)
-    for _,d in ipairs({-157,157}) do
-        m("lamp",x+d,-2550,411,41,52,74,90)
+    for _,d in ipairs({-1,1}) do
+        m("beam",x+d*347,-2785,403,411,44,45,90)
+        m("lamp",x+d*388,-2567,406,40,42,74,90)
+        s.light(x+d*308,-2535,401,476,1450,true):SetSpecularScale(0)
     end
-    local l=s.light(x,-2420,418,490,2230,true)
-    l:SetSpecularScale(0)
+    m("girder",x,-2617,406,862,74,66)
+    -- Bring the header meter to the leading edge. The canopy must not
+    -- eclipse the lower readout when looking up from the control desk.
+    m("console",x,-2692,565,441,174,259)
+    m("beam",x,-2870,565,400,245,183)
+    s.solid(x,-2781,406,864,428,66)
+    s.solid(x,-2798,563,444,388,262)
 end
 
 -- First ignition already opens all six shutters and relights the trusses.
@@ -25,17 +35,17 @@ stages[1]=function(s)
     s.power(true)
 end
 
--- The new control bank sits on the two amber canopy beams.
+-- The pair of amber control banks flank the illuminated level indicators.
 stages[2]=function(s)
     local m=s.mesh
-    m("deck",-1550,-2830,445,480,295,25)
-    for i=-1,1 do
-        local x=-1550+i*146
-        m("box",x,-2890,579,136,179,252)
-        m("wiring",x,-2778,566,82,61,190)
+    for _,d in ipairs({-1,1}) do
+        local x=s.operationsX+d*318
+        m("deck",x,-2830,445,202,295,25)
+        m("box",x,-2890,579,182,179,252)
+        m("wiring",x,-2778,566,107,61,190)
+        s.solid(x,-2840,575,202,300,280)
+        s.light(x,-2610,610,425,1110,true)
     end
-    s.solid(-1550,-2840,575,480,300,280)
-    s.light(-1550,-2610,610,495,2200,true)
 end
 
 -- Tie the pressure vessels into one return header. Both ends terminate
@@ -108,7 +118,8 @@ stages[6]=function(s)
 end
 
 return function(s)
-    canopy(s,-1550)
+    s.operationsX=-1775
+    canopy(s,s.operationsX)
     local built=0
     function s.restore(level)
         if level<=built then return end

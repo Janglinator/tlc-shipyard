@@ -31,17 +31,18 @@ S.asset=function(id) return id end
 local K,L,R=read("catalog"),read("levels"),read("recipes")
 local reel=read("reel")
 local flow,trunk,wireless,H=read("flow"),read("trunk"),read("wireless"),read("handling")
+local cargo=read("cargo_order")
 
--- Yard, tanks, distribution, production, running gear, number of orders.
+-- Yard, tanks, distribution, production, running gear, cargo, orders.
 local expected={
-    {0,88,0,0,0,9}, {7,0,81,0,0,10}, {14,167,0,0,42,13},
-    {22,0,144,178,29,21}, {36,325,59,220,42,22}, {54,641,26,330,0,20}
+    {0,88,0,0,0,7,10}, {7,0,81,0,0,0,10}, {14,167,0,0,42,13,14},
+    {22,0,144,178,29,0,21}, {36,325,59,220,42,25,23}, {54,641,26,330,0,49,21}
 }
 local order={"CU4_Gyro_Lost_Blueprints","CU5_Dumpster","CU8_Player_Portal","CU5_5_WayofFluids"}
 local total,orders,largest=0,0,0
 local caps={}
 for level=1,6 do
-    local stage={0,0,0,0,0,0}
+    local stage={0,0,0,0,0,0,0}
     local function charge(group,id,q)
         if q.level~=level then return end
         local pieces=0
@@ -61,7 +62,7 @@ for level=1,6 do
         if pieces>=121 then assert(id=="Oxygen" and q.mark==4) end
         largest=math.max(largest,pieces)
         stage[group]=stage[group]+pieces
-        stage[6]=stage[6]+1
+        stage[7]=stage[7]+1
         orders,total=orders+1,total+pieces
     end
     if level>2 then
@@ -100,6 +101,7 @@ for level=1,6 do
         end
     end
     for _,r in ipairs(H.list) do charge(5,r.id,H.quote(r,1)) end
+    for mark=1,4 do charge(6,"Cargo",cargo.quote(cargo.list[1],mark)) end
     for i,n in ipairs(expected[level]) do
         assert(stage[i]==n,("Level %d column %d expected %d got %d"):format(level,i,n,stage[i]))
     end
@@ -115,5 +117,5 @@ for level=1,6 do
         end
     end
 end
-assert(largest==121 and total==2505 and orders==95 and S.check())
-print("Six stages, 95 paid orders, 2505 pieces, 121-piece peak and gas throughput limits checked")
+assert(largest==121 and total==2599 and orders==99 and S.check())
+print("Six stages, 99 paid orders, 2599 pieces, 121-piece peak and gas throughput limits checked")

@@ -10,8 +10,22 @@ function M.time(player)
     return StaticFindObject("/Script/Engine.Default__GameplayStatics"):GetTimeSeconds(player)
 end
 
-local function status(key)
-    return S.read(key)==1 and "Ready" or "Repair"
+local function drive(name,key,online)
+    if online then return {name,"Online","ok"} end
+    if S.read(key)==1 then return {name,"Ready","idle"} end
+    return {name,"Offline","fault"}
+end
+
+local function transfer(s,wh,online)
+    if online or wh>=1000 then return {"Transfer","Isolated","ok"} end
+    if s.feedFault then return {"Transfer","Fault","fault"} end
+    if not s.inlet then return {"Transfer","Unavailable","fault"} end
+    if S.read("Rail")==0 or S.read("Engineering")==0 or S.read("Switch")==0 then
+        return {"Transfer","Interlocked","idle"}
+    end
+    if s.wired and s.feeding then return {"Transfer","Charging","live"} end
+    if s.wired and s.refused then return {"Transfer","Declined","fault"} end
+    return {"Transfer",s.wired and "No supply" or "Idle","idle"}
 end
 
 function M.build(s)
@@ -21,46 +35,34 @@ function M.build(s)
     s.restore(S.read("Level"))
     repair.build(s)
     C.new(s,-380,C.room,"STARTER   /   1 kWh",function()
-        local wh=S.read("Charge")
-        if S.read("Level")>0 then return {"Starter charged   /   1 kWh","Input isolated","Yard supply online"} end
-        if s.feedFault then return {"Starter feed paused","Check supply and reload"} end
-        if s.refused and not s.feeding and wh<1000 then
-            return {"Transfer declined","Reconnect the cable","or change the supply"}
-        end
-        if not s.inlet then return {"Waiting for wall socket","Check again after loading"} end
-        if S.read("Switch")==0 then
-            return {"03   Power switch","Use the repair tool","on the damaged switch","to the right","","4 Iron"}
-        end
-        if S.read("Rail")==0 or S.read("Engineering")==0 then
-            return {"Starter offline","Repair Rivet and","Ship Engineering first"}
-        end
-        if wh>=1000 then return {"Starter full   /   1 kWh","Input isolated","Throw the yellow lever"} end
-        local gauge="Starter   "..wh.." / 1000 Wh"
-        if s.feeding then
-            return {gauge,"Charging","","Stops at 1 kWh","Unplug to pause","Charge retained"}
-        end
-        return {gauge,s.wired and "Waiting for supply" or "No cable",
-            "","Connect the blue socket","to your power port, ship","or a charged battery"}
+        local wh,online=S.read("Charge"),S.read("Level")>0
+        return {
+            {"Inlet",not s.inlet and "Offline" or s.wired and "Connected" or "Open",
+                not s.inlet and "fault" or s.wired and "live" or "idle"},
+            transfer(s,wh,online),
+            {"Bank",wh.." / 1000 Wh",wh>=1000 and "ok" or "live"},
+            {"Breaker",online and "Closed" or s.released and "Released" or "Locked",
+                (online or s.released) and "ok" or "idle"}
+        }
     end)
     C.new(s,0,C.quay,"RIVET   /   SERVICE",function()
-        if S.read("Level")>=1 then return {"Rail unlocked","Rivet in service"} end
-        if S.read("Rail")==0 then
-            return {"01   Rivet offline","Aim your wrench at","the sparks on his head","","4 Iron   2 Copper   2 Plastic"}
-        end
-        if S.read("Engineering")==0 then return {"Drive ready","Repair cabinet 02","by Ship Engineering"} end
-        return {"Drive ready","Awaiting power","Follow the green lights","under the west stairs"}
+        local online=S.read("Level")>0
+        return {
+            drive("01  Rivet","Rail",online),
+            {"Rail lock",online and "Released" or "Set",online and "ok" or "idle"},
+            drive("02  Engineering","Engineering",online),
+            {"Mains",online and "Online" or "Offline",online and "ok" or "fault"}
+        }
     end)
     C.new(s,380,C.room,"YARD   /   STARTUP",function()
-        if S.read("Level")>=1 then return {"Level "..S.read("Level").."   /   Powered","Rivet online","Ship Engineering open"} end
-        local hint=S.read("Rail")==0 and "01   Rivet's sparking head"
-            or S.read("Engineering")==0 and "02   By Ship Engineering"
-            or S.read("Switch")==0 and "03   Use wrench to the left"
-            or s.released and "Throw the yellow lever"
-            or s.feedFault and "Check supply and reload"
-            or s.feeding and "Charging" or s.refused and "Reconnect the cable"
-            or "Supply power to the socket"
-        return {"01   Rivet   /   "..status("Rail"),"02   Engineering   /   "..status("Engineering"),
-            "03   Switch   /   "..status("Switch"),"","Bank   "..S.read("Charge").." / 1000 Wh","",hint}
+        local level=S.read("Level")
+        local online=level>0
+        return {
+            drive("01  Rivet","Rail",online),
+            drive("02  Engineering","Engineering",online),
+            drive("03  Switch","Switch",online),
+            {"Mains",online and ("Online   /   L"..level) or "Offline",online and "ok" or "fault"}
+        }
     end)
 end
 
@@ -80,6 +82,7 @@ function M.update(s,player)
 end
 
 function M.frame(s,player,time,dt)
+    if s.operationsFrame then s.operationsFrame(player,time,dt) end
     if s.refitFrame then s.refitFrame(player,time,dt) end
     s.powerFrame(time,dt)
     if s.online then s.frame(time,s.ship,player)

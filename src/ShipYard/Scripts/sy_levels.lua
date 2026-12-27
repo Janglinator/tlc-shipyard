@@ -6,9 +6,15 @@ local quests={
     {"CU4_Gyro_Lost_Blueprints","Salvage Gyro","Service towers"},
     {"CU5_Dumpster","Ugly Work","MCV silos"}
 }
+-- Show the incremental gains even on future and previously bought levels.
+-- Integrated tanks and the hold have separate purchases at the same four marks.
 local works={
-    "Service bay", "Control room", "Pipe shop + Mk II",
-    "Machine shop", "Gallery + Mk III", "Assembly + Mk IV"
+    {"Service bay","Rivet","Hull diagnostic","Tanks Mk I","Cargo hold Mk I","Fixed connections","Service step"},
+    {"Control room","Reserve settings","Machine status","High flow","First wall tap"},
+    {"Pipe shop","Tanks Mk II","Cargo hold Mk II","Move or add taps","Fuel injection","Efficient motors","Reinforced hull"},
+    {"Machine shop","Machines I   50%","20 m hose reels","Transmission","Advanced stabilizer"},
+    {"Gallery","Tanks Mk III","Cargo hold Mk III","Machines II   100%","Universal trunk","Advanced propellers","Composite armor"},
+    {"Assembly hall","Tanks Mk IV","Cargo hold Mk IV","Machines III   200%","Wireless power"}
 }
 local prices={[2]={2,3,1,1},[3]={4,5,4,1},[4]={8,8,4,2},[5]={12,12,8,4},[6]={20,16,12,6}}
 local parts={"AlloyFrame","ConnectorPorts","StorageCylinder","LogicChip"}
@@ -41,66 +47,98 @@ function L.purchase(target,near)
 end
 
 function L.panel(site,C,intro)
-    local panel,quote
+    local panel,quote,target
     local page=1
     local function near() return C.near(FindFirstOf("PlayerController"):K2_GetPawn(),panel) end
     local function draw()
         local level=S.read("Level")
         local n,done=L.credit(FindFirstOf("PlayerController"))
         local cap=2+n
-        if quote and (not near() or quote~=level+1 or quote>cap) then quote=nil end
-        local head="Level "..level.."   /   Limit "..cap
-        local nextJob=level==6 and "Final assembly online" or ("L"..(level+1).."   "..works[level+1])
-        local status=site.blocked and "CHECK LANE" or (level==0 and "West stairs / green duct" or nextJob)
-        local actions={left={7,"QUESTS","View challenges"}}
+        local paused=S.read("Intro")==3
+        if quote and (paused or not near() or quote~=level+1 or quote>cap) then quote=nil end
+        target=target or math.min(level+1,6)
+        local a,work={},works[target]
+        local r={actions=a,level=level,target=target,review=quote,blocked=site.blocked,
+            cap=cap,count=n,levels=works,unlocks={table.unpack(work,2)},data={}}
+        if not quote then
+            for i=1,6 do
+                if i~=target or page~=1 then
+                    a["level"..i]={10+i,works[i][1],"Inspect level "..i}
+                end
+            end
+        end
         if page>1 then
-            local rows={page==2 and "Challenges" or "Locations",n.." / 4 complete",
-                nil,nil,nil,nil,nextJob,actions=actions}
-            for i,r in ipairs(quests) do rows[i+2]=(done[i] and "OK   " or "--   ")..r[page] end
-            actions.left={8,"BACK","Back to yard status"}
-            actions.right=page==2 and {7,"LOCATIONS","Find challenges"} or {7,"STATUS","View yard status"}
-            return rows
+            r.quests=true
+            r.title=page==2 and "QUALIFYING QUESTS" or "QUEST LOCATIONS"
+            r.rule="Completed   "..n.." / 4     Limit   L"..cap
+            for i,q in ipairs(quests) do
+                r.data[i]={q[page],done[i] and "Done" or "Open",done[i]}
+            end
+            r[7]=target<3 and "No quests required" or ("Level "..target.." requires "..(target-2).." of 4")
+            a.left={8,"BACK","Back to level "..target}
+            a.right=page==2 and {7,"LOCATIONS","Find challenges"} or {7,"STATUS","View yard status"}
+            return r
         end
-        if S.read("Intro")==3 then
-            actions.right={6,"RESUME","Resume Back in Service"}
-            return {head,status,"","Back in Service","","","Introduction dismissed",actions=actions}
+        r.title=quote and "CONFIRM   /   LEVEL "..quote or ("L"..target.."   /   "..work[1]:upper())
+        a.left={7,"QUESTS","View challenges"}
+        if target==1 then
+            r.rule="Commissioning"
+            for i,v in ipairs({{"Rivet","Rail"},{"Engineering","Engineering"},{"Switch","Switch"}}) do
+                local ready=level>0 or S.read(v[2])==1
+                r.data[i]={v[1],level>0 and "Online" or ready and "Ready" or "Offline",ready}
+            end
+            local wh=S.read("Charge")
+            r.data[4]={"Starter",wh.." / 1000 Wh",level>0 or wh>=1000}
+            r[7]=level>0 and "Bay online" or "Mains offline"
+        else
+            local ready=true
+            local needed=target-2
+            local requirement=needed==0 and "No quests" or needed==1 and "1 quest" or (needed.." quests")
+            r.rule="Requires   L"..(target-1).."     /     "..requirement
+            if target<=level then
+                for i,need in ipairs(prices[target]) do r.data[i]={names[i],need.." paid",true} end
+            else
+                for i,line in ipairs(S.quote(L.cost(target))) do
+                    local enough=line.have>=line.need
+                    if not enough then ready=false end
+                    r.data[i]={names[i],line.have.." / "..line.need,enough}
+                end
+            end
+            if target<=level then r[7]="Level restored"
+            elseif target~=level+1 then r[7]="Requires level "..(target-1)
+            elseif target>cap then r[7]="Quest credit   "..n.." / "..needed
+            else
+                r[7]=ready and (quote and "Confirm expansion" or "Ready for review") or "Missing parts"
+                if quote then
+                    a.left=ready and {6,"UPGRADE","Pay for yard level "..quote} or nil
+                    a.right={8,"CANCEL","Cancel quote"}
+                else
+                    a.right={6,"REVIEW","Review yard level "..target}
+                end
+            end
         end
-        if level==0 or level==6 then
-            return {head,status,"",level==0 and "Repair 01, 02 and 03" or "All marks available",
-                level==0 and "Charge and throw switch" or "Visit Ship Engineering","",n.." / 4 complete",actions=actions}
+        if paused then
+            r[7]="Back in Service   /   Paused"
+            a.right={9,"RESUME","Resume Back in Service"}
         end
-        local rows={head,status,actions=actions}
-        local ready=true
-        for i,r in ipairs(S.quote(L.cost(level+1))) do
-            if r.have<r.need then ready=false end
-            rows[2+i]=names[i].."   "..r.have.." / "..r.need
-        end
-        rows[7]=level>=cap and "Need "..(level-1).." quests / have "..n or (ready and "Ready" or "Bring missing parts")
-        if quote then
-            rows[1]="Level "..level.."  >  Level "..quote
-            rows[7]=ready and "Confirm expansion" or "Bring missing parts"
-            if ready then actions.left={6,"UPGRADE","Pay for yard level "..quote}
-            else actions.left=nil end
-            actions.right={8,"CANCEL","Cancel quote"}
-        elseif level<cap then actions.right={6,"REVIEW","Review yard level "..(level+1)} end
-        return rows
+        return r
     end
-    panel=C.new(site,-1550,C.quay,"YARD OPERATIONS",draw,function(key)
-        if key==8 then page,quote=1,nil return "Back" end
+    panel=C.new(site,site.operationsX,C.quay,"YARD OPERATIONS",draw,function(key)
+        if key==8 then page,quote=1,nil return end
         if key==7 then page,quote=page%3+1,nil return end
-        if key~=6 or page~=1 then return end
-        if S.read("Intro")==3 then
-            quote=nil
+        if key==9 and S.read("Intro")==3 then
             return intro.resume() and "Introduction active" or "Check Beacon 49"
         end
-        local target=S.read("Level")+1
-        if target==1 then return "Restore power first" end
-        if target>6 then return "Fully restored" end
-        if target>2+L.credit(FindFirstOf("PlayerController")) then quote=nil return "Check challenges" end
+        if key>=11 and key<=16 and not quote then target,page=key-10,1 return end
+        if key~=6 or page~=1 or target<2 or target~=S.read("Level")+1 then return end
+        if target>2+L.credit(FindFirstOf("PlayerController")) then quote=nil return "Quest credit changed" end
         if quote~=target then quote=target return end
         quote=nil
         local ok,why=L.purchase(target,near)
-        return ok and ("Level "..target.." restored") or why
-    end,true)
+        if not ok then return why end
+        local restored=target
+        target=nil
+        return "Level "..restored.." restored"
+    end,true,"operations")
 end
 return L

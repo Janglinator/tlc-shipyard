@@ -110,4 +110,62 @@ for target=2,6 do
 end
 assert(charges==5 and level==6)
 buy(7,true,false)
-print("Checked 24 quest orders, five expansions and a returning world")
+
+-- The same desk can browse every plan offline, but it cannot buy out of
+-- sequence or keep a live authorization across lost reach or quest credit.
+local progress={Rail=0,Engineering=1,Switch=0,Charge=0,Intro=1}
+local near,desk=true
+function state.read(key) return key=="Level" and level or assert(progress[key]) end
+function state.quote(cost)
+    local bill={}
+    for i,v in ipairs(cost) do bill[i]={need=v[2],have=40} end
+    return bill
+end
+function pc:K2_GetPawn() return self end
+local console={quay=-2710}
+function console.near(player,active) assert(player==pc and active==desk) return near end
+function console.new(_,x,y,title,draw,press,menu,panel)
+    assert(x==-1775 and y==console.quay and title=="YARD OPERATIONS" and menu and panel=="operations")
+    desk={draw=draw,press=press}
+    return desk
+end
+completed,level,charges={},0,0
+levels.panel({operationsX=-1775},console,{resume=function() progress.Intro=1 return true end})
+local function select(key)
+    local action=assert(desk.draw().actions[key],key)
+    desk.press(action[1])
+    return desk.draw()
+end
+local initial=desk.draw()
+assert(initial.target==1 and initial.data[1][1]=="Rivet" and initial.data[1][2]=="Offline")
+assert(initial.data[2][2]=="Ready" and not initial.actions.right)
+for i=2,6 do
+    local r=select("level"..i)
+    assert(not r.actions.right and #r.unlocks>=4 and r.cap==2)
+    for j,need in ipairs(prices[i]) do assert(r.data[j][2]=="40 / "..need) end
+end
+assert(select("left").title=="QUALIFYING QUESTS")
+assert(select("right").data[1][1]=="Warehouse Alpha")
+assert(select("left").target==6)
+progress.Intro=3
+assert(desk.draw().actions.right[2]=="RESUME")
+select("right")
+assert(progress.Intro==1 and charges==0)
+level=2
+local locked=select("level3")
+assert(locked[7]=="Quest credit   0 / 1" and not locked.actions.right)
+completed[2]=true
+assert(select("right").review==3)
+near=false
+assert(not desk.draw().review and charges==0)
+near=true
+assert(select("right").review==3)
+completed[2]=false
+assert(not desk.draw().review and not desk.draw().actions.right and charges==0)
+completed[2]=true
+select("right")
+select("left")
+assert(level==3 and charges==1)
+local past=select("level3")
+assert(not past.actions.right and past.data[1][2]=="4 paid")
+print("Checked 24 quest orders, five expansions, offline plans, quest credit, review expiry and level history")

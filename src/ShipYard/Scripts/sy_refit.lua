@@ -6,6 +6,7 @@ local amber={R=255,G=190,B=76,A=255}
 local aqua={R=89,G=232,B=248,A=255}
 local white={R=222,G=238,B=242,A=255}
 local green={R=121,G=249,B=177,A=255}
+local red={R=255,G=76,B=64,A=255}
 local dim={R=94,G=123,B=139,A=255}
 local cold={R=.021,G=.45,B=.67,A=1}
 local warm={R=.96,G=.38,B=.034,A=1}
@@ -180,7 +181,10 @@ return function(s,p,title)
                 visible=action~=nil
                 pads[id]:SetActorHiddenInGame(not visible)
             end
-            if tier then tier(item and item[4] or "",dim) end
+            if tier then
+                local tone=item and item[5]~=nil and (item[5] and green or red) or dim
+                tier(item and item[4] or "",tone)
+            end
             if cursor then cursor(hot and action and ">" or "",amber) end
             if item then
                 local color=hot and action and amber or item[2] and aqua
@@ -197,7 +201,7 @@ return function(s,p,title)
     local mode=field(0,332,16)
     local family=field(316,332,16)
     local systems=field(-316,332,16)
-    for i=1,7 do button("group"..i,-316,307-i*22,86,11,15,true,true) end
+    for i=1,8 do button("group"..i,-316,307-i*20.5,86,10,15,true,true) end
     for i=1,9 do button("item"..i,316,306-i*18.5,86,9,14,true) end
     button("prev",-149,295,31,16,13)
     button("next",149,295,31,16,13)
@@ -208,10 +212,12 @@ return function(s,p,title)
     end
     function p.update(rows)
         local n=rows.nav
-        status(n.status=="READY" and "BERTH READY" or n.status,n.ready and green or amber)
+        status(n.status=="READY" and "BERTH READY" or n.status,n.offline and red or n.ready and green or amber)
         track(n.ship)
-        mode(n.offline and "LINK OFFLINE" or n.review and "CONFIRM ORDER" or "REFIT PREVIEW",amber)
-        systems(n.offline and "STARTUP" or "SYSTEMS   /   L"..n.level,amber)
+        mode(n.offline and "LINK OFFLINE" or n.review and "CONFIRM ORDER" or "REFIT PREVIEW",n.offline and red or amber)
+        systems(n.offline and "STATUS" or "SYSTEMS   /   L"..n.level,amber)
+        local link=rows[4]=="Offline" and red or n.offline and amber or white
+        if p.link~=link then p.link=link p.rows[4]:SetTextRenderColor(link) end
         family(n.title and n.title:upper() or "STANDBY",amber)
         local function updateList(key,entries,count,side)
             local z
@@ -222,7 +228,7 @@ return function(s,p,title)
             end
             selectRow(side,z)
         end
-        updateList("group",n.groups,7,1)
+        updateList("group",n.groups,8,1)
         updateList("item",n.items,9,2)
         local ink=rows[7]=="READY" or rows[7]=="Ready to install" or rows.actions.left and rows.actions.left[2]=="INSTALL"
         ink=ink and green or amber

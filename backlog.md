@@ -13,7 +13,7 @@ These decisions preserve the scope of the [yard](README.md) and [ship systems](s
 
 | Group | Ideas to retain |
 | --- | --- |
-| Cargo and salvage | Expandable integrated hold, automatic sorting, magnetic pickup, wider fishing net, automatic unloading, salvage crane and grinder, material recovery, crafting from cargo |
+| Cargo and salvage | Automatic sorting, magnetic pickup, wider fishing net, automatic unloading, salvage crane and grinder, material recovery, crafting from cargo. The [expandable hold and its two hatches](README.md#integrated-cargo-hold) are part of the core refit catalog. |
 | Vehicle docking and support | Jet ski bay, gyro service pad, deployable ramp, recovery winch, automatic repairs and refueling, submersible berth |
 | Navigation and electronics | Radar, resource sonar, autopilot, collision avoidance, docking assistance, night and thermal vision, expanded diagnostics and remote helm. Required tank gauges, machine indicators and lower-deck controls remain in scope. |
 | Defenses | Turrets, electrified plating, sonar deterrent, decoys, fire suppression, isolated emergency battery and defensive repair drones |

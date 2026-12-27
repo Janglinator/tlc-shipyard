@@ -2,20 +2,35 @@
 
 [Issue #49](https://github.com/Janglinator/tlc-shipyard/issues/49) · [T07–T12](../planning/playtests.md#t07) · [Field checks](m5.md)
 
-The first diesel refit costs **seven parts**. A player who wants every available upgrade after commissioning would spend **2,505 pieces in 95 orders** on one ship. That extreme case helps find large jumps in cost. Players can leave any unwanted line at its current mark.
+The first diesel refit costs **seven parts**. A player who wants every available upgrade after commissioning would spend **2,599 pieces in 99 orders** on one ship. That extreme case helps find large jumps in cost. Players can leave any unwanted line at its current mark. The earlier M5 audit counted 2,505 pieces in 95 orders before the [cargo hold](https://github.com/Janglinator/tlc-shipyard/issues/53) added four optional purchases.
 
 ## Parts at first eligibility
 
-| Yard | Quests | Expansion | Tanks | Distribution | Machines | Handling | Stage | Cumulative |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0 | 0 | 88 | 0 | 0 | 0 | 88 | 88 |
-| 2 | 0 | 7 | 0 | 81 | 0 | 0 | 88 | 176 |
-| 3 | 1 | 14 | 167 | 0 | 0 | 42 | 223 | 399 |
-| 4 | 2 | 22 | 0 | 144 | 178 | 29 | 373 | 772 |
-| 5 | 3 | 36 | 325 | 59 | 220 | 42 | 682 | 1,454 |
-| 6 | 4 | 54 | 641 | 26 | 330 | 0 | 1,051 | 2,505 |
+| Yard | Quests | Expansion | Tanks | Distribution | Machines | Handling | Cargo | Stage | Cumulative |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0 | 0 | 88 | 0 | 0 | 0 | 7 | 95 | 95 |
+| 2 | 0 | 7 | 0 | 81 | 0 | 0 | 0 | 88 | 183 |
+| 3 | 1 | 14 | 167 | 0 | 0 | 42 | 13 | 236 | 419 |
+| 4 | 2 | 22 | 0 | 144 | 178 | 29 | 0 | 373 | 792 |
+| 5 | 3 | 36 | 325 | 59 | 220 | 42 | 25 | 707 | 1,499 |
+| 6 | 4 | 54 | 641 | 26 | 330 | 0 | 49 | 1,100 | 2,599 |
 
-Count each physical unit in a bill once, regardless of weight, rarity or crafting ingredients. Distribution includes nine branches, nine reel conversions, the trunk and wireless power. Exclude commissioning, electricity, skills, cables, ordinary construction and operating inputs. Facility expansions cost 133 pieces once per world. The other 2,372 pieces cover one vessel.
+Count each physical unit in a bill once, regardless of weight, rarity or crafting ingredients. Distribution includes nine branches, nine reel conversions, the trunk and wireless power. Exclude commissioning, electricity, skills, cables, ordinary construction and operating inputs. Facility expansions cost 133 pieces once per world. The other 2,466 pieces cover one vessel.
+
+## Integrated cargo hold
+
+Learn the ordinary **Durapack** skill before the first purchase. Choose **Cargo → Cargo hold** at Ship Engineering. Both access points share one inventory and one weight limit. Each mark adds empty space, leaving the contents in place. All four marks are optional, purchased in order. For comparison, the stock small chest holds 50 kg and the large chest holds 200 kg on the tested build.
+
+| Mark | Yard | Total | Gain | Chest comparison | Bill for this step |
+| --- | ---: | ---: | ---: | --- | --- |
+| I | 1 | 25 kg | 25 kg | Half a small chest | 2 Alloy Frames, 3 Connector Ports, 2 Plastic |
+| II | 3 | 100 kg | 75 kg | Half a large chest | 4 Alloy Frames, 4 Connector Ports, 4 Plastic, 1 Logic Chip |
+| III | 5 | 400 kg | 300 kg | Two large chests | 8 Alloy Frames, 8 Connector Ports, 8 Plastic, 1 Nano Mesh |
+| IV | 6 | 1,200 kg | 800 kg | Six large chests | 16 Alloy Frames, 16 Connector Ports, 16 Plastic, 1 Storage Matrix |
+
+The first two marks favor keeping frequently used parts within reach on both decks. Chests still carry most of a salvage haul. To judge when the larger hold starts replacing deck storage, record the first chest removed, peak cargo weight on each voyage and trips saved between decks. Keep consumables, crafting and return journeys comparable across trials.
+
+The [cargo order fixture](../tools/test-cargo-orders.lua) checks the skill gate, berth, four bills, duplicate confirmation and recovery from an interrupted installation. See [the in-game trials](m5.md#sy-507) for stack counts, overflow and reloading.
 
 ## Reasons to keep deck equipment
 

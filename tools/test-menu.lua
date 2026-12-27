@@ -11,6 +11,7 @@ local camera={IsValid=yes,GetCameraLocation=function() return eye end,GetCameraR
 local pc={PlayerCameraManager=camera,K2_GetPawn=function() return player end}
 local objects={
     PlayerController=pc,
+    VoyagePlayerState={IsValid=yes,HasSkill=yes},
     VoyageQuestSubsystem={GetQuestByPrimaryAssetId=function() return {IsValid=yes} end,
         IsQuestsCompletedIdGameProgress=yes}
 }
@@ -94,7 +95,13 @@ end
 local modules={
     sy_state={read=function(k) return state[k] or 0 end,set=function(k,v) state[k]=v end,
         check=yes,hull=function(_,key) return key or "A" end,quote=quote,
-        buy=function(key,bill,validate,_,_,prior,target)
+        buy=function(key,bill,validate,apply,_,prior,target)
+            if key=="Cargo" then
+                assert(parts and (state.Cargo or 0)==prior and target==prior+1 and validate() and apply())
+                state.Cargo=target
+                debits=debits+1
+                return true
+            end
             if key:match("^Handling%.") then
                 assert(not state[key] and parts and validate())
                 state[key]=1
@@ -108,6 +115,7 @@ local modules={
         end},
     sy_intro={diagnose=function() state.Intro=2 return true end},
     sy_storage={mark=function() return mark end},
+    sy_cargo={supported=yes,install=function()return yes,yes end},
     sy_flow=flow,
     sy_reel=reel,
     sy_machines=machines,
@@ -136,13 +144,17 @@ local env=setmetatable({
     require=function(name) return assert(modules[name],name) end,
     FText=tostring,FName=tostring,FindFirstOf=function(id) return assert(objects[id],id) end,
     LoadAsset=function()return {IsValid=function()return false end}end,
-    StaticFindObject=function() return {IsValid=function()return false end,LineTraceSingleByProfile=function() return blocked end} end
+    StaticFindObject=function(path)
+        if path:find("DA_Skill_Engineering_Storage_Container") then return {IsValid=yes} end
+        return {IsValid=function()return false end,LineTraceSingleByProfile=function() return blocked end}
+    end
 },{__index=_G})
-for _,name in ipairs({"sy_console","sy_refit","sy_levels","sy_catalog","sy_recipes","sy_handling","sy_terminals"}) do
+for _,name in ipairs({"sy_console","sy_refit","sy_operations","sy_levels","sy_catalog","sy_recipes","sy_handling","sy_cargo_order","sy_terminals"}) do
     modules[name]=assert(loadfile("src/ShipYard/Scripts/"..name..".lua","t",env))()
 end
 modules.sy_catalog.skill=function() return true,"Learned" end
 local C=modules.sy_console
+site.operationsX=-1775
 modules.sy_terminals.build(site,function(b,q,fit,near)
     assert(near() and ready and b==hull and parts and q.mark==mark+1)
     mark=q.mark
@@ -174,7 +186,7 @@ C.refresh(site,0)
 assert(not aim(right) and not aim(nextItem) and not aim({316,269}))
 state.Level=1
 C.refresh(site,0)
-assert(not aim({-316,263}),"Locked High flow must not be actionable")
+assert(not aim({-316,266}),"Locked High flow must not be actionable")
 use({316,306-18.5*9},"Select Crude oil")
 use({316,306-18.5},"Select Diesel")
 assert(debits==0 and not aim({316,306-18.5}))
@@ -189,11 +201,15 @@ assert(state.Pinned==1)
 use(left,"Unpin")
 assert(state.Pinned==0)
 use(prev,"Previous resource")
+use(right,"Review Cargo hold Mk I")
+use(right,"Cancel")
+use(prev,"Previous resource")
 use(right,"Crude oil")
 use(prev,"Previous mount")
 use(nextItem,"Next mount")
 use(right,"Cancel")
 assert(debits==0)
+use(nextItem,"Next resource") -- Cargo, permanent pin 46
 use(nextItem,"Next resource")
 use(right,"Review Diesel")
 parts=false
@@ -218,12 +234,26 @@ assert(debits==1 and mark==1 and mount==22)
 C.use(site,player,4)
 assert(debits==1)
 
-eye.X=470000-1550
-left,right={-74,152},{74,152}
+eye.X=470000-1775
+left,right={-90,149},{90,149}
+local operations=site.panels[1]
+assert(operations.x==-1775 and operations.draw().target==2)
+for i=1,6 do
+    use({-302,312-27*i},"Inspect level "..i)
+    local detail=operations.draw()
+    assert(detail.target==i and #detail.unlocks>=4 and not (i~=2 and aim(right)))
+    if i>1 then
+        assert(detail.data[1][1]=="Alloy Frame" and detail.data[4][1]=="Logic Chip")
+        assert(detail.data[1][2]==({0,2,4,8,12,20})[i].." / "..({0,2,4,8,12,20})[i])
+    end
+end
+assert(debits==1)
+use({-302,258},"Inspect level 2")
 use(left,"challenges")
 use(right,"Find challenges")
 use(left,"Back")
 use(right,"Review yard")
+assert(not aim({-302,150}) and operations.draw().target==2,"Review must freeze the selected level")
 use(right,"Cancel")
 assert(debits==1)
 use(right,"Review yard")
@@ -234,18 +264,19 @@ parts=true
 C.refresh(site,5)
 use(left,"Pay for yard")
 assert(state.Level==2 and debits==2)
+assert(operations.draw().target==3 and not aim(left):find("Pay"))
 
--- Level 2 adds a second group after the nine storage orders.
+-- Level 2 inserts High flow after the nine storage orders.
 eye.X=470000+1450
 left,right={-96,149},{96,149}
 local panel
 for _,p in ipairs(site.panels) do if p.x==1450 then panel=p end end
-use({-316,263},"Browse High flow")
+use({-316,266},"Browse High flow")
 use({316,306-18.5*4},"Select Fresh water")
-use({-316,285},"Browse Storage")
+use({-316,286.5},"Browse Storage")
 assert(panel.draw()[1]:find("Petrol"),"Remember the last item in each system")
 -- A click between the last paint and a level change cannot bypass the gate.
-assert(aim({-316,263}):find("Browse High flow"))
+assert(aim({-316,266}):find("Browse High flow"))
 state.Level=1
 assert(not C.use(site,player,1) and debits==2)
 state.Level=2
@@ -258,7 +289,7 @@ use(left,"Pin parts")
 assert(state.Pinned==10 and state.PinnedMark==0)
 use(right,"Review Diesel High flow")
 assert(not aim(nextItem))
-assert(not aim({-316,285}) and not aim({316,306-18.5*4}),"Quote freezes side panels")
+assert(not aim({-316,286.5}) and not aim({316,306-18.5*4}),"Quote freezes side panels")
 use(right,"Cancel")
 assert(debits==2)
 use(right,"Review Diesel High flow")
@@ -286,8 +317,10 @@ use(nextItem,"Next resource")
 assert(panel.draw()[7]=="Install salt water first" and not aim(right))
 for i=6,9 do use(nextItem,"Next resource") end
 assert(aim(right):find("Review Crude oil High flow"))
+use(nextItem,"Next resource") -- Cargo
 use(nextItem,"Next resource")
 assert(panel.draw()[1]=="Diesel Mk II" and debits==3)
+use(prev,"Previous resource") -- Cargo
 use(prev,"Previous resource")
 assert(aim(right):find("Review Crude oil High flow"))
 
@@ -305,8 +338,11 @@ assert(not aim(right) and panel.draw()[7]=="Needs yard level 5")
 use(nextItem,"Next resource")
 assert(not aim(right) and panel.draw()[7]=="Needs yard level 4")
 for i=4,#modules.sy_handling.list do use(nextItem,"Next resource") end
+assert(panel.draw()[1]=="Cargo hold Mk I")
+use(nextItem,"Next resource")
 assert(panel.draw()[1]=="Diesel Mk II")
 state.Level=4
+use(prev,"Previous resource") -- Cargo
 for i=1,#modules.sy_handling.list do use(prev,"Previous resource") end
 use(prev,"Previous resource")
 assert(panel.draw()[1]=="Compact wind Mk I" and panel.draw()[3]=="5000 W")
@@ -317,6 +353,7 @@ use(left,"Pin parts")
 assert(state.Pinned==27)
 for i=28,36 do use(nextItem,"Next resource") end
 for i=1,#modules.sy_handling.list do use(nextItem,"Next resource") end
+use(nextItem,"Next resource") -- Cargo
 use(nextItem,"Next resource")
 for i=2,19 do use(nextItem,"Next resource") end
 rows=panel.draw()
@@ -430,6 +467,32 @@ use(nextItem,"Next resource")
 stabilizer=true
 C.refresh(site,16)
 assert(aim(right):find("Review Advanced stabilizer"))
+use({-316,225},"Browse Cargo")
+assert(panel.draw()[1]=="Cargo hold Mk I")
+use(left,"Pin")
+assert(state.Pinned==46 and state.PinnedMark==1)
+use(right,"Review Cargo hold Mk I")
+assert(not aim({-316,286.5}))
+use(right,"Cancel")
+assert(debits==10 and state.Pinned==46)
+for i,roman in ipairs({"I","II","III","IV"}) do
+    local level=({1,3,5,6})[i]
+    if i>1 then
+        state.Level=level-1
+        C.refresh(site,17)
+        assert(not aim(right) and panel.draw()[7]=="Needs yard level "..level)
+    end
+    state.Level=level
+    C.refresh(site,18)
+    use(right,"Review Cargo hold Mk "..roman)
+    use(left,"Pay and fit Cargo hold Mk "..roman)
+    assert(state.Pinned==0 and state.Cargo==i and debits==10+i)
+end
+assert(panel.draw()[2]=="Installed" and not aim(left) and not aim(right))
+use({-316,143},"Browse Wireless")
+assert(panel.buttons.group8.entry[2] and panel.draw()[1]=="Wireless power")
+use({-316,245.5},"Browse Handling")
+assert(aim(right):find("Review Advanced stabilizer"))
 eye.Y=eye.Y+330
 assert(not aim(right) and not C.use(site,player,6))
-print("Checked aimed menus, diagnostics, storage, high flow, reels, machines, pins, mounts, cancellation and payment")
+print("Checked aimed menus, diagnostics, storage, cargo, high flow, reels, machines, pins, mounts, cancellation and payment")

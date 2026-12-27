@@ -14,6 +14,7 @@ local machines = require("sy_machines")
 local trunk=require("sy_trunk")
 local wireless=require("sy_wireless")
 local handling=require("sy_handling")
+local cargo=require("sy_cargo_order")
 local T = {}
 local names = {Plastic="Plastic", AlloyFrame="Frame", ConnectorPorts="Ports", FilteringSystem="Filter",
     StorageCylinder="Cylinder", AdvancedAlloyMesh="Alloy mesh", BatteryCell="Cell",
@@ -32,7 +33,8 @@ local groups={
     {name="Machinery",level=4,catalog=recipes,service=machines},
     {name="Trunk",level=5,catalog=trunk,service=trunk},
     {name="Wireless",level=6,catalog=wireless,service=wireless},
-    {name="Handling",level=3,catalog=handling,service=handling}
+    {name="Handling",level=3,catalog=handling,service=handling},
+    {name="Cargo",level=1,catalog=cargo,service=cargo}
 }
 local pages={}
 for _,g in ipairs(groups) do
@@ -156,15 +158,21 @@ function T.build(site,install)
         local status,b,r,mark,q,ship,service=selection()
         nav.status,nav.ready,nav.ship,nav.review=status,b,ship,quote~=nil
         local level=nav.level
-        if level==0 and S.read("Engineering")==0 then
-            nav.offline,nav.ready,nav.status=true,false,"OFFLINE"
-            nav.groups={{"01   Rivet",false,true,S.read("Rail")==1 and "OK" or "--"},
-                {"02   Engineering",false,true,"--"},
-                {"03   Switch",false,true,S.read("Switch")==1 and "OK" or "--"}}
-            nav.title="Parts"
-            nav.items={{"4    Iron",false,true},{"2    Copper",false,true},{"2    Plastic",false,true}}
-            return {"Ship Engineering","","Use the repair wrench","on the yellow cabinet","to the left of this screen",
-                "","02    /    Repair required",actions={}}
+        if level==0 then
+            nav.offline,nav.ready,nav.status=true,false,"MAINS OFFLINE"
+            local wh=S.read("Charge")
+            local function channel(i,label,key)
+                local ok=S.read(key)==1
+                nav.groups[i]={label,false,true,ok and "Ready" or "Offline",ok}
+            end
+            channel(1,"Rivet","Rail")
+            channel(3,"Engineering","Engineering")
+            channel(5,"Switch","Switch")
+            nav.title="Power"
+            nav.items={{"Starter bank",false,true},{wh.." / 1000 Wh",false,true},
+                [4]={"Interlock",false,true},[5]={site.released and "Released" or "Locked",false,true}}
+            return {"02   /   Ship Engineering","","Local control",
+                S.read("Engineering")==1 and "Standby" or "Offline","","","Service bus isolated",actions={}}
         end
         local diag=level>0 and S.read("Intro")==1
         local pinned=S.read("Pinned")==index
@@ -270,7 +278,7 @@ function T.build(site,install)
     end
     -- Side glass only selects a page. Keep permanent pin numbers and
     -- the existing payment path independent of the visible menu order.
-    local last,order={},{1,2,7,3,4,5,6}
+    local last,order={},{1,2,7,8,3,4,5,6}
     local function board()
         local nav={level=S.read("Level"),groups={},items={}}
         local rows=draw(nav)

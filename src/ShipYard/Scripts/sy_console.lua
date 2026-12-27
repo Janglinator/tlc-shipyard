@@ -8,6 +8,7 @@ local aqua={R=103,G=235,B=246,A=255}
 local white={R=233,G=239,B=236,A=255}
 local muted={R=152,G=197,B=214,A=255}
 local green={R=141,G=237,B=165,A=255}
+local diagnostics={ok=green,fault={R=255,G=74,B=64,A=255},idle=amber,live=aqua}
 
 -- TextRender anchors text on the baseline. Store the reticle target at
 -- the visual centre of each control. Coordinates are local to the monitor.
@@ -30,6 +31,10 @@ function C.new(site, x, face, title, draw, press, menu, engineering)
     site.panels = site.panels or {}
     local p = {x=x, face=face, left=152, draw=draw, press=press, rows={}, previous={}}
     table.insert(site.panels,p)
+    if engineering=="operations" then
+        require("sy_operations")(site,p,title)
+        return p
+    end
     if engineering then
         require("sy_refit")(site,p,title)
         return p
@@ -43,6 +48,31 @@ function C.new(site, x, face, title, draw, press, menu, engineering)
     site.light(x,face+166,290,393,490):SetSpecularScale(0)
     local heading=site.label(x,face,293,90,menu and 16 or 18,title)
     heading:SetTextRenderColor(amber)
+    if not menu and not press then
+        -- Passive monitors have four pairs, with the status on a separate
+        -- text component so only the value changes color.
+        local colors={}
+        for i=1,4 do
+            local z=290-i*32
+            local name=site.label(x-143,face,z,90,15,"")
+            local value=site.label(x+143,face,z,90,15,"")
+            name:SetHorizontalAlignment(0)
+            value:SetHorizontalAlignment(2)
+            name:SetTextRenderColor(white)
+            p.rows[i],p.rows[i+4]=name,value
+        end
+        function p.update(rows)
+            for i=1,4 do
+                local name,value,state=table.unpack(rows[i])
+                rows[i],rows[i+4]=name,value
+                if colors[i]~=state then
+                    p.rows[i+4]:SetTextRenderColor(diagnostics[state])
+                    colors[i]=state
+                end
+            end
+        end
+        return p
+    end
     if menu then
         p.buttons={}
         for _,slot in ipairs(controls) do

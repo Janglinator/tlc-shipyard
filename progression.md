@@ -7,16 +7,16 @@ The player improves the facility to make new work possible, then chooses which e
 | | Yard Operations | Ship Engineering |
 | --- | --- | --- |
 | Job | Restore another part of the facility | Install one vessel upgrade |
-| Display | Current and next level, qualifying quests, parts, new services and equipment | System, installed mark, next effect, yard and blueprint requirements, parts and ship status |
+| Display | All six plans, installed levels, qualifying quests, parts, new services and equipment | System, installed mark, next effect, yard and blueprint requirements, parts and ship status |
 | Required for payment | At the yard, commissioned facility, sufficient challenge credit and carried parts | At the yard, main vessel anchored in the bay, all listed prerequisites and carried parts |
 | Result | Increase the yard level by one, activate the restored area and reveal new choices | Apply the quoted change to the docked ship once and cue Rivet |
 
 Aim at a highlighted control and tap **E**. The shore cabinets have their own PECO-style menus. **Review** opens an order on the right. Confirm with **Upgrade** or **Install** on the left. The right control becomes **Cancel**, so a second press in the same spot cancels the review.
 
-- **Yard Operations** · Choose **Quests** to see credit, **Locations** to find the sites and **Back** to return. **Resume** restores a dismissed introduction. Paid expansions require a commissioned yard.
+- **Yard Operations** · Inspect any level on the left, even before startup. The center reports the previous level required, qualifying quest count and carried parts against the bill. Completed levels show the quantities paid. The right screen previews the selected level’s unlocks. Above the screens, amber segments show installed levels and a separate marker follows the selection. Choose **Quests** to see credit, **Locations** to find the sites and **Back** to return. **Resume** restores a dismissed introduction. Paid expansions require a commissioned yard and the next eligible plan.
 - **Ship Engineering** · Complete the free **Diagnose** action when prompted. Choose a system on the left screen and a refit on the right. The highlight follows the selection and the station remembers the last item in each system during a visit. **Prev** and **Next** still browse orders. **Pin List** tracks one bill on the HUD. Use **Unpin** on that order to remove it. Only the center screen can confirm a purchase. During review the side lists lock and the arrows in a first-fitting preview browse mounting positions. Clear an obstruction and use **Recheck** before approving the new fit.
 
-The separate [shipboard Engineering interface](systems.md#shipboard-engineering) and [removal controls](physical-refits.md#removing-modifications) are planned for M3. New capability purchases and installation remain at the yard. Access by a small vehicle or gate alone never authorizes work on an absent ship.
+The separate [shipboard Engineering interface](systems.md#shipboard-engineering) and [removal controls](physical-refits.md#removing-modifications) operate installed gear. New capability purchases and installation remain at the yard. Access by a small vehicle or gate alone never authorizes work on an absent ship.
 
 ## What the player pays
 
@@ -26,6 +26,7 @@ On Steam 27464364 the [standard Diesel Tank](https://thelastcaretaker.wiki.gg/wi
 
 - **Yard expansion** · Pay a single materials bill for the facility level. Completed challenges grant eligibility and stay credited. See [expansion prices](#expansion-prices).
 - **Individual refit** · Pay only the listed parts for that step. A yard level grants access to eligible refits. It does not install every system.
+- **Cargo hold** · Learn **Durapack** for the first purchase. Each [cargo mark](docs/economy.md#integrated-cargo-hold) increases one shared hold. Both hatch locations need clear access. A purchase never consumes a chest or moves player gear.
 - **Salt water** · Use the Water Tank skill for both water types if the target game lacks a separate obtainable saltwater blueprint. Pay for each tank separately, with independent marks, sockets and gauges.
 - **Quality of life** · Include controls like reserve settings in the yard expansion itself. Hardware such as pumps, physical outlets and production equipment still costs parts. Avoid unlocking the same control nine times.
 
@@ -35,20 +36,20 @@ Count distinct qualifying quests completed in this save, in any order permitted 
 
 **Starting progression** · Six yard levels, four distinct challenge completions to reach the top. The ceiling is `min(6, 2 + distinct completions)`. Buying levels still requires paying for each expansion in sequence. A player who arrives with all four complete can purchase every eligible expansion in one visit. Use the four quests below.
 
-The table includes planned unlocks for later milestones. In `0.2.1-m2`, players can restore the yard and buy storage marks. Commission level 1 by [wiring the starter and throwing the breaker](README.md#power-and-repairs).
+The level 1 plan reports the state of Rivet, Engineering, the switch and the starter charge. A red **Offline** identifies a fault, **Ready** indicates an intact unit awaiting power and **Online** confirms startup. Keep tool instructions and route hints off the maintenance displays. See [power and repairs](README.md#power-and-repairs) for the walkthrough.
 
 | Yard level | Distinct quests needed | Restored area | Included service or new purchase choices |
 | --- | ---: | --- | --- |
-| 1 | 0 | Service bay | Repair the yard. Rivet, diagnostics, fixed connections and Mk I storage become available. |
-| 2 | 0 | Control room | Reserve settings and machine status panel. Offer transfer improvements per resource. |
-| 3 | 1 | Pipe workshop | Mk II storage and placeable single-resource sockets for internal stores. |
-| 4 | 2 | Machine shop | Integrated production Mk I (50% of one deck machine), machine switches and 20 m retractable sockets. |
-| 5 | 3 | Industrial gallery | Mk III storage, production Mk II (100%) and universal cables with paired extenders. |
-| 6 | 4 | Final assembly hall | Mk IV storage, production Mk III (200%) and range-limited wireless power. |
+| 1 | 0 | Service bay | Rivet, hull diagnostic, Mk I tanks and cargo hold, fixed connections and the service step for a forward fitting. |
+| 2 | 0 | Control room | Reserve settings, machine status, high-flow branches and the first wall tap. |
+| 3 | 1 | Pipe shop | Mk II tanks and cargo hold, tap relocation and a second tap, fuel injection, efficient motors and reinforced hull. |
+| 4 | 2 | Machine shop | Production Mk I (50% of one deck machine), 20 m hose reels, transmission and advanced stabilization. |
+| 5 | 3 | Gallery | Mk III tanks and cargo hold, production Mk II (100%), universal trunk, advanced propellers and composite armor. |
+| 6 | 4 | Assembly hall | Mk IV tanks and cargo hold, production Mk III (200%) and range-limited wireless power. |
 
 Equipment marks and yard levels are separate. For example, a player buying their first methane tank at a level 5 yard starts at Mk I. They can buy Mk II and Mk III during that visit if they bring enough parts.
 
-**How socket placement could work.** A tank refit includes its fixed connections. Restoring the pipe workshop enables the build menu for matching movable outlets. Pay parts for each physical outlet and place it aboard, just as with other deck equipment. A player rearranging a workbench at sea can move a socket without purchasing another ship refit. Expanding the internal plumbing system itself still requires a yard visit.
+**Socket placement.** A tank refit includes fixed connections. A high-flow order unlocks a first wall tap at level 2. After restoring the pipe shop, a player rearranging a workbench at sea can move that tap or add a second one. Expanding the internal plumbing system itself still requires a yard visit.
 
 ### Candidate quest list
 
@@ -65,7 +66,7 @@ Gyro access helps with the high silo scans in Ugly Work. Credit the result even 
 
 ### Expansion prices
 
-Pay once per world after commissioning. Each expansion restores an area. The equipment table also lists later milestones' services. M2 covers storage and the physical restorations.
+Pay once per world after commissioning. Each expansion restores one area. You can inspect all five bills before committing to the next one.
 
 | To level | Alloy Frames | Connector Ports | Storage Cylinders | Logic Chips | Pieces |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -77,22 +78,20 @@ Pay once per world after commissioning. Each expansion restores an area. The equ
 
 ### Make a locked upgrade actionable
 
-Both terminals show the exact missing condition, where to satisfy it and what it unlocks. Show the list of qualifying quests, the completed count, the next threshold, the maximum purchasable level and a separate materials checklist even when locked. Offer a location hint on request. Update the checklist immediately after a qualifying completion. Do not reveal secret objectives in a default hint.
+The expansion screen keeps its materials list visible for future levels. Use **Quests** to compare the completed count with the selected threshold. **Locations** supplies optional hints about challenges. The level limit can rise with an eligible quest while the number of installed levels stays unchanged.
 
 **Example from Yard Operations**
 
 ```text
-Machine shop                         Level 3 → 4
-Maximum available level                       3
-Qualifying quests                       1 of 2 needed
-  ✓ MOSES Field Reserve Program
-  ○ Local Transfer Gate
-  ○ Salvage Gyro — Lost Blueprints
-  ○ Ugly Work
+YARD / LEVEL 3       QUESTS 1 / 4      LIMIT L3
 
-Complete any one remaining quest to unlock level 4.
-Materials                                Ready
-New equipment        Integrated machines · Hose reels
+L4 / MACHINE SHOP                  L4 / UNLOCKS
+Requires L3 / 2 quests             Machines I   50%
+Alloy Frame           8 / 8        20 m hose reels
+Connector Ports       8 / 8        Transmission
+Storage Cylinder      4 / 4        Advanced stabilizer
+Logic Chip            2 / 2
+Quest credit          1 / 2
 ```
 
 **Example from Ship Engineering**
@@ -110,7 +109,7 @@ Keep remaining parts list pinned
 
 Repairs and upgrades take parts from carried inventory. Check the bill, craft aboard the ship, carry the components back and confirm at the relevant cabinet. The separate 1 kWh startup charge comes through the power room socket.
 
-- Keep shopping lists separate from payment. Browsing, pinning, canceling or leaving the area consumes nothing. Never draw from an attached module, nearby chest, ship inventory or a shared bin.
+- Keep shopping lists separate from payment. Browsing, pinning, canceling or leaving the area consumes nothing. Never draw from an attached module, nearby chest, integrated cargo hold or shared bin.
 - For jobs with physical changes, check [fit and clearance](physical-refits.md#adaptive-installation) before confirmation.
 - Recheck the relevant vessel, current mark or yard level, unlocks and quantities at confirmation. Record the upgrade and consumption together. If a condition changes, refresh the quote without losing parts.
 - Store the schema, yard, quest and preferences in the loaded world’s native save variables. Key installations by the persistent hull ID within that world. Exclude M0 data. Refuse new work on unknown versions or an unfinished transaction and recover from the last verified backup. Never downgrade while contents exceed the lower limit.
