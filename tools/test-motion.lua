@@ -23,10 +23,12 @@ end
 
 local d=M.new()
 assert(d:step(0,1,operator,true).phase=="offline" and d.lens==0)
-assert(d.pitch==-70 and d.curl< -45 and d.z<700)
+local coldZ,coldPitch=d.z,d.pitch
+assert(coldPitch< -35 and d.curl< -45 and coldZ-160<=345,"Brow above wrench range")
+assert(coldZ-141-220>100 and coldZ-171+d.elbow-150>100,"Tools clipped deck")
 d:start("wake",1)
 assert(d:step(1,nil,operator,true).phase=="wake")
-assert(d.curl< -45 and d.pitch==-70,"Jumped to upright on power")
+assert(d.curl< -45 and d.pitch==coldPitch and d.z==coldZ,"Jumped to upright on power")
 assert(d:step(2.8,nil,operator,true).curl> -5)
 assert(d:step(8,nil,operator,true).phase=="idle")
 for _,heading in ipairs({-1,1}) do

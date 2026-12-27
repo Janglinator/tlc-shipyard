@@ -10,19 +10,19 @@ Ship Engineering adds seven [handling orders](docs/m5.md#sy-501--propulsion) sta
 
 Stand close to a cabinet, aim the reticle at a control and tap **E** when the action appears. The two shore terminals use PECO-style pages with highlighted controls on the screen. You can look away or walk off at any time.
 
-1. Complete the Beacon 49 relay task or load an eligible save. Follow *Back in Service* to (47, 8.6). Enter from east or west and lower both anchors when centered. The entrance lamps cast amber light on approach, red if the lane check detects an obstruction and green when ready. Ship Engineering displays the berth status. Yard Operations shows any lane warning.
-2. Bring **12 Iron, 4 Copper, 4 Plastic**, a power cable and a source of electricity. On Rivet’s quay, hold **T**, equip the repair wrench and repair the two yellow cabinets marked **01 Rivet** and **02 Engineering**. Follow the green lights under the west stairs through the maintenance passage and repair **03**, the power switch.
-3. Connect your character’s power port, the ship or a battery to the **blue wall socket** with the cable tool. Use extenders for a long run. When the bar turns green at **1 kWh**, aim at the yellow lever and press **E**. You can disconnect the cable after startup.
+1. Complete the Beacon 49 relay task or load an eligible save. Follow *Back in Service* to (47, 8.6). Enter from either end. Once the whole hull is between the quays, lower both anchors and let the ship settle. Parking to one side or at an angle is fine. The entrance lamps cast amber light on approach, red if the lane check detects an obstruction and green when ready. Ship Engineering displays the berth status. Yard Operations shows any lane warning.
+2. Bring **12 Iron, 4 Copper, 4 Plastic**, a power cable and a source of electricity. On the quay, hold **T** and equip the repair wrench. Walk up to **Rivet** and aim at the sparks on his lowered head. Repair him, then fix the yellow **02 Engineering** cabinet. Follow the green lights under the west stairs through the maintenance passage and repair **03**, the power switch.
+3. Connect your character’s power port, the ship or a battery to the **blue wall socket** with the cable tool. Use extenders for a long run. Watch for pulses moving toward the wall on the last cable as the bank charges. When the bar turns green at **1 kWh**, aim at the yellow lever and press **E**. You can disconnect the cable after startup.
 4. At **Ship Engineering**, select **Diagnose** to finish *Back in Service* for free. If you dismissed the quest, select **Resume** at **Yard Operations**. To expand the facility, use **Quests** and **Locations** there to check the next unlock. Choose **Review**, then **Upgrade** to pay for one [yard level](progression.md#expansion-prices).
-5. At Ship Engineering, use **Prev** and **Next** to browse the nine resources. **Pin List** puts a shopping list on the HUD. Return to the same resource and choose **Unpin** to hide it. For Diesel Mk I, learn Diesel Tank and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Choose **Review**. The upgraded tank holds 2,500 L.
+5. At Ship Engineering, **Storage** on the left and **Diesel** on the right are selected by default. Aim and tap **E** on another row to change it. The center screen shows the effect, parts and next step. **Prev** and **Next** still browse the catalog. **Pin List** puts a shopping list on the HUD. Return to the same resource and choose **Unpin** to hide it. For Diesel Mk I, learn Diesel Tank and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Choose **Review**. The upgraded tank holds 2,500 L.
 6. Diesel and battery keep their existing connections. For a new resource, **Review** previews the fitting on the forward deck. Use **Prev** and **Next** to change position, or **Recheck** after clearing a blocked site. Compact fittings omit the collar. Choose **Install** to pay for the displayed order or **Cancel** to leave it. Later marks reuse the same position.
 7. Connect the appropriate hose to the fitted container. Each fitting represents one dedicated store. Fresh and salt water share the Water Tank skill and keep separate ports. Leave existing deck plumbing connected if you want automatic balancing.
 8. Open **Engineering** at the ship's powered PECO. Use the arrows or D-pad to change pages (Left/Right) and rows (Up/Down). Press **X** on the keyboard or Xbox controller to apply, or click the footer. Enter or A confirms and closes the window. Escape or B goes back. Change helm gauges on Overview, check reserves on Storage and toggle collars on Appearance.
 9. Buy a high-flow branch at Ship Engineering from yard level 2. Select the matching tap in **Plumbing**, exit PECO and aim at the ship within 3 m. Press E to place or right-click to cancel. Level 3 allows a second tap and relocation. Level 4 adds purchasable 20 m reels.
 10. Visit **Fittings** to deploy or stow a service step after installing a forward store. Clear the step first. Functional upgrades stay installed.
-11. From level 4, buy a line on Ship Engineering pages 28–36. Install all of its internal stores first. Use **Machinery** or aim at the fitted cabinet row and press E or pad X. New lines start off. The last row pauses production while generators and propulsion stay available. The solar wing and turbine extend from opposite front roof corners.
-12. Level 5 adds the **Universal trunk** on page 37. Connect ordinary leads to matching labels beside the cabin entrance and the lower workshop door. The trunk runs inside the ship. Check Fresh or Salt before connecting a water hose.
-13. Preview devices on **Wireless** aboard ship. At level 6, order page 38 on shore and use Set on the Wireless page to switch it on. The ship battery supplies eligible onboard equipment within 12 m of the front cabin door. Cabled equipment takes no wireless power.
+11. From level 4, buy a line under **Machinery** at Ship Engineering. Install all of its internal stores first. Use **Machinery** aboard ship or aim at the fitted cabinet row and press E or pad X. New lines start off. The last row pauses production while generators and propulsion stay available. The solar wing and turbine extend from opposite front roof corners.
+12. Level 5 adds the **Universal trunk** under **Trunk**. Connect ordinary leads to matching labels beside the cabin entrance and the lower workshop door. The trunk runs inside the ship. Check Fresh or Salt before connecting a water hose.
+13. Preview devices on **Wireless** aboard ship. At level 6, buy **Wireless** on shore and use Set on the ship’s Wireless page to switch it on. The ship battery supplies eligible onboard equipment within 12 m of the front cabin door. Cabled equipment takes no wireless power.
 
 Reserves apply to ShipYard automatic inputs. Connected tanks and engines can still draw below them. See [production rates, installation prices and test conditions](docs/m4.md). See [M3 results and limits](docs/m3.md) and the [PECO input test](docs/m3.md#t09--rendered-input).
 
@@ -98,11 +98,11 @@ The yard takes its shape from [Sanctuary Dock 37's hangar](https://thelastcareta
                     PUMP HOUSE
 ```
 
-**Clearance.** The roughly [30 m stock hull](https://thelastcaretaker.wiki.gg/wiki/Boat) has room to line up before stopping between the 96 m quays. A ramp at each corner leads up from the water. The foundation closes 39 m below the surface. The center channel has about 31 m of water above the sill and 26 m of headroom below the portal beams. Allow room for tall equipment and under-hull attachments. The walls, beams and underwater faces have collision.
+**Clearance.** The berth check follows the tapered outline of the main hull (about 42.3 × 15.2 m) inside the 96 × 40 m channel. It allows 30 cm of movement at the edges and excludes player attachments. Rivet and both rows of cranes adjust to the ship’s position and heading. A ramp at each corner leads up from the water. The foundation closes 39 m below the surface. The center channel has about 31 m of water above the sill and 26 m of headroom below the portal beams. Allow room for tall equipment and under-hull attachments. The walls, beams and underwater faces have collision.
 
 Show the switch room through the closed shutters. Leave a walkable maintenance route behind the west generators. After startup, open both direct entrances and the shutters at recovery, reclaim, the pump lab and rooftop stores. Furnish the work areas with usable equipment, salvage and supplies. Computers belong on desks, parts on racks and scrap in piles away from walking routes. Each gallery connects to one of two five-flight stairs. The two routes meet on the roof, where the marked 44 m square is reserved for player construction. To charge the starter with your own rooftop equipment, route a cable to the switch room. Daylight alone leaves the starter empty.
 
-Look for the **two amber lamps** over Yard Operations and **three blue lamps** over Ship Engineering. Both counters face the water beside the carriage. Restoring power opens the shutters and lights the bay. Each expansion adds visible equipment in order, starting with a control bank over Operations, then a pressure header above the tanks, wall drives on the pump lab, lit gallery eaves and a pair of winch drives above the opposite gallery.
+Look for the **two amber lamps** over Yard Operations and the **blue canopy** at Ship Engineering. The drawing above the canopy tracks the ship’s position and heading between the quays. Both counters face the water beside the carriage. Restoring power opens the shutters and lights the bay. Each expansion adds visible equipment in order, starting with a control bank over Operations, then a pressure header above the tanks, wall drives on the pump lab, lit gallery eaves and a pair of winch drives above the opposite gallery.
 
 The two lower wings use the same local water exclusions as Sanctuary Dock 37. Waves still pass through the bay and reach all four boarding ramps.
 
@@ -110,11 +110,11 @@ The two freight rooms have six extra finds. Previously collected salvage stays d
 
 ## Power and repairs
 
-Rivet hangs limp under the emergency lights. The monitor in the power room tracks all three repairs. Aim the **wrench** at each damaged unit and hold the repair action. The game shows durability, repair time, tool energy and materials. The two quay cabinets appear as **Rivet** and **Ship Engineering** in the wrench HUD. The switch appears as **Outlet**.
+Rivet hangs limp under the emergency lights. The monitor in the power room tracks all three repairs. Aim the **wrench** at each damaged unit and hold the repair action. The game shows durability, repair time, tool energy and materials. The wrench identifies the robot as **Rivet**, the cabinet as **Ship Engineering** and the switch as **Outlet**. Existing saves keep repair progress from Rivet’s old wall cabinet.
 
 | Task | Cost | Visible result |
 | --- | --- | --- |
-| Fix 01 under Rivet | 4 Iron, 2 Copper, 2 Plastic | The cabinet stops smoking. Rivet still needs power. |
+| Fix 01 on Rivet’s head | 4 Iron, 2 Copper, 2 Plastic | The sparks stop. Rivet still needs power. |
 | Fix 02 beside Ship Engineering | 4 Iron, 2 Copper, 2 Plastic | The station reports its status. |
 | Fix 03 in the power room | 4 Iron | The input lights up. All three repairs must be complete to charge. |
 | Charge the starter | 1 kWh through the wall socket | The pitch rises as a cyan bar fills behind the needle. It turns green at 1,000 Wh. |
@@ -130,7 +130,7 @@ Look up beside Ship Engineering for Rivet’s orange housing and stenciled namep
 
 | Event | Response |
 | --- | --- |
-| Unpowered | Lowered head, dark lens and a smoking service cabinet at 01 |
+| Unpowered | Lowered head and dark lens. Sparks jump from the housing until you repair it. |
 | First startup | The lens flickers, the hoist lifts and Rivet looks toward the operator |
 | Idle | Rivet trails you along the quay by several metres. He swings out over the water when you pass and keeps watching you during his idle routines. After three seconds he waves the inspection lamp. Watch for a double take, a sticky wrist, a sputtering lamp, a steam sneeze and a nap that ends with a jolt. |
 | Arrival | Rivet breaks off to scan the hull in the direction the bow faces. |
@@ -146,7 +146,7 @@ Stand on the quay near Ship Engineering for about 45 seconds to catch the whole 
 
 ## A visit to the yard
 
-1. Sail into either entrance and anchor the main vessel in the marked service zone. Use the hull position for detection. Allow for waves and attached modules. Show *Move forward*, *Lower anchor* or *Ready* with symbols and lights.
+1. Sail into either entrance. Bring the bow and stern inside the bay and drop both anchors. Check the overhead plan at Ship Engineering for **Berth ready**.
 2. Walk ashore to the **Yard Operations** terminal to improve the facility or **Ship Engineering** to refit the vessel. Both are physically at the yard. The [payment flow](progression.md) uses carried parts.
 3. Review the effect, prerequisites and missing parts. Check [fit and clearance](physical-refits.md#adaptive-installation) before paying. Craft aboard, carry parts back and confirm. Rivet performs the approved work. Allow several purchases per visit.
 4. Raise anchor and continue out the far end. A closed terminal, power loss or incomplete job must never trap the boat.

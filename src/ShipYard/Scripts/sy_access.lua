@@ -10,6 +10,11 @@ return function(s)
         local a = d>w and 90 or 0
         local z,h = (base+top)/2,top-base
         m("steel",x,y,z,math.max(w,d),math.min(w,d),h,a)
+        if base==100 then
+            -- A continuous kick rail under the stairs, returned around
+            -- each baffle. Stagger the flanges where two runs intersect.
+            m("girder",x,y,base+(a==0 and 6 or 5),math.max(w,d),math.min(w,d)+4,30,a)
+        end
         s.solid(x,y,z,w,d,h)
     end
     -- Baffles force two changes of direction. Even after the breaker
@@ -39,12 +44,16 @@ return function(s)
         end
         s.solid(-3598,y-sign*31,324,33,107,75)
     end
-    for _,p in ipairs({{-3642,-3942},{-2995,-3900},{-2500,-4040},{-2110,-3520}}) do
+    for _,p in ipairs({{-3642,-3942},{-2995,-3900},{-2500,-4040},{-2110,-3537}}) do
         local x,y=p[1],p[2]
         m("beam",x+29,y,157,85,43,25)
         s.solid(x+29,y,157,85,43,25)
         m("lamp",x,y,157,31,49,23,x==-2110 and -90 or 180)
-        local a=s.light(x-47,y-26,184,433,1030)
+        -- These lamps have no dynamic shadows. Keep the green light inside
+        -- the duct instead of painting a bright slot under the partition.
+        local exit=x==-2110
+        local a=s.light(x-47,exit and -3690 or y-26,184,exit and 155 or 330,1030)
+        a:SetSpecularScale(0)
         a:SetLightColor({R=.03,G=1,B=.36,A=1},false)
     end
     -- The light at the foot of the stair leads around the drive housings.

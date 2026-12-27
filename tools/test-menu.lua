@@ -15,12 +15,13 @@ local objects={
         IsQuestsCompletedIdGameProgress=yes}
 }
 local function text()
-    return {SetTextRenderColor=noop,K2_SetText=function(self,t)
+    return {SetTextRenderColor=noop,SetHorizontalAlignment=noop,K2_SetText=function(self,t)
         assert(not t:find("F[5-9]"),t)
         self.value=t
     end}
 end
-local site={mesh=noop,solid=noop,label=text,light=function() return {SetSpecularScale=noop} end,animate=noop}
+local site={mesh=noop,solid=noop,label=text,light=function() return {SetSpecularScale=noop,SetLightColor=noop} end,
+    actors={},rig=function()return {actor={SetActorHiddenInGame=noop},mark=noop,move=noop}end,animate=noop}
 local state={Level=1,Intro=1,Pinned=0}
 local debits,mark,mount=0,0,nil
 local function quote(cost)
@@ -33,7 +34,7 @@ end
 local function scan(_,i)
     return {index=i or 1,name="Mount "..(i or 1)}
 end
-local hull={}
+local hull={K2_GetActorLocation=function()return {X=470000,Y=86000}end,K2_GetActorRotation=function()return {Yaw=0}end}
 local branches={}
 local flow={}
 function flow.quote(r)
@@ -129,12 +130,15 @@ local modules={
     sy_fit={preview=function(_,b,r,i) return scan(b,i) end,scan=scan},
     sy_preview={clear=noop,show=noop}
 }
+modules.sy_audio=function()return {play=noop}end
+modules.sy_geometry={rot=noop,at=noop}
 local env=setmetatable({
     require=function(name) return assert(modules[name],name) end,
     FText=tostring,FName=tostring,FindFirstOf=function(id) return assert(objects[id],id) end,
-    StaticFindObject=function() return {LineTraceSingleByProfile=function() return blocked end} end
+    LoadAsset=function()return {IsValid=function()return false end}end,
+    StaticFindObject=function() return {IsValid=function()return false end,LineTraceSingleByProfile=function() return blocked end} end
 },{__index=_G})
-for _,name in ipairs({"sy_console","sy_levels","sy_catalog","sy_recipes","sy_handling","sy_terminals"}) do
+for _,name in ipairs({"sy_console","sy_refit","sy_levels","sy_catalog","sy_recipes","sy_handling","sy_terminals"}) do
     modules[name]=assert(loadfile("src/ShipYard/Scripts/"..name..".lua","t",env))()
 end
 modules.sy_catalog.skill=function() return true,"Learned" end
@@ -149,7 +153,7 @@ end)
 C.new(site,0,C.quay,"02",function() return {"Repair"} end,function() error("Wrong panel") end)
 C.refresh(site,0)
 
-local left,right,prev,nextItem={-74,152},{74,152},{-116,275},{116,275}
+local left,right,prev,nextItem={-96,149},{96,149},{-149,295},{149,295}
 local function aim(slot)
     local dx,z=table.unpack(slot)
     view.Yaw=math.deg(math.atan(-200,dx))
@@ -164,7 +168,16 @@ end
 
 eye.X=470000
 assert(not aim(right) and not C.use(site,player,1))
-eye.X=470000+1210
+eye.X=470000+1450
+state.Level=0
+C.refresh(site,0)
+assert(not aim(right) and not aim(nextItem) and not aim({316,269}))
+state.Level=1
+C.refresh(site,0)
+assert(not aim({-316,263}),"Locked High flow must not be actionable")
+use({316,306-18.5*9},"Select Crude oil")
+use({316,306-18.5},"Select Diesel")
+assert(debits==0 and not aim({316,306-18.5}))
 assert(not aim({0,230}) and not C.use(site,player,1))
 blocked=true
 assert(not aim(right))
@@ -206,6 +219,7 @@ C.use(site,player,4)
 assert(debits==1)
 
 eye.X=470000-1550
+left,right={-74,152},{74,152}
 use(left,"challenges")
 use(right,"Find challenges")
 use(left,"Back")
@@ -222,9 +236,20 @@ use(left,"Pay for yard")
 assert(state.Level==2 and debits==2)
 
 -- Level 2 adds a second group after the nine storage orders.
-eye.X=470000+1210
+eye.X=470000+1450
+left,right={-96,149},{96,149}
 local panel
-for _,p in ipairs(site.panels) do if p.x==1210 then panel=p end end
+for _,p in ipairs(site.panels) do if p.x==1450 then panel=p end end
+use({-316,263},"Browse High flow")
+use({316,306-18.5*4},"Select Fresh water")
+use({-316,285},"Browse Storage")
+assert(panel.draw()[1]:find("Petrol"),"Remember the last item in each system")
+-- A click between the last paint and a level change cannot bypass the gate.
+assert(aim({-316,263}):find("Browse High flow"))
+state.Level=1
+assert(not C.use(site,player,1) and debits==2)
+state.Level=2
+C.refresh(site,6)
 for i=4,10 do use(nextItem,"Next resource") end
 local rows=panel.draw()
 assert(rows[1]=="Diesel High flow" and rows[2]:find("20 L/s shared"))
@@ -233,6 +258,7 @@ use(left,"Pin parts")
 assert(state.Pinned==10 and state.PinnedMark==0)
 use(right,"Review Diesel High flow")
 assert(not aim(nextItem))
+assert(not aim({-316,285}) and not aim({316,306-18.5*4}),"Quote freezes side panels")
 use(right,"Cancel")
 assert(debits==2)
 use(right,"Review Diesel High flow")
@@ -404,6 +430,6 @@ use(nextItem,"Next resource")
 stabilizer=true
 C.refresh(site,16)
 assert(aim(right):find("Review Advanced stabilizer"))
-eye.Y=eye.Y+150
+eye.Y=eye.Y+330
 assert(not aim(right) and not C.use(site,player,6))
 print("Checked aimed menus, diagnostics, storage, high flow, reels, machines, pins, mounts, cancellation and payment")

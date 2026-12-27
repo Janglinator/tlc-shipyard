@@ -53,8 +53,7 @@ return function(s,kind)
     end
 
     local model={}
-    function model.move(x,y,z,dir,spin,torque)
-        local yaw=dir==-1 and 180 or 0
+    function model.move(x,y,z,yaw,spin,torque)
         body.move(x,y,z,G.rot(yaw,torque))
         -- Unreal pitch turns the local X/Z plane around the spindle.
         if rotor then rotor.move(x,y,z,G.rot(yaw,spin)) end

@@ -221,6 +221,7 @@ return function(s,anchor,idx,kind)
     local stage,started,nextTick,active,pass,burst,nextBurst
     local take,lastStrike=0,0
     local impactAt,taps,trackArc
+    local faultAt,flashAt,beat
     local stopSound=mix.stop
 
     local function play(id,at,name,gain,pitch,range)
@@ -310,6 +311,27 @@ return function(s,anchor,idx,kind)
         rest,restCount=nil,0
         source,emote,ventUntil=nil,nil,nil
         stage,impactAt,lastStrike=nil,nil,0
+        faultAt,flashAt,beat=nil,nil,nil
+    end
+
+    -- A frayed harness spits pairs of small arcs across the brow. Use the
+    -- main torch's light and one native particle slot. Keep the lens dark
+    -- and leave enough quiet time for the wrench card and repair sound.
+    local intervals={.25,1.26,1.64,.35,1.92}
+    local function fault(time,at)
+        if not faultAt or time>=faultAt then
+            beat=(beat or 0)%#intervals+1
+            flashAt,faultAt=time,time+intervals[beat]
+            local side=beat%2==0 and 1 or -1
+            spray("fault",flash,at,90+side*40,-32,.61)
+            core:GetOwner():K2_SetActorLocation(at,false,{},true)
+            play("short",at,arc.."0"..beat,.19,1.25+.06*beat,2100)
+        end
+        if flashAt then
+            local fade=math.max(0,1-(time-flashAt)/.16)
+            core:SetIntensity(2200*fade*fade)
+            if fade==0 then flashAt=nil end
+        end
     end
 
     local function strike(time,t,number,dir)
@@ -397,8 +419,10 @@ return function(s,anchor,idx,kind)
 
     local function update(time,phase,p,tip,weld,drive,step,number)
         step=step or phase
+        if faultAt and (phase~="offline" or not tip) then fx.stop() end
         if phase=="offline" then
             if stage then fx.stop() end
+            if main and tip then fault(time,tip) end
             return
         end
         local dir=p.dir or (idx<=6 and 1 or -1)

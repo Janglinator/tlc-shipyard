@@ -10,14 +10,35 @@ local function nearby(p, radius)
     return (p.X-470000)^2+(p.Y-86000)^2 < radius^2
 end
 
+-- Support points of the stock barge at the waterline and gunwale.
+-- A rectangle around the bow would reject a tapered nose beside a
+-- quay. Anchors, loose leads and player equipment are not the hull.
+local hull={
+    {-2172,560},{-2146,740},{-1106,760},{509,760},
+    {1484,740},{1537,720},{1795,560},{1986,300},{2055,0}
+}
+local function outside(p,yaw)
+    local x,y=p.X-470000,p.Y-86000
+    if math.abs(p.Z)>850 or math.abs(x)>4830 or math.abs(y)>2030 then
+        return "HULL OUTSIDE BAY"
+    end
+    local a=math.rad(yaw)
+    local c,s=math.cos(a),math.sin(a)
+    -- Project both sides onto the 96 x 40 m basin. Allow 30 cm at the
+    -- edge for rolling in place, without making heading a separate gate.
+    for _,v in ipairs(hull) do
+        local f,r=v[1],v[2]
+        if math.abs(x+c*f)+math.abs(s*r)>4830 or math.abs(y+s*f)+math.abs(c*r)>2030 then
+            return f>0 and "BOW OUTSIDE BAY" or "STERN OUTSIDE BAY"
+        end
+    end
+end
+
 function Y.berth()
     local b = boat()
     if not b then return "MAIN SHIP REQUIRED" end
-    local p = b:K2_GetActorLocation()
-    if math.abs(p.X-470000)>2700 or math.abs(p.Y-86000)>1000 or math.abs(p.Z)>850 then
-        return "CENTER MAIN SHIP"
-    end
-    if math.abs(math.sin(math.rad(b:K2_GetActorRotation().Yaw))) > .13 then return "ALIGN EAST / WEST" end
+    local reason=outside(b:K2_GetActorLocation(),b:K2_GetActorRotation().Yaw)
+    if reason then return reason end
     if not b.AnchorsDropped then return "LOWER ANCHORS" end
     local count = 0
     for _, a in ipairs(FindAllOf("VoyageAnchorComponent") or {}) do

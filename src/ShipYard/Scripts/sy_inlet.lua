@@ -9,6 +9,29 @@ local P={}
 -- efficiency perks and can debit as little as half the requested amount.
 local transfer=2
 
+-- The starter bypasses continuous room consumption, so Voyage doesn't
+-- publish its transfer to the hose. Use the cable's own visual/audio
+-- override. Positive flow is into A, negative into B. Leave other
+-- overrides alone and release our previous lead even after unplugging.
+local function stopFlow(s)
+    local c=s.starterCable
+    if c and c:IsValid() and not c:IsActorBeingDestroyed() and c.ForcedFlow==s.starterFlow then
+        c.ForcedFlow=0
+    end
+    s.starterCable,s.starterFlow=nil,nil
+end
+
+local function showFlow(s,x,rate)
+    local c=x.ConnectionCable:get()
+    if not c:IsValid() or c:IsActorBeingDestroyed() or not c:IsConnected() or c.ForcedFlow~=0 then return end
+    local a,b=c.CachedSocketA,c.CachedSocketB
+    if not a:IsValid() or not b:IsValid() then return end
+    if b:GetAddress()==x:GetAddress() then rate=-rate
+    elseif a:GetAddress()~=x:GetAddress() then return end
+    c.ForcedFlow=rate
+    s.starterCable,s.starterFlow=c,c.ForcedFlow
+end
+
 local function spawn(s)
     local path="/Game/Data/Assets/Modules/DA_Item_Module_RoomOutlet.DA_Item_Module_RoomOutlet"
     local data=StaticFindObject(path)
@@ -123,6 +146,7 @@ local function draw(s,socket,wh,dt)
 end
 
 function P.update(s,p,time,dt)
+    stopFlow(s)
     local where=p:K2_GetActorLocation()
     if (where.X-470000)^2+(where.Y-86000)^2>12000^2 then return end
     local game=FindFirstOf("VoyageGameStateSubsystem")
@@ -136,7 +160,9 @@ function P.update(s,p,time,dt)
     if not s.wired then s.refused=nil end
     local restored=S.read("Rail")==1 and S.read("Engineering")==1 and S.read("Switch")==1
     if not online and restored and wh<1000 and s.wired and not s.feedFault then
+        local before=wh
         wh=draw(s,x,wh,dt)
+        if wh>before and wh<1000 and dt>0 then showFlow(s,x,(wh-before)/dt) end
     else s.feeding=false s.fraction=0 end
     local ready=wh==1000 and restored
     -- Wait for the native mechanical action to finish. A lever that

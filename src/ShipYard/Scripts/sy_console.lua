@@ -17,6 +17,7 @@ local controls={
 }
 local function buttonState(btn,action,selected)
     btn.action=action
+    if btn.paint then return btn.paint(action,selected) end
     local label=action and action[2] or ""
     if btn.label==label and btn.selected==selected then return end
     btn.label,btn.selected=label,selected
@@ -25,10 +26,14 @@ local function buttonState(btn,action,selected)
     btn.text:SetTextRenderColor(selected and amber or aqua)
 end
 
-function C.new(site, x, face, title, draw, press, menu)
+function C.new(site, x, face, title, draw, press, menu, engineering)
     site.panels = site.panels or {}
     local p = {x=x, face=face, left=152, draw=draw, press=press, rows={}, previous={}}
     table.insert(site.panels,p)
+    if engineering then
+        require("sy_refit")(site,p,title)
+        return p
+    end
     site.mesh("console",x,face-88,230,353,159,229)
     site.mesh("beam",x,face-205,224,351,150,100)
     site.mesh("gearbox",x,face-192,159,280,176,118)
@@ -61,6 +66,7 @@ end
 function C.refresh(site, time)
     for _, p in ipairs(site.panels) do
         local rows = p.draw()
+        if p.update then p.update(rows) end
         if p.buttons then
             for name,btn in pairs(p.buttons) do
                 buttonState(btn,rows.actions[name],site.hotButton==btn)
@@ -80,7 +86,7 @@ end
 function C.near(player,p)
     local a = player:K2_GetActorLocation()
     local x,y = a.X-470000-p.x, a.Y-86000-p.face
-    return x>=-p.left and x<=152 and y>=0 and y<=(p.buttons and 320 or 245) and math.abs(a.Z-202)<85
+    return x>=-p.left and x<=(p.right or 152) and y>=0 and y<=(p.reach or (p.buttons and 320 or 245)) and math.abs(a.Z-202)<85
 end
 
 -- Intersect the view ray with the cabinet glass. Do not capture input
@@ -91,13 +97,13 @@ local function hit(player,p)
     local eye,rotation=camera:GetCameraLocation(),camera:GetCameraRotation()
     local y=86000+p.face
     local yaw=math.rad(rotation.Yaw)
-    if eye.Y<=y or eye.Y-y>340 or math.sin(yaw)>=-.05 then return end
+    if eye.Y<=y or eye.Y-y>(p.reach or 340) or math.sin(yaw)>=-.05 then return end
     local distance=(y-eye.Y)/math.sin(yaw)
     local targetX=eye.X+distance*math.cos(yaw)
     local x=targetX-470000-p.x
     local z=eye.Z+distance*math.tan(math.rad(rotation.Pitch))
     for _,btn in pairs(p.buttons) do
-        if btn.action and math.abs(x-btn.x)<=btn.half and math.abs(z-btn.z)<=12 then
+        if btn.action and math.abs(x-btn.x)<=btn.half and math.abs(z-btn.z)<=(btn.height or 12) then
             local k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
             if not k:LineTraceSingleByProfile(player,eye,{X=targetX,Y=y,Z=z},FName("BlockAll"),
                 false,{},0,{},true,{},{},0) then return btn end
@@ -129,6 +135,7 @@ local function dispatch(site,p,key,time)
     assert(S.check())
     p.untilTime=nil
     local message=p.press(key,time)
+    if p.feedback then p.feedback(key) end
     if message then p.message,p.untilTime=message,time+3 end
     C.refresh(site,time)
     return message

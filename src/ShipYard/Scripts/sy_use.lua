@@ -43,7 +43,10 @@ function U.check(s,pc,pl,time,use)
         or not detector or not detector:IsValid() or not detector.bAllowInteract
         or math.abs(pl:K2_GetActorLocation().Z-202)>85 then return prompt(nil) end
     local label=C.focus(s,pl)
-    if use and label then C.use(s,pl,time) end
+    if use and label then
+        C.use(s,pl,time)
+        label=C.focus(s,pl)
+    end
     prompt(label)
 end
 function U.clear() prompt(nil) end

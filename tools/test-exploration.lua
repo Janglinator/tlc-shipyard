@@ -67,8 +67,29 @@ function s.dry(x,y,z,l,w,h)
     assert(z-h/2<0 and z+h/2>400,"Exclusion must span waves above the floor")
     dry[y]=true
 end
-function s.mesh(...)
-    boxes[#boxes+1] = bounds(...)
+local seated={[100]=0,[785]=0,[3525]=0}
+local stairWall,rail
+function s.mesh(id,x,y,z,l,w,h,r)
+    local center,height=G.seatPanel(id,z,h,r)
+    local b=bounds(id,x,y,center,l,w,height,r)
+    boxes[#boxes+1] = b
+    if id=="wall" or id=="liner" or id=="steel" then
+        local deck=math.floor(z-h/2+.5)
+        if seated[deck] and b.dz==height/2 then
+            -- Simple bounds contact at the crest of a tread is insufficient.
+            -- Require an overlap inside even the thinnest deck, not below it.
+            local depth=deck-(b.z-b.dz)
+            assert(depth>=16 and depth<36,"Unseated panel at "..x..", "..y)
+            assert(b.z+b.dz==z+h/2,"Shifted top edge")
+            seated[deck]=seated[deck]+1
+            b.floor=deck
+        else
+            assert(center==z and height==h,"Shifted header or wall-mounted panel")
+        end
+    end
+    if x==-2740 and y==-3500 then
+        if id=="steel" then stairWall=b elseif id=="girder" then rail=b end
+    end
     return stub
 end
 
@@ -100,6 +121,9 @@ local function assemble()
 end
 assemble()
 assert(dry[-3400] and dry[3400],"Both lower wings must be dry")
+for deck,n in pairs(seated) do assert(n>0,"No grounded partitions at "..deck) end
+assert(stairWall and rail and touches(stairWall,rail) and rail.dx>=stairWall.dx
+    and rail.z-rail.dz<100 and rail.z+rail.dz>100,"Missing west stair kick rail")
 
 local function location(p)
     return ("%s at %.2f, %.2f, %.2f"):format(p.id,p.x,p.y,p.z)
@@ -129,9 +153,27 @@ while #todo>0 do
     end
 end
 
-local pipes=0
+local pipes,contacts=0,0
 for _,a in ipairs(boxes) do
     assert(a.supported,"Detached "..location(a))
+    if a.floor then
+        -- An overhead connection can pass the generic support test even
+        -- when the deck is missing. Sample both ends and the midpoint.
+        local axis=a.axes[1]
+        for _,offset in ipairs({1-a.a,0,a.a-1}) do
+            local x,y=a.x+offset*axis[1],a.y+offset*axis[2]
+            local seatedHere=false
+            for _,d in ipairs(a.links) do
+                if (d.id=="deck" or d.id=="floor") and d.z+d.dz==a.floor
+                    and abs(x-d.x)<=d.dx and abs(y-d.y)<=d.dy and a.z-a.dz>=d.z-d.dz then
+                    seatedHere=true
+                    break
+                end
+            end
+            assert(seatedHere,"Unsupported foot of "..location(a))
+            contacts=contacts+1
+        end
+    end
     if a.id=="pipe" then
         pipes=pipes+1
         local axis=a.axes[1]
@@ -169,5 +211,5 @@ for _,seal in ipairs(seals) do assert(seal.closed==false) end
 -- Simulate loading an unpowered save inside the old gallery.
 s.shutters(false,playerAt(-435,-3600,887))
 for _,seal in ipairs(seals) do assert(seal.closed==(seal.x~=-435 or seal.y~=-4025)) end
-print(("Checked %d static pieces, %d pipes, %d placements and %d shutters"):format(
-    #boxes,pipes,#s.finds,#seals))
+print(("Checked %d static pieces, %d floor contacts, %d pipes, %d placements and %d shutters"):format(
+    #boxes,contacts,pipes,#s.finds,#seals))

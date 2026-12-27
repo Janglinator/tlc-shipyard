@@ -32,7 +32,7 @@ function M.build(s)
             return {"03   Power switch","Use the repair tool","on the damaged switch","to the right","","4 Iron"}
         end
         if S.read("Rail")==0 or S.read("Engineering")==0 then
-            return {"Starter offline","Service both cabinets","on the quay first"}
+            return {"Starter offline","Repair Rivet and","Ship Engineering first"}
         end
         if wh>=1000 then return {"Starter full   /   1 kWh","Input isolated","Throw the yellow lever"} end
         local gauge="Starter   "..wh.." / 1000 Wh"
@@ -45,14 +45,14 @@ function M.build(s)
     C.new(s,0,C.quay,"RIVET   /   SERVICE",function()
         if S.read("Level")>=1 then return {"Rail unlocked","Rivet in service"} end
         if S.read("Rail")==0 then
-            return {"Rivet link offline","Use the repair tool","on cabinet 01 to the right","","4 Iron   2 Copper   2 Plastic"}
+            return {"01   Rivet offline","Aim your wrench at","the sparks on his head","","4 Iron   2 Copper   2 Plastic"}
         end
         if S.read("Engineering")==0 then return {"Drive ready","Repair cabinet 02","by Ship Engineering"} end
         return {"Drive ready","Awaiting power","Follow the green lights","under the west stairs"}
     end)
     C.new(s,380,C.room,"YARD   /   STARTUP",function()
         if S.read("Level")>=1 then return {"Level "..S.read("Level").."   /   Powered","Rivet online","Ship Engineering open"} end
-        local hint=S.read("Rail")==0 and "01   Quay below Rivet"
+        local hint=S.read("Rail")==0 and "01   Rivet's sparking head"
             or S.read("Engineering")==0 and "02   By Ship Engineering"
             or S.read("Switch")==0 and "03   Use wrench to the left"
             or s.released and "Throw the yellow lever"
@@ -80,7 +80,9 @@ function M.update(s,player)
 end
 
 function M.frame(s,player,time,dt)
+    if s.refitFrame then s.refitFrame(player,time,dt) end
     s.powerFrame(time,dt)
-    if s.online then s.frame(time,s.ship,player) end
+    if s.online then s.frame(time,s.ship,player)
+    else s.faultFrame(time,player) end
 end
 return M

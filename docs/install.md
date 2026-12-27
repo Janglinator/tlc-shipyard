@@ -13,7 +13,7 @@
 
 For M4 0.4.0-m4, replace the entire mod folder while closed. Keep its corresponding save tree together. Schema 1 uses world quest variables and persistent hull IDs. Unpurchased handling flags default to zero. Compare the fuel network total, storage marks, installed machines, wiring, paint and armor choices before saving in a **new** slot. Expect connected tanks to equalize normally. A pending order or unexpected schema suspends purchases. Return to the last good backup instead of editing quest variables. Other versions are unverified.
 
-After Beacon 49, find the facility at (47, 8.6). Anchor in the center, complete the restoration and use Ship Engineering for purchases. The four propulsion options and three hull options appear from yard level 3. At PECO open Engineering → Appearance for armor plates. The original powered stabilizer is required for advanced damping.
+After Beacon 49, find the facility at (47, 8.6). Bring the whole main hull inside and lower both anchors. Repair Rivet at the sparks on his head, fix Ship Engineering and the switch, charge the bank and start the yard. At Ship Engineering, select a system on the left and an order on the right. Review and confirm in the center. The four propulsion options and three hull options appear under Handling from yard level 3. At PECO open Engineering → Appearance for armor plates. The original powered stabilizer is required for advanced damping.
 
 ## Recovery drill
 

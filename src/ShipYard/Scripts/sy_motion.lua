@@ -4,6 +4,9 @@ local Idle=require("sy_idle")
 local M={}
 M.__index=M
 local home,back,rest=460,-2360,735
+-- On the service stop both lowered tools clear the deck, but the lens
+-- and the exposed wiring below the brow are within wrench range.
+local serviceHeight,servicePitch=495,-42
 -- Leave room for a 162 cm sideways gesture and at least 7 m between
 -- centres with the two parked cars at -3440 and 2550.
 local west,east=-2550,1650
@@ -19,9 +22,9 @@ local function pulse(t) return math.sin(math.pi*unit(t))^2 end
 local function travel(a,b) return 1.3+math.abs(b-a)/1600 end
 
 function M.new()
-    return setmetatable({phase="offline",stage="offline",x=home,y=back,z=650,progress=0,
+    return setmetatable({phase="offline",stage="offline",x=home,y=back,z=serviceHeight,progress=0,
         neutralBoom=89,wave=0,curl=-60,out=0,elbow=-23,turn=0,light=0,
-        boom=89,yaw=0,pitch=-70,roll=-15,sway=0,drive=0,reach=0,lens=0,arc=false,pass=0,
+        boom=89,yaw=0,pitch=servicePitch,roll=-15,sway=0,drive=0,reach=0,lens=0,arc=false,pass=0,
         tx=home,ty=-700,tz=260},M)
 end
 
@@ -48,8 +51,35 @@ end
 
 -- The heavy crosshead can swing up to 11.8 m off the track. Hold its
 -- position once seated and let the lighter forearm ride the waves.
-function M.station(y)
-    return math.min(-1180,y-715)
+function M.station(y,stop,tx,angle)
+    local nx,ny=M.normal(1,angle or 0)
+    local lateral=((stop or 0)-(tx or 0))*nx
+    local setback=math.max(715,(440-lateral)/math.max(.1,-ny))
+    return clamp(y-setback,back,-1180)
+end
+
+-- The carriage stays on its rail. Share the lateral reach with the
+-- upper ram and tuck the elbow in on the side nearest a quay.
+function M.elbow(hand,stop,y,tx,ty,angle)
+    local dir=hand and hand.dir or 1
+    local span=(ty-y)*dir
+    local side=hand and hand.side or 1
+    local bias=math.min(hand and 128 or 254,span*.36)
+    local forward=math.min(hand and 800 or 500,span*(hand and .39 or .52))
+    local dx,dy=.42*(tx-stop)+side*bias,dir*forward
+    -- When the trolley runs out of track near an end, simply reaching
+    -- diagonally would drive the elbow through the plane of the plate.
+    local nx,ny=M.normal(dir,angle or 0)
+    local gap=(stop+dx-tx)*nx+(y+dy-ty)*ny
+    local move=math.max(0,145-gap)
+    return dx+nx*move,dy+ny*move
+end
+
+-- Project a stroke back along the local plate normal. The two rails
+-- approach from opposite sides of the same rotated hull.
+function M.normal(dir,angle)
+    local a=math.rad(angle)
+    return dir*math.sin(a),-dir*math.cos(a)
 end
 
 function M:start(kind,time,target)
@@ -61,9 +91,9 @@ function M:start(kind,time,target)
         -- On rapid consecutive orders, fold at the old contact first.
         self.fold=self.reach>0 and .95 or 0
         self.goal=target
-        self.stop=target and clamp(target.x,-2740,1090) or home
-        self.workY=target and M.station(target.y) or back
-        self.run=travel(self.x,self.stop)
+        self.stop=target and (target.stop or target.x) or home
+        self.workY=target and M.station(target.y,self.stop,target.x,target.angle) or back
+        self.run=math.max(travel(self.x,self.stop),target and target.travel or 0)
     end
 end
 
@@ -162,16 +192,20 @@ local function idle(d,time,player,dt)
     end
 end
 
-local function inspect(d,t,heading,dt)
+local function inspect(d,t,heading,dt,ship)
     local u=unit(t/3.7)
     local sweep=pulse(u)
     local side=heading>0 and 1 or -1
     d.stage,d.drive="scan",pulse((2*u)%1)*.75
-    d.x=mix(mix(d.x0,home,ease(u)),home+(side==1 and 505 or -1190),sweep)
+    local center=ship and ship.x or home
+    local glance=clamp(center+(side==1 and 505 or -1190),west,east)
+    d.x=mix(mix(d.x0,home,ease(u)),glance,sweep)
     d.y=mix(d.y0,back,ease(u))+68*sweep
     d.z=mix(d.z0,rest,ease(u))+247*sweep
     d.sway=d.bank*(1-ease(t/.6))-side*4*math.sin(4*math.pi*u)*sweep
-    look(d,home+side*2400*(1-2*ease(u)),-520,225+95*math.cos(9*u),side*7*sweep,dt)
+    local along=1950*(1-2*ease(u))
+    look(d,center+along*(ship and ship.dx or side),ship and ship.y+along*ship.dy or -520,
+        225+95*math.cos(9*u),side*7*sweep,dt)
     d.lens=.8+.2*sweep
 end
 
@@ -211,6 +245,8 @@ local function install(d,t,target,dt)
     t=t-d.fold
     local contact=target or d.goal
     d.tx,d.ty,d.tz=contact.x,contact.y,contact.z
+    d.angle=contact.angle or 0
+    d.ex,d.ey=M.elbow(nil,d.stop,d.workY,d.tx,d.ty,d.angle)
     local lift=ease(t)
     local rail=(t-1)/d.run
     local brake=t-1-d.run
@@ -219,7 +255,8 @@ local function install(d,t,target,dt)
     d.progress=ease(rail)
     d.x=mix(d.x0,d.stop,d.progress)
     local advance=ease((extend+.46)/1.93)
-    d.y=mix(mix(d.fold>0 and back or d.y0,back,lift)+95*lower,d.workY,advance)
+    local approach=math.min(95,d.workY-back)
+    d.y=mix(mix(d.fold>0 and back or d.y0,back,lift)+approach*lower,d.workY,advance)
     d.z=mix(d.z0,1260,lift)-363*lower-88*advance
     -- A suspended body trails acceleration and catches up at the stop.
     local sign=d.stop>d.x0 and 1 or -1
@@ -243,7 +280,7 @@ end
 
 local function retract(d,t,dt)
     local fold=unit(t/1.3)
-    local duration=travel(d.x0,home)+.7
+    local duration=math.max(travel(d.x0,home),d.progress0*(d.run or 0))+.7
     local rail=(t-1.3)/duration
     local settle=t-1.3-duration
     local side=d.x0>home and 1 or -1
@@ -270,7 +307,7 @@ end
 
 -- heading is ±1 for a moored ship and nil otherwise. A blocked path or
 -- departure extinguishes the arc on this frame, then withdraws in place.
-function M:step(time,heading,player,clear,target)
+function M:step(time,heading,player,clear,target,ship)
     self.cue=nil
     if self.phase=="offline" then return self end
     local dt=clamp(time-(self.last or time),0,.2)
@@ -300,7 +337,7 @@ function M:step(time,heading,player,clear,target)
                 look(self,player.x,player.y,player.z,7,dt)
             else
                 local lift=ease((t-.65)/.75)
-                self.pitch=mix(-70,-13,lift)
+                self.pitch=mix(servicePitch,-13,lift)
                 self.roll=mix(-15,7,lift)
             end
             Idle.apply(self,time,nil)
@@ -314,7 +351,7 @@ function M:step(time,heading,player,clear,target)
         else self.phase="idle" end
     end
     if self.phase=="inspect" then
-        inspect(self,t,heading,t<3.7 and dt or 0)
+        inspect(self,t,heading,t<3.7 and dt or 0,ship)
         if t>=3.7 then self.phase="idle" end
     elseif self.phase=="install" then
         local work=self.fold+2+self.run+1.65+3.8
@@ -377,7 +414,9 @@ function Helper:start(time,target,run,fold,stow)
     if self.active or not target then return false end
     begin(self,"install",time)
     self.active,self.stow,self.stage=true,stow or false,"traverse"
-    self.stop,self.tx,self.ty,self.tz=target.x,target.x,target.y,target.z
+    self.stop,self.seam=target.stop or target.x,target.x
+    self.tx,self.ty,self.tz=target.x,target.y,target.z
+    self.ex,self.ey=M.elbow(self,self.stop,self.y,self.tx,self.ty,target.angle)
     self.depart,self.arrive=1+(fold or 0),1+run
     self.work=self.arrive+2.65+self.offset
     self.finish=self.arrive+2.65+3.8
@@ -387,12 +426,17 @@ end
 
 -- Each blow starts with a long piston pull, a short acceleration to the
 -- plate, then a contact dwell. Keep the recoil on the near side of the hull.
+local function recoil(h,distance)
+    local x,y=M.normal(h.dir,h.angle)
+    h.tx,h.ty=h.tx+x*distance,h.ty+y*distance
+end
+
 local function hammer(h,t)
     h.stage="hammer"
     local n=math.floor(t)
     local u=t-n
     local pull=ease(u/.52)*(1-ease((u-.60)/.16))
-    h.ty=h.ty-h.dir*126*pull
+    recoil(h,126*pull)
     h.strike=n+(u>=.76 and 1 or 0)
     h.drive=.6*pull+.4*pulse((u-.60)/.16)
 end
@@ -405,7 +449,7 @@ local function impact(h,t)
     local seat=ease((u-.08)/.67)
     local torque=pulse((u-.16)/.75)
     local chatter=math.sin(10*math.pi*u)*torque
-    h.ty=h.ty-h.dir*(10*pulse(u/.16)+4*math.abs(chatter))
+    recoil(h,10*pulse(u/.16)+4*math.abs(chatter))
     h.spin=h.dir*(360*(n+seat)+9*chatter)
     h.torque=h.dir*(16*torque+4*chatter)
     h.strike=n+(u>=.16 and 1 or 0)
@@ -453,7 +497,7 @@ function Helper:step(time,clear,target)
     self.x=mix(self.park,self.stop,ease(rail))
     self.drive=pulse(rail)
     if self.withdraw or t>=self.finish or (not self.stow and
-        (not clear or not target or math.abs(target.x-self.stop)>1)) then
+        (not clear or not target or math.abs(target.x-self.seam)>1)) then
         withdraw(self,t)
         if backtrack>=1 then
             self.active,self.stage,self.phase=false,"park","idle"
@@ -467,6 +511,7 @@ function Helper:step(time,clear,target)
         self.stage=rail<1 and "traverse" or "stow"
     else
         self.tx,self.ty,self.tz=target.x,target.y,target.z
+        self.angle=target.angle or 0
         local drop=t-self.arrive
         local extend=(drop-1)/(self.work-self.arrive-1)
         self.z=mix(1930,self.height,ease(drop))

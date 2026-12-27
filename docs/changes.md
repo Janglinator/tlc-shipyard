@@ -1,5 +1,12 @@
 # ShipYard changes
 
+## 0.5.0-m5 · Playtest follow-up #52
+
+- The whole bay is available for refits. The ship can be angled or near a quay once both anchors settle. Rivet and the other tools reach for the plating from their own rail positions.
+- Repair Rivet directly where sparks escape his lowered head. Existing repair credit carries over. The starter cable shows flow toward the wall while the bank receives power.
+- Ship Engineering has a live berth plan, direct system and order selection, and a separate confirmation screen. Existing pins, prices and save format are unchanged.
+- Wall bases now meet the deck, including the partition under the west stairs.
+
 ## 0.5.0-m5 · Candidate for testing
 
 - Ship Engineering sells fuel injection, efficient electric motors, advanced propellers and transmission independently. Launch and top speed use different parts of the forward power curve.

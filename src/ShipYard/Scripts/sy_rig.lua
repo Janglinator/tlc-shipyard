@@ -1,5 +1,6 @@
 -- Rivet's service crane. Dimensions are centimetres, X along the track.
 local G=require("sy_geometry")
+local Motion=require("sy_motion")
 local V=G.rot(0,90)
 local sides={-1,1}
 local function point(x,y,z) return {x=x,y=y,z=z} end
@@ -121,19 +122,21 @@ local function auxiliary(s,hand)
             block.move(x,y,z,G.rot(facing))
         end
         local shoulder=point(x,y+dir*46,z-37)
-        local joint=point(x+side*(64+64*k),y+dir*(212+398*k),z+35-259*k)
         local function mix(a,b) return a+((b or a)-a)*k end
+        local joint=point(x+mix(side*64,h.ex),y+mix(dir*212,h.ey),z+35-259*k)
         local tip=point(mix(x+side*45,h.tx),mix(y+dir*301,h.ty),mix(z-267,h.tz))
-        local w=point(tip.x,tip.y-dir*148,tip.z)
+        local angle=k*(h.angle or 0)
+        local nx,ny=Motion.normal(dir,angle)
+        local w=point(tip.x+148*nx,tip.y+148*ny,tip.z)
         if lastX~=x or lastZ~=z or lastReach~=k then
             upper(shoulder,joint)
             elbow.move(joint.x,joint.y,joint.z,G.rot(facing,0,-25-26*k))
             lastX,lastZ,lastReach=x,z,k
         end
         fore(joint,w)
-        wrist.move(w.x,w.y,w.z,G.rot(facing,0,-70*k))
-        if tool then tool.move(w.x,w.y,w.z,G.rot(facing))
-        else driver.move(tip.x,tip.y,tip.z,dir,h.spin,h.torque) end
+        wrist.move(w.x,w.y,w.z,G.rot(facing+angle,0,-70*k))
+        if tool then tool.move(w.x,w.y,w.z,G.rot(facing+angle))
+        else driver.move(tip.x,tip.y,tip.z,facing+angle,h.spin,h.torque) end
         return tip
     end
     return pose,trolley.actor
@@ -285,16 +288,18 @@ return function(s)
         end
         local function mix(a,b) return a+(b-a)*k end
         local shoulder=point(x+191,y+14,z)
-        local joint=point(x+254+d.out*.52,y+180+k*190,z+92+d.elbow*.4-k*98)
+        local joint=point(x+mix(254+d.out*.52,d.ex or 254),y+mix(180,d.ey or 370),z+92+d.elbow*.4-k*98)
         local tip=point(mix(x+215+d.out,d.tx),mix(y+288,d.ty),mix(z-171+d.elbow,d.tz))
-        local w=point(tip.x,tip.y-148,tip.z)
+        local angle=k*(d.angle or 0)
+        local nx,ny=Motion.normal(1,angle)
+        local w=point(tip.x+148*nx,tip.y+148*ny,tip.z)
         drive(shoulder,joint)
         elbow.move(joint.x,joint.y,joint.z,G.rot(0,0,-40*k))
         fore(joint,w)
-        wrist.move(w.x,w.y,w.z,G.rot(0,0,-85*k))
-        tool.move(w.x,w.y,w.z,G.rot(d.turn,0,-d.curl))
+        wrist.move(w.x,w.y,w.z,G.rot(angle,0,-85*k))
+        tool.move(w.x,w.y,w.z,G.rot(angle+d.turn,0,-d.curl))
         if d.turn~=0 or d.curl~=0 then
-            local turn,curl=math.rad(d.turn),math.rad(d.curl)
+            local turn,curl=math.rad(angle+d.turn),math.rad(d.curl)
             local shaft=148*math.cos(curl)
             return point(w.x-shaft*math.sin(turn),w.y+shaft*math.cos(turn),w.z+148*math.sin(curl))
         end

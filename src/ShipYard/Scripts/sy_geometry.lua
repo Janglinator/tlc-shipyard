@@ -5,6 +5,24 @@ local palette = {dark={.026,.045,.055}, trim={.92,.42,.035}}
 function G.at(x,y,z) return {X=470000+x, Y=86000+y, Z=z} end
 function G.rot(yaw,pitch,roll) return {Yaw=yaw or 0, Pitch=pitch or 0, Roll=roll or 0} end
 
+-- Recesses in the modular deck sit below the top of its bounding box.
+-- Key upright skins into the slab at quay, gallery and roof level. Keep
+-- the top edge fixed so lintels, window cuts and collision stay aligned.
+local panels={wall=true,liner=true,steel=true}
+local floors={100,785,3525}
+function G.seatPanel(id,z,h,r)
+    if panels[id] and h and (type(r)~="table" or (r.Pitch==0 and r.Roll==0)) then
+        local foot=z-h/2
+        for _,deck in ipairs(floors) do
+            if math.abs(foot-deck)<=.5 then
+                local overlap=foot-(deck-20)
+                return z-overlap/2,h+overlap
+            end
+        end
+    end
+    return z,h
+end
+
 -- Place modules by the center of their bounds. Their original pivots vary
 -- between corners, deck surfaces and hinge points. Lengths are local axes.
 local kit = require("sy_kit")
@@ -71,6 +89,7 @@ local function modular(site,spawn)
 
     function site.mesh(id,x,y,z,l,w,h,r)
         local b,d = batch(id)
+        z,h=G.seatPanel(id,z,h,r)
         b.instances[#b.instances+1] = placement(d,x,y,z,l,w,h,r)
         return b.component
     end

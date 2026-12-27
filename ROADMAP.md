@@ -2,6 +2,8 @@
 
 First prove that a player can leave the yard with a better ship and exactly the agreed parts spent. Six [GitHub milestones](https://github.com/Janglinator/tlc-shipyard/milestones) organize 47 original work items. The table counts those items. The [M2 test record](docs/m2.md#sy-209) also covers four playtest follow-ups for the shore controls, Rivet, startup and [lower-deck fixes](docs/m2.md#sy-212). These milestones are separate from the six yard levels a player buys in the game.
 
+The [M5 follow-up](docs/m5.md#sy-506) covers the berth, wall seams, commissioning and Ship Engineering changes from playtesting.
+
 ## First playable target
 
 Start with an ordinary boat carrying **850 L of diesel**. Activate Beacon 49, or load an existing save that has already done so. Find the yard, sail through the bay, restore power, wake Rivet and buy Diesel Mk I. With transfers isolated or matching fill ratios, on departure and after a reload the player should have **850 L in a 2,500 L tank**, one charge for parts and every deck attachment still connected.

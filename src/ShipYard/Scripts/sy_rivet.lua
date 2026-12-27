@@ -13,6 +13,8 @@ local function clamp(x,lo,hi) return math.max(lo,math.min(x,hi)) end
 local function sample(job,b)
     job.base=localPoint(b:K2_GetActorLocation())
     job.up=b:GetActorUpVector()
+    job.yaw=b:K2_GetActorRotation().Yaw
+    job.angle=(job.yaw+90)%180-90
     for _,ladder in ipairs(job.ladders) do
         if valid(ladder.actor) then ladder.p=localPoint(ladder.actor:K2_GetActorLocation()) end
     end
@@ -20,7 +22,7 @@ end
 
 -- Require bare plating on the actual order's vessel. Keep away from the
 -- bow taper, protrusions and boarding routes on both sides of the ship.
-local function contact(job,x,h,margin)
+local function contact(job,x,stop,h,margin)
     local dir=h and h.dir or 1
     local k,anchor=job.api,job.anchor
     -- Intersect a plane 83 cm below the ship's local origin. With pitch
@@ -31,12 +33,15 @@ local function contact(job,x,h,margin)
         return G.at(x,y,base.z+(-83-n.X*(x-base.x)-n.Y*(y-base.y))/n.Z)
     end
     local hit={}
-    if not k:LineTraceSingleByProfile(anchor,seam(-1890*dir),seam(900*dir),
+    if not k:LineTraceSingleByProfile(anchor,seam(-2040*dir),seam(2040*dir),
         FName("BlockAll"),false,{},0,hit,true,{},{},0) then return end
     local part=hit.Component:get()
-    if not part:IsValid() or part:GetOwner():GetAddress()~=job.id or hit.ImpactNormal.Y*dir>-.72 then return end
+    local nx,ny=Motion.normal(dir,job.angle)
+    if not part:IsValid() or part:GetOwner():GetAddress()~=job.id
+        or hit.ImpactNormal.X*nx+hit.ImpactNormal.Y*ny<.85 then return end
     local p=localPoint(hit.ImpactPoint)
-    if p.z<45 or p.z>500 or p.y*dir< -1520 or p.y*dir>540 then return end
+    if p.z<45 or p.z>500 then return end
+    p.stop,p.angle=stop,job.angle
     for _,ladder in ipairs(job.ladders) do
         local v=ladder.p
         if v and (v.x-p.x)^2+(v.y-p.y)^2<(margin or 90)^2 then return end
@@ -48,19 +53,22 @@ local function contact(job,x,h,margin)
     end
     local sx,sy,sz,ex,ey,ez
     if h then
-        sx,sy,sz=p.x,h.y+dir*46,h.height-37
-        ex,ey,ez=p.x+h.side*128,h.y+dir*610,h.height-224
+        sx,sy,sz=stop,h.y+dir*46,h.height-37
+        local dx,dy=Motion.elbow(h,stop,h.y,p.x,p.y,p.angle)
+        ex,ey,ez=stop+(h.ex or dx),h.y+(h.ey or dy),h.height-224
     else
         -- Sweep the moving crosshead's path as well as the torch.
         -- Follow the fixed swivel point selected at the start of the job.
-        local y=job.workY or Motion.station(p.y)
-        if p.y-y<600 or blocked(p.x,-2265,845,p.x,y,845,221) then return end
-        sx,sy,sz=p.x+191,y+14,809
-        ex,ey,ez=p.x+254,y+370,803
+        local y=job.workY or Motion.station(p.y,stop,p.x,p.angle)
+        if p.y-y<340 or blocked(stop,-2360,845,stop,y,845,221) then return end
+        local dx,dy=Motion.elbow(nil,stop,y,p.x,p.y,p.angle)
+        sx,sy,sz=stop+191,y+14,809
+        ex,ey,ez=stop+dx,y+dy,803
     end
-    local wrist=p.y-dir*148
-    if blocked(sx,sy,sz,ex,ey,ez,74) or blocked(ex,ey,ez,p.x,wrist,p.z,60)
-        or blocked(p.x,wrist,p.z,p.x,p.y-dir*46,p.z,24) then return end
+    local wx,wy=p.x+nx*148,p.y+ny*148
+    if blocked(sx,sy,sz,ex,ey,ez,74) or blocked(ex,ey,ez,wx,wy,p.z,60)
+        or blocked(wx,wy,p.z,p.x+nx*46,p.y+ny*46,p.z,24) then return end
+    if h and h.kind=="hammer" and blocked(wx,wy,p.z,wx+126*nx,wy+126*ny,p.z,60) then return end
     return p
 end
 
@@ -72,32 +80,40 @@ local function plan(k,anchor,b,store,arms)
         if valid(a) and a:GetAttachParentActor()==b then job.ladders[#job.ladders+1]={actor=a} end
     end
     sample(job,b)
-    local heading=math.cos(math.rad(b:K2_GetActorRotation().Yaw))>0 and 1 or -1
-    local centre=clamp(b:K2_GetActorLocation().X-470000-heading*340,-1350,1300)
+    -- Project each flank independently onto its own track. At an angle
+    -- the contact pitch contracts. Keep full carriage clearance and let
+    -- the wrists converge on the closer-spaced hull stations.
+    local centre=job.base.x-340*math.cos(math.rad(job.yaw))
+    local shift=749*math.sin(math.rad(job.angle))
+    local pitch=656*math.cos(math.rad(job.angle))
+    local spacing=math.max(600,pitch)
+    local limit=4490-2.5*spacing
+    local radius=math.min(172,(pitch-190)/2)
     local preferred=store:K2_GetActorLocation().X-470000
-    local function station(i,hand,lo,hi)
-        local x=centre+((i-1)%6-2.5)*656
-        local first=i==3 and clamp(preferred,x-72,x+72) or x
-        for _,offset in ipairs({first-x,62,-62,118,-118,172,-172,0}) do
-            local px=x+offset
-            if px>=lo and px<=hi then
-                local hit=contact(job,px,hand,135)
-                if hit then return hit end
-            end
+    local function station(i,hand)
+        local index=(i-1)%6-2.5
+        local axis=centre+(hand and hand.dir or 1)*shift
+        local x=axis+index*pitch
+        local stop=clamp(axis,-limit,limit)+index*spacing
+        if i==3 then
+            local hit=contact(job,x+clamp(preferred-x,-72,72),stop,nil,135)
+            if hit then return hit end
         end
-        return {x=clamp(x,lo,hi),y=0,z=job.base.z-83,stow=true}
+        for _,offset in ipairs({0,.36,-.36,.69,-.69,1,-1}) do
+            local hit=contact(job,x+radius*offset,stop,hand,135)
+            if hit then return hit end
+        end
+        return {x=x,stop=stop,y=0,z=job.base.z-83,stow=true}
     end
-    -- Reserve Rivet's larger carriage first, then fit its neighbours.
-    job[3]=station(3,nil,centre-486,centre-170)
+    job[3]=station(3)
     if job[3].stow then return end
-    job.workY=Motion.station(job[3].y)
-    for _,i in ipairs({2,1,4,5,6,7,8,9,10,11,12}) do
-        local lo,hi=-3160,3080
-        if i==2 then hi=job[3].x-580
-        elseif i==1 then hi=job[2].x-435
-        elseif i==4 then lo=job[3].x+580
-        elseif i~=7 then lo=job[i-1].x+435 end
-        job[i]=station(i,arms[i].d,lo,hi)
+    job.workY=Motion.station(job[3].y,job[3].stop,job[3].x,job[3].angle)
+    for i,arm in pairs(arms) do
+        job[i]=station(i,arm.d)
+        -- Rivet can already be near his destination when a cart at
+        -- the opposite end has most of the track to cross.
+        local distance=math.abs(job[i].stop-arm.d.park)
+        job[3].travel=math.max(job[3].travel or 0,distance/1300)
     end
     return job
 end
@@ -119,6 +135,15 @@ function R.build(s)
     end
     pose(motion)
     s.motion=motion
+    -- The carriage stays mechanically locked on its service stop until
+    -- commissioning. Only the damaged harness can emit during this time.
+    function s.faultFrame(time,player)
+        local drive=s.drives.Rail
+        local at=drive.fault
+        local p=player:K2_GetActorLocation()
+        local close=(p.X-at.X)^2+(p.Y-at.Y)^2+(p.Z-at.Z)^2<3500^2
+        fx.update(time,"offline",motion,close and drive.ready==false and at or nil)
+    end
     function s.stopAnimation()
         if s.stopPower then s.stopPower() end
         job,queue=nil,{}
@@ -145,18 +170,23 @@ function R.build(s)
 
     function s.frame(time,b,player)
         if motion.phase=="offline" then motion:resume() end
-        local heading
+        local heading,ship
         if valid(b) and b.AnchorsDropped then
-            heading=math.cos(math.rad(b:K2_GetActorRotation().Yaw))>=0 and 1 or -1
+            local yaw=math.rad(b:K2_GetActorRotation().Yaw)
+            heading=math.cos(yaw)>=0 and 1 or -1
+            if motion.phase=="inspect" or motion.phase=="wake" or motion.heading~=heading then
+                ship=localPoint(b:K2_GetActorLocation())
+                ship.dx,ship.dy=math.cos(yaw),math.sin(yaw)
+            end
         end
         local target
         if job and motion.phase=="install" and heading and b:GetAddress()==job.id then
             sample(job,b)
-            target=contact(job,job[3].x)
+            target=contact(job,job[3].x,job[3].stop)
         end
         local p=localPoint(player:K2_GetActorLocation())
         p.z=p.z+58
-        local d=motion:step(time,heading,p,target~=nil,target)
+        local d=motion:step(time,heading,p,target~=nil,target,ship)
         local tip=pose(d)
         fx.update(time,d.phase,d,tip,d.arc,d.drive,d.stage,d.pass)
         if not job then return end
@@ -164,7 +194,7 @@ function R.build(s)
             local h=arm.d
             local hit
             if d.phase=="install" and h.phase=="install" and not h.stow then
-                hit=contact(job,job[i].x,h)
+                hit=contact(job,job[i].x,job[i].stop,h)
             end
             h:step(time,hit~=nil,hit)
             -- One rail clock keeps every cart in its own lane even on

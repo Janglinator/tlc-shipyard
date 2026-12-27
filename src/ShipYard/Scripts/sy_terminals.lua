@@ -26,20 +26,21 @@ function T.skill(r) return K.skill(r or K.list[1]) end
 
 -- Pin IDs are permanent, independent of when a group becomes visible.
 local groups={
-    {level=0,catalog=K},
-    {level=2,catalog=K,service=flow},
-    {level=4,catalog=K,service=reel},
-    {level=4,catalog=recipes,service=machines},
-    {level=5,catalog=trunk,service=trunk},
-    {level=6,catalog=wireless,service=wireless},
-    {level=3,catalog=handling,service=handling}
+    {name="Storage",level=0,catalog=K},
+    {name="High flow",level=2,catalog=K,service=flow},
+    {name="Hose reels",level=4,catalog=K,service=reel},
+    {name="Machinery",level=4,catalog=recipes,service=machines},
+    {name="Trunk",level=5,catalog=trunk,service=trunk},
+    {name="Wireless",level=6,catalog=wireless,service=wireless},
+    {name="Handling",level=3,catalog=handling,service=handling}
 }
 local pages={}
 for _,g in ipairs(groups) do
     local svc=g.service
     local quote=svc and not svc.mark and svc.quote or g.catalog.quote
-    for _,r in ipairs(g.catalog.list) do
-        pages[#pages+1]={level=g.level,resource=r,service=svc,quote=quote}
+    g.first=#pages+1
+    for i,r in ipairs(g.catalog.list) do
+        pages[#pages+1]={level=g.level,resource=r,service=svc,quote=quote,group=g,row=i}
     end
 end
 local function page(index)
@@ -151,12 +152,19 @@ function T.build(site,install)
             or (service and not service.mark and service.owned(ready,r))) then cancel() end
         return status,ready,r,mark,q,b,service
     end
-    local function draw()
+    local function draw(nav)
         local status,b,r,mark,q,ship,service=selection()
-        local level=S.read("Level")
+        nav.status,nav.ready,nav.ship,nav.review=status,b,ship,quote~=nil
+        local level=nav.level
         if level==0 and S.read("Engineering")==0 then
-            return {"Engineering link offline","","Use the repair tool","on cabinet 02 to the left","",
-                "4 Iron   2 Copper   2 Plastic","",actions={}}
+            nav.offline,nav.ready,nav.status=true,false,"OFFLINE"
+            nav.groups={{"01   Rivet",false,true,S.read("Rail")==1 and "OK" or "--"},
+                {"02   Engineering",false,true,"--"},
+                {"03   Switch",false,true,S.read("Switch")==1 and "OK" or "--"}}
+            nav.title="Parts"
+            nav.items={{"4    Iron",false,true},{"2    Copper",false,true},{"2    Plastic",false,true}}
+            return {"Ship Engineering","","Use the repair wrench","on the yellow cabinet","to the left of this screen",
+                "","02    /    Repair required",actions={}}
         end
         local diag=level>0 and S.read("Intro")==1
         local pinned=S.read("Pinned")==index
@@ -260,15 +268,51 @@ function T.build(site,install)
         end
         return rows
     end
-    panel = C.new(site,1210,C.quay,"SHIP ENGINEERING",draw,function(key,time)
+    -- Side glass only selects a page. Keep permanent pin numbers and
+    -- the existing payment path independent of the visible menu order.
+    local last,order={},{1,2,7,3,4,5,6}
+    local function board()
+        local nav={level=S.read("Level"),groups={},items={}}
+        local rows=draw(nav)
+        local current=pages[index]
+        rows.nav=nav
+        if nav.offline then return rows end
+        for i,id in ipairs(order) do
+            local g=groups[id]
+            local unlocked=nav.level>=g.level
+            local selected=g==current.group
+            nav.groups[i]={g.name,selected,unlocked,not unlocked and "L"..g.level or ""}
+            if unlocked and not quote and not selected then
+                rows.actions["group"..i]={100+(last[g] or g.first),g.name,"Browse "..g.name}
+            end
+        end
+        for i,r in ipairs(current.group.catalog.list) do
+            nav.items[i]={r.label,i==current.row,true}
+            if not quote and i~=current.row then
+                rows.actions["item"..i]={100+current.group.first+i-1,r.label,"Select "..r.label}
+            end
+        end
+        nav.title=current.group.name
+        return rows
+    end
+    panel = C.new(site,1450,C.quay,"SHIP ENGINEERING",board,function(key,time)
         if key==8 then cancel() return end
         local status,b,r,mark,q,_,service=selection()
+        if key>100 then
+            local target=pages[key-100]
+            if target and not quote and target.level<=S.read("Level") then
+                last[pages[index].group]=index
+                index=key-100
+            end
+            return
+        end
         if key==4 or key==5 then
             local step=key==5 and 1 or -1
             if quote and quote.fit then
                 quote.fit=F.preview(site,b,r,(quote.fit.index-1+step)%22+1)
             else
                 cancel()
+                last[pages[index].group]=index
                 index=turn(index,step,S.read("Level"))
             end
             return
@@ -331,6 +375,6 @@ function T.build(site,install)
         local msg=install(b,order.q,order.fit,near,site,time)
         if S.read("Pinned")==index and D.mark(b,r)==q.mark then S.set("Pinned",0) end
         return msg
-    end,true)
+    end,true,true)
 end
 return T

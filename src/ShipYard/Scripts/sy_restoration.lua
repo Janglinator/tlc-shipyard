@@ -4,27 +4,20 @@ local G=require("sy_geometry")
 local vertical=G.rot(0,90)
 local stages={}
 
-local function canopy(s,x,ops)
+local function canopy(s,x)
     local m=s.mesh
-    -- Two cantilevers reach the switch room wall. Leave room for the
-    -- carriage on the western edge of the engineering canopy.
+    -- Operations canopy. Ship Engineering has its own berth repeater.
     for _,d in ipairs({-172,172}) do
         m("beam",x+d,-2785,412,412,42,43,90)
     end
     m("girder",x,-2600,411,456,70,76)
     m("yellow",x,-2564,411,459,13,39)
     s.solid(x,-2780,412,460,433,76)
-    for _,d in ipairs(ops and {-157,157} or {-99,0,99}) do
+    for _,d in ipairs({-157,157}) do
         m("lamp",x+d,-2550,411,41,52,74,90)
     end
-    local l=s.light(x,-2420,418,490,2230,ops)
-    if not ops then l:SetLightColor({R=.05,G=.69,B=1,A=1},false) end
+    local l=s.light(x,-2420,418,490,2230,true)
     l:SetSpecularScale(0)
-    if not ops then
-        m("panel",1470,-2964,549,320,64,236)
-        m("winch",1470,-2855,549,278,182,192)
-        s.solid(1470,-2878,549,320,222,236)
-    end
 end
 
 -- First ignition already opens all six shutters and relights the trusses.
@@ -115,8 +108,7 @@ stages[6]=function(s)
 end
 
 return function(s)
-    canopy(s,-1550,true)
-    canopy(s,1280,false)
+    canopy(s,-1550)
     local built=0
     function s.restore(level)
         if level<=built then return end
