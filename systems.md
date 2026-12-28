@@ -12,10 +12,10 @@ The [shipyard](README.md) has separate terminals for improving the facility and 
 
 | Engineering page | What the player can do |
 | --- | --- |
-| Overview | Check yard level, anchoring and fitted stores. Switch between detailed and compact helm gauges. |
+| Overview | Check yard level, anchoring, fitted stores and the cargo hold’s mark and capacity. Switch between detailed and compact helm gauges. |
 | Storage | Inspect installed capacity, amount, net flow and connected storage. Set available reserve controls and check time to reserve. |
-| Machinery | Shows installation status. M4 adds operation, waiting reasons and pause controls. |
-| Appearance | Toggle optional visuals individually or together and restore the ship's original finish without losing paid effects. |
+| Machinery | Check the installed mark, rates and waiting reasons. Switch individual machines or pause production. |
+| Appearance | Hide or restore individual underfloor tank shells and armor plates, or toggle all optional visuals together. The sockets and paid upgrades remain functional. |
 | Plumbing | Choose a high-flow tap to place on the ship. Move a disconnected tap from level 3. |
 | Fittings | Deploy or stow a service step. Inspect stored amounts, stock limits, active links and auxiliary branches before considering a rollback. |
 
@@ -24,6 +24,7 @@ Follow the game's current focus, select, back and close behavior with a mouse, k
 ## Storage and onboard controls
 
 - Track diesel, battery charge, petrol, crude oil, fresh water, salt water, oxygen, methane and CO₂ independently. Players choose which systems to buy and advance each in order. Salt water is optional.
+- Keep the ship's original diesel and battery connections. Each of the seven additional tank types gets a fixed hose outlet on the workshop bulkhead. Mount its visual shell below the engine room floor, clear of the deck and inaccessible to dismantling. The shell is purely visual. It can be hidden without removing the outlet, disconnecting a hose or changing the amount stored.
 - Add gauges for installed storage in the style of the existing diesel and electrical indicators. Show the resource, amount and capacity in the appropriate units. Preserve the absolute contents when upgrading. Deck tanks continue to work with the ship's normal connections and resource balancing.
 - Unlock configurable reserves through yard progression. Let players protect a percentage of each resource from automatic consumption. Indicate the protected amount on the gauge and identify consumers paused by a reserve.
 - Give each integrated machine an on/off control and a visible operating state. Distinguish *Off*, *Running* and *Waiting*. Show the specific reason for waiting, such as *Crude oil at reserve*, *Petrol tank full* or *No sunlight*.
@@ -58,18 +59,18 @@ Make room for petrol to resume refining.
 
 | Feature | Required behavior |
 | --- | --- |
-| Fixed sockets | Installing a tank provides immovable, resource-specific connections for filling and drawing. Give fresh and salt water distinct sockets from the start. |
+| Fixed sockets | The workshop outlets work independently of high-flow taps and the universal trunk. Use the appropriate hose to fill or draw from a tank. Fresh and salt water each have a dedicated socket. |
 | Placeable sockets | Midgame access lets players place dedicated sockets on ship walls, ceilings and floors for resources stored internally. Each connects directly to its matching system. Early builds still require cable runs from fixed points. |
 | Retractable sockets | A proposed Mk II socket supplies up to 20 m of compatible hose or cable when grabbed. It stays extended while connected and retracts when released loose. The player need not carry a spare line. |
 | High-flow pumps and heavy-duty circuits | Let players improve transfer rates in both directions for each resource independently, including electricity. Show which resource benefits and its transfer limit. |
 | Wireless power | Level 6 supplies dedicated electric inputs within 12 m of the cabin doorway on the same hull. Shares 12 kW at 80% efficiency. Any electrical lead has priority. |
-| Universal cable and extenders | Late-game extenders accept separate resource connections and carry multiple resources simultaneously through one shared cable. Keep channels isolated. Each output must deliver the intended resource, even when several resources use the same hose type. |
+| Universal trunk | The level 5 trunk connects a pair of wall banks through the hull. Keep the nine lanes isolated. Mark both ends of each installed line with the matching tank's color and resource symbol. Keep the resource name visible even when the badge is neutral. |
 
-**Routing example.** Feed power, salt water and fresh water into one extender. Run a single cable to a second extender. Deliver salt water to the purifier feed, fresh water to a separate outlet and electricity to the power lead. If fresh water runs out, that outlet stops while the other two continue.
+**Routing example.** Connect separate leads for power, salt water and fresh water to the lower bank. At the cabin bank, connect salt water to the purifier feed, fresh water to a separate outlet and electricity to the power lead. If fresh water runs out, only that outlet stops.
 
 **[Output selection](docs/m4.md#sy-407--pick-a-port).** Aim at a permanently labelled port on the receiving bank. The port chooses the resource before the lead connects. Disconnect to pick another port. Ordinary ship sockets keep their dedicated resource types.
 
-**Proposed safeguards.** Label outputs with a symbol and a resource name. For selectable outputs, require disconnection before reassignment and preserve selections on reload. Reject incompatible connections. Test a connected retractable socket at the end of its reach. A loose end should return to the reel without spawning a spare inventory cable.
+**Connection safeguards.** Require disconnection before changing lanes. Preserve each port's resource type on reload. Reject incompatible connections. Test a connected retractable socket at the end of its reach. A loose end should return to the reel without spawning a spare inventory cable.
 
 **Flow proposal.** Treat pumps and electrical transfer as independent upgrades per resource. Improve the ship-side limit only. A weak source, a slow cable or a full destination still limits transfer. Parallel outlets share the ship-side limit. Compare the routing benefit with [the game's mounted cables and signal controls](https://steamcommunity.com/app/1783560/discussions/0/743820496266630064/). Dedicated outlets save a run back to the fixed socket. A universal cable lets several distinct resources share a run.
 
@@ -79,9 +80,11 @@ Make room for petrol to resume refining.
 
 ## Integrated machinery cabinet
 
-Use one cabinet in the existing lower deck. Unused positions start with blank covers. Installing a machine fills its position with a labeled control, current mark and operating indicator. Keep those controls synchronized with Engineering. The cabinet only needs a full navigation surface if it hosts the fallback.
+Mount the cabinet on the starboard bulkhead beside the lower engine room door. Unused positions start with blank covers. Installing a machine fills its position with a labeled switch and operating indicator. Keep those controls synchronized with Engineering. The cabinet only needs a full navigation surface if it hosts the fallback.
 
-The cabinet keeps the same footprint as machines are added and upgraded. A compact version must expose the same controls and states. If the preferred wall is occupied, use the [fit check](physical-refits.md#adaptive-installation) to find an accessible location. The cabinet works without adding a new room.
+Keep tier numbers on PECO and at the yard. Both cargo hatches show the shared weight limit, and the local machinery controls show each line’s operating state. This also applies when the cabinet hosts the fallback.
+
+The cabinet keeps the same footprint as machines are added and upgraded. The [fit check](physical-refits.md#adaptive-installation) tries the engine room side first and then the workshop side, preserving the cargo hatch and lower trunk bank. Leave the aisle and the cargo deck clear. If no supported wall site is available, block the order before payment.
 
 Keep functional switches, gauges and warning indicators available when optional visuals are hidden. Turning a machine off preserves its installation and settings. Functional removal is unavailable under the [M3 policy](physical-refits.md#removing-modifications).
 

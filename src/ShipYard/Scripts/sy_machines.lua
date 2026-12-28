@@ -147,7 +147,7 @@ function M.rows(b)
     local rows={}
     for i,r in ipairs(R.list) do
         local m=M.mark(b,r)
-        rows[i]=m>0 and (r.label.."  "..K.marks[m].."   /   "..status(b,r)) or ""
+        rows[i]=m>0 and (r.label.."   /   "..status(b,r)) or ""
     end
     rows[10]=paused(b) and "Resume production" or "Pause production"
     return rows
@@ -185,7 +185,8 @@ function M.page(b,v,action,lines,level)
     local s,reason,fraction=status(b,r)
     local mult=R.speed[mark]
     local input=rates(r.inputs,mult,r.id=="React")
-    return table.concat({top,r.label.."  "..K.marks[mark].."    /    "..s,
+    local name=v.fallback and r.label or r.label.."  "..K.marks[mark]
+    return table.concat({top,name.."    /    "..s,
         reason or (fraction and "Delivering" or "Rated output"),
         (reason and "Rated   " or "")..rates(r.outputs,mult*(fraction or 1)),
         input~="" and "In   "..input or "Source   "..r.source,

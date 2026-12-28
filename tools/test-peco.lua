@@ -46,13 +46,14 @@ end
 local deps={
     sy_boat=function()return boat end,
     sy_state={read=function()return 3 end},
-    sy_cabinet={sync=function(b)cabinet=b end,frame=function(_,_,pressed)
+    sy_cabinet={sync=function(b)cabinet=b end,frame=function(_,_,pressed,view)
         assert(cabinet==boat)
+        view()
         if pressed then table.insert(actions,"cabinet") end
         return true,true
     end},
-    sy_engineering={render=function(b,_,action)
-        assert(b==boat and not cabinet)
+    sy_engineering={render=function(b,cursor,action)
+        assert(b==boat and cursor.fallback==(cabinet~=nil))
         if action then table.insert(actions,action) end
         return "","", "",0
     end}
@@ -105,4 +106,10 @@ press("E",true) -- UE4SS callback and the following frame represent one press.
 press("E")
 press("Gamepad_FaceButton_Left")
 assert(#actions==10 and actions[9]=="cabinet" and actions[10]=="cabinet")
+parent=boat
+w.HasFocus=true
+app.TextLines={object("SHIPYARD / ENGINEERING"),object("Vessel systems")}
+peco.sync(true)
+press("Up")
+assert(actions[11]=="up")
 print("PECO keys, pad, held click, native focus, Back and fallback dispatch passed")

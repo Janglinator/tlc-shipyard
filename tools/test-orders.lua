@@ -108,9 +108,9 @@ end
 function c:RemoveExtraCapacity() self.capacity=2000 end
 local K=assert(loadfile("src/ShipYard/Scripts/sy_catalog.lua","t",env))()
 K.skill=valid
-local deps={sy_state=S,sy_catalog=K,sy_boat=function() return b end,sy_fit={},sy_cradle={},
+local deps={sy_state=S,sy_catalog=K,sy_boat=function() return b end,sy_fit={},sy_preview={},sy_cradle={},
     sy_yard={berth=function() return "READY",b end},
-    sy_diesel={resolve=function() return {ModuleComponent=c} end}}
+    sy_diesel={resolve=function() return {ModuleComponent=c,IsValid=valid,IsActorBeingDestroyed=function()return false end,GetAttachParentActor=function()return b end} end}}
 env.require=function(id) return assert(deps[id]) end
 env.select,env.string,env.table=select,string,table
 local D=assert(loadfile("src/ShipYard/Scripts/sy_storage.lua","t",env))()

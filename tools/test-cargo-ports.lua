@@ -53,7 +53,7 @@ local world,actors={},{}
 function boat:GetWorld()return world end
 function world:SpawnActor(class,p,r)
     local a={IsValid=yes,IsActorBeingDestroyed=no,StaticMeshComponent=component,
-        SetActorEnableCollision=collision,labels={},tf={x=p.X,y=p.Y,z=p.Z,d=-r.Yaw/90}}
+        SetActorEnableCollision=collision,labels={},parts={},tf={x=p.X,y=p.Y,z=p.Z,d=-r.Yaw/90}}
     function a:K2_AttachToComponent(root,_,_,_,_,weld)
         assert(root==boat.RootComponent and not weld)
         self.parent=boat
@@ -65,6 +65,7 @@ function world:SpawnActor(class,p,r)
     function a:AddComponentByClass(kind,_,transform)
         local c=setmetatable({},{__index=component})
         if kind=="/Script/Engine.TextRenderComponent" then self.labels[#self.labels+1]=c end
+        if kind=="/Script/Engine.StaticMeshComponent" then self.parts[#self.parts+1]=transform end
         return c
     end
     actors[#actors+1]=a
@@ -75,12 +76,16 @@ local deps={sy_state={
     hull=function(b,key)assert(b==boat) return key end
 }}
 local mesh={IsValid=yes,GetBoundingBox=function()return {Min=v(0,0,0),Max=v(1,1,1)} end}
+local lid={IsValid=yes,GetBoundingBox=function()return {Min=v(-33.1,-2,-3.1),Max=v(33.1,58.1,13.1)} end}
+local case={IsValid=yes,GetBoundingBox=function()return {Min=v(-33.8,-30.2,-1.9),Max=v(33.8,30.2,45.3)} end}
 local env
 env=setmetatable({FName=tostring,FText=tostring,FindFirstOf=function()return pc end,
     FindAllOf=function()return cables end,
     StaticFindObject=function(id)
         if id:match("KismetSystemLibrary") then return system end
         if id:match("KismetMathLibrary") then return mathlib end
+        if id:match("PlayerBox_Small_Lid") then return lid end
+        if id:match("PlayerBox_Small_Base") then return case end
         return id:match("^/Script/") and id or mesh
     end,require=function(name)
         return deps[name] or assert(loadfile(base..name..".lua","t",env))()
@@ -104,6 +109,16 @@ assert(#actors==0)
 P.sync(boat,1,"100 kg")
 assert(#actors==2)
 local top,below=actors[1],actors[2]
+assert(P.lower(boat).y==219)
+for _,a in ipairs({top,below}) do
+    local frame,door,display=table.unpack(a.parts,2,4)
+    assert(frame.Rotation.Roll==90 and door.Rotation.Roll==90)
+    assert(frame.Scale3D.X==door.Scale3D.X and frame.Scale3D.Y==door.Scale3D.Y)
+    assert(frame.Translation.X==door.Translation.X)
+    assert(math.abs(frame.Translation.Z-(door.Translation.Z-28.05*door.Scale3D.Y))<.01)
+    local front=door.Translation.Y+door.Scale3D.Z*13.1
+    assert(math.abs(front-display.Translation.Y-display.Scale3D.Y)<.01)
+end
 assert(aim(top)==1 and aim(below)==2)
 assert(not aim(top,31) and not aim(below,0,285) and not aim(top,0,-10) and not aim(top,0,150,-41))
 pc.bShowMouseCursor=true
@@ -118,17 +133,17 @@ for _,i in ipairs({2,3,4,5,6,7,8,10006,671091}) do
     P.sync(boat,i,capacity)
     for _,a in ipairs({top,below}) do
         local status=a.labels[2]
-        assert(status.text==cargo.label(i).." / "..capacity)
+        assert(status.text==capacity)
         assert(status.size*#status.text<=101,"Capacity must stay within the hatch bezel")
     end
 end
 pawn=boat
 refresh()
 pawn=player
-assert(#actors==2 and top.labels[2].text=="Mk VI / 1200 kg" and below.labels[2].text==top.labels[2].text)
+assert(#actors==2 and top.labels[2].text=="1200 kg" and below.labels[2].text==top.labels[2].text)
 -- A crossing cable forces the inside fallback. A trunk using its second
 -- route reserves the normal workshop position, even without collision.
-cables={{GetOwner=function()return boat end,GetCableParticleLocations=function(_,out)
+cables={{IsValid=function()return true end,GetOwner=function()return boat end,GetCableParticleLocations=function(_,out)
     out[1],out[2]=ref(v(-330,50,260)),ref(v(-330,320,260))
 end}}
 route=12
@@ -136,7 +151,7 @@ assert(P.ready(boat))
 refresh()
 assert(#actors==4 and not top:IsValid() and not below:IsValid())
 assert(actors[3].tf.d==-1 and aim(actors[3])==1)
-assert(actors[4].tf.y>300 and aim(actors[4])==2)
+assert(actors[4].tf.y>300 and P.lower(boat).y==actors[4].tf.y and aim(actors[4])==2)
 upper=true
 assert(not P.ready(boat))
 refresh()
@@ -151,5 +166,5 @@ foreign=false
 refresh()
 assert(P.ready(boat) and aim(actors[6])==2)
 P.sync(nil)
-assert(not aim(actors[5]) and not aim(actors[6]))
+assert(not aim(actors[5]) and not aim(actors[6]) and not P.lower(boat))
 print("Checked both cargo hatches, access rays, deck clearance, cables, trunk, alternate sites and cleanup")

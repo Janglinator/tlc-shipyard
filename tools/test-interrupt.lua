@@ -1,5 +1,5 @@
 -- T06/T08. Run at the repo root with Lua 5.4. Drive actual terminal
--- actions through storage and the payment journal. Fake the deck scan,
+-- actions through storage and the payment journal. Fake the bulkhead scan,
 -- game objects and native attachment result, never the decision to pay.
 local function yes() return true end
 local function noop() end
@@ -18,12 +18,12 @@ function game:GetQuestVariable(k,fallback) return vars[k] or fallback end
 function game:SetQuestVariable(k,v) vars[k]=v end
 local b={VoyagePersistentActor={PersistentUniqueId=17},GetTransform=noop,
     K2_GetActorRotation=noop,GetWorld=noop}
-local attach=false
+local attach,placed=false,nil
 local native={IsValid=yes,Conv_ObjectToSoftObjectReference=noop,TransformLocation=noop,
     Conv_RotatorToQuaternion=noop}
 function native:SpawnActorForItem()
     live=live+1
-    local a={PersistentComponent={PersistentUniqueId=42},RootComponent={SetSimulatePhysics=noop},
+    local a={PersistentComponent={PersistentUniqueId=42},RootComponent={SetSimulatePhysics=noop,SetCollisionEnabled=noop},
         DestructibleObjectComponent={},K2_AttachToComponent=function() return attach end,
         GetAttachParentActor=function() return b end,ModuleComponent={
             IsValid=yes,GetResourceAmount=zero,GetNumSockets=function() return 1 end,
@@ -34,6 +34,7 @@ function native:SpawnActorForItem()
     function a:GetClass() return self end
     function a:GetFName() return self end
     function a:ToString() return "BP_Module_Petrol_Barrel_C" end
+    placed=a
     return {{get=function() return a end}}
 end
 local near,panel=true,nil
@@ -41,11 +42,11 @@ local deps={sy_boat=function() return b end,sy_yard={berth=function() return "RE
     sy_console={near=function() return near end,new=function(_,_,_,_,draw,press)
         panel={draw=draw,press=press}
         return panel
-    end},sy_levels={panel=noop},sy_preview={show=noop,clear=noop}}
+    end},sy_levels={panel=noop},sy_cradle={mount=noop}}
 local env=setmetatable({require=function(k) return deps[k] or {list={}} end,
     FName=tostring,FindFirstOf=function() return game end,StaticFindObject=function() return native end},
     {__index=_G})
-for _,k in ipairs({"sy_state","sy_catalog","sy_fit","sy_storage","sy_terminals"}) do
+for _,k in ipairs({"sy_state","sy_catalog","sy_fit","sy_preview","sy_storage","sy_terminals"}) do
     deps[k]=assert(loadfile("src/ShipYard/Scripts/"..k..".lua","t",env))()
 end
 local S,F=deps.sy_state,deps.sy_fit
@@ -54,11 +55,8 @@ S.set("Level",1)
 S.set("Pinned",3) -- Petrol
 deps.sy_catalog.skill=function() return true,"Learned" end
 local crate=false
-function F.scan(_,index)
-    local fit=F.station(index or 8)
-    if crate then fit.blocked="Crate" end
-    return fit
-end
+function F.space() return {} end
+function F.obstruction() if crate then return "Crate" end end
 deps.sy_terminals.build({animate=function() jobs=jobs+1 end},deps.sy_storage.install)
 local function press(side,label)
     local action=panel.draw().actions[side]
@@ -70,11 +68,11 @@ local function check(mark)
     assert(S.check() and S.read("Pending")==0 and live==mark and jobs==mark)
     local key,port=S.hull(b,"Petrol"),"Port.000000000000002a"
     assert(S.read(key)==mark and S.read(port)==mark)
-    assert(S.read(key..".Mount")==8*mark and S.read(key.."."..port)==8*mark)
+    assert(S.read(key..".Mount")==101*mark and S.read(key.."."..port)==101*mark)
 end
 press("right","REVIEW")
 crate=true
-assert(press("left","INSTALL")=="Crate")
+assert(press("left","INSTALL"):find("Crate"))
 crate=false
 press("left","RECHECK")
 check(0)
@@ -95,4 +93,30 @@ check(1)
 panel.press(6,2)
 check(1)
 assert(spent==14 and refunds==7)
+-- Only the paid persistent ID may restore the installation. A streamed
+-- hull can arrive before the tank, or lose it after a successful lookup.
+function b:GetModuleMaxResources() return 1 end
+function placed:IsActorBeingDestroyed() return false end
+local D,r=deps.sy_storage,deps.sy_catalog.list[3]
+deps.sy_catalog.list={r}
+deps.sy_flow={restore=noop,valid=yes}
+deps.sy_cradle.ready=yes
+local other=setmetatable({PersistentComponent={PersistentUniqueId=43}},{__index=placed})
+env.FindAllOf=function() return {other} end
+for _=1,20 do
+    local ok,msg=D.verify()
+    assert(not ok and not msg)
+end
+local ok,msg=D.verify()
+assert(not ok and msg:find("Petrol missing"))
+env.FindAllOf=function() return {other,placed} end
+assert(D.verify() and D.resolve(b,r)==placed)
+placed.PersistentComponent.PersistentUniqueId=44
+assert(not D.verify() and not D.resolve(b,r))
+placed.PersistentComponent.PersistentUniqueId=42
+assert(D.verify())
+placed.ModuleComponent.Sockets[1].Port.ResourceType=4
+ok,msg=D.verify()
+assert(not ok and msg:find("mismatch"))
+check(1)
 print("Checked new obstruction, recheck, lost reach, port rollback, retry and duplicate payment")

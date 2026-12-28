@@ -33,9 +33,6 @@ local function quote(cost)
     end
     return rows
 end
-local function scan(_,i)
-    return {index=i or 1,name="Mount "..(i or 1)}
-end
 local hull={K2_GetActorLocation=function()return {X=470000,Y=86000}end,K2_GetActorRotation=function()return {Yaw=0}end}
 local branches={}
 local flow={}
@@ -136,8 +133,7 @@ local modules={
         if ready then return "READY",hull end
         return "LOWER ANCHORS"
     end},
-    sy_fit={preview=function(_,b,r,i) return scan(b,i) end,scan=scan},
-    sy_preview={clear=noop,show=noop}
+    sy_preview={check=yes}
 }
 modules.sy_audio=function()return {play=noop}end
 modules.sy_geometry={rot=noop,at=noop}
@@ -206,8 +202,7 @@ use(right,"Review Cargo hold Mk I")
 use(right,"Cancel")
 use(prev,"Previous resource")
 use(right,"Crude oil")
-use(prev,"Previous mount")
-use(nextItem,"Next mount")
+assert(not aim(prev) and not aim(nextItem),"No deck selector on tank orders")
 use(right,"Cancel")
 assert(debits==0)
 use(nextItem,"Next resource") -- Cargo, permanent pin 46
@@ -229,9 +224,9 @@ assert(not C.use(site,player,2) and debits==0)
 ready=true
 C.refresh(site,3)
 use(right,"Review Petrol")
-use(prev,"Previous mount")
+assert(not aim(prev))
 use(left,"Pay")
-assert(debits==1 and mark==1 and mount==22)
+assert(debits==1 and mark==1 and mount==nil)
 C.use(site,player,4)
 assert(debits==1)
 

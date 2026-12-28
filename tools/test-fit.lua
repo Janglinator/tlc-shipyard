@@ -6,6 +6,9 @@ local function crosses(a,b) return F.crosses(a,b,f,48,48,118,70) end
 assert(crosses(point(-550,0,0),point(700,0,0)))
 assert(crosses(point(50,50,55),point(20,45,55)))
 assert(crosses(point(-40,-25,-300),point(-40,-25,300)))
+assert(crosses(point(48,48,70),point(48,48,70)))
+assert(crosses(point(70,26,70),point(26,70,70)))
+assert(not crosses(point(70,27,70),point(27,70,70)))
 assert(not crosses(point(-550,50,0),point(700,50,0)))
 assert(not crosses(point(-100,-300,0),point(-49,250,0)))
 for i=1,22 do
@@ -45,7 +48,7 @@ local mathlib={
 }
 local reads=0
 local function cable(z)
-    return {GetOwner=function() return hull end,GetCableParticleLocations=function(_,out)
+    return {IsValid=function()return true end,GetOwner=function() return hull end,GetCableParticleLocations=function(_,out)
         reads=reads+1
         out[1],out[2]=ref(pos(8990,-3200,z+250)),ref(pos(8990,-2800,z+250))
     end}
@@ -83,4 +86,76 @@ assert(query()=="Water Pump" and not query({hull,gear}))
 obstacle=hull
 assert(not query() and query({})=="Ship structure")
 assert(reads==2,"Multiple queries must reuse one snapshot")
+
+-- A solid hit needs no cable scan. Multiple systems on the same hull
+-- share particles only until this callback returns or throws.
+do
+    local pass <close> = fit.beginSync()
+    ctx=fit.space(hull)
+    assert(query({})=="Ship structure" and reads==2)
+    obstacle=nil
+    assert(not query() and reads==4)
+    assert(fit.space(hull)==ctx and #ctx.cables==2 and reads==4)
+    local other=setmetatable({},{__index=hull})
+    assert(fit.space(other).b==other)
+end
+assert(fit.space(hull)~=fit.space(hull))
+local ok,msg=pcall(function()
+    local pass <close> = fit.beginSync()
+    ctx=fit.space(hull)
+    assert(#ctx.cables==2 and reads==6)
+    error("interrupted")
+end)
+assert(not ok and msg:find("interrupted") and fit.space(hull)~=ctx)
+
+-- No partial survey is exposed and work is capped at 12 cables a frame.
+-- A player order must see new obstructions even before the next slice.
+local list={}
+for i=1,25 do list[i]=cable(-260) end
+env.FindAllOf=function() return list end
+local function periodic()
+    local pass <close> = fit.beginSync(true)
+    return fit.space(hull).cables
+end
+local initial=periodic()
+assert(#initial==25 and reads==31)
+list[24].IsValid=function() return false end
+list[25]=cable(117)
+assert(periodic()==initial)
+fit.advance(hull)
+assert(reads==43 and periodic()==initial)
+ctx=fit.space(hull)
+assert(query()=="Crossing cable" and reads==67)
+fit.advance(hull)
+assert(reads==78 and periodic()==initial)
+fit.advance(hull)
+assert(reads==79 and #periodic()==24)
+fit.advance(nil)
+assert(#periodic()==24 and reads==103)
+fit.advance(nil)
+
+-- A long run on a tilted, scaled transform still needs four engine calls.
+local calls=0
+local function inverse(p)
+    local x,y,z=p.X-9000,p.Y+3000,p.Z-250
+    return pos((x+y)/math.sqrt(8),z*2,(x-y)/math.sqrt(2))
+end
+mathlib.InverseTransformLocation=function(_,tf,p)
+    calls=calls+1
+    return inverse(p)
+end
+local function world(i) return pos(9700-4*i,-3040+3*i,180+i) end
+env.FindAllOf=function()
+    return {{IsValid=function()return true end,GetOwner=function() return hull end,GetCableParticleLocations=function(_,out)
+        for i=1,128 do out[i]=ref(world(i)) end
+    end}}
+end
+local spans=fit.space(hull).cables
+assert(calls==4 and #spans==127)
+for i,span in ipairs(spans) do
+    for n,p in ipairs(span) do
+        local expected=inverse(world(i+n-1))
+        assert(math.abs(p.X-expected.X)+math.abs(p.Y-expected.Y)+math.abs(p.Z-expected.Z)<.00001)
+    end
+end
 print("Checked 22 mounts, changed clearance, hull transforms, cable spans and actor exclusions")

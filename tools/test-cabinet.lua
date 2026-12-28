@@ -1,4 +1,4 @@
--- Offline cabinet checks. All positions in cm. Simulate both aisle faces.
+-- Offline cabinet checks. All positions in cm. Simulate both faces of the bulkhead.
 local base="src/ShipYard/Scripts/"
 local function yes() return true end
 local function no() return false end
@@ -8,23 +8,31 @@ local function ref(x) return {get=function() return x end} end
 local b={RootComponent={},IsValid=yes,IsActorBeingDestroyed=no,K2_GetActorLocation=function() return pos(0,0,0) end,
     GetTransform=function() return {x=0,y=0,z=0,s=1} end,K2_GetActorRotation=function() return {Yaw=0} end}
 local mathlib={
-    TransformLocation=function(_,t,q) return pos(t.x+t.s*q.X,t.y+t.s*q.Y,t.z+q.Z) end,
-    InverseTransformLocation=function(_,t,q) return pos(t.s*(q.X-t.x),t.s*(q.Y-t.y),q.Z-t.z) end,
+    TransformLocation=function(_,t,q)
+        if not t.d then return q end
+        return pos(t.x+t.d*q.Y,t.y-t.d*q.X,t.z+q.Z)
+    end,
+    InverseTransformLocation=function(_,t,q)
+        if not t.d then return q end
+        return pos(t.d*(t.y-q.Y),t.d*(q.X-t.x),q.Z-t.z)
+    end,
     Conv_RotatorToQuaternion=noop,ComposeRotators=function(_,r) return r end,
     GreaterGreater_VectorRotator=function(_,v,r) return r end
 }
-local blocked,crowded,opaque,cables=false,false,false,{}
+local blocked,crowded,opaque,cables,hatch,missing=false,false,false,{},nil,false
 local k={
     LineTraceSingleByProfile=function(_,ctx,a,last,name,complex,ignore,debug,hit,skip)
         if skip then return opaque end
-        local z=a.Z<0 and -330 or 111
-        hit.ImpactPoint=pos(a.X,a.Y,z)
+        if missing then return false end
+        local x=a.X<last.X and -293 or -253
+        assert((a.X-x)*(last.X-x)<0 and a.Z<0)
+        hit.ImpactPoint=pos(x,a.Y,a.Z)
         hit.Component=ref({GetOwner=function() return b end})
         return true
     end,
     BoxTraceSingleByProfile=function(_,ctx,a,last,size,rot,name,complex,ignore,debug,hit)
         hit.Component=ref({GetOwner=function() return b end})
-        return blocked or (crowded and a.Z<0)
+        return blocked or (crowded and a.X< -293)
     end
 }
 local function collision(_,v) assert(v==0 or v==false) end
@@ -34,7 +42,8 @@ local part={SetMobility=noop,SetCollisionEnabled=collision,SetStaticMesh=yes,Set
 local spawned={}
 local world={}
 function world:SpawnActor(class,p,r)
-    local a={tf={x=p.X,y=p.Y,z=p.Z,s=r.Yaw==0 and 1 or -1},labels={},covers={},
+    assert(p.Z<0 and math.abs(r.Yaw)==90)
+    local a={tf={x=p.X,y=p.Y,z=p.Z,d=-r.Yaw/90},labels={},covers={},
         StaticMeshComponent=part,SetActorEnableCollision=collision,IsValid=yes,IsActorBeingDestroyed=no}
     function a:GetTransform() return self.tf end
     function a:K2_AttachToComponent(root,_,_,_,_,weld)
@@ -47,7 +56,7 @@ function world:SpawnActor(class,p,r)
     function a:AddComponentByClass(c,_,tf)
         local component=setmetatable({},{__index=part})
         if c=="/Script/Engine.TextRenderComponent" then self.labels[#self.labels+1]=component end
-        if c=="/Script/Engine.StaticMeshComponent" and tf.Translation.Y>20 then
+        if c=="/Script/Engine.StaticMeshComponent" and tf.Translation.Y>10 then
             self.covers[#self.covers+1]=component
         end
         return component
@@ -58,7 +67,7 @@ end
 function b:GetWorld() return world end
 local mesh={IsValid=yes,GetBoundingBox=function() return {Min=pos(0,0,0),Max=pos(1,1,1)} end}
 local pc={HasCameraWidgetFocus=no}
-local player={InteractiveDetectorPointerComponent={IsValid=yes,bAllowInteract=true}}
+local player={IsValid=yes,InteractiveDetectorPointerComponent={IsValid=yes,bAllowInteract=true}}
 function pc:K2_GetPawn() return player end
 local objects={["/Script/Engine.Default__KismetMathLibrary"]=mathlib,
     ["/Script/Engine.Default__KismetSystemLibrary"]=k}
@@ -68,13 +77,15 @@ local machines={
     toggle=function(ship,i)
         assert(ship==b and lines[i] and lines[i]~="")
         toggled[#toggled+1]=i
-        lines[i]=i==10 and "Resume production" or "Machine "..i.." Mk I Running"
+        lines[i]=i==10 and "Resume production" or "Machine "..i.." Running"
     end
 }
 local env
 env=setmetatable({FName=tostring,FText=tostring,
     require=function(name)
+        if name=="sy_state" then return {hull=function()return "trunk" end,read=function()return 11 end} end
         if name=="sy_machines" then return machines end
+        if name=="sy_cargo_ports" then return {lower=function(ship)assert(ship==b)return hatch end} end
         return assert(loadfile(base..name..".lua","t",env))()
     end,
     FindFirstOf=function() return pc end,FindAllOf=function() return cables end,
@@ -93,7 +104,7 @@ local function aim(x,r,dist,z)
     local function absolute(dx,y,z) return mathlib:TransformLocation(t,pos(dx,y,z)) end
     function player:K2_GetActorLocation() return absolute(x,dist or 126,94) end
     pc.PlayerCameraManager={IsValid=yes,GetCameraLocation=function() return absolute(x,126,154) end,
-        GetCameraRotation=function() return pos(0,-200*t.s,2*((z or 104)-154)) end}
+        GetCameraRotation=function() return pos(-224*t.d,0,2*((z or 104)-154)) end}
     return C.frame(pc,player,r,view)
 end
 local function checkMachines()
@@ -107,7 +118,7 @@ local function checkMachines()
     assert(#a.covers==9 and a.labels[1].text=="SHIP MACHINERY")
     for i,c in ipairs(a.covers) do
         assert(c.visible and a.labels[2+i].text=="")
-        lines[i]="Machine "..i.." Mk I Off"
+        lines[i]="Machine "..i.." Off"
     end
     C.sync(b,"machines")
     opaque=true
@@ -145,29 +156,39 @@ local function check()
     assert(#actions==start+5)
 end
 C.sync(b)
-assert(#spawned==1 and spawned[1].tf.s==1)
+assert(#spawned==1 and spawned[1].tf.d==-1 and spawned[1].tf.y==346)
 checkMachines()
 check()
 for _=1,12 do C.sync(b) end
 assert(#spawned==1)
-cables={{GetOwner=function() return b end,GetCableParticleLocations=function(_,out)
-    out[1],out[2]=ref(pos(-600,-260,-205)),ref(pos(600,-260,-205))
+cables={{IsValid=function()return true end,GetOwner=function() return b end,GetCableParticleLocations=function(_,out)
+    out[1],out[2]=ref(pos(-600,345,-205)),ref(pos(-288,345,-205))
 end}}
 for _=1,12 do C.sync(b) end
-assert(#spawned==2 and not spawned[1]:IsValid() and spawned[2].tf.s==-1)
+assert(#spawned==2 and not spawned[1]:IsValid() and spawned[2].tf.d==-1 and spawned[2].tf.y==215)
 checkMachines()
 check()
 crowded=true
 for _=1,12 do C.sync(b) end
-assert(#spawned==3 and not spawned[2]:IsValid() and spawned[3].tf.z==111)
+assert(#spawned==3 and not spawned[2]:IsValid() and spawned[3].tf.d==1 and spawned[3].tf.y==346)
+checkMachines()
 check()
-blocked=true
+-- A nonblocking hatch must also invalidate an otherwise acceptable wall.
+hatch={d=1,y=328}
 assert(not C.ready(b))
-for _=1,12 do C.sync(b) end
-assert(not spawned[3]:IsValid() and not aim(0,true))
-blocked=false
+C.sync(b)
+assert(not spawned[3]:IsValid() and spawned[4].tf.y==219)
+checkMachines()
+check()
+hatch,blocked=nil,true
 for _=1,12 do C.sync(b) end
 assert(#spawned==4)
+blocked,missing=false,true
+for _=1,12 do C.sync(b) end
+assert(#spawned==4,"No freestanding display when a wall is unavailable")
+missing=false
+for _=1,12 do C.sync(b) end
+assert(#spawned==5)
 C.sync(nil)
-assert(not C.ready(b) and not spawned[4]:IsValid() and not aim(0,true))
+assert(not C.ready(b) and not spawned[5]:IsValid() and not aim(0,true))
 print("Checked cabinet mounts, covers, all machinery controls, fallback, obstruction, aim, focus and release")

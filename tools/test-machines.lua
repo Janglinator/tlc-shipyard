@@ -80,7 +80,11 @@ for id,rates in pairs(cases) do
             now=now+1
             M.tick(b,now)
             local row=M.rows(b)[r.index]
-            assert(row:find(state),row)
+            assert(row==r.label.."   /   "..state,row)
+            local view=M.page(b,{machine=r.index},nil,nil,data.Level)
+            local fallback=M.page(b,{machine=r.index,fallback=true},nil,nil,data.Level)
+            assert(view:find(r.label.."  "..K.marks[mark].."    /    "..state,1,true),view)
+            assert(fallback:find(r.label.."    /    "..state,1,true),fallback)
             if state~="Running" then assert(writes==0,id) end
         end
         step("Off")

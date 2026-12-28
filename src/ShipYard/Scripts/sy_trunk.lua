@@ -2,6 +2,7 @@
 -- Its first and second permanent socket IDs appear at opposite banks.
 local S=require("sy_state")
 local K=require("sy_catalog")
+local storage=require("sy_storage")
 local boat=require("sy_boat")
 local F=require("sy_trunk_fit")
 local mount=require("sy_mount")
@@ -35,6 +36,35 @@ function T.allowed(b,r,q)
     return route~=nil,reason,route
 end
 
+-- A virtual junction has neutral trim and a blank resource badge. Copy
+-- only those two material slots from the matching tank, leaving the
+-- junction's mesh, cable state, socket IDs and resource routing intact.
+local function dress(b,a,i)
+    local r=K.list[i]
+    if r.id=="Battery" then return true end -- already marked, different mesh
+    local tank=storage.resolve(b,r)
+    if not tank then return false end
+    local src=tank.ModuleComponent.Sockets[1]
+    if not src or src.Port.ResourceType~=channels[r.id][2] then return false end
+    local m=src.mesh
+    if not m:IsValid() or m:GetNumMaterials()<3 then return false end
+    local trim,icon=m:GetMaterial(0),m:GetMaterial(2)
+    if not trim:IsValid() or not icon:IsValid() then return false end
+    for n=1,2 do
+        local dst=a.ModuleComponent.Sockets[n].mesh
+        if not dst:IsValid() or dst:GetNumMaterials()<3 then return false end
+        dst:SetMaterial(0,trim)
+        dst:SetMaterial(2,icon)
+    end
+    return true
+end
+local waiting,cursor={},0
+local function refresh(b,a,i)
+    local ok,done=pcall(dress,b,a,i)
+    waiting[i]=ok and not done or nil
+    if not ok then print("[ShipYard] Trunk badge skipped: "..tostring(done).."\n") end
+end
+
 local function configure(b,a,index,i)
     local r=K.list[i]
     local kind,t=table.unpack(channels[r.id])
@@ -63,7 +93,8 @@ local function configure(b,a,index,i)
             local loc,rot=mount.pose(b,F.slot(index,i,n))
             local offset=lib:GreaterGreater_VectorRotator({X=5,Y=0,Z=0},rot)
             s:K2_SetWorldLocationAndRotation({X=loc.X+offset.X,Y=loc.Y+offset.Y,Z=loc.Z+offset.Z},
-                lib:ComposeRotators({Pitch=90,Yaw=0,Roll=0},rot),false,{},true)
+                lib:ComposeRotators({Pitch=0,Yaw=-90,Roll=0},
+                    lib:ComposeRotators({Pitch=90,Yaw=0,Roll=0},rot)),false,{},true)
             assert(s:GetSocketBandwidth(t).Input==limit and s:GetSocketBandwidth(t).Output==limit)
         else
             s:SetHiddenInGame(true,true)
@@ -72,6 +103,7 @@ local function configure(b,a,index,i)
             if s.mesh:IsValid() then s.mesh:SetCollisionEnabled(0) end
         end
     end
+    refresh(b,a,i)
 end
 
 local loaded={}
@@ -127,13 +159,21 @@ function T.buy(b,r,near,site,time,q)
 end
 
 function T.sync(b)
-    if not b or T.mark(b)==0 then loaded={} F.sync(nil) return end
+    if not b or T.mark(b)==0 then loaded,waiting={},{} F.sync(nil) return end
     local index=S.read(key(b)..".Route")
     local missing=false
     for i in ipairs(K.list) do
         if not valid(loaded[i]) or loaded[i]:GetAttachParentActor()~=b then
-            loaded[i]=nil
+            loaded[i],waiting[i]=nil,nil
             missing=true
+        end
+    end
+    -- Tanks may be purchased after the trunk. Revisit at most one
+    -- neutral lane per sync, and stop once every badge is in place.
+    if next(waiting) then
+        for _=1,#K.list do
+            cursor=cursor%#K.list+1
+            if waiting[cursor] then refresh(b,loaded[cursor],cursor) break end
         end
     end
     if missing then

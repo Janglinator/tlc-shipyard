@@ -46,6 +46,7 @@ function E.sync(ready)
     local w=host(b)
     if not same(w,screen) and (w or screen) then active=nil cursor.review,cursor.selecting=nil,nil end
     screen=w
+    cursor.fallback=not screen
     panel=b and (not screen or require("sy_state").read("Level")>=4)
     cabinet.sync(panel and b or nil,screen and "machines" or nil)
 end

@@ -122,7 +122,7 @@ function H.page(b,v,action,lines)
         v.part=((v.part or 0)+delta)%(#lines+1)
     end
     if v.part and lines[v.part] then return inspectLine(b,lines[v.part]) end
-    if not entitled(b) then return "Service step included with a forward fitting.\nUp / Down   Inspect installed systems" end
+    if not entitled(b) then return "Service step included with a new tank type.\nUp / Down   Inspect installed systems" end
     local index=S.read(key(b))
     if action=="apply" and not q then
         v.notice=nil

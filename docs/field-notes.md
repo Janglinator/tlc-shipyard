@@ -25,7 +25,13 @@ The isolated playtest starts at the powered berth. Use **Load Game** to switch t
 | All upgrades - loaded ship | Start at the helm with the existing deck build, storage and wiring. Check access, transfers and clearance. |
 | All upgrades - empty ship | Try a fresh layout on the same hull with loose cargo and player builds cleared. Retain the engine cylinders and the stabilizer required for upgraded handling. |
 
-The final pair starts with a powered level 6 yard and all 101 finite purchases. Cargo stops at Mk VI (1,200 kg). Solar and wind are on. Other machines and wireless start off. Place high-flow taps in PECO to use the purchased reels. Both ships keep the fixed tank fittings.
+The final pair starts with a powered level 6 yard and all 101 finite purchases. Cargo stops at Mk VI (1,200 kg). Solar and wind are on. Other machines and wireless start off. Place high-flow taps in PECO to use the purchased reels.
+
+For [#59](https://github.com/Janglinator/tlc-shipyard/issues/59), walk the same route on each ship after loading. Record any warnings, recurring pauses and where they occur.
+
+- Check all nine lines on **PECO → Engineering → Storage**. Diesel and battery keep their original connections. Find the other seven outlets on the lower workshop wall beside the usual position of Trunk B. Compare both trunk banks with the corresponding tank colors and symbols.
+- Look through the engine room grating. Toggle a tank shell in **Appearance** and check the same socket, stored amount and capacity again. The shell should offer no dismantle action and the deck should remain free of ShipYard barrels. Leave player-built tanks in place.
+- Check both hatch lids from straight on and at an angle. Each should show the same capacity. Look up the cargo mark in **Overview**. Check the machinery controls beside the engine room door on the starboard bulkhead, including the workshop side near the lower hatch. Switch a line and compare its state with **Machinery** in PECO.
 
 **All eight manual slots are occupied with the full set.** The first manual slot is also the powered berth that the launcher loads from a separate seed. For a campaign, verify that the first slot still matches its powered berth reference before reusing it. Save subsequent progress to that same slot. If the slot already contains a campaign, back it up separately before any replacement. After a manual save changes, select it by its native slot title. To restore a prepared test, close the game, back up the changed file and copy the matching reference back under the original numbered filename.
 

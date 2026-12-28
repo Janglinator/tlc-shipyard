@@ -5,7 +5,6 @@ local intro = require("sy_intro")
 local boat = require("sy_boat")
 local D = require("sy_storage")
 local K = require("sy_catalog")
-local F = require("sy_fit")
 local P = require("sy_preview")
 local flow = require("sy_flow")
 local reel = require("sy_reel")
@@ -142,7 +141,6 @@ function T.build(site,install)
     local index = pinnedPage and pinnedPage.level<=S.read("Level") and pinnedIndex or 1
     local quote, panel
     local function cancel()
-        if quote and quote.fit then P.clear(site) end
         quote=nil
     end
     local function near()
@@ -183,13 +181,10 @@ function T.build(site,install)
         end
         local diag=level>0 and S.read("Intro")==1
         local pinned=S.read("Pinned")==index
-        local fit=quote and quote.fit
-        local what=fit and "mount" or "resource"
         local actions={}
-        -- Reuse the arrows for station selection only in the preview layer.
-        if not quote or fit then
-            actions.prev={4,"PREV","Previous "..what}
-            actions.next={5,"NEXT","Next "..what}
+        if not quote then
+            actions.prev={4,"PREV","Previous resource"}
+            actions.next={5,"NEXT","Next resource"}
         end
         local pinAction=pinned and {7,"UNPIN","Unpin parts list"} or {7,"PIN LIST","Pin parts to HUD"}
         if pinned or (q and ship) then actions.left=pinAction end
@@ -263,21 +258,13 @@ function T.build(site,install)
         elseif diag then rows[7]="Run the free diagnostic first"
         elseif quote then
             local order=title(q)
-            local blocked=fit and fit.blocked
-            if fit then
-                P.show(site,b,fit,r.label)
-                rows[1]=fit.name
-                rows[2]=order.."    /    "..effect
-                rows[3]=blocked and "Mount blocked" or fit.compact and "Compact fitting" or "Full fitting"
-                rows[7]=blocked or why or "Check the outline on deck"
-            else
-                rows[3]="Review parts   /   Current sockets"
-                rows[7]=why or "Ready to install"
-            end
+            rows[3]=mark==0 and r.stock==0 and "Below deck   /   Workshop port"
+                or "Review parts   /   Current sockets"
+            rows[7]=quote.blocked or why or "Ready to install"
             -- Confirmation deliberately sits opposite Review. A repeat
             -- press at the same reticle position only cancels the quote.
             actions.right={8,"CANCEL","Cancel quote"}
-            if blocked then actions.left={6,"RECHECK","Recheck mount"}
+            if quote.blocked then actions.left={6,"RECHECK","Recheck outlet"}
             elseif ok then actions.left={6,"INSTALL","Pay and fit "..order}
             else actions.left=pinAction end
         else
@@ -328,10 +315,7 @@ function T.build(site,install)
         end
         if key==4 or key==5 then
             local step=key==5 and 1 or -1
-            if quote and quote.fit then
-                quote.fit=F.preview(site,b,r,(quote.fit.index-1+step)%22+1)
-            else
-                cancel()
+            if not quote then
                 last[pages[index].group]=index
                 index=turn(index,step,S.read("Level"))
             end
@@ -372,30 +356,29 @@ function T.build(site,install)
             return msg
         end
         local learned=K.skill(r)
-        -- Allow inspection before crafting. The second press requires every
-        -- part and rechecks the original station inside the transaction.
+        -- Show the full bill before crafting. A recheck cannot authorize payment.
         local ok,why=K.allowed(q,mark,S.read("Level"),learned,not quote or enough)
-        if not ok and not (quote and quote.fit and quote.fit.blocked) then return why end
+        if not ok and not (quote and quote.blocked) then return why end
         if not quote then
-            local fit
-            if mark==0 and r.stock==0 then fit=F.preview(site,b,r) end
-            quote={hull=S.hull(b),q=q,fit=fit}
+            quote={hull=S.hull(b),q=q}
+            if mark==0 and r.stock==0 then
+                local _,blocked=P.check(b,r)
+                quote.blocked=blocked
+            end
             return
         end
-        if quote.fit then
-            local previous=quote.fit
-            local current=F.scan(b,previous.index)
-            quote.fit=current
-            if current.blocked then return current.blocked end
-            if previous.blocked or previous.compact~=current.compact then
-                return "Fit changed   /   Check outline"
+        if mark==0 and r.stock==0 then
+            local _,blocked=P.check(b,r)
+            if quote.blocked or blocked then
+                quote.blocked=blocked
+                return blocked or "Port clear   /   Review order"
             end
         end
         if not ok then return why end
         local order=quote
         cancel()
         if not install then return "Service unavailable" end
-        local msg=install(b,order.q,order.fit,near,site,time)
+        local msg=install(b,order.q,nil,near,site,time)
         if S.read("Pinned")==index and D.mark(b,r)==q.mark then S.set("Pinned",0) end
         return msg
     end,true,true)

@@ -1,7 +1,8 @@
 -- One hull-mounted panel. With cabin PECO it presents machinery switches.
--- Without PECO it hosts the complete Engineering view. Neither owns settings.
+-- Without PECO it hosts the Engineering controls. Neither owns settings.
 local F=require("sy_fit")
 local kit=require("sy_kit")
+local hatches=require("sy_cargo_ports")
 local C={}
 local panel,retry
 local buttons={
@@ -11,7 +12,7 @@ local buttons={
 local white={R=233,G=239,B=236,A=255}
 local amber={R=255,G=194,B=79,A=255}
 local aqua={R=103,G=235,B=246,A=255}
-local rowZ,rowPitch=163,5.1
+local rowZ,rowPitch,face=163,5.1,14
 local function valid(a)
     return a and a:IsValid() and not a:IsActorBeingDestroyed()
 end
@@ -20,66 +21,57 @@ local function remove()
     panel,retry=nil,nil
 end
 
+-- Starboard bulkhead beside the engine room door. The workshop face
+-- starts beyond the alternate port bank. Never fall back into the aisle.
+local sites={
+    {x=-293,y=346,z=-168,d=-1},{x=-293,y=215,z=-168,d=-1},
+    {x=-253,y=346,z=-168,d=1},{x=-253,y=219,z=-148,d=1,besideHatch=true}
+}
+local function overlapsHatch(b,f)
+    local h=hatches.lower(b)
+    return h and h.d==f.d and math.abs(h.y-f.y)<100
+end
+
 local function place(p,prior)
     local ctx=F.space(p.b)
     local b,k,pc=ctx.b,ctx.k,ctx.pc
     p.tf,p.math,p.k=ctx.tf,ctx.math,k
-    local function at(x,y,z)
-        return p.math:TransformLocation(p.tf,{X=x,Y=y,Z=z})
-    end
-    local function floor(x,y,guess)
-        local hit={}
-        if k:LineTraceSingleByProfile(pc,at(x,y,guess+45),at(x,y,guess-45),FName("BlockAll"),
-            false,{},0,hit,false,{},{},0) and hit.Component:get():GetOwner()==b then
-            return p.math:InverseTransformLocation(p.tf,hit.ImpactPoint).Z
+    local pawn=pc:K2_GetPawn()
+    local ignore=pawn~=b and pawn:IsValid() and {pawn} or {}
+    local function check(f)
+        if overlapsHatch(b,f) then return end
+        if f.besideHatch then
+            local S=require("sy_state")
+            local route=S.read(S.hull(b,"Trunk")..".Route")
+            if route<100 and route%10==2 then return end
         end
-    end
-    local function check(x,y,guess)
-        local z=floor(x,y,guess)
-        if not z then return end
-        local sign=y<0 and 1 or -1
-        local function occupied(cy,w,d)
-            local base={x=x,y=cy,z=z}
-            -- During a recheck don't move the display away from its user.
-            local ignore=prior and {pc:K2_GetPawn()} or {}
-            return F.obstruction(ctx,base,w,d,101,104,ignore)
+        local function at(x,y,z)
+            return ctx.math:TransformLocation(ctx.tf,{X=f.x+f.d*x,Y=f.y+y,Z=f.z+z})
         end
-        local front=y+sign*87
-        if occupied(y,78,28) or occupied(front,44,58) then return end
-        for _,dx in ipairs({-32,32}) do
-            for _,dy in ipairs({-18,18,sign*90}) do
-                local foot=floor(x+dx,y+dy,z)
-                if not foot or math.abs(foot-z)>2 then return end
+        for _,y in ipairs({-64,0,64}) do
+            for _,z in ipairs({-53,0,53}) do
+                local hit={}
+                if not k:LineTraceSingleByProfile(pc,at(18,y,z),at(-8,y,z),FName("BlockAll"),
+                    false,ignore,0,hit,false,{},{},0)
+                    or hit.Component:get():GetOwner()~=b
+                    or math.abs(ctx.math:InverseTransformLocation(ctx.tf,hit.ImpactPoint).X-f.x)>3 then return end
             end
         end
-        return {x=x,y=y,z=z,sign=sign}
+        local body={x=f.x+f.d*7,y=f.y,z=f.z}
+        local access={x=f.x+f.d*77,y=f.y,z=f.z}
+        if F.obstruction(ctx,body,10,68,57,0,{b,ignore[1]})
+            or F.obstruction(ctx,access,59,49,91,-36,ignore) then return end
+        return f
     end
-    if prior then return check(prior.x,prior.y,prior.z) end
-    for _,x in ipairs({-65,45,115,-385,-520,575}) do
-        for _,y in ipairs({-260,260,-345,345}) do
-            local slot=check(x,y,-330)
-            if slot then return slot end
-        end
-    end
-    -- Try the remaining workshop recesses before taking any cargo space.
-    for _,x in ipairs({120,180,420,480,540}) do
-        for _,y in ipairs({240,-240,210,-210}) do
-            local slot=check(x,y,-330)
-            if slot then return slot end
-        end
-    end
-    -- On a crowded lower deck test both sides of the cargo deck instead.
-    for i=1,22 do
-        local f=F.station(i)
-        local slot=check(f.x,f.y,f.z)
-        if slot then return slot end
-    end
+    if prior then return check(prior) end
+    for _,f in ipairs(sites) do if check(f) then return f end end
 end
 
 local function build(p)
     local b,f=p.b,p.fit
-    local pos=p.math:TransformLocation(p.tf,{X=f.x,Y=f.y,Z=f.z})
-    local rot=p.math:ComposeRotators({Yaw=f.sign==1 and 0 or 180,Pitch=0,Roll=0},b:K2_GetActorRotation())
+    -- Preserve the row coordinates relative to the screen center (139).
+    local pos=p.math:TransformLocation(p.tf,{X=f.x,Y=f.y,Z=f.z-139})
+    local rot=p.math:ComposeRotators({Yaw=-90*f.d,Pitch=0,Roll=0},b:K2_GetActorRotation())
     local a=b:GetWorld():SpawnActor(StaticFindObject("/Script/Engine.StaticMeshActor"),pos,rot)
     p.actor=a
     assert(valid(a),"No cabinet actor")
@@ -108,11 +100,10 @@ local function build(p)
         assert(c:SetStaticMesh(m))
         return c
     end
-    part("deck",3,72,44,6)
-    part("box",46,50,34,86)
-    part("console",139,150,48,110)
+    part("steel",139,132,5,110,0)
+    part("console",139,132,12,110,6)
     local function label(x,z,size,color)
-        local t=add("TextRenderComponent",x,26,z,nil,90)
+        local t=add("TextRenderComponent",x,face,z,nil,90)
         t:SetHorizontalAlignment(1)
         t:SetWorldSize(size)
         t:SetTextRenderColor(color)
@@ -123,7 +114,7 @@ local function build(p)
     p.status=label(0,162,4.4,aqua)
     p.rows,p.keys,p.covers={},{},{}
     for i=1,9 do
-        local cover=part("steel",rowZ-i*rowPitch,86,2.5,4.2,23.9)
+        local cover=part("steel",rowZ-i*rowPitch,86,2.5,4.2,11.9)
         cover:SetVisibility(false,false)
         p.covers[i]=cover
     end
@@ -142,6 +133,7 @@ function C.sync(b,mode)
     if panel and (panel.b~=b or not valid(panel.actor) or panel.actor:GetAttachParentActor()~=b) then
         remove()
     end
+    if panel and overlapsHatch(b,panel.fit) then remove() end
     if panel then
         panel.dirty=true
         if panel.mode~=mode then
@@ -172,14 +164,14 @@ local function aim(p,pc,player)
         or not detector or not detector:IsValid() or not detector.bAllowInteract then return end
     local tf=p.actor:GetTransform()
     local pos=p.math:InverseTransformLocation(tf,player:K2_GetActorLocation())
-    if math.abs(pos.X)>110 or pos.Y<26 or pos.Y>260 or math.abs(pos.Z-95)>90 then return end
+    if math.abs(pos.X)>110 or pos.Y<face or pos.Y>260 or math.abs(pos.Z-95)>90 then return end
     p.near=true
     local eye=camera:GetCameraLocation()
     local dir=p.math:GreaterGreater_VectorRotator({X=260,Y=0,Z=0},camera:GetCameraRotation())
     local from=p.math:InverseTransformLocation(tf,eye)
     local to=p.math:InverseTransformLocation(tf,{X=eye.X+dir.X,Y=eye.Y+dir.Y,Z=eye.Z+dir.Z})
-    if from.Y<=26 or to.Y>26 then return end
-    local d=(from.Y-26)/(from.Y-to.Y)
+    if from.Y<=face or to.Y>face then return end
+    local d=(from.Y-face)/(from.Y-to.Y)
     local x,z=from.X+(to.X-from.X)*d,from.Z+(to.Z-from.Z)*d
     local hot
     if p.mode=="machines" then
@@ -191,14 +183,18 @@ local function aim(p,pc,player)
         end
     end
     if not hot then return end
-    local target=p.math:TransformLocation(tf,{X=x,Y=26,Z=z})
+    local target=p.math:TransformLocation(tf,{X=x,Y=face,Z=z})
     if not p.k:LineTraceSingleByProfile(player,eye,target,FName("BlockAll"),
         false,{},0,{},true,{},{},0) then return hot end
 end
 
 local function switches(p,pc,player,pressed)
     local machines=require("sy_machines")
-    if p.dirty then p.lines=machines.rows(p.b) end
+    if p.dirty then
+        local nextLines=machines.rows(p.b)
+        p.dirty=not p.drawn or table.concat(nextLines,"\n")~=p.lastLines
+        p.lines=nextLines
+    end
     local hot=aim(p,pc,player)
     if pressed and hot and p.drawn then
         machines.toggle(p.b,hot)
@@ -217,6 +213,7 @@ local function switches(p,pc,player,pressed)
             t:K2_SetText(FText(i==hot and "> "..line.." <" or line))
             t:SetTextRenderColor(i==hot and amber or i==10 and aqua or white)
         end
+        p.lastLines=table.concat(p.lines,"\n")
         p.dirty,p.drawn,p.hot=false,true,hot
     end
     return hot~=nil,p.near

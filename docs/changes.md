@@ -1,5 +1,12 @@
 # ShipYard changes
 
+## 0.5.0-m5 · Integrated storage and ship controls #59
+
+- New tank types now use dedicated hose ports on the lower workshop wall. The tank shells sit beneath the engine room floor. Use **Appearance** to hide or restore them. The fixed ports remain available without the universal trunk.
+- The seven additional tanks no longer need deck placement. Older installations keep their saved identities and paid capacities. The loader waits for registered tanks to appear before reporting a missing store. It leaves player-built equipment alone.
+- Both trunk banks show the colors and symbols of installed resources. The lower machinery display mounts on the bulkhead beside the engine room door. Both cargo hatches have aligned lids and show capacity. Check upgrade marks at PECO or the yard.
+- Repeated clearance checks now share a single cable survey during each ship update. New placement checks still use fresh measurements.
+
 ## 0.5.0-m5 · Salvage and machinery balance #49
 
 - Repriced all 36 tank and 27 machine steps. The [raw material comparison](materials.md) covers every payment and equivalent deck equipment. Iron and Copper totals stay the same. A complete build uses 68 more Plastic, 544 less Aluminium and 323 less Titanium.

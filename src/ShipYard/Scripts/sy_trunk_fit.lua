@@ -121,14 +121,14 @@ local function build(b,index,n,lib)
     end
     part("box",0,9,111,103,10,138)
     part("steel",0,12,111,101,4,136)
-    for _,h in ipairs({46,86,126,166}) do part("beam",0,13,h,102,4,2) end
+    part("beam",0,13,46,102,4,2)
     text(0,170,6,{R=255,G=195,B=80,A=255},n==1 and "TRUNK   /   A" or "TRUNK   /   B")
     for i,r in ipairs(K.list) do
         local dx,z=center(i)
         local color=r.id=="Battery" and {R=255,G=195,B=80,A=255}
             or (r.id=="Fresh" or r.id=="Salt") and {R=116,G=231,B=255,A=255}
             or {R=233,G=239,B=236,A=255}
-        text(dx,z+125,4.6,color,r.id=="Battery" and "Power" or r.label)
+        text(dx,z+129,4.3,color,r.id=="Battery" and "Power" or r.label)
     end
 end
 

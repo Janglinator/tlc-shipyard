@@ -2,6 +2,7 @@
 local S=require("sy_state")
 local K=require("sy_catalog")
 local storage=require("sy_storage")
+local cargo=require("sy_cargo_order")
 local E={}
 local names={"Overview","Storage","Machinery","Appearance","Plumbing","Fittings","Wireless"}
 local function page(lines,progress)
@@ -15,12 +16,17 @@ local function overview(b,v,action,lines,level)
         compact=not compact
         S.set(key,compact and 1 or 0)
     end
+    local mark=cargo.mark(b)
+    local hold=mark<0 and "Check hold" or "Not installed"
+    if mark>0 then
+        hold=(v.fallback and "" or cargo.label(mark).."   /   ")..cargo.capacity(mark).." kg"
+    end
     return page({
         "VESSEL SYSTEMS                         "..(b.AnchorsDropped and "MOORED" or "UNDER WAY"),
-        ("Shipyard     %s"):format(level>0 and "Level "..level or "Offline"),
+        ("Shipyard     %s"):format(level>0 and (v.fallback and "Online" or "Level "..level) or "Offline"),
         ("Storage      %d lines installed"):format(#lines),
         "Machinery    "..require("sy_machines").summary(b),
-        "",
+        "Cargo hold   "..hold,
         "> Helm gauges    "..(compact and "Compact" or "Detailed").."    [Set]",
         "",
         "Left / Right    Browse ship systems",

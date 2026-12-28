@@ -11,8 +11,17 @@ function S.hull(boat,resource)
     return ("%s.%016x"):format(resource or "Diesel",id)
 end
 
+-- Reuse only the subsystem lookup during this synchronous game-thread
+-- pass. Read every value live, including reads after transaction writes.
+local active
+function S.beginSync()
+    local scope=setmetatable({prior=active},{__close=function(self) active=self.prior end})
+    active=FindFirstOf("VoyageQuestSubsystem")
+    return scope
+end
+
 function S.read(key)
-    local q = FindFirstOf("VoyageQuestSubsystem")
+    local q = active or FindFirstOf("VoyageQuestSubsystem")
     assert(q:IsValid(), "World not ready")
     return q:GetQuestVariable(name(key), 0)
 end

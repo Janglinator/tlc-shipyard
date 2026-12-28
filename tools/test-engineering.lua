@@ -3,8 +3,9 @@ local data={}
 local state={hull=function(b,k) return b.id..k end,
     read=function(k) return data[k] or 0 end,set=function(k,v) data[k]=v end}
 local K=loadfile("src/ShipYard/Scripts/sy_catalog.lua")()
-local modules={sy_catalog=K,sy_state=state,sy_storage={mark=function() return 0 end}}
+local modules={sy_catalog=K,sy_state=state,sy_storage={mark=function() return 0 end},sy_boat=function()end}
 local env=setmetatable({require=function(n) return assert(modules[n],n) end},{__index=_G})
+modules.sy_cargo_order=assert(loadfile("src/ShipYard/Scripts/sy_cargo_order.lua","t",env))()
 modules.sy_machines={summary=function()return "No integrated machines" end,page=function()return "Unlock at yard level 4."end}
 modules.sy_gauges={page=function(b,v,action,lines) return lines[1].label,0 end}
 modules.sy_flow={page=function() return "Plumbing",0 end}
@@ -33,6 +34,14 @@ local function show(action,expected)
     return body
 end
 assert(show(nil,"Overview"):find("Detailed"))
+data["mainCargo.Steps"]=6
+assert(show(nil,"Overview"):find("Mk VI   /   1200 kg"))
+data["mainCargo.Steps"]=7
+assert(show(nil,"Overview"):find("Expansion 1   /   1600 kg"))
+v.fallback=true
+local screen=show(nil,"Overview")
+assert(screen:find("Cargo hold   1600 kg") and not screen:find("Expansion"))
+v.fallback=false
 assert(show("apply","Overview"):find("Compact"))
 assert(show("right","Storage"):find("Diesel"))
 assert(show("right","Machinery"):find("level 4"))

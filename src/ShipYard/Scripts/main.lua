@@ -1,3 +1,4 @@
+local fit=require("sy_fit")
 local S=require("sy_state")
 local yard=require("sy_yard")
 local intro=require("sy_intro")
@@ -36,6 +37,7 @@ local function sync()
     ready,current=false,nil
     game=FindFirstOf("VoyageGameInstance")
     if not game:IsValid() or game:GetCurrentState():ToString()~="Playing" then
+        fit.advance(nil)
         flow.reset()
         use.reset()
         vessel=nil
@@ -58,9 +60,16 @@ local function sync()
     if not previous or not previous:IsValid() or previous:GetAddress()~=loc:GetAddress() then flow.reset() end
     player=pc:K2_GetPawn()
     if not player:IsValid() then return end
+    local world <close> = S.beginSync()
+    local clearance <close> = fit.beginSync(true)
     local safe,why=S.check()
     if safe then safe,why=storage.verify() end
-    if not safe then flow.reset() peco.sync(false) terminals.pin(why) error(why) end
+    if not safe then
+        peco.sync(false)
+        terminals.pin(why)
+        if why then error(why) end
+        return
+    end
     gauges.helm(player:GetClass():GetFName():ToString()=="BP_Boat_Barge_C" and player or nil)
     local b=boat()
     -- A streamed-out container must not interrupt unrelated ship systems.
@@ -97,6 +106,7 @@ local function frame(pressed)
         or pc:K2_GetPawn():GetAddress()~=player:GetAddress() then current=nil return end
     local time=service.time(player)
     if vessel and vessel:IsValid() then
+        if not pressed then fit.advance(vessel) end
         drive.frame(vessel)
         hull.frame(vessel)
         wireless.frame(vessel,time)

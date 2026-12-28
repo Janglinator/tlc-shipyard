@@ -110,7 +110,7 @@ uneven,blocked=false,true
 assert(not M.clear(hull,m),"New object after preview")
 blocked=false
 local offset=16
-cables={{GetOwner=function() return hull end,GetCableParticleLocations=function(_,out)
+cables={{IsValid=function()return true end,GetOwner=function() return hull end,GetCableParticleLocations=function(_,out)
     local center=add(p,n,offset)
     out[1],out[2]=ref(world(add(center,vec(0,0,1),-50))),ref(world(add(center,vec(0,0,1),50)))
 end}}

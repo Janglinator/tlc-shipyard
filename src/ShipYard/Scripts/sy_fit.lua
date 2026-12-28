@@ -9,47 +9,132 @@ local function station(index)
 end
 F.station=station
 
+-- Clip a segment to one slab. Reject distant spans without allocating
+-- a closure or dividing by the length of a parallel segment.
+local function clip(a,b,c,r,lo,hi)
+    local left,right=c-r,c+r
+    if (a<left and b<left) or (a>right and b>right) then return end
+    if a==b then return lo,hi end
+    if a>b then left,right=right,left end
+    lo=math.max(lo,(left-a)/(b-a))
+    hi=math.min(hi,(right-a)/(b-a))
+    if lo<=hi then return lo,hi end
+end
+
 -- Intersect cable segments, including when both particles lie outside the box.
 local function crosses(a,b,f,rx,ry,rz,dz)
-    local lo,hi=0,1
-    local function axis(x,y,c,r)
-        if math.abs(y-x)<.0001 then return math.abs(c-x)<=r end
-        local l,h=(c-r-x)/(y-x),(c+r-x)/(y-x)
-        lo=math.max(lo,math.min(l,h))
-        hi=math.min(hi,math.max(l,h))
-        return lo<=hi
-    end
-    return axis(a.X,b.X,f.x,rx) and axis(a.Y,b.Y,f.y,ry) and axis(a.Z,b.Z,f.z+dz,rz)
+    local lo,hi=clip(a.X,b.X,f.x,rx,0,1)
+    if not lo then return false end
+    lo,hi=clip(a.Y,b.Y,f.y,ry,lo,hi)
+    return lo~=nil and clip(a.Z,b.Z,f.z+dz,rz,lo,hi)~=nil
 end
 F.crosses=crosses
 
-local function cables(ctx)
-    local points={}
-    for _,c in ipairs(FindAllOf("VoyageCableComponent") or {}) do
-        local a=c:GetOwner()
-        if a:IsValid() and not a:IsActorBeingDestroyed() then
+-- A hull transform is affine, even with pitch, roll and scale. Sample
+-- its inverse at four nearby points once, then keep the particle loop
+-- in Lua. Copy the basis to numbers rather than holding engine vectors.
+local function projector(ctx)
+    local x,y,z=ctx.origin.X,ctx.origin.Y,ctx.origin.Z
+    local function sample(dx,dy,dz)
+        local p=ctx.math:InverseTransformLocation(ctx.tf,{X=x+dx,Y=y+dy,Z=z+dz})
+        return p.X,p.Y,p.Z
+    end
+    local u,v,w=sample(0,0,0)
+    local function basis(dx,dy,dz)
+        local i,j,k=sample(dx,dy,dz)
+        return (i-u)/1024,(j-v)/1024,(k-w)/1024
+    end
+    local xx,xy,xz=basis(1024,0,0)
+    local yx,yy,yz=basis(0,1024,0)
+    local zx,zy,zz=basis(0,0,1024)
+    return function(p)
+        local dx,dy,dz=p.X-x,p.Y-y,p.Z-z
+        return {X=u+dx*xx+dy*yx+dz*zx,Y=v+dx*xy+dy*yy+dz*zy,Z=w+dx*xz+dy*yz+dz*zz}
+    end
+end
+
+local function sample(ctx,points,list,start,stop)
+    local convert
+    local x,y=ctx.origin.X,ctx.origin.Y
+    for i=start,stop do
+        local c=list[i]
+        local a=c:IsValid() and c:GetOwner()
+        if a and a:IsValid() and not a:IsActorBeingDestroyed() then
             local loc=a:K2_GetActorLocation()
-            if math.abs(loc.X-ctx.origin.X)<5000 and math.abs(loc.Y-ctx.origin.Y)<5000 then
+            if math.abs(loc.X-x)<5000 and math.abs(loc.Y-y)<5000 then
+                convert=convert or projector(ctx)
                 local out,last={}
                 c:GetCableParticleLocations(out)
                 for _,v in ipairs(out) do
-                    local p=ctx.math:InverseTransformLocation(ctx.tf,v:get())
+                    local p=convert(v:get())
                     if last then points[#points+1]={last,p} end
                     last=p
                 end
             end
         end
     end
+end
+
+local function cables(ctx)
+    local list=FindAllOf("VoyageCableComponent") or {}
+    local points={}
+    sample(ctx,points,list,1,#list)
     return points
 end
 
--- Snapshot once per clearance pass. Keep the full cable run, including
--- sections in the lower deck, on the roof and underneath the vessel.
+-- Only background clearance checks can use a completed survey. New
+-- purchases and manual placements always take a synchronous snapshot.
+-- Project each slice into the hull's current frame while it is moving.
+local survey
+function F.advance(b)
+    if not survey or not b or survey.b~=b then survey=nil return end
+    local list=survey.list
+    if not list then return end
+    local last=math.min(#list,survey.next+11)
+    sample(F.space(b),survey.pending,list,survey.next,last)
+    survey.next=last+1
+    if last==#list then
+        survey.complete=survey.pending
+        survey.pending,survey.list=nil,nil
+    end
+end
+
+local function periodic(ctx)
+    if not survey or survey.b~=ctx.b then survey={b=ctx.b} end
+    if not survey.complete then
+        -- Initial mount needs real data before the first frame can display it.
+        survey.complete=cables(ctx)
+    elseif not survey.list then
+        survey.list=FindAllOf("VoyageCableComponent") or {}
+        survey.next,survey.pending=1,{}
+    end
+    return survey.complete
+end
+
+-- The scope never outlives the current sync. Only numeric, hull-local
+-- segments are kept in the completed survey.
+local scope
+local pass={__close=function(self)
+    scope=self.parent
+    self.ctx=nil
+end}
+function F.beginSync(background)
+    scope=setmetatable({parent=scope,background=background},pass)
+    return scope
+end
+local snapshot={__index=function(ctx,key)
+    if key=="cables" then
+        ctx.cables=scope and scope.background and periodic(ctx) or cables(ctx)
+        return ctx.cables
+    end
+end}
 function F.space(b)
+    if scope and scope.ctx and scope.ctx.b==b then return scope.ctx end
     local ctx={b=b,tf=b:GetTransform(),origin=b:K2_GetActorLocation(),rot=b:K2_GetActorRotation(),
         math=StaticFindObject("/Script/Engine.Default__KismetMathLibrary"),
         k=StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"),pc=FindFirstOf("PlayerController")}
-    ctx.cables=cables(ctx)
+    setmetatable(ctx,snapshot)
+    if scope then scope.ctx=ctx end
     return ctx
 end
 
@@ -132,12 +217,4 @@ function F.decode(code)
     return f
 end
 
-function F.preview(site,b,r,only)
-    local P=require("sy_preview")
-    P.clear(site)
-    if r.stock>0 then return {name="Built-in sockets"} end
-    local fit=F.scan(b,only)
-    P.show(site,b,fit,r.label)
-    return fit
-end
 return F

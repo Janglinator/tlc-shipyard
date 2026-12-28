@@ -26,7 +26,7 @@ Players should be able to remove an unwanted change at any time, including at se
 
 **Functional removal is unavailable.** Show any excess before a player tries to revert. For example, reverting a 2,500 L diesel tank holding 2,300 L to its 2,000 L stock capacity requires transferring or using at least 300 L first. Never discard the surplus, unplug hoses or dismantle dependent equipment automatically. No parts are refunded or sold back. No reinstall action exists for functional items. Keep a matching pre-refit backup for rollback. An unplugged movable outlet can still be repositioned at level 3.
 
-**Structural parts.** A new forward tank fitting includes one optional shared service step per hull. It starts stowed. Deploy it on an unobstructed station and remove or reinstall it from Engineering at sea for free. The paid fitting stays put. No inventory item changes hands. Show the selected station and require confirmation. Cancel on exit. Refuse to remove a support under attachments, occupants, equipment or crossing lines. Recheck on confirmation and preserve the saved station through reload.
+**Structural parts.** The first new tank type includes one optional shared service step per hull. It starts stowed. Deploy it on an unobstructed station and remove or reinstall it from Engineering at sea for free. The paid fitting stays put. No inventory item changes hands. Show the selected station and require confirmation. Cancel on exit. Refuse to remove a support under attachments, occupants, equipment or crossing lines. Recheck on confirmation and preserve the saved station through reload.
 
 ## Physical design limits
 
@@ -37,41 +37,16 @@ Players should be able to remove an unwanted change at any time, including at se
 
 ## Adaptive installation
 
-**M2 implementation.** Use [22 fixed forward stations](docs/m2.md#sy-204), a full or compact fit, and a preview that follows the ship. Reuse native battery and diesel connections. Keep the stern clear. The broader design follows.
+The [M2 deck picker](docs/m2.md#sy-204) has been retired for tanks. The 22 deck positions still serve the optional step. Existing saves keep their original purchase records.
 
- The sequence below describes the desired experience. If automatic selection proves too complex, offer a few predefined mounts and let the player choose one that passes the fit check. In either case, preserve existing builds and verify clearance before charging.
-
-From [Ship Engineering](progression.md), select a refit and see the change outlined on the actual vessel. Preview from the yard and allow the player to walk aboard to inspect it. Nothing is installed during the preview.
-
-1. **Find placements.** Check a short list of ship-specific locations, including both sides where practical. Prefer an existing compatible fixture, then an open mount. Show the player any alternatives. Fixed mounts are limited to these positions, preserving the value of midgame placeable sockets.
-2. **Check the working space.** Include existing machinery, cables crossing the proposed route, fittings behind thin walls, doors, ladders, maintenance access, moving parts and room to approach and attach a hose. Keep clear of the stern area needed by the Gyro Deck, including on boats without it. Check loose objects and occupants before moving Rivet's arm.
-3. **Show the result.** List what fits, what is optional and what obstructs each blocked position. A highlighted outline, name and location should work without relying on color. Show shaft and rotor clearance for moving equipment.
-4. **Confirm once.** Recheck the selected location, ship and price immediately before consuming parts. If the fit changed, show the updated preview and keep the parts. Never silently select a different mounting point once the player has confirmed.
-5. **Save the installation.** Store the chosen mount relative to this boat, its visual variant and mark. Keep each functional connection stable on reload. Do not choose a new position just because another option became free.
-
-| Fit result | Player choice | Payment |
-| --- | --- | --- |
-| Full assembly fits | Preview and install | Normal price |
-| Optional casing or pipes conflict | Fit a compact version with the same function, or pick another clear mount | Same price and performance |
-| Purely cosmetic detail is obstructed | Hide that detail, keep another visible cue such as the helm rating | Never withhold the mechanical upgrade for optional trim |
-| All usable mounts for an essential part are obstructed | Pin the obstruction, clear the smallest indicated area manually or leave | Keep all parts until a usable installation is confirmed |
-| Fit cannot be verified | Omit unverified decorative pieces. For an essential new fixture, leave the order pending without consuming parts. | No charge for an unconfirmed order |
+1. **Review the order.** Diesel and battery upgrades reuse factory connections. Each new tank type has one dedicated outlet on the workshop wall beside the engine room entrance. The two columns hold petrol and crude oil, fresh and salt water, oxygen and methane, then CO2 on the left. The universal trunk is a separate pass-through. It needs a hose from the tank to carry its contents.
+2. **Check the outlet.** Ship Engineering checks the working space at the selected fitting, including flexible cables. If blocked, clear the named obstruction and choose **Recheck**. No need to clear space on deck. Rechecking spends nothing.
+3. **Install.** Confirm the bill. Immediately before payment, the order checks the berth, tier, parts and outlet again. A blocked mount leaves the parts with the player. Later marks reuse the same store and fitting.
+4. **Inspect aboard.** The engine room grates give glimpses of tank shells and colored caps where the floor is clear. The caps have no interaction or collision. Hide this detail in PECO Appearance without affecting hose access.
 
 ### An example on a crowded boat
 
-A player has a battery rack on the preferred wall and a hose crossing the other wall above the outlet position. The second wall has room for the compact service plate. The regular and compact versions have identical capacity and connection functions.
-
-```text
-OXYGEN Mk I                              2,250 L
-Port side      Blocked       Battery rack
-Starboard      Compact fit   Upper pipe cover omitted
-Connections    Both accessible
-Existing gear  No changes
-
-[Preview starboard]    [Install compact]    [Cancel]
-```
-
-If a crate also covers the second plate, replace Install with *Show obstructions*. Mark the crate and rack as alternatives. Clearing one mount is enough. If the player later clears room for the optional cover, let them restore it aboard the ship.
+With a crate on the oxygen fitting, the quote identifies the blocked workshop port. Move the crate, choose **Recheck**, then **Install**. The deck and the crate stay where you left them. Connect the oxygen hose to the white fitting in the third row. For access from the upper deck, lead it into the oxygen lane of Trunk B and draw from Trunk A.
 
 ## After installation
 
@@ -82,15 +57,15 @@ If a crate also covers the second plate, replace Install with *Show obstructions
 
 ## What needs verification in game
 
-The examples are conceptual. Check whether the mod can identify ship attachments, detect mounted and flexible cables, inspect usable space behind surfaces, retain socket identities, refresh optional trim and preview ship-relative geometry. Exact positions, dimensions and support for selective collision checks remain unverified.
+See [M5 verification](docs/m5.md#sy-513) for completed checks. Repeat these scenarios when changing the hull or attachment rules.
 
 | Test vessel or action | Expected outcome |
 | --- | --- |
 | Existing save with walls, roof, underside and stern occupied | Load without changing builds. Identify individual obstructions and leave blocked orders unpaid. |
 | Gyro Deck installed before or after ShipYard equipment | Both installation orders work without occupying the expansion's attachment area. |
 | Mk I to Mk IV with two hoses connected and an adjacent crate | Hoses remain connected. The crate stays put. The absolute amount stored remains constant. |
-| Hose intersects only a decorative pipe | Compact fit retains usable sockets, normal operation and full rated storage. |
-| A player adds a module between preview and confirmation | Recheck, show the conflict and leave inventory unchanged. |
+| Hide tank shells with a hose connected | The wall outlet and cable stay in place and retain full rated storage. |
+| A player adds a module between review and confirmation | Recheck, show the conflict and leave inventory unchanged. |
 | All nine storage systems and all integrated machines together | Every essential control is reachable. The ship still has working stairs, repair points and exit routes. |
 | Reload after moving cargo or during Rivet's animation | No duplicate charge, lost contents, detached connections or spontaneous relocation. |
 | Remove a cosmetic layer at sea, upgrade and reload | The player's finish remains visible, the layer stays off and the upgrade works at the new mark. |

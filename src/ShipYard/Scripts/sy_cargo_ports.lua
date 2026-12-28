@@ -3,7 +3,6 @@
 local F=require("sy_fit")
 local S=require("sy_state")
 local kit=require("sy_kit")
-local cargo=require("sy_cargo_order")
 local P={}
 local ports={}
 local cyan={R=113,G=240,B=248,A=255}
@@ -60,6 +59,13 @@ function P.ready(b)
     return true
 end
 
+-- The hatch has no collision. Reserve its actual wall footprint for other
+-- adaptive fixtures without reserving space on the opposite face.
+function P.lower(b)
+    local p=ports[2]
+    if p and p.b==b and valid(p.actor) then return p.fit end
+end
+
 local function remove(n)
     local p=ports[n]
     if p and valid(p.actor) then p.actor:K2_DestroyActor() end
@@ -88,26 +94,35 @@ local function build(p)
         c:SetCollisionEnabled(0)
         return c
     end
-    local function part(path,y,z,w,d,h,vertical)
+    local chestScale
+    local function part(path,y,z,d,w,h)
         local id="/Game/"..path.."."..path:match("[^/]+$")
         local m=StaticFindObject(id)
         if not m:IsValid() then m=LoadAsset(id) end
         assert(m:IsValid(),"Missing cargo hatch mesh")
         local box=m:GetBoundingBox()
         local lo,hi=box.Min,box.Max
-        if vertical then d,h=h,d end
-        local sx,sy,sz=w/(hi.X-lo.X),d/(hi.Y-lo.Y),h/(hi.Z-lo.Z)
+        local sx,sy,sz
+        if w then
+            sx,sy,sz=w/(hi.X-lo.X),d/(hi.Y-lo.Y),h/(hi.Z-lo.Z)
+        else
+            -- Base and lid share one closed footprint. The lid has an
+            -- offset pivot, so center its bounds after the quarter turn.
+            chestScale=chestScale or 56/(hi.X-lo.X)
+            sx,sy,sz=chestScale,chestScale,d/(hi.Z-lo.Z)
+        end
         local cx,cy,cz=(lo.X+hi.X)*sx/2,(lo.Y+hi.Y)*sy/2,(lo.Z+hi.Z)*sz/2
-        if vertical then cy,cz=cz,-cy end
-        local c=add("StaticMeshComponent",-cx,y-cy,z-cz,{X=sx,Y=sy,Z=sz},0,vertical and 90)
+        if not w then cy,cz=cz,-cy end
+        local c=add("StaticMeshComponent",-cx,y-cy,z-cz,{X=sx,Y=sy,Z=sz},0,not w and 90)
         assert(c:SetStaticMesh(m))
     end
-    part(kit.steel,1,0,58,6,78)
-    part(chest.."Base",5,-11,56,9,51,true)
-    part(chest.."Lid",13,-11,55,12,50,true)
-    part(kit.console,6,26,58,11,24)
+    -- Align the latch and display faces at 13 cm to avoid side-view parallax.
+    part(kit.steel,0,0,6,58,78)
+    part(chest.."Base",3,-12,8)
+    part(chest.."Lid",9,-12,8)
+    part(kit.console,7,26,12,58,24)
     local function label(z,size,color,text)
-        local t=add("TextRenderComponent",0,12.5,z,nil,90)
+        local t=add("TextRenderComponent",0,14,z,nil,90)
         t:SetHorizontalAlignment(1)
         t:SetWorldSize(size)
         t:SetTextRenderColor(color)
@@ -119,24 +134,22 @@ local function build(p)
 end
 
 local retry=0
-local function display(p,bill)
-    -- Fit both the extension count and the full capacity on the hatch.
-    p.status:SetWorldSize(math.min(5.3,100/#bill))
-    p.status:K2_SetText(FText(bill))
-    p.bill=bill
+local function display(p,capacity)
+    p.status:SetWorldSize(math.min(5.3,100/#capacity))
+    p.status:K2_SetText(FText(capacity))
+    p.capacity=capacity
 end
 function P.sync(b,mark,capacity)
     if not valid(b) or not mark or mark==0 then
         remove(1) remove(2) retry=0
         return
     end
-    local bill=cargo.label(mark).." / "..capacity
     for n=1,2 do
         local p=ports[n]
         if p and (p.b~=b or not valid(p.actor) or p.actor:GetAttachParentActor()~=b) then
             remove(n) retry=0
-        elseif p and p.bill~=bill then
-            display(p,bill)
+        elseif p and p.capacity~=capacity then
+            display(p,capacity)
         end
     end
     if retry>0 then retry=retry-1 return end
@@ -151,7 +164,7 @@ function P.sync(b,mark,capacity)
             ports[n]=p
             local ok,why=pcall(build,p)
             if not ok then remove(n) error(why) end
-            display(p,bill)
+            display(p,capacity)
         end
     end
 end

@@ -1,6 +1,6 @@
 local S=require("sy_state")
 local K=require("sy_catalog")
-local F=require("sy_fit")
+local P=require("sy_preview")
 local stock=require("sy_diesel")
 local boat=require("sy_boat")
 local trim=require("sy_cradle")
@@ -71,17 +71,46 @@ function D.observe()
     end)
 end
 
+-- Only cache a positive match. Never trust the same class, an old actor
+-- reference or a nearby player tank as a substitute for the journalled ID.
+local matched={}
+local function attached(a,b)
+    return a and a:IsValid() and not a:IsActorBeingDestroyed() and a:GetAttachParentActor()==b
+end
 function D.resolve(b,r)
-    if r.stock>0 then return stock.resolve(b,r) end
+    local a=matched[r.id]
+    if r.stock>0 then
+        if attached(a,b) then return a end
+        matched[r.id]=stock.resolve(b,r)
+        return matched[r.id]
+    end
     local key=S.hull(b,r.id)
     local code=S.read(key..".Mount")
     if code==0 then return end
+    local function owns(v)
+        local id=attached(v,b) and portKey(v)
+        return id and S.read(id)>0 and S.read(key.."."..id)==code
+    end
+    if owns(a) then return a end
+    matched[r.id]=nil
     local class="BP_Module_"..spec[r.id][3].."_C"
-    for _,a in ipairs(FindAllOf(class) or {}) do
-        if a:IsValid() and not a:IsActorBeingDestroyed() and a:GetAttachParentActor()==b then
-            local id=portKey(a)
-            if id and S.read(id)>0 and S.read(key.."."..id)==code then return a end
-        end
+    for _,v in ipairs(FindAllOf(class) or {}) do
+        if owns(v) then matched[r.id]=v return v end
+    end
+end
+
+-- Keep the actual storage module for native flow and save/load. Its body
+-- cannot collide or be targeted. Only the dedicated socket remains interactive.
+local function isolate(a)
+    a.bCollectable=false
+    a.DestructibleObjectComponent.bIsDestructible=false
+    local dyn=a.VoyageDynamicCollision
+    if dyn and dyn:IsValid() then dyn.bAutoWeld=false end
+    a.RootComponent:SetSimulatePhysics(false)
+    a.RootComponent:SetCollisionEnabled(0)
+    for _,id in ipairs({"VoyageDynamicCollision","BP_BuoyancyComponent","BP_DynamicWavesComponent"}) do
+        local c=a[id]
+        if c and c:IsValid() then c:Deactivate() c:SetComponentTickEnabled(false) end
     end
 end
 
@@ -107,10 +136,10 @@ local function fixture(b,r,f,remember)
     local t=spec[r.id][1]
     assert(c:GetResourceAmount(t)==0 and c:GetNumSockets()==1 and c.Sockets[1].Port.ResourceType==t
         and c.Sockets[1].Port.Type==0,"Port mismatch")
-    a.RootComponent:SetSimulatePhysics(false)
-    assert(a:K2_AttachToComponent(b.RootComponent,FName("None"),1,1,1,true),"Cannot secure fitting")
+    isolate(a)
+    assert(a:K2_AttachToComponent(b.RootComponent,FName("None"),1,1,1,false),"Cannot secure fitting")
     assert(a:GetAttachParentActor()==b,"Mount failed")
-    a.DestructibleObjectComponent.bIsDestructible=false
+    trim.mount(b,r,a,f)
 end
 
 function D.install(b,q,fit,near,site,time)
@@ -126,8 +155,10 @@ function D.install(b,q,fit,near,site,time)
         local valid,msg=K.allowed(q,D.mark(b,r),S.read("Level"),K.skill(r),true)
         if not valid then return false,msg end
         if fresh then
-            if not fit or not fit.index or S.read(key..".Mount")~=0 then return false,"Preview mount first" end
-            return F.confirm(b,fit)
+            if S.read(key..".Mount")~=0 then return false,"Check existing store" end
+            local clear,reason,position=P.check(b,r)
+            fit=position
+            return clear,reason
         end
         a=D.resolve(b,r)
         if not a then return false,"Check store" end
@@ -137,7 +168,7 @@ function D.install(b,q,fit,near,site,time)
     end,function(record)
         if fresh then
             fixture(b,r,fit,function(actor) a,created=actor,true end)
-            local mount=F.encode(fit)
+            local mount=fit.index
             record(key..".Mount",mount)
             record(key.."."..portKey(a),mount)
         end
@@ -160,41 +191,43 @@ function D.install(b,q,fit,near,site,time)
     return r.label.." Mk "..K.marks[q.mark].." fitted"
 end
 
-local trimFailed={}
+local waiting={}
 function D.verify()
     local b=boat()
-    if not b or b:GetModuleMaxResources(16)==0 then return true end
-    local space
-    local function ctx() space=space or F.space(b) return space end
+    if not b or b:GetModuleMaxResources(16)==0 then waiting={} return true end
+    local flow=require("sy_flow")
     for _,r in ipairs(K.list) do
         local mark=D.mark(b,r)
         if mark~=0 or r.stock>0 then
             local a=D.resolve(b,r)
             local msg=r.label.." mismatch. Restore backup."
-            if not a or mark<0 or mark>4 then return false,msg end
+            if mark<0 or not K.marks[mark] and mark~=0 then return false,msg end
+            if not a then
+                -- On travel the hull is registered before every module has
+                -- its persistent ID. Suspend orders until the exact ID returns.
+                local pending=waiting[r.id]
+                if not pending or pending.b~=b then pending={b=b,tries=0} waiting[r.id]=pending end
+                pending.tries=pending.tries+1
+                if pending.tries<=20 then return false end
+                return false,r.label.." missing. Check save."
+            end
+            waiting[r.id]=nil
             local t=spec[r.id][1]
-            local flow=require("sy_flow")
-            flow.restore(b,r,a)
             if r.stock==0 then
                 if S.read(portKey(a))~=mark then return false,msg end
-                if a.ModuleComponent:GetMaxResourceAmount(t)~=K.capacity(r,mark) then restorePort(a,r) end
-                local f=F.decode(S.read(S.hull(b,r.id)..".Mount"))
-                if not f then return false,msg end
-                local lib=StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
-                local p=lib:InverseTransformLocation(b:GetTransform(),a:K2_GetActorLocation())
                 local c=a.ModuleComponent
-                if math.abs(p.X-f.x)>1 or math.abs(p.Y-f.y)>1 or math.abs(p.Z-f.z)>1
-                    or not flow.valid(a,r) or c.Sockets[1].Port.ResourceType~=t
-                    or c.Sockets[1].Port.Type~=0 then return false,msg end
-                local key=portKey(a)
-                if not f.compact and not trimFailed[key] then
-                    local ok,err=pcall(trim.refresh,b,r,a,f,ctx)
-                    if not ok then
-                        trimFailed[key]=true
-                        print("[ShipYard] Optional collar skipped: "..tostring(err).."\n")
-                    end
+                if c:GetMaxResourceAmount(t)~=K.capacity(r,mark) then restorePort(a,r) end
+                local f=P.layout(r,S.read(S.hull(b,r.id)..".Mount"))
+                if not f or c.Sockets[1].Port.ResourceType~=t or c.Sockets[1].Port.Type~=0 then
+                    return false,msg
+                end
+                if not trim.ready(a,r) then
+                    isolate(a)
+                    trim.mount(b,r,a,f)
                 end
             end
+            flow.restore(b,r,a)
+            if r.stock==0 and not flow.valid(a,r) then return false,msg end
             if a.ModuleComponent:GetMaxResourceAmount(t)~=K.capacity(r,mark) then return false,msg end
         end
     end
