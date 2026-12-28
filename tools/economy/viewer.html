@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShipYard · Material costs</title>
+<style>
+:root{color-scheme:dark;--bg:#0a151d;--panel:#10232e;--rule:#28414f;--muted:#aac1cd;--ink:#edf7fa;--mod:#63e3cc;--deck:#ffc87c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1220px;margin:auto;padding:30px clamp(14px,3vw,42px) 60px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,36px);letter-spacing:-.04em}h2{font-size:21px;line-height:1.25}
+header{margin-bottom:24px}
+small,label,th,.meta{font-size:13px;color:var(--muted);font-weight:500}
+.kicker{font:600 12px/1.7 ui-monospace,monospace;letter-spacing:.14em;color:var(--mod);text-transform:uppercase}
+.filters{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:16px}
+select{font:inherit;font-size:15px;display:block;margin-top:5px;color:var(--ink);background:var(--panel);border:1px solid #426070;width:100%;padding:10px;border-radius:6px}
+section{background:var(--panel);border:1px solid var(--rule);border-radius:10px;margin-top:18px;padding:clamp(12px,2vw,24px)}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:16px 0}
+.summary div+div{border-left:1px solid var(--rule);padding-left:22px}
+strong{font-weight:600}.big{font-size:29px;letter-spacing:-.035em;font-weight:650}
+.teal{color:var(--mod)}.gold{color:var(--deck)}.meta{margin-top:6px}
+table{border-collapse:collapse;width:100%;text-align:right}
+th,td{padding:6px 10px;border-bottom:1px solid var(--rule)}
+th{white-space:nowrap}td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+.viz{width:43%}.viz i{display:block;background:var(--mod);height:6px;border-radius:0 2px 2px 0}
+.viz i+i{margin-top:3px;background:var(--deck)}
+tfoot td{font-weight:bold;border:none;padding-top:10px}
+.note{margin-top:14px;padding:12px 16px;border-left:3px solid var(--mod);background:#142e39}
+.summary p{margin-top:4px}.summary small{display:block;margin-top:5px}
+#alt{max-width:100%;margin-top:10px;color:var(--deck);cursor:pointer}
+input{accent-color:var(--deck)}
+.scroller{overflow:auto}
+#stages{margin-top:14px}
+#stages tr:hover,#grid tr:hover{background:#19323f}
+nav button,table button{font:inherit;color:var(--mod);border:0;background:none;padding:4px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+nav{display:flex;gap:16px}nav button:disabled{opacity:.4;cursor:default}
+#config{margin-top:20px}#config select{display:inline-block;width:auto}
+footer{margin:20px 0;color:var(--muted);font-size:14px}
+@media(max-width:760px){.filters{grid-template-columns:1fr;gap:8px}.viz{display:none}th,td{padding:6px 4px}
+.summary{grid-template-columns:1fr;gap:10px}.summary div+div{padding:10px 0 0;border-left:none;border-top:1px solid var(--rule)}
+#grid{font-size:13px}#grid th{font-size:12px;white-space:normal}.row{gap:8px}}
+</style>
+<main>
+<header><div><div class="kicker">ShipYard / M5 &nbsp; · &nbsp; Steam <span id="build"></span></div>
+<h1>Raw material costs</h1></div><span id="core"></span></header>
+<div class="filters">
+<label>System<select id="group"></select></label>
+<label>Work order<select id="order"></select></label>
+<label>ShipYard cost basis<select id="basis">
+<option value="series">Through this tier</option>
+<option value="raw">This purchase only</option>
+<option value="ship">Include required ship refits</option>
+<option value="start">Include refits and yard startup</option>
+</select></label>
+</div>
+<section>
+<div class="row"><h2 id="title"></h2><nav aria-label="Work orders"><button id="prev">← Previous</button><button id="next">Next →</button></nav></div>
+<div id="result" class="meta"></div>
+<div class="summary" aria-live="polite">
+<div><strong class="teal">ShipYard</strong><p id="mod"></p><small id="needs"></small></div>
+<div><strong class="gold" id="ref"></strong><p id="base"></p><small id="ratio"></small><small id="rating"></small>
+<label id="alt" hidden><input type="checkbox" id="mix"> Lowest raw count among surveyed builds</label></div>
+</div>
+<table id="grid"><thead><tr><th>Material</th><th class="viz">Units, same scale</th><th class="teal">ShipYard</th><th class="gold">Base game</th><th>Difference</th></tr></thead>
+<tbody></tbody><tfoot></tfoot></table>
+<p class="note" id="note"></p>
+</section>
+<section>
+<div class="row"><h2>Campaign spending by yard level</h2><label>Show<select id="metric"></select></label></div>
+<p class="meta">Includes the three repairs and all 101 purchases at first eligibility. Excludes optional roof work and repeated cargo expansions.</p>
+<div class="scroller"><table id="stages"></table></div>
+</section>
+<footer>Each raw item counts once, regardless of scarcity. Mass measures uncrafted inputs.
+Differences subtract whole base builds from the selected ShipYard bill. The base column always covers the target capacity or rated output, even when comparing only the latest payment. Where no equivalent exists, labeled proxies show related equipment only.
+Deck wiring, external support stores, salvage and operating inputs are separate. Each repeated cargo purchase after Mk VI costs 40 raw units for another 400 kg.</footer>
+</main>
+<script>
+const {build,materials,orders,whole,kg,stageBills}=/*DATA*/
+const el=id=>document.getElementById(id)
+const text=(id,value)=>el(id).textContent=value
+const fmt=v=>v.toLocaleString('en-US',{maximumFractionDigits:2})
+const count=b=>Object.values(b).reduce((a,v)=>a+v,0)
+const mass=b=>Object.entries(b).reduce((a,[k,v])=>a+v*kg[k],0)
+const label=k=>k.replace(/([a-z])([A-Z])/g,'$1 $2')
+const ids=['Machine','Tank','Cargo','Repair','Roof','Yard','Flow','Reel','Distribution','Handling']
+const groups=['Machinery','Integrated tanks','Cargo hold','Commissioning','Optional roof repairs','Yard expansion','High flow','Hose reels','Trunk and wireless','Handling and hull']
+const group=el('group'),order=el('order'),basis=el('basis'),mix=el('mix'),metric=el('metric')
+groups.forEach((s,i)=>group.add(new Option(s,ids[i])))
+text('build',build)
+text('core',fmt(count(whole))+' items · '+fmt(mass(whole))+' kg before crafting')
+function options() {
+  order.replaceChildren()
+  orders.forEach((r,i)=>{if(r.group===group.value)order.add(new Option(r.title,i))})
+  mix.checked=false
+  draw()
+}
+function amount(b) {
+  return '<span class="big">'+fmt(count(b))+'</span> items · '+fmt(mass(b))+' kg'
+}
+function draw() {
+  const r=orders[+order.value], a=r[basis.value], ref=mix.checked && r.alt ? r.alt : r.ref, b=ref?.bill
+  el('prev').disabled=order.selectedIndex===0
+  el('next').disabled=order.selectedIndex===order.length-1
+  el('alt').hidden=!r.alt
+  text('title',r.title+' · L'+r.level)
+  text('result',r.result)
+  text('note',r.note)
+  el('mod').innerHTML=amount(a)
+  const required=r.needs.length?'Required refits: '+r.needs.join(', ')+'. ':''
+  text('needs',required+'Current payment '+fmt(count(r.raw))+' · Through tier '+fmt(count(r.series))+
+    (['Roof','Repair'].includes(r.group)?'':' · From scratch '+fmt(count(r.start))))
+  text('ref',ref?ref.name:'No direct base-game build')
+  text('rating',ref && ref!==r.alt ? ref.rating : '')
+  el('base').innerHTML=b?amount(b):'—'
+  let ratio=ref?.kind || 'Compare the effect with stock operation.'
+  if (b && ['Machine','Tank','Cargo'].includes(r.group) && !['Rain','Salt'].includes(r.id)) {
+    ratio+=' · '+fmt(count(a)/count(b))+'× the whole build cost'
+    if (r.size && ref===r.ref && r.size<1 && basis.value==='series')
+      ratio+=' · '+fmt(count(a)/count(b)/r.size)+'× per unit of '+(r.group==='Tank'?'capacity':'rated output')
+  }
+  text('ratio',ratio)
+  const max=Math.max(...Object.values(a),...Object.values(b||{}))
+  const cells=(x,y)=>'<td>'+fmt(x)+'</td><td>'+(b?fmt(y):'—')+'</td><td>'+(b?(x>y?'+':'')+fmt(x-y):'—')+'</td>'
+  el('grid').tBodies[0].innerHTML=materials.filter(k=>a[k]||b?.[k])
+    .sort((x,y)=>Math.max(a[y]||0,b?.[y]||0)-Math.max(a[x]||0,b?.[x]||0))
+    .map(k=>{
+      const x=a[k]||0,y=b?.[k]||0
+      return '<tr><td>'+label(k)+'</td><td class="viz" aria-hidden="true"><i style="width:'+100*x/max+'%"></i><i style="width:'+100*y/max+'%"></i></td>'+cells(x,y)+'</tr>'
+    }).join('')
+  el('grid').tFoot.innerHTML='<tr><td>Total</td><td class="viz"></td>'+cells(count(a),count(b||{}))+'</tr>'
+}
+group.onchange=options
+order.onchange=basis.onchange=mix.onchange=draw
+el('next').onclick=()=>{order.selectedIndex++;draw()}
+el('prev').onclick=()=>{order.selectedIndex--;draw()}
+metric.add(new Option('All materials','all'))
+materials.forEach(k=>metric.add(new Option(label(k),k)))
+function stages(){
+  const value=b=>metric.value==='all'?count(b):b[metric.value]||0
+  let sum=0
+  const buckets=['Repair','Yard','Tank','Cargo','Lines','Machine','Handling']
+  el('stages').innerHTML='<thead><tr><th>Yard</th><th>Repair</th><th>Expansion</th><th>Tanks</th><th>Cargo</th><th>Distribution</th><th>Machines</th><th>Handling</th><th>Stage</th><th>Cumulative</th></tr></thead><tbody>'+
+    stageBills.map((bill,i)=>{
+      sum+=value(bill)
+      const costs=buckets.map(g=>orders.filter(r=>r.level===i+1 && !r.repeatable &&
+        (g==='Lines'?['Flow','Reel','Distribution'].includes(r.group):r.group===g)).reduce((n,r)=>n+value(r.raw),0))
+      return '<tr><td>L'+(i+1)+'</td>'+costs.map(n=>'<td>'+(n?fmt(n):'·')+'</td>').join('')+
+        '<td class="teal">'+fmt(value(bill))+'</td><td>'+fmt(sum)+'</td></tr>'
+    }).join('')+'</tbody>'
+}
+metric.onchange=stages
+options()
+order.value=orders.findIndex(r=>r.id==='React'&&r.tier===3)
+draw()
+stages()
+</script>
+</html>

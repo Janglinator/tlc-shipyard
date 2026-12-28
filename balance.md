@@ -71,7 +71,7 @@ Multiply only the parts row by the number of recipes, then add the fitting once.
 
 **Verified unlocks.** Use the [standard skills](docs/m2.md#sy-203). The separate Salt Water Tank skill is disabled on build 27464364. Use Water Tank for both water types. Keep their purchases independent.
 
-**Reference values.** Compare with the [Diesel Tank](https://thelastcaretaker.wiki.gg/wiki/Diesel_Tank), [Medium Battery](https://thelastcaretaker.wiki.gg/wiki/Medium_Battery), [tank recipes](https://thelastcaretaker.wiki.gg/wiki/Filtering_System) and [CO₂ guide](https://thelastcaretakergame.org/guides/co2). CO₂ capacity is approximate. The [Neoseeker skills table](https://www.neoseeker.com/the-last-caretaker/Skills) differs on some part counts. Keep the agreed prices above explicit and compare against the target game build before retuning. Exclude bulk tanks and barrels from the baseline.
+**Reference values.** The [native survey](docs/vanilla.csv) on Steam build 27464364 confirmed the standard capacities, including 6,000 L for CO₂. The pricing table above gives ShipYard's design recipes. The native Diesel Tank uses two cylinders to the mod's one before fittings. See the [raw material analysis](docs/materials.md#integrated-tanks) for the cost of this difference and separate comparisons with barrels and bulk tanks.
 
 ## Worked quotes
 

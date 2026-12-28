@@ -1,5 +1,7 @@
 # M5 economy check
 
+For a material-by-material comparison with base-game builds, see the [raw material analysis](materials.md), [purchase costs](materials.csv) and [native references](vanilla.csv). The tables below count finished pieces handed to the terminal.
+
 [Issue #49](https://github.com/Janglinator/tlc-shipyard/issues/49) · [T07–T12](../planning/playtests.md#t07) · [Field checks](m5.md)
 
 The first diesel refit costs **seven parts**. After commissioning, buying every upgrade through Cargo Mk VI on one ship costs **2,543 pieces in 101 orders**. Each optional [cargo expansion](#integrated-cargo-hold) adds 400 kg for another 10 pieces. Compare runs at the same number of expansions.
