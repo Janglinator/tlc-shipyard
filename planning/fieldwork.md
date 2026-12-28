@@ -41,7 +41,7 @@ Separate early save · T02–T03 · Use a spare slot before the final relay step
 - [ ] **C5 · Read the building.** Approach at night and in daylight. From deck and water, inspect both portals, piers, pipe ends, supports and lights. Swim against walls and try all four ramps. Record any floating prop, collision snag, floor leak or awkward climb with wing and nearby landmark.
 
 ## Restoration · Offline yard
-Prepared offline save · T03–T04 · Use the second prepared save on the test host, or an equivalent offline copy. Keep one untouched slot.
+Prepared offline save · T03–T04 · Choose “Offline yard - repairs & power” on the test host or use an equivalent offline copy. Keep one untouched slot.
 
 - [ ] **D1 · Wrench feedback.** Aim at the sparks on Rivet’s lowered head. Check reach from the quay, the name on the wrench card and whether the sparks stop after repair. Try missing parts and interrupt a repair across reload. Compare materials, Wh, durability and progress on all three repairs with an ordinary damaged machine. A vanilla communications array should retain its name. Log any mismatched text or cost.
 - [ ] **D2 · Power interlock.** Connect before the last repair, then try an empty supply and a working supply. Expect no premature draw or lever action. Rivet should hang limp. Compare Offline, Ready and Online at Yard Operations with actual repairs and startup. Check that you can identify each state by text alone. Record starting and ending Wh for each attempt.
@@ -51,7 +51,7 @@ Prepared offline save · T03–T04 · Use the second prepared save on the test h
 - [ ] **D6 · Rewards and persistence.** Use the health and save machines. Wire the recycler to the workshop battery. Collect shelf resources, dismantle scrap, open one hidden cache and inspect roof generators. Record item types, counts, charge and condition. Build inside the roof boundary. Save and reload, travel over 900 m away and return. Expect no duplicates, blocked spawns, floating items or lost builds. Compare reward density to Dock 37.
 
 ## Ship Engineering · Purchases
-Prepared berth and crowded ship · T04–T08 · Use a separate manual copy before each destructive trial. Record cargo, part counts and hose endpoints first.
+Prepared berth and crowded ship · T04–T08 · Use “Powered berth - Rivet & refits” for commissioning follow-up and “Level 6 - storage orders” for unrestricted yard access. Work on separate copies. Record cargo, part counts and hose endpoints first.
 
 - [ ] **E1 · Honest quotes.** Compare the overhead plan with the ship. Time finding an order with the two side screens and count missed presses. Switch systems and back. Does the highlight return to your order? Check a locked skill, missing part, moving away, blocked view, opening inventory, lifting anchor and double-tapping Review. Expect no debit or accidental install. Record prompt, recovery action and before / after counts.
 - [ ] **E2 · First refit in motion.** Record actual diesel across every tank and photograph the hose ends. Isolate transfers, buy once, save during Rivet's work and reload. Expect one seven-piece payment and a 500 L increase in capacity with no free fuel. Restore balancing and inspect the hoses after leaving and returning. Compare manual and automatic saves on the disposable branch.
@@ -63,7 +63,7 @@ Prepared berth and crowded ship · T04–T08 · Use a separate manual copy befor
 - [ ] **E8 · Shared cargo hold.** Try a locked Durapack skill and a blocked wall. Deposit at the cabin and withdraw below using E and Xbox X. Check Mk I through Mk VI at 100, 250, 400, 600, 800 and 1,200 kg. Test overflow, upgrades and reloads. Buy two 400 kg expansions. Record bills, peak weight, trips saved and the first chest you retire. With iron only in the hold, try crafting an Alloy Frame with Proximity off and on. Check consumption at both hatches and in separate chests.
 
 ## Aboard · Controls and wiring
-Prepared bridge saves · T09–T11 · Use the fourth save for plumbing, fifth for production, sixth for handling. Keep test branches separate.
+Prepared bridge saves · T09–T11 · Choose “PECO - plumbing & reserves” for taps and reels. Compare “Machinery & wireless power” against “Ship handling & armor” to isolate the seven handling orders. Keep test branches separate.
 
 - [ ] **F1 · Native controls.** Navigate stock PECO apps and a cartridge, then Engineering, then stock apps again. Repeat with mouse, keyboard and physical controller if available. Try local and Steam Remote Play separately. Record device, prompts, dropped inputs, focus, legibility and right stick after exit. Expect one icon and footer and no purchases at sea.
 - [ ] **F2 · Appearance and fallback.** Toggle trim and armor, save, reload, upgrade and restore. Try restoring with an obstruction, then test the lower cabinet if PECO is unavailable. Record blocked reason, paint, collision and whether benefits persist without visuals. Avoid dismantling a unique terminal on a valued save.

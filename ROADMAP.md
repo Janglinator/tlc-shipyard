@@ -6,6 +6,7 @@ The [first M5 follow-up](docs/m5.md#sy-506) covers the berth, wall seams, commis
 
 [Shared crafting and cargo expansion](docs/m5.md#sy-508) add a purchase at every yard level. [Cargo marks](docs/m5.md#sy-510) match levels 1 through 6, with repeatable extensions beyond Mk VI.
 [Rivet’s guidance display](docs/m5.md#sy-509) tracks the ship and shows clearance while the player browses refits.
+[Named playtest saves](docs/m5.md#sy-511) separate the six prepared scenarios from ordinary campaigns.
 
 ## First playable target
 

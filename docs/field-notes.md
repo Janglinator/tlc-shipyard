@@ -10,6 +10,23 @@ Run `node tools/fieldbook.mjs` from the repository to build `dist/ShipYard-Playt
 
 **Read automatic field notes** opens a local CSV in a separate viewer. Select a load by UTC start time to see changes in active minutes and seconds. Copy relevant values into your observations. The viewer does not merge sessions, mark tests complete or include the CSV in the export.
 
+### Prepared saves
+
+The isolated playtest starts at the powered berth. Use **Load Game** to switch tests. For an ordinary campaign, choose **New Game** and save in an empty slot. The prepared saves use staged resources and progression.
+
+| Load Game title | What to test |
+| --- | --- |
+| Powered berth - Rivet & refits | Return to the launch state, with power online and Diesel Mk I fitted. |
+| Offline yard - repairs & power | Diagnose the three faults, charge the starter and switch on the yard. |
+| Level 6 - storage orders | Start at Engineering with all six yard levels open and no ship storage upgrades. |
+| PECO - plumbing & reserves | Check the nine Mk I stores, wall taps, reels and reserve controls before adding machines. |
+| Machinery & wireless power | Test nine machines and wireless power, or take baseline handling measurements. |
+| Ship handling & armor | Compare the same equipment with all seven handling orders installed. |
+
+The [optional Scenarios helper](../tools/Scenarios/Scripts/main.lua) names the menu row and details panel. The game identifies a manual save by its numbered filename. Renaming that file would break slot lookup. This helper reads the files and changes only the displayed text. If a save changes, its original test name disappears when the menu reopens.
+
+For a separate test host, prepare your own six manual slots in the order shown. With the game closed, keep a copy of each under `ShipYardLab/Playtest/Scenarios` alongside the isolated `Profile` folder. Use the exact title above and the `.sav` extension for each reference copy. Install `tools/Scenarios` as a separate UE4SS mod with an empty `enabled.txt` in the test installation. Removing that flag restores native labels. The helper accepts only the isolated playtest path and its disposable validation counterpart `ShipYardLab/M5names`. It is excluded from the release package.
+
 ### Optional event recording
 
 The development helper in [tools/FieldNotes](../tools/FieldNotes/Scripts/main.lua) is separate from ShipYard. Use it only in the isolated Windows playtest installation. With the game closed, copy the FieldNotes folder next to ShipYard under the test copy's UE4SS Mods, add an empty `enabled.txt` file under FieldNotes and create an empty `FieldNotes.on` in the playtest profile's Saved directory. Rename the flag to `FieldNotes.off` to stop recording. Removing the flag preserves existing notes. For a clean performance baseline, disable the helper mod too.

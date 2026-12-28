@@ -6,6 +6,8 @@ Use these IDs in GitHub issues. Start with [T01 on an isolated copy](../docs/tes
 
 ## T01
 
+**Prepared saves on the playtest host.** With the optional [Scenarios helper](../docs/field-notes.md#prepared-saves), compare the six titles in Load Game with the focused details panel. Load each on disposable copies. Replace a prepared slot in the disposable profile with a different save and reopen the menu. Only exact matches should keep their test names. Leave autosaves, personal campaigns and empty slots unchanged.
+
 **Build, install and disable.** Record the game build, mod revision, loader, other mods and settings. In an isolated test profile, prepare disposable copies of a pre-beacon save, a post-beacon save and a crowded vessel. Keep untouched originals and a clean pre-install restore point outside the test profile.
 
 Build the package from the recorded revision, install it, launch twice and check the logs. Disable it, restore the clean fixture with its matching state files and launch again. Expect one active copy when enabled and normal base-game behavior when disabled. Test removal from an upgraded save separately in T06.
