@@ -29,9 +29,15 @@ deps.sy_hangar,deps.sy_gates,deps.sy_salvage={},{},{}
 local Y=env.require("sy_yard")
 local function park(x,y,yaw,want)
     b.x,b.y,b.yaw=x,y,yaw
-    local status,ready=Y.berth()
+    local status,ready,r=Y.berth()
     assert(status==want,("%s at %d,%d,%d instead of %s"):format(status,x,y,yaw,want))
     assert(ready==(want=="READY" and b or nil))
+    if main then
+        assert(r.x==x and r.y==y and r.yaw==yaw)
+        assert((r.gate<0 or r.quay<0)==(r.outside~=nil))
+        assert(not r.outside or r.outside==status)
+    else assert(not r) end
+    return r
 end
 main=nil
 park(0,0,0,"MAIN SHIP REQUIRED")
@@ -47,6 +53,8 @@ park(0,0,0,"WAIT FOR SHIP")
 b.speed=0
 for _,dir in ipairs({1,-1}) do
     local yaw=dir==1 and 0 or 180
+    assert(math.abs(park(dir*2775,0,yaw,"READY").gate)<.001)
+    assert(math.abs(park(0,dir*1270,yaw,"READY").quay)<.001)
     park(dir*2776,0,yaw,"BOW OUTSIDE BAY")
     park(-dir*2659,0,yaw,"STERN OUTSIDE BAY")
     park(0,dir*1271,yaw,"STERN OUTSIDE BAY")

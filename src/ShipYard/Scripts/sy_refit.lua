@@ -30,18 +30,155 @@ local function shell(s,x,face)
     for _,d in ipairs({-1,1}) do
         m("beam",x+d*361,-2785,403,411,44,45,90)
         m("panel",x+d*321,-2956,551,202,86,289)
-        m("winch",x+d*321,-2819,552,176,198,207)
-        m("wiring",x+d*323,-2750,487,107,87,134)
+        m("beam",x+d*321,-2819,552,176,290,207)
         m("lamp",x+d*388,-2567,406,40,42,74,90)
         local l=s.light(x+d*308,-2535,401,476,1450)
         l:SetLightColor({R=.39,G=.77,B=1,A=1},false)
         l:SetSpecularScale(0)
     end
     m("girder",x,-2617,406,862,74,66)
-    m("console",x,-2812,565,441,174,259)
-    m("beam",x,-2935,565,400,130,183)
+    -- Set the instrument at the canopy lip so it is visible from the quay.
+    m("console",x,-2692,580,846,174,284)
+    m("beam",x,-2840,574,440,224,206)
     s.solid(x,-2781,406,864,428,66)
-    s.solid(x,-2850,563,840,277,262)
+    s.solid(x,-2781,580,846,388,284)
+end
+
+-- This instrument reads the interlock's projection even while the lower
+-- glass is quoting an order. Scale the plan and the ship together on approach.
+local function guidance(s,x,face,stroke)
+    local bounds=require("sy_yard").envelope
+    local y,z=face+111,580
+    local deck=s.rig()
+    deck.move(x,y-4,z,G.rot())
+    -- Inset the plot into the monitor. Keep the bezel and the original
+    -- glass visible around the side readouts.
+    stroke(deck,0,0,394,229,selected,0,-6,12)
+    for _,d in ipairs({-1,1}) do
+        stroke(deck,203*d,0,1,204,cold)
+        stroke(deck,281*d,52,127,1,cold)
+    end
+    local function readout(dx,dz,size,caption)
+        local t=s.label(x+dx,y,z+dz-size*.44,90,size,caption or "")
+        t:SetTextRenderColor(aqua)
+        local prev,ink
+        return function(value,tone)
+            if prev~=value then prev=value t:K2_SetText(FText(value)) end
+            if ink~=tone then ink=tone t:SetTextRenderColor(tone) end
+        end
+    end
+    readout(0,96,19,"RIVET   /   GUIDANCE")
+    readout(-281,78,16,"SHIP TRACK")
+    readout(281,78,16,"CLEARANCE")
+    local status=readout(0,-97,19)
+    local angle=readout(-281,24,21)
+    local along=readout(-281,-19,16)
+    local across=readout(-281,-58,16)
+    readout(281,28,13,"GATES")
+    readout(281,-39,13,"QUAYS")
+    local gates=readout(281,1,20)
+    local quays=readout(281,-68,20)
+    local scale=29
+    local halfX,halfZ=bounds.length/scale,bounds.width/scale
+    local bay=s.rig()
+    bay.move(x,y,z,G.rot())
+    for _,side in ipairs({-1,1}) do
+        stroke(bay,0,halfZ*side,2*halfX,1.5,cold)
+        stroke(bay,halfX*side,0,1.5,2*halfZ,warm)
+        for i=-3,3 do stroke(bay,i*halfX/4,(halfZ-5)*side,1.1,8,cold) end
+    end
+    local hull=s.rig()
+    local function edge(a,b,c,d)
+        stroke(hull,(a+c)/2,(b+d)/2,math.sqrt((c-a)^2+(d-b)^2)+1,2,cold,
+            math.deg(math.atan(d-b,c-a)))
+    end
+    for _,side in ipairs({-1,1}) do
+        local last
+        for _,point in ipairs(bounds.points) do
+            if last then edge(last[1]/scale,side*last[2]/scale,point[1]/scale,side*point[2]/scale) end
+            last=point
+        end
+        edge(24,9*side,39,0)
+        stroke(hull,-18,15*side,39,1.5,cold)
+    end
+    local stern=bounds.points[1]
+    stroke(hull,stern[1]/scale,0,2,stern[2]*2/scale,cold)
+    stroke(hull,-18,0,25,20,cold)
+    local fault={R=.86,G=.013,B=.003,A=1}
+    local gate,quay=s.rig(),s.rig()
+    stroke(gate,0,0,3,halfZ*2,fault)
+    stroke(quay,0,0,halfX*2,3,fault)
+    local sweep=s.rig()
+    stroke(sweep,0,0,1,halfZ*2,{R=.012,G=.14,B=.2,A=1})
+    local shown,zoom,scanning,locked
+    local function tick(time)
+        if scanning then
+            -- Sweep continuously during the approach, then make a slower
+            -- verification pass every few seconds while the hull is locked.
+            local t=(time%(locked and 9 or 4))/4
+            if t>=1 then
+                if not sweep.parked then sweep.actor:SetActorHiddenInGame(true) sweep.parked=true end
+                return
+            end
+            if sweep.parked then sweep.actor:SetActorHiddenInGame(false) sweep.parked=false end
+            sweep.move(x-halfX*zoom*math.cos(2*math.pi*t),y+1,z,G.rot())
+        end
+    end
+    local function warning(rig,dx,dz,active)
+        if rig.active~=active then
+            rig.active=active
+            rig.actor:SetActorHiddenInGame(not active)
+        end
+        if active then rig.move(x+dx*zoom,y+1,z+dz*zoom,G.rot()) end
+    end
+    local function gap(n)
+        -- Preserve the sign even for a millimetre beyond the interlock.
+        if n<0 then return ("-%.1f m"):format(math.ceil(-n/10)/10),red end
+        return ("+%.1f m"):format(math.floor(n/10)/10),green
+    end
+    local function offset(axis,n)
+        return ("%s   %+.1f m"):format(axis,math.abs(n)<5 and 0 or n/100)
+    end
+    local function update(n)
+        local r=n.reading
+        local visible=r~=nil and math.abs(r.x)<=12000 and math.abs(r.y)<=7000
+        if visible~=shown then shown=visible hull.actor:SetActorHiddenInGame(not visible) end
+        locked=n.ready~=nil and n.ready~=false
+        local scan=visible and not n.offline
+        if scanning~=scan then
+            scanning=scan
+            sweep.parked=true
+            sweep.actor:SetActorHiddenInGame(true)
+        end
+        local k=1
+        if visible then
+            -- Gate and quay gaps already include the full rotated outline.
+            local w=bounds.length-math.min(0,r.gate)
+            local h=bounds.width-math.min(0,r.quay)
+            k=math.min(1,189*scale/w,80*scale/h)
+            hull.move(x+r.x*k/scale,y+2,z-r.y*k/scale,G.rot(0,-r.yaw))
+            angle(("%03d DEG"):format(math.floor(r.yaw+.5)%360),white)
+            along(offset("X",r.x),white)
+            across(offset("Y",r.y),white)
+            gates(gap(r.gate))
+            quays(gap(r.quay))
+        else
+            angle("--",dim) along("X   --",dim) across("Y   --",dim)
+            gates("--",dim) quays("--",dim)
+        end
+        if k~=zoom then
+            zoom=k
+            for _,rig in ipairs({bay,hull,sweep,gate,quay}) do rig.actor:SetActorScale3D({X=k,Y=1,Z=k}) end
+        end
+        warning(gate,r and r.gateSide*halfX or 0,0,visible and r.gate<0)
+        warning(quay,0,r and -r.quaySide*halfZ or 0,visible and r.quay<0)
+        if not visible then status(r and "OUT OF RANGE" or "NO SHIP",amber)
+        elseif r.outside then status(r.outside,red)
+        elseif n.offline then status("MAINS OFFLINE",red)
+        elseif n.ready then status("CALIBRATED   /   READY",green)
+        else status(n.berth,amber) end
+    end
+    return update,tick
 end
 
 local function display(s,x,face)
@@ -49,8 +186,8 @@ local function display(s,x,face)
     local glow=StaticFindObject(path)
     if not glow:IsValid() then glow=LoadAsset(path) end
     local colors={}
-    local function stroke(r,dx,z,w,h,color,tilt,y)
-        local c=r.mark(dx,y or 0,z,w,1,h,G.rot(0,tilt),color)
+    local function stroke(r,dx,z,w,h,color,tilt,y,depth)
+        local c=r.mark(dx,y or 0,z,w,depth or 1,h,G.rot(0,tilt),color)
         if glow and glow:IsValid() and color~=slate then
             if not colors[color] then
                 local mat=c:CreateDynamicMaterialInstance(0,glow,FName("None"))
@@ -63,13 +200,9 @@ local function display(s,x,face)
     local frame=s.rig()
     frame.move(x,face-3,0,G.rot())
     stroke(frame,0,406,370,44,slate,0,133)
-    -- A 1:30 plan view of the 96 x 40 metre berth. Positive quay Y
-    -- points towards the observer, so the far quay is at the top.
+    local track,tick=guidance(s,x,face,stroke)
     local pads={}
     for _,d in ipairs({-1,1}) do
-        stroke(frame,0,570+d*67,320,2,cold)
-        stroke(frame,d*160,570,1,134,warm)
-        for i=-3,3 do stroke(frame,i*40,570+d*62,1.2,8,cold) end
         stroke(frame,258*d,406,138,3,cold,0,136)
         stroke(frame,d*316,312,157,1,cold)
         local pad=s.rig()
@@ -79,21 +212,6 @@ local function display(s,x,face)
     end
     stroke(frame,0,312,353,1,cold)
     stroke(frame,0,185,353,1,cold)
-    local hull=s.rig()
-    local function edge(a,b,c,d)
-        stroke(hull,(a+c)/2,(b+d)/2,math.sqrt((c-a)^2+(d-b)^2)+1,2.3,cold,
-            math.deg(math.atan(d-b,c-a)))
-    end
-    for _,side in ipairs({-1,1}) do
-        edge(-72,25*side,35,25*side)
-        edge(35,25*side,59,19*side)
-        edge(59,19*side,68,0)
-        edge(28,8*side,40,0)
-        stroke(hull,-18,15*side,39,1.5,cold)
-    end
-    stroke(hull,-72,0,2.3,52,cold)
-    stroke(hull,-18,0,25,20,cold)
-    hull.actor:SetActorHiddenInGame(true)
     local rails={}
     for i,d in ipairs({-1,1}) do
         local r=s.rig()
@@ -109,8 +227,8 @@ local function display(s,x,face)
         rail.rig.actor:SetActorHiddenInGame(not z)
         if z and not rail.at then rail.at=z rail.rig.move(rail.x,face,z,G.rot()) end
     end
-    local shown,px,pz,pa=false
-    function s.refitFrame(player,_,dt)
+    function s.refitFrame(player,time,dt)
+        tick(time)
         local eye=player:K2_GetActorLocation()
         if math.abs(eye.X-470000-x)<1200 and math.abs(eye.Y-86000-face)<1200 then
             for _,r in ipairs(rails) do
@@ -120,24 +238,6 @@ local function display(s,x,face)
                     r.rig.move(r.x,face,r.at,G.rot())
                 end
             end
-        end
-    end
-    local function track(ship)
-        local p=ship and ship:K2_GetActorLocation()
-        local visible=p and math.abs(p.X-470000)<7000 and math.abs(p.Y-86000)<3200 or false
-        if shown~=visible then shown=visible hull.actor:SetActorHiddenInGame(not shown) end
-        if not shown then return end
-        -- Keep approaching ships on the glass. A boat outside the gates
-        -- overlaps an amber threshold until it enters the work area.
-        local a=ship:K2_GetActorRotation().Yaw
-        local angle=math.rad(a)
-        local mx=197-74*math.abs(math.cos(angle))-26*math.abs(math.sin(angle))
-        local mz=82-74*math.abs(math.sin(angle))-26*math.abs(math.cos(angle))
-        local dx=math.max(-mx,math.min(mx,(p.X-470000)/30))
-        local dz=math.max(-mz,math.min(mz,(86000-p.Y)/30))
-        if not px or math.abs(px-dx)+math.abs(pz-dz)+math.abs(pa-a)>.15 then
-            hull.move(x+dx,face,570+dz,G.rot(0,-a))
-            px,pz,pa=dx,dz,a
         end
     end
     return selectRow,track,pads
@@ -197,7 +297,6 @@ return function(s,p,title)
         end
     end
     label(0,406,29,title,white,-2576)
-    local status=field(0,653,17)
     local mode=field(0,332,16)
     local family=field(316,332,16)
     local systems=field(-316,332,16)
@@ -212,8 +311,7 @@ return function(s,p,title)
     end
     function p.update(rows)
         local n=rows.nav
-        status(n.status=="READY" and "BERTH READY" or n.status,n.offline and red or n.ready and green or amber)
-        track(n.ship)
+        track(n)
         mode(n.offline and "LINK OFFLINE" or n.review and "CONFIRM ORDER" or "REFIT PREVIEW",n.offline and red or amber)
         systems(n.offline and "STATUS" or "SYSTEMS   /   L"..n.level,amber)
         local link=rows[4]=="Offline" and red or n.offline and amber or white

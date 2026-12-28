@@ -5,6 +5,7 @@ First prove that a player can leave the yard with a better ship and exactly the 
 The [first M5 follow-up](docs/m5.md#sy-506) covers the berth, wall seams, commissioning and Ship Engineering. The [second](docs/m5.md#sy-507) adds a six-level Yard Operations console, maintenance readouts and a shared cargo hold.
 
 [Shared crafting and cargo expansion](docs/m5.md#sy-508) add a purchase at every yard level and repeatable extensions beyond Mk IV.
+[Rivet’s guidance display](docs/m5.md#sy-509) tracks the ship and shows clearance while the player browses refits.
 
 ## First playable target
 

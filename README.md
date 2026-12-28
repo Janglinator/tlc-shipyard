@@ -28,6 +28,12 @@ At the amber **Yard Operations** console, select any level on the left. The cent
 
 Choose **Quests** to check challenge credit, **Locations** for hints and **Back** to return. Each qualifying quest raises the level limit by one. Choose **Review**, then **Upgrade** to pay for the next [yard level](progression.md#expansion-prices). The refits themselves are sold separately.
 
+### Reading Rivet’s guidance display
+
+The screen above **Ship Engineering** stays live while you browse. The arrow points toward the bow. Heading runs clockwise from the right-hand gate (0°). X measures position along the bay and Y across it, both from the center.
+
+**Gates** and **Quays** show the closest clearance in metres. A negative value and a red edge show how far the hull crosses that boundary. Bring the hull inside, drop both anchors and wait for **Calibrated / Ready**. You can park off center or face either way.
+
 ### Ordering and using equipment
 
 1. At Ship Engineering, **Storage** on the left and **Diesel** on the right are selected by default. Aim and tap **E** on another row to change it. The center screen shows the effect, parts and next step. **Prev** and **Next** still browse the catalog. **Pin List** puts a shopping list on the HUD. Return to the same resource and choose **Unpin** to hide it. For Diesel Mk I, learn Diesel Tank and carry 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Choose **Review**. The upgraded tank holds 2,500 L.

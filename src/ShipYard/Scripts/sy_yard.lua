@@ -17,38 +17,56 @@ local hull={
     {-2172,560},{-2146,740},{-1106,760},{509,760},
     {1484,740},{1537,720},{1795,560},{1986,300},{2055,0}
 }
-local function outside(p,yaw)
+-- One measurement for the work interlock and Rivet's guidance glass.
+-- Positive clearances mean both ends / sides are within the work area.
+local halfLength,halfWidth=4830,2030
+local function measure(p,yaw)
     local x,y=p.X-470000,p.Y-86000
-    if math.abs(p.Z)>850 or math.abs(x)>4830 or math.abs(y)>2030 then
-        return "HULL OUTSIDE BAY"
+    local reading={x=x,y=y,yaw=yaw,gate=halfLength,quay=halfWidth}
+    if math.abs(p.Z)>850 or math.abs(x)>halfLength or math.abs(y)>halfWidth then
+        reading.outside="HULL OUTSIDE BAY"
     end
     local a=math.rad(yaw)
     local c,s=math.cos(a),math.sin(a)
+    -- A hull exactly on a threshold must fit in both travel directions.
+    if math.abs(c)<1e-12 then c=0 end
+    if math.abs(s)<1e-12 then s=0 end
     -- Project both sides onto the 96 x 40 m basin. Allow 30 cm at the
     -- edge for rolling in place, without making heading a separate gate.
     for _,v in ipairs(hull) do
         local f,r=v[1],v[2]
-        if math.abs(x+c*f)+math.abs(s*r)>4830 or math.abs(y+s*f)+math.abs(c*r)>2030 then
-            return f>0 and "BOW OUTSIDE BAY" or "STERN OUTSIDE BAY"
+        local gate=halfLength-(math.abs(x+c*f)+math.abs(s*r))
+        local quay=halfWidth-(math.abs(y+s*f)+math.abs(c*r))
+        if not reading.outside and (gate<0 or quay<0) then
+            reading.outside=f>0 and "BOW OUTSIDE BAY" or "STERN OUTSIDE BAY"
+        end
+        if gate<reading.gate then
+            reading.gate,reading.gateSide=gate,x+c*f<0 and -1 or 1
+        end
+        if quay<reading.quay then
+            reading.quay,reading.quaySide=quay,y+s*f<0 and -1 or 1
         end
     end
+    return reading
 end
+
+Y.envelope={length=halfLength,width=halfWidth,points=hull}
 
 function Y.berth()
     local b = boat()
     if not b then return "MAIN SHIP REQUIRED" end
-    local reason=outside(b:K2_GetActorLocation(),b:K2_GetActorRotation().Yaw)
-    if reason then return reason end
-    if not b.AnchorsDropped then return "LOWER ANCHORS" end
+    local r=measure(b:K2_GetActorLocation(),b:K2_GetActorRotation().Yaw)
+    if r.outside then return r.outside,nil,r end
+    if not b.AnchorsDropped then return "LOWER ANCHORS",nil,r end
     local count = 0
     for _, a in ipairs(FindAllOf("VoyageAnchorComponent") or {}) do
         local owner = a:GetOwner()
         if owner:IsValid() and owner:GetAttachParentActor() == b and a.AnchorDropped then count = count+1 end
     end
-    if count < 2 then return "WAIT FOR ANCHORS" end
+    if count < 2 then return "WAIT FOR ANCHORS",nil,r end
     local v = b:GetVelocity()
-    if v.X*v.X + v.Y*v.Y > 45*45 then return "WAIT FOR SHIP" end
-    return "READY", b
+    if v.X*v.X + v.Y*v.Y > 45*45 then return "WAIT FOR SHIP",nil,r end
+    return "READY", b,r
 end
 
 -- Warn about blocking objects ahead. Skip contacts on the player's own vessel.

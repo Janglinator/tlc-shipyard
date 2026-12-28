@@ -149,7 +149,7 @@ function T.build(site,install)
         return C.near(FindFirstOf("PlayerController"):K2_GetPawn(),panel)
     end
     local function selection()
-        local status,ready=Y.berth()
+        local status,ready,reading=Y.berth()
         local b=ready or boat()
         local r,service,getQuote=page(index)
         local getMark=service and service.mark or (not service and D.mark)
@@ -158,10 +158,11 @@ function T.build(site,install)
         if quote and (not ready or S.hull(ready)~=quote.hull or not q
             or quote.q.resource~=r or quote.q.kind~=q.kind or quote.q.mark~=q.mark
             or (service and not service.mark and service.owned(ready,r))) then cancel() end
-        return status,ready,r,mark,q,b,service
+        return status,ready,r,mark,q,b,service,reading
     end
     local function draw(nav)
-        local status,b,r,mark,q,ship,service=selection()
+        local status,b,r,mark,q,ship,service,reading=selection()
+        nav.reading,nav.berth=reading,status
         nav.status,nav.ready,nav.ship,nav.review=status,b,ship,quote~=nil
         local level=nav.level
         if level==0 then

@@ -1,5 +1,10 @@
 # ShipYard changes
 
+## 0.5.0-m5 · Rivet guidance #55
+
+- The dedicated screen above Ship Engineering tracks the hull, heading and distance to the nearest gate and quay. A moving scan and highlighted edges show where the ship fits as you browse orders.
+- The display and the order check use the same hull measurements. A reversed ship exactly on the boundary now gets the same clearance as one facing forward.
+
 ## 0.5.0-m5 · Shared crafting and cargo expansions #54
 
 - The hatch prompt reports whether nearby crafting can use the shared hold. New holds start with Proximity on. Existing settings survive upgrades.

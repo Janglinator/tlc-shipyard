@@ -22,7 +22,7 @@ local function text()
     end}
 end
 local site={mesh=noop,solid=noop,label=text,light=function() return {SetSpecularScale=noop,SetLightColor=noop} end,
-    actors={},rig=function()return {actor={SetActorHiddenInGame=noop},mark=noop,move=noop}end,animate=noop}
+    actors={},rig=function()return {actor={SetActorHiddenInGame=noop,SetActorScale3D=noop},mark=noop,move=noop}end,animate=noop}
 local state={Level=1,Intro=1,Pinned=0}
 local debits,mark,mount=0,0,nil
 local function quote(cost)
@@ -132,7 +132,7 @@ local modules={
         allowed=yes,quote=function(r)return {kind="trunk",resource=r,level=5,mark=1,
             title=r.label,cost={{"ConnectorPorts",18}},rate="9 paired lines",hint="500 kW"} end},
     sy_boat=function() return hull end,
-    sy_yard={berth=function()
+    sy_yard={envelope={length=4830,width=2030,points={{-2172,560},{2055,0}}},berth=function()
         if ready then return "READY",hull end
         return "LOWER ANCHORS"
     end},
