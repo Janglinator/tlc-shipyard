@@ -28,7 +28,8 @@ local debits,mark,mount=0,0,nil
 local function quote(cost)
     local rows={}
     for i,row in ipairs(cost) do
-        rows[i]={id=row[1],need=row[2],have=parts and row[2] or 0}
+        rows[i]={id=row[1],need=row[2],have=parts and row[2] or 0,
+            item={Name={ToString=function()return row[1] end}}}
     end
     return rows
 end
@@ -96,9 +97,9 @@ local modules={
     sy_state={read=function(k) return state[k] or 0 end,set=function(k,v) state[k]=v end,
         check=yes,hull=function(_,key) return key or "A" end,quote=quote,
         buy=function(key,bill,validate,apply,_,prior,target)
-            if key=="Cargo" then
-                assert(parts and (state.Cargo or 0)==prior and target==prior+1 and validate() and apply())
-                state.Cargo=target
+            if key=="Cargo.Steps" then
+                assert(parts and (state[key] or 0)==prior and target==prior+1 and validate() and apply())
+                state[key]=target
                 debits=debits+1
                 return true
             end
@@ -469,14 +470,31 @@ C.refresh(site,16)
 assert(aim(right):find("Review Advanced stabilizer"))
 use({-316,225},"Browse Cargo")
 assert(panel.draw()[1]=="Cargo hold Mk I")
+-- An old parts list is readable before the player revisits the yard.
+local pinText={Font={},IsValid=yes,GetClass=function()return {GetFName=function()
+    return {ToString=function()return "TextBlock" end} end} end,
+    SetVisibility=noop,SetFont=noop,SetShadowOffset=noop,SetShadowColorAndOpacity=noop,
+    SetText=function(self,str)self.value=str end}
+local canvas={IsValid=yes,GetAddress=function() return 123 end,GetOuter=noop,
+    AddChildToCanvas=function()return {SetAnchors=noop,SetPosition=noop,SetAutoSize=noop}end}
+objects.BP_VoyageIngameHud_C={IsValid=yes,IsInViewport=yes,CanvasPanel_0=canvas}
+env.StaticConstructObject=function() return pinText end
+for i,roman in ipairs({"I","II","III","IV"}) do
+    state.Pinned,state.PinnedMark=46,i
+    modules.sy_terminals.pin()
+    assert(pinText.value:find("Cargo hold Mk "..roman.."   /   Pinned",1,true))
+    assert(not state.PinnedCargoV2 and not state["Cargo.Steps"])
+end
+state.Pinned=0
 use(left,"Pin")
-assert(state.Pinned==46 and state.PinnedMark==1)
+assert(state.Pinned==46 and state.PinnedMark==1 and state.PinnedCargoV2==1)
 use(right,"Review Cargo hold Mk I")
 assert(not aim({-316,286.5}))
 use(right,"Cancel")
 assert(debits==10 and state.Pinned==46)
-for i,roman in ipairs({"I","II","III","IV"}) do
-    local level=({1,3,5,6})[i]
+for i,stage in ipairs({"hold Mk I","hold Mk I+","hold Mk II","hold Mk II+","hold Mk III","hold Mk IV",
+        "expansion 1","expansion 2"}) do
+    local level=math.min(i,6)
     if i>1 then
         state.Level=level-1
         C.refresh(site,17)
@@ -484,11 +502,42 @@ for i,roman in ipairs({"I","II","III","IV"}) do
     end
     state.Level=level
     C.refresh(site,18)
-    use(right,"Review Cargo hold Mk "..roman)
-    use(left,"Pay and fit Cargo hold Mk "..roman)
-    assert(state.Pinned==0 and state.Cargo==i and debits==10+i)
+    if i>1 then use(left,"Pin") end
+    modules.sy_terminals.pin()
+    assert(pinText.value:find("Cargo "..stage.."   /   Pinned",1,true))
+    assert(state.Pinned==46 and state.PinnedMark==i)
+    if i>6 then
+        local order=panel.draw()
+        assert(order[3]:find("Repeatable") and order[3]:find("+400 kg",1,true))
+        assert(order[4]:find("Frame 8/8") and order[4]:find("Screen 2/2"))
+        assert(pinText.value:find("DisplayScreen   2/2",1,true))
+    end
+    use(right,"Review Cargo "..stage)
+    use(left,"Pay and fit Cargo "..stage)
+    assert(state.Pinned==0 and state["Cargo.Steps"]==i and debits==10+i)
 end
-assert(panel.draw()[2]=="Installed" and not aim(left) and not aim(right))
+assert(panel.draw()[1]=="Cargo expansion 3" and panel.draw()[2]:find("2400 kg"))
+use(right,"Review Cargo expansion 3")
+assert(aim(left):find("Pay"))
+state["Cargo.Steps"]=9
+assert(not C.use(site,player,18) and debits==18,"Stale confirmation bought a different expansion")
+assert(panel.draw()[1]=="Cargo expansion 4")
+state["Cargo.Steps"]=6+(268435200-1200)//400
+C.refresh(site,19)
+assert(panel.draw()[2]=="Capacity limit" and panel.draw()[3]=="268435200 kg")
+assert(not aim(left) and not aim(right))
+-- A returning Mk I owner pinned Mk II before the intermediate step existed.
+state.Cargo,state["Cargo.Steps"]=1,0
+state.Pinned,state.PinnedMark,state.PinnedCargoV2=46,2,0
+C.refresh(site,20)
+use(right,"Review Cargo hold Mk I+")
+use(left,"Pay and fit Cargo hold Mk I+")
+assert(state.Pinned==46 and state["Cargo.Steps"]==1)
+modules.sy_terminals.pin()
+assert(pinText.value:find("Cargo hold Mk II   /   Pinned",1,true))
+use(right,"Review Cargo hold Mk II")
+use(left,"Pay and fit Cargo hold Mk II")
+assert(state.Pinned==0 and state["Cargo.Steps"]==2 and debits==20)
 use({-316,143},"Browse Wireless")
 assert(panel.buttons.group8.entry[2] and panel.draw()[1]=="Wireless power")
 use({-316,245.5},"Browse Handling")

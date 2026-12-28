@@ -47,7 +47,7 @@ local system={
 }
 local function collision(_,enabled)assert(enabled==false or enabled==0)end
 local component={SetCollisionEnabled=collision,SetMobility=noop,SetStaticMesh=yes,
-    SetWorldSize=noop,SetHorizontalAlignment=noop,SetTextRenderColor=noop,
+    SetWorldSize=function(t,n)t.size=n end,SetHorizontalAlignment=noop,SetTextRenderColor=noop,
     K2_SetText=function(t,v)t.text=v end}
 local world,actors={},{}
 function boat:GetWorld()return world end
@@ -85,6 +85,7 @@ env=setmetatable({FName=tostring,FText=tostring,FindFirstOf=function()return pc 
     end,require=function(name)
         return deps[name] or assert(loadfile(base..name..".lua","t",env))()
     end},{__index=_G})
+local cargo=env.require("sy_cargo_order")
 local P=env.require("sy_cargo_ports")
 local function aim(a,x,distance,z)
     local t=a.tf
@@ -95,12 +96,12 @@ local function aim(a,x,distance,z)
     return P.focus(pc,player)
 end
 local function refresh()
-    for _=1,8 do P.sync(boat,4,"1200 kg") end
+    for _=1,8 do P.sync(boat,6,"1200 kg") end
 end
 assert(P.ready(boat))
 P.sync(boat,0)
 assert(#actors==0)
-P.sync(boat,1,"25 kg")
+P.sync(boat,1,"100 kg")
 assert(#actors==2)
 local top,below=actors[1],actors[2]
 assert(aim(top)==1 and aim(below)==2)
@@ -111,7 +112,16 @@ pc.bShowMouseCursor=false
 opaque=true
 assert(not aim(below))
 opaque=false
-assert(top.labels[2].text:find("25 kg"))
+assert(top.labels[2].text:find("100 kg"))
+for _,i in ipairs({2,3,4,5,6,7,8,10006,671091}) do
+    local capacity=cargo.capacity(i).." kg"
+    P.sync(boat,i,capacity)
+    for _,a in ipairs({top,below}) do
+        local status=a.labels[2]
+        assert(status.text==cargo.label(i).." / "..capacity)
+        assert(status.size*#status.text<=101,"Capacity must stay within the hatch bezel")
+    end
+end
 pawn=boat
 refresh()
 pawn=player

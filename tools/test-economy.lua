@@ -1,6 +1,6 @@
 -- T07, T08 and T11. Run with Lua 5.4 from the repository root.
--- Buy every quote at first eligibility. Isolate costs from world geometry,
--- crafting, travel, skill ownership and inventory weight.
+-- Buy each finite upgrade at first eligibility and sample two repeat
+-- orders separately. Isolate prices from travel and inventory weight.
 local stock,save,done={}, {["ShipYard.Level"]=1,["ShipYard.Schema"]=1}, {}
 local function yes() return true end
 local bag={IsValid=yes}
@@ -35,9 +35,10 @@ local cargo=read("cargo_order")
 
 -- Yard, tanks, distribution, production, running gear, cargo, orders.
 local expected={
-    {0,88,0,0,0,7,10}, {7,0,81,0,0,0,10}, {14,167,0,0,42,13,14},
-    {22,0,144,178,29,0,21}, {36,325,59,220,42,25,23}, {54,641,26,330,0,49,21}
+    {0,88,0,0,0,4,10}, {7,0,81,0,0,5,11}, {14,167,0,0,42,5,14},
+    {22,0,144,178,29,6,22}, {36,325,59,220,42,6,23}, {54,641,26,330,0,12,21}
 }
+local cumulative={92,185,413,792,1480,2543}
 local order={"CU4_Gyro_Lost_Blueprints","CU5_Dumpster","CU8_Player_Portal","CU5_5_WayofFluids"}
 local total,orders,largest=0,0,0
 local caps={}
@@ -101,9 +102,19 @@ for level=1,6 do
         end
     end
     for _,r in ipairs(H.list) do charge(5,r.id,H.quote(r,1)) end
-    for mark=1,4 do charge(6,"Cargo",cargo.quote(cargo.list[1],mark)) end
+    charge(6,"Cargo.Steps",cargo.quote(cargo.list[1],level))
     for i,n in ipairs(expected[level]) do
         assert(stage[i]==n,("Level %d column %d expected %d got %d"):format(level,i,n,stage[i]))
+    end
+    assert(total==cumulative[level])
+    if level==6 then
+        assert(largest==121 and orders==101)
+        for n=1,2 do
+            local q=cargo.quote(cargo.list[1],6+n)
+            assert(q.total==1200+n*400 and q.before==q.total-400)
+            charge(6,"Cargo.Steps",q)
+            assert(total==2543+n*10 and orders==101+n)
+        end
     end
     -- Full inputs, 20% electricity reserve, empty outputs. Determine
     -- the first storage limit for an uninterrupted Sabatier run.
@@ -117,5 +128,5 @@ for level=1,6 do
         end
     end
 end
-assert(largest==121 and total==2599 and orders==99 and S.check())
-print("Six stages, 99 paid orders, 2599 pieces, 121-piece peak and gas throughput limits checked")
+assert(largest==121 and S.check())
+print("Checked 101 orders for 2543 pieces, two extra cargo orders for 20 pieces, 121-piece peak and gas limits")

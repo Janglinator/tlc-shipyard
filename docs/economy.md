@@ -2,35 +2,40 @@
 
 [Issue #49](https://github.com/Janglinator/tlc-shipyard/issues/49) · [T07–T12](../planning/playtests.md#t07) · [Field checks](m5.md)
 
-The first diesel refit costs **seven parts**. A player who wants every available upgrade after commissioning would spend **2,599 pieces in 99 orders** on one ship. That extreme case helps find large jumps in cost. Players can leave any unwanted line at its current mark. The earlier M5 audit counted 2,505 pieces in 95 orders before the [cargo hold](https://github.com/Janglinator/tlc-shipyard/issues/53) added four optional purchases.
+The first diesel refit costs **seven parts**. After commissioning, buying every upgrade through Cargo Mk IV on one ship costs **2,543 pieces in 101 orders**. Each optional [cargo expansion](#integrated-cargo-hold) adds 400 kg for another 10 pieces. Compare runs at the same number of expansions.
 
 ## Parts at first eligibility
 
 | Yard | Quests | Expansion | Tanks | Distribution | Machines | Handling | Cargo | Stage | Cumulative |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0 | 0 | 88 | 0 | 0 | 0 | 7 | 95 | 95 |
-| 2 | 0 | 7 | 0 | 81 | 0 | 0 | 0 | 88 | 183 |
-| 3 | 1 | 14 | 167 | 0 | 0 | 42 | 13 | 236 | 419 |
-| 4 | 2 | 22 | 0 | 144 | 178 | 29 | 0 | 373 | 792 |
-| 5 | 3 | 36 | 325 | 59 | 220 | 42 | 25 | 707 | 1,499 |
-| 6 | 4 | 54 | 641 | 26 | 330 | 0 | 49 | 1,100 | 2,599 |
+| 1 | 0 | 0 | 88 | 0 | 0 | 0 | 4 | 92 | 92 |
+| 2 | 0 | 7 | 0 | 81 | 0 | 0 | 5 | 93 | 185 |
+| 3 | 1 | 14 | 167 | 0 | 0 | 42 | 5 | 228 | 413 |
+| 4 | 2 | 22 | 0 | 144 | 178 | 29 | 6 | 379 | 792 |
+| 5 | 3 | 36 | 325 | 59 | 220 | 42 | 6 | 688 | 1,480 |
+| 6 | 4 | 54 | 641 | 26 | 330 | 0 | 12 | 1,063 | 2,543 |
 
-Count each physical unit in a bill once, regardless of weight, rarity or crafting ingredients. Distribution includes nine branches, nine reel conversions, the trunk and wireless power. Exclude commissioning, electricity, skills, cables, ordinary construction and operating inputs. Facility expansions cost 133 pieces once per world. The other 2,466 pieces cover one vessel.
+Count each physical unit in a bill once, regardless of weight, rarity or crafting ingredients. Distribution includes nine branches, nine reel conversions, the trunk and wireless power. Exclude commissioning, electricity, skills, cables, ordinary construction and operating inputs. Facility expansions cost 133 pieces once per world. The other 2,410 pieces cover one vessel.
+
+The original M5 audit counted 2,505 pieces in 95 orders. The [first cargo build](m5.md#sy-507) added four orders totaling 94 pieces, bringing that build to 2,599 pieces in 99 orders. The [revised progression](https://github.com/Janglinator/tlc-shipyard/issues/54) replaces those four bills with six totaling 38 pieces before repeat purchases.
 
 ## Integrated cargo hold
 
-Learn the ordinary **Durapack** skill before the first purchase. Choose **Cargo → Cargo hold** at Ship Engineering. Both access points share one inventory and one weight limit. Each mark adds empty space, leaving the contents in place. All four marks are optional, purchased in order. For comparison, the stock small chest holds 50 kg and the large chest holds 200 kg on the tested build.
+Learn **Durapack** and choose **Cargo → Cargo hold** at Ship Engineering. Both hatches open one inventory with one weight limit. Purchase the marks in order. Each adds empty space and keeps the current load.
 
 | Mark | Yard | Total | Gain | Chest comparison | Bill for this step |
 | --- | ---: | ---: | ---: | --- | --- |
-| I | 1 | 25 kg | 25 kg | Half a small chest | 2 Alloy Frames, 3 Connector Ports, 2 Plastic |
-| II | 3 | 100 kg | 75 kg | Half a large chest | 4 Alloy Frames, 4 Connector Ports, 4 Plastic, 1 Logic Chip |
-| III | 5 | 400 kg | 300 kg | Two large chests | 8 Alloy Frames, 8 Connector Ports, 8 Plastic, 1 Nano Mesh |
-| IV | 6 | 1,200 kg | 800 kg | Six large chests | 16 Alloy Frames, 16 Connector Ports, 16 Plastic, 1 Storage Matrix |
+| I | 1 | 100 kg | 100 kg | Two small chests | 2 Alloy Frames, 1 Display Screen, 1 Connector Port |
+| I+ | 2 | 250 kg | 150 kg | One large and one small | 3 Alloy Frames, 1 Display Screen, 1 Connector Port |
+| II | 3 | 400 kg | 150 kg | Two large chests | 3 Alloy Frames, 1 Display Screen, 1 Connector Port |
+| II+ | 4 | 600 kg | 200 kg | Three large chests | 4 Alloy Frames, 1 Display Screen, 1 Connector Port |
+| III | 5 | 800 kg | 200 kg | Four large chests | 4 Alloy Frames, 1 Display Screen, 1 Connector Port |
+| IV | 6 | 1,200 kg | 400 kg | Six large chests | 8 Alloy Frames, 2 Display Screens, 2 Connector Ports |
+| Each expansion | 6 | Previous total + 400 kg | 400 kg | Two more large chests | 8 Alloy Frames, 2 Display Screens |
 
-The first two marks favor keeping frequently used parts within reach on both decks. Chests still carry most of a salvage haul. To judge when the larger hold starts replacing deck storage, record the first chest removed, peak cargo weight on each voyage and trips saved between decks. Keep consumables, crafting and return journeys comparable across trials.
+On Steam build 27464364 a 50 kg Durapack costs 2 Alloy Frames and 1 Display Screen. A 200 kg FortiHold costs 4 Alloy Frames and 1 Display Screen. Mk I doubles the smaller chest’s capacity for one extra Connector Port. Each expansion after Mk IV costs the parts for exactly two FortiHolds. For example, two expansions bring the shared limit to 2,000 kg for 16 additional Alloy Frames and 4 additional Display Screens.
 
-The [cargo order fixture](../tools/test-cargo-orders.lua) checks the skill gate, berth, four bills, duplicate confirmation and recovery from an interrupted installation. See [the in-game trials](m5.md#sy-507) for stack counts, overflow and reloading.
+The [cargo order fixture](../tools/test-cargo-orders.lua) checks legacy marks, gates, bills, repeated orders, duplicate confirmation and recovery after an interrupted installation. The only expansion ceiling comes from the game's numeric precision. The last exact consecutive step is 268,435,200 kg. The terminal stops offering purchases before a 400 kg gain would round to a different amount.
 
 ## Reasons to keep deck equipment
 

@@ -7,14 +7,14 @@ local quests={
     {"CU5_Dumpster","Ugly Work","MCV silos"}
 }
 -- Show the incremental gains even on future and previously bought levels.
--- Integrated tanks and the hold have separate purchases at the same four marks.
+-- Cargo also has two intermediate marks and repeatable extensions after Mk IV.
 local works={
     {"Service bay","Rivet","Hull diagnostic","Tanks Mk I","Cargo hold Mk I","Fixed connections","Service step"},
-    {"Control room","Reserve settings","Machine status","High flow","First wall tap"},
+    {"Control room","Cargo hold Mk I+","Reserve settings","Machine status","High flow","First wall tap"},
     {"Pipe shop","Tanks Mk II","Cargo hold Mk II","Move or add taps","Fuel injection","Efficient motors","Reinforced hull"},
-    {"Machine shop","Machines I   50%","20 m hose reels","Transmission","Advanced stabilizer"},
+    {"Machine shop","Cargo hold Mk II+","Machines I   50%","20 m hose reels","Transmission","Advanced stabilizer"},
     {"Gallery","Tanks Mk III","Cargo hold Mk III","Machines II   100%","Universal trunk","Advanced propellers","Composite armor"},
-    {"Assembly hall","Tanks Mk IV","Cargo hold Mk IV","Machines III   200%","Wireless power"}
+    {"Assembly hall","Tanks Mk IV","Cargo hold Mk IV","Repeat +400 kg","Machines III   200%","Wireless power"}
 }
 local prices={[2]={2,3,1,1},[3]={4,5,4,1},[4]={8,8,4,2},[5]={12,12,8,4},[6]={20,16,12,6}}
 local parts={"AlloyFrame","ConnectorPorts","StorageCylinder","LogicChip"}

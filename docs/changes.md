@@ -1,5 +1,11 @@
 # ShipYard changes
 
+## 0.5.0-m5 · Shared crafting and cargo expansions #54
+
+- The hatch prompt reports whether nearby crafting can use the shared hold. New holds start with Proximity on. Existing settings survive upgrades.
+- Each yard level unlocks a cargo purchase. Existing marks carry forward. The six capacities are 100, 250, 400, 600, 800 and 1,200 kg.
+- After Mk IV, buy another 400 kg as often as needed for 8 Alloy Frames and 2 Display Screens per expansion.
+
 ## 0.5.0-m5 · Yard Operations and cargo #53
 
 - Browse all six yard levels on the amber console, even with the mains offline. Compare unlocks, quest credit and carried parts before committing to the next level.

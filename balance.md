@@ -6,16 +6,21 @@
 
 ## Integrated cargo hold
 
-Buy one [hold](README.md#integrated-cargo-hold) per main vessel. Both hatches share the same limit. Each purchase increases the allowance for ordinary items while keeping the current load. The reference chests carry 50 kg and 200 kg in the tested build.
+Buy one [hold](README.md#integrated-cargo-hold) per main vessel. Both hatches share the same limit. Each purchase increases the allowance for ordinary items while keeping the current load. On Steam build 27464364, a Durapack holds 50 kg and a FortiHold holds 200 kg.
 
 | Mark | Yard | Added capacity | Total capacity | Parts this step |
 | --- | ---: | ---: | ---: | ---: |
-| I | 1 | 25 kg | 25 kg | 7 |
-| II | 3 | 75 kg | 100 kg | 13 |
-| III | 5 | 300 kg | 400 kg | 25 |
-| IV | 6 | 800 kg | 1,200 kg | 49 |
+| I | 1 | 100 kg | 100 kg | 4 |
+| I+ | 2 | 150 kg | 250 kg | 5 |
+| II | 3 | 150 kg | 400 kg | 5 |
+| II+ | 4 | 200 kg | 600 kg | 6 |
+| III | 5 | 200 kg | 800 kg | 6 |
+| IV | 6 | 400 kg | 1,200 kg | 12 |
+| Each expansion | 6 | 400 kg | Previous total + 400 kg | 10 |
 
-At first, the benefit is access to a few supplies from either deck. Even at Mk II, one large chest carries twice as much. The final two marks offer room for two and six large chests’ worth of cargo. See the [exact bills](docs/economy.md#integrated-cargo-hold). In playtests, record peak load, trips between decks and the first chest retired. Keep ordinary chests available for overflow and sorting.
+Mk I holds two small chests’ worth of supplies. At Mk I+ a single large chest still adds 80% more capacity, a useful buffer on a long salvage run. After Mk IV, one expansion adds the capacity of two large chests at the [same materials cost](docs/economy.md#integrated-cargo-hold). Players can free deck space with a return trip to the yard or build chests at sea for immediate storage and sorting.
+
+Compare similar hauls with nearby crafting enabled and disabled. Record the first chest removed, peak cargo weight, trips saved between decks and how often the ship returns for an expansion.
 
 ## Prices and capacity gains
 

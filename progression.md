@@ -26,7 +26,7 @@ On Steam 27464364 the [standard Diesel Tank](https://thelastcaretaker.wiki.gg/wi
 
 - **Yard expansion** · Pay a single materials bill for the facility level. Completed challenges grant eligibility and stay credited. See [expansion prices](#expansion-prices).
 - **Individual refit** · Pay only the listed parts for that step. A yard level grants access to eligible refits. It does not install every system.
-- **Cargo hold** · Learn **Durapack** for the first purchase. Each [cargo mark](docs/economy.md#integrated-cargo-hold) increases one shared hold. Both hatch locations need clear access. A purchase never consumes a chest or moves player gear.
+- **Cargo hold** · Learn **Durapack** for the first purchase. Each yard level opens one [cargo upgrade](docs/economy.md#integrated-cargo-hold). After Mk IV, every additional 400 kg costs 8 Alloy Frames and 2 Display Screens. Both hatches need clear access. A purchase never consumes a chest or moves player gear.
 - **Salt water** · Use the Water Tank skill for both water types if the target game lacks a separate obtainable saltwater blueprint. Pay for each tank separately, with independent marks, sockets and gauges.
 - **Quality of life** · Include controls like reserve settings in the yard expansion itself. Hardware such as pumps, physical outlets and production equipment still costs parts. Avoid unlocking the same control nine times.
 
@@ -41,13 +41,15 @@ The level 1 plan reports the state of Rivet, Engineering, the switch and the sta
 | Yard level | Distinct quests needed | Restored area | Included service or new purchase choices |
 | --- | ---: | --- | --- |
 | 1 | 0 | Service bay | Rivet, hull diagnostic, Mk I tanks and cargo hold, fixed connections and the service step for a forward fitting. |
-| 2 | 0 | Control room | Reserve settings, machine status, high-flow branches and the first wall tap. |
+| 2 | 0 | Control room | Cargo hold Mk I+, reserve settings, machine status, high-flow branches and the first wall tap. |
 | 3 | 1 | Pipe shop | Mk II tanks and cargo hold, tap relocation and a second tap, fuel injection, efficient motors and reinforced hull. |
-| 4 | 2 | Machine shop | Production Mk I (50% of one deck machine), 20 m hose reels, transmission and advanced stabilization. |
+| 4 | 2 | Machine shop | Cargo hold Mk II+, production Mk I (50% of one deck machine), 20 m hose reels, transmission and advanced stabilization. |
 | 5 | 3 | Gallery | Mk III tanks and cargo hold, production Mk II (100%), universal trunk, advanced propellers and composite armor. |
-| 6 | 4 | Assembly hall | Mk IV tanks and cargo hold, production Mk III (200%) and range-limited wireless power. |
+| 6 | 4 | Assembly hall | Mk IV tanks and cargo hold, repeatable cargo expansions, production Mk III (200%) and range-limited wireless power. |
 
 Equipment marks and yard levels are separate. For example, a player buying their first methane tank at a level 5 yard starts at Mk I. They can buy Mk II and Mk III during that visit if they bring enough parts.
+
+Previously purchased cargo holds retain their named mark and contents. A saved Mk II, for example, gets the new 400 kg limit and can buy Mk II+ at level 4. Earlier steps count as paid. Existing Mk IV holds can buy repeatable expansions immediately at level 6.
 
 **Socket placement.** A tank refit includes fixed connections. A high-flow order unlocks a first wall tap at level 2. After restoring the pipe shop, a player rearranging a workbench at sea can move that tap or add a second one. Expanding the internal plumbing system itself still requires a yard visit.
 
@@ -107,7 +109,7 @@ Keep remaining parts list pinned
 
 ## Carry, craft and confirm
 
-Repairs and upgrades take parts from carried inventory. Check the bill, craft aboard the ship, carry the components back and confirm at the relevant cabinet. The separate 1 kWh startup charge comes through the power room socket.
+Shipboard crafting stations can draw ingredients from the shared cargo hold when its native nearby inventory option is enabled. Each stack counts once across both hatches. Yard repairs and upgrades still take parts from carried inventory. Check the bill, craft aboard the ship, carry the components back and confirm at the relevant cabinet. The separate 1 kWh startup charge comes through the power room socket.
 
 - Keep shopping lists separate from payment. Browsing, pinning, canceling or leaving the area consumes nothing. Never draw from an attached module, nearby chest, integrated cargo hold or shared bin.
 - For jobs with physical changes, check [fit and clearance](physical-refits.md#adaptive-installation) before confirmation.

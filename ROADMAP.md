@@ -4,6 +4,8 @@ First prove that a player can leave the yard with a better ship and exactly the 
 
 The [first M5 follow-up](docs/m5.md#sy-506) covers the berth, wall seams, commissioning and Ship Engineering. The [second](docs/m5.md#sy-507) adds a six-level Yard Operations console, maintenance readouts and a shared cargo hold.
 
+[Shared crafting and cargo expansion](docs/m5.md#sy-508) add a purchase at every yard level and repeatable extensions beyond Mk IV.
+
 ## First playable target
 
 Start with an ordinary boat carrying **850 L of diesel**. Activate Beacon 49, or load an existing save that has already done so. Find the yard, sail through the bay, restore power, wake Rivet and buy Diesel Mk I. With transfers isolated or matching fill ratios, on departure and after a reload the player should have **850 L in a 2,500 L tank**, one charge for parts and every deck attachment still connected.

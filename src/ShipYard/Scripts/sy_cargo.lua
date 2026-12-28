@@ -89,6 +89,10 @@ function C.install(b,mark)
             local c=a.VoyageInventoryWeightLimited
             assert(c:GetTotalNumItems()==0,"Hold must be empty")
             c:SetInventoryName(FText("Cargo hold"))
+            -- The fabricator and food processor already query this chest.
+            -- Use the stock Proximity setting once, then honor player edits.
+            c:SetAllowNearbyQueries(true)
+            assert(c:AllowNearbyQueries(),"Cargo proximity unavailable")
             record(id,1)
         else
             a=assert(resolve(b),"Existing hold unavailable")
@@ -145,6 +149,7 @@ function C.frame(pc,player,pressed,time)
         nextOpen=time+.4
         pc:OnPlayerInteraction(hold,hold.InteractiveObject)
     end
-    return ("E   Cargo hold     %.1f / %g kg"):format(c:GetTotalWeight(),c:GetCurrentMaxWeightLimit())
+    return ("E   Cargo hold     %.1f / %d kg     Crafting: %s"):format(
+        c:GetTotalWeight(),c:GetCurrentMaxWeightLimit(),c:AllowNearbyQueries() and "On" or "Off")
 end
 return C

@@ -139,8 +139,20 @@ end
 local initial=desk.draw()
 assert(initial.target==1 and initial.data[1][1]=="Rivet" and initial.data[1][2]=="Offline")
 assert(initial.data[2][2]=="Ready" and not initial.actions.right)
+local cargo={"Mk I","Mk I+","Mk II","Mk II+","Mk III","Mk IV"}
+local function checkPlan(plan)
+    assert(#plan.unlocks<=6,"Unlocks exceed the six visible rows")
+    local hasCargo,repeatable=false,false
+    for _,name in ipairs(plan.unlocks) do
+        if name=="Cargo hold "..cargo[plan.target] then hasCargo=true end
+        if name=="Repeat +400 kg" then repeatable=true end
+    end
+    assert(hasCargo and repeatable==(plan.target==6))
+end
+checkPlan(initial)
 for i=2,6 do
     local r=select("level"..i)
+    checkPlan(r)
     assert(not r.actions.right and #r.unlocks>=4 and r.cap==2)
     for j,need in ipairs(prices[i]) do assert(r.data[j][2]=="40 / "..need) end
 end

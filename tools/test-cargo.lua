@@ -13,6 +13,8 @@ local function box(id,parent)
     function inventory:GetTotalNumItems() return self.count end
     function inventory:GetTotalWeight() return self.weight end
     function inventory:SetInventoryName(name) self.name=name end
+    function inventory:SetAllowNearbyQueries(on) self.nearby=on end
+    function inventory:AllowNearbyQueries() return self.nearby end
     local a={VoyagePersistentActor={PersistentUniqueId=id},VoyageInventoryWeightLimited=inventory,
         IsClosed=true,InteractEnabled=true,InteractiveObject={},parent=parent,
         VoyageDestructibleObject={},VoyageDynamicCollision={IsValid=yes,Deactivate=noop,SetComponentTickEnabled=noop},
@@ -46,7 +48,7 @@ local port,shown
 local modules={
     sy_state={read=function(k)return vars[k] or 0 end,hull=function(ship,k)
         assert(ship==b and k=="Cargo") return "hold" end,check=yes},
-    sy_cargo_order={mark=function()return mark end,capacity=function(i)return ({25,100,400,1200})[i] end},
+    sy_cargo_order={mark=function()return mark end,capacity=function(i)return ({100,250,400,600,800,1200})[i] end},
     sy_cargo_ports={ready=yes,sync=function(ship,_,limit) shown=ship and limit end,focus=function()return port end}
 }
 local env=setmetatable({FName=tostring,FText=tostring,StaticFindObject=function()return lib end,
@@ -63,13 +65,15 @@ apply,undo=C.install(b,1)
 assert(apply(record))
 mark=1
 local inv=nextBox.VoyageInventoryWeightLimited
-assert(C.sync(b) and shown=="25 kg" and inv.limit==25 and inv.name=="Cargo hold")
+assert(C.sync(b) and shown=="100 kg" and inv.limit==100 and inv.name=="Cargo hold")
+assert(inv:AllowNearbyQueries() and not deck.VoyageInventoryWeightLimited:AllowNearbyQueries())
+inv:SetAllowNearbyQueries(false)
 inv.count,inv.weight=31,24.9
 apply,undo=C.install(b,2)
-assert(apply(record) and inv.limit==100 and undo() and inv.limit==25)
+assert(apply(record) and inv.limit==250 and undo() and inv.limit==100)
 assert(apply(record) and inv.count==31 and inv.weight==24.9)
 mark=2
-assert(C.sync(b) and shown=="100 kg" and not C.supported(b,2))
+assert(C.sync(b) and shown=="250 kg" and not C.supported(b,2) and not inv:AllowNearbyQueries())
 local opens=0
 local pc={key="E"}
 function pc:WasInputKeyJustPressed(k) return k.KeyName==self.key end
@@ -78,14 +82,16 @@ function pc:OnPlayerInteraction(a,o)
     opens=opens+1
 end
 port=1
-assert(C.frame(pc,{},false,1):find("24.9 / 100 kg",1,true) and opens==1)
+local message=C.frame(pc,{},false,1)
+assert(message:find("24.9 / 250 kg",1,true) and message:find("Crafting: Off",1,true) and opens==1)
+inv:SetAllowNearbyQueries(true)
 pc.bShowMouseCursor=true
 assert(not C.frame(pc,{},false,2))
 pc.bShowMouseCursor=false
 C.frame(pc,{},false,2.1)
 assert(opens==1,"closing input reopened the hatch")
 port,pc.key=2,"Gamepad_FaceButton_Left"
-C.frame(pc,{},false,3)
+assert(C.frame(pc,{},false,3):find("Crafting: On",1,true))
 assert(opens==2)
 C.sync(nil)
 assert(not shown)
@@ -99,7 +105,7 @@ inv.count,inv.weight,inv.failed=70,86,true
 boxes[3]=nextBox
 assert(not C.sync(b) and not shown and not C.frame(pc,{},false,5))
 inv.failed=false
-assert(C.sync(b) and shown=="100 kg" and inv.weight==86 and inv.count==70)
+assert(C.sync(b) and shown=="250 kg" and inv.weight==86 and inv.count==70 and not inv:AllowNearbyQueries())
 C.frame(pc,{},false,6)
 assert(opens==3 and deck.collision and deck.VoyageInventoryWeightLimited.limit==50)
 print("Checked native hold identity, failed fit, rollback, transfers through both hatches and reload")

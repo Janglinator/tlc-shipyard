@@ -3,9 +3,9 @@
 local F=require("sy_fit")
 local S=require("sy_state")
 local kit=require("sy_kit")
+local cargo=require("sy_cargo_order")
 local P={}
 local ports={}
-local marks={"I","II","III","IV"}
 local cyan={R=113,G=240,B=248,A=255}
 local white={R=240,G=237,B=209,A=255}
 local amber={R=255,G=193,B=75,A=255}
@@ -119,19 +119,24 @@ local function build(p)
 end
 
 local retry=0
+local function display(p,bill)
+    -- Fit both the extension count and the full capacity on the hatch.
+    p.status:SetWorldSize(math.min(5.3,100/#bill))
+    p.status:K2_SetText(FText(bill))
+    p.bill=bill
+end
 function P.sync(b,mark,capacity)
     if not valid(b) or not mark or mark==0 then
         remove(1) remove(2) retry=0
         return
     end
-    local bill="Mk "..marks[mark].."   /   "..capacity
+    local bill=cargo.label(mark).." / "..capacity
     for n=1,2 do
         local p=ports[n]
         if p and (p.b~=b or not valid(p.actor) or p.actor:GetAttachParentActor()~=b) then
             remove(n) retry=0
         elseif p and p.bill~=bill then
-            p.status:K2_SetText(FText(bill))
-            p.bill=bill
+            display(p,bill)
         end
     end
     if retry>0 then retry=retry-1 return end
@@ -146,8 +151,7 @@ function P.sync(b,mark,capacity)
             ports[n]=p
             local ok,why=pcall(build,p)
             if not ok then remove(n) error(why) end
-            p.status:K2_SetText(FText(bill))
-            p.bill=bill
+            display(p,bill)
         end
     end
 end

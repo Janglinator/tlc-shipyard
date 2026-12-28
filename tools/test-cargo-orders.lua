@@ -56,17 +56,32 @@ local function loadModule(name)
 end
 local S=loadModule("sy_state")
 S.asset=function(id) return id end
-loadModule("sy_catalog")
+local base=S.hull(ship,"Cargo")
+local steps=base..".Steps"
+local labels={"Mk I","Mk I+","Mk II","Mk II+","Mk III","Mk IV","Expansion 1","Expansion 2","Expansion 3"}
+local sizes={100,250,400,600,800,1200,1600,2000,2400}
 S.set("Pinned",45)
-for i,level in ipairs({1,3,5,6}) do
+for i,label in ipairs(labels) do
+    local level=math.min(i,6)
     O=loadModule("sy_cargo_order")
     local r=O.list[1]
     local q=assert(O.quote(r,i))
-    assert(q.level==level and q.before==capacity and q.total==({25,100,400,1200})[i])
+    assert(q.level==level and q.before==capacity and q.total==sizes[i])
+    assert(O.label(i)==label and q.label==label)
     assert(q.rate:find(q.total.." kg",1,true) and q.total==O.capacity(i))
+    local n=({2,3,3,4,4,8})[i] or 8
+    assert(q.cost[1][1]=="AlloyFrame" and q.cost[1][2]==n)
+    assert(q.cost[2][1]=="DisplayScreen" and q.cost[2][2]==(i<6 and 1 or 2))
+    if i<=6 then
+        assert(q.title=="Cargo hold "..label and #q.cost==3)
+        assert(q.cost[3][1]=="ConnectorPorts" and q.cost[3][2]==q.cost[2][2])
+    else
+        assert(q.title=="Cargo expansion "..(i-6) and #q.cost==2 and q.total-q.before==400)
+    end
     local function buy(order) O.buy(ship,r,function()return near end,site,12,order or q) end
     local function check(mark)
         assert(O.mark(ship)==mark and O.mark(other)==0 and capacity==O.capacity(mark))
+        assert(S.read(steps)==mark and S.read(base)==0)
         assert(S.read("TestMount")==mark and S.check() and jobs==mark)
         for _,row in ipairs(q.cost) do assert(stock[row[1]]==(1+i-mark)*row[2]) end
     end
@@ -76,7 +91,10 @@ for i,level in ipairs({1,3,5,6}) do
     end
     S.set("Level",level-1)
     buy()
+    check(i-1)
     S.set("Level",level)
+    buy(O.quote(r,i+1))
+    check(i-1)
     if i==1 then
         local ok,why=O.allowed(ship,r,q)
         assert(not ok and why:find("Durapack") and why:find("1 SP"))
@@ -99,11 +117,59 @@ for i,level in ipairs({1,3,5,6}) do
     assert(undos==i)
     check(i-1)
     -- A modified quote must never let a buyer bypass the fixed bill.
-    buy({kind=q.kind,mark=i,resource=r,cost={}})
+    local edited=O.quote(r,i)
+    edited.cost[1][2]=0
+    edited.cost[2]=nil
+    buy(edited)
     check(i)
     buy()
     check(i)
 end
 O=loadModule("sy_cargo_order")
-assert(O.mark(ship)==4 and not O.quote(O.list[1],5) and S.read("Pinned")==45)
-print("Checked Durapack skill, four cargo marks, fit and berth loss, refunds, duplicate payment and hull-specific reload")
+assert(O.mark(ship)==9 and S.read("Pinned")==45)
+
+-- Load each original mark. Browsing must not rewrite the old hull key.
+-- A failed first payment must restore both the mapped mark and inventory.
+for old,stage in ipairs({1,3,5,6}) do
+    save={}
+    S.set(base,old)
+    S.set("Level",6)
+    capacity=O.capacity(stage)
+    assert(O.mark(ship)==stage and O.legacy(old)==stage)
+    assert(capacity>=({25,100,400,1200})[old])
+    local r=O.list[1]
+    local q=assert(O.quote(r,stage+1))
+    for _,part in ipairs(q.cost) do stock[part[1]]=part[2] end
+    assert(not save["ShipYard."..steps])
+    fail=true
+    O.buy(ship,r,yes,site,12,q)
+    fail=false
+    assert(O.mark(ship)==stage and S.read(steps)==0 and S.check() and capacity==q.before)
+    for _,part in ipairs(q.cost) do assert(stock[part[1]]==part[2]) end
+    O.buy(ship,r,yes,site,12,q)
+    O=loadModule("sy_cargo_order")
+    assert(O.mark(ship)==stage+1 and capacity==q.total and S.read(base)==old and S.read(steps)==1)
+    for _,part in ipairs(q.cost) do assert(stock[part[1]]==0) end
+end
+
+-- Far beyond practical play, stop before the first inexact native float.
+local r=O.list[1]
+S.set(steps,671084)
+local last=O.quote(r,O.mark(ship)+1)
+assert(last.total==268435200 and last.total-last.before==400)
+assert(string.unpack("f",string.pack("f",last.total))==last.total)
+assert(string.unpack("f",string.pack("f",last.total+400))~=last.total+400)
+capacity=last.before
+stock.AlloyFrame,stock.DisplayScreen=16,4
+O.buy(ship,r,yes,site,12,last)
+assert(capacity==last.total and not O.quote(r,last.mark+1))
+O.buy(ship,r,yes,site,12,{kind="cargo",mark=last.mark+1,resource=r})
+assert(stock.AlloyFrame==8 and stock.DisplayScreen==2 and O.mark(ship)==last.mark)
+for _,bad in ipairs({-1,671086,math.maxinteger}) do
+    S.set(steps,bad)
+    assert(O.mark(ship)==-1 and not O.quote(r,O.mark(ship)+1))
+end
+S.set(steps,0)
+S.set(base,5)
+assert(O.mark(ship)==-1)
+print("Checked six cargo stages, repeat purchases, legacy saves, native precision, fit, berth, refunds and duplicate payment")

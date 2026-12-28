@@ -21,7 +21,7 @@ local names = {Plastic="Plastic", AlloyFrame="Frame", ConnectorPorts="Ports", Fi
     LogicChip="Logic", NanoFabricMesh="Nano", StorageMatrix="Matrix",
     CompressionPump="Pump", CoolingRadiator="Cooler", PowerCore="Core",
     IsotopeStabilizer="Stabilizer", MagneticCoil="Coil", SolarCells="Solar",
-    TurbineBlade="Blade"}
+    TurbineBlade="Blade", DisplayScreen="Screen"}
 
 function T.skill(r) return K.skill(r or K.list[1]) end
 
@@ -89,6 +89,13 @@ local function parts(q,hud)
 end
 
 local pin,pinOwner
+local function pinnedMark(service)
+    -- M1 pinned Diesel I without a mark. Original cargo pins numbered
+    -- the four named marks 1 to 4. Both must work with the ship unloaded.
+    local mark=math.max(1,S.read("PinnedMark"))
+    if service==cargo and S.read("PinnedCargoV2")==0 then return cargo.legacy(mark) end
+    return mark
+end
 function T.pin(warning)
     local hud = FindFirstOf("BP_VoyageIngameHud_C")
     if not hud:IsValid() or not hud:IsInViewport() then return end
@@ -97,14 +104,13 @@ function T.pin(warning)
     if pin and (pinOwner~=canvas:GetAddress() or not pin:IsValid()
         or pin:GetClass():GetFName():ToString()~="TextBlock") then pin=nil end
     if not warning then
-        local r,_,getQuote = page(S.read("Pinned"))
+        local r,service,getQuote = page(S.read("Pinned"))
         if not r then
             if pin then pin:SetVisibility(1) end
             return
         end
-        -- M1 pinned Diesel I without a separate mark. Keep the bill readable
-        -- while the ship is out of streaming range.
-        local q = getQuote(r,math.max(1,S.read("PinnedMark")))
+        local mark=pinnedMark(service)
+        local q = mark and getQuote(r,mark)
         if not q then
             if pin then pin:SetVisibility(1) end
             return
@@ -189,6 +195,11 @@ function T.build(site,install)
         if diag and b then actions.right={6,"DIAGNOSE","Run free diagnostic"} end
         if service then
             if not q then
+                if service==cargo then
+                    local kg=cargo.capacity(mark)
+                    return {r.label,kg and "Capacity limit" or "Check hold",kg and kg.." kg" or "",
+                        r.hint,"","",status,actions=actions}
+                end
                 if service==machines then
                     return {r.label.." Mk "..K.marks[mark],"Fully upgraded",rating(r,mark),
                         "PECO > Machinery","","",status,actions=actions}
@@ -329,6 +340,7 @@ function T.build(site,install)
             if S.read("Pinned")==index then S.set("Pinned",0) return "List hidden" end
             if not q then return "Fully upgraded" end
             if not boat() then return status end
+            if service==cargo then S.set("PinnedCargoV2",1) end
             S.set("PinnedMark",q.mark or 0)
             S.set("Pinned",index)
             return "Pinned to HUD"
@@ -352,7 +364,9 @@ function T.build(site,install)
             if not enough then return "Bring missing parts" end
             cancel()
             local msg=service.buy(b,r,near,site,time,q)
-            if S.read("Pinned")==index and ((service.mark and service.mark(b,r)==q.mark)
+            -- A legacy Mk II list is still useful after buying the new Mk I+.
+            if S.read("Pinned")==index and (service~=cargo or q.mark>=(pinnedMark(service) or 0))
+                and ((service.mark and service.mark(b,r)==q.mark)
                 or (not service.mark and service.owned(b,r))) then S.set("Pinned",0) end
             return msg
         end
