@@ -150,7 +150,7 @@ local env=setmetatable({
         return {IsValid=function()return false end,LineTraceSingleByProfile=function() return blocked end}
     end
 },{__index=_G})
-for _,name in ipairs({"sy_console","sy_refit","sy_operations","sy_levels","sy_catalog","sy_recipes","sy_handling","sy_cargo_order","sy_terminals"}) do
+for _,name in ipairs({"sy_console","sy_refit","sy_operations","sy_cargo_order","sy_levels","sy_catalog","sy_recipes","sy_handling","sy_terminals"}) do
     modules[name]=assert(loadfile("src/ShipYard/Scripts/"..name..".lua","t",env))()
 end
 modules.sy_catalog.skill=function() return true,"Learned" end
@@ -479,7 +479,7 @@ local canvas={IsValid=yes,GetAddress=function() return 123 end,GetOuter=noop,
     AddChildToCanvas=function()return {SetAnchors=noop,SetPosition=noop,SetAutoSize=noop}end}
 objects.BP_VoyageIngameHud_C={IsValid=yes,IsInViewport=yes,CanvasPanel_0=canvas}
 env.StaticConstructObject=function() return pinText end
-for i,roman in ipairs({"I","II","III","IV"}) do
+for i,roman in ipairs({"I","III","V","VI"}) do
     state.Pinned,state.PinnedMark=46,i
     modules.sy_terminals.pin()
     assert(pinText.value:find("Cargo hold Mk "..roman.."   /   Pinned",1,true))
@@ -492,7 +492,7 @@ use(right,"Review Cargo hold Mk I")
 assert(not aim({-316,286.5}))
 use(right,"Cancel")
 assert(debits==10 and state.Pinned==46)
-for i,stage in ipairs({"hold Mk I","hold Mk I+","hold Mk II","hold Mk II+","hold Mk III","hold Mk IV",
+for i,stage in ipairs({"hold Mk I","hold Mk II","hold Mk III","hold Mk IV","hold Mk V","hold Mk VI",
         "expansion 1","expansion 2"}) do
     local level=math.min(i,6)
     if i>1 then
@@ -526,17 +526,17 @@ state["Cargo.Steps"]=6+(268435200-1200)//400
 C.refresh(site,19)
 assert(panel.draw()[2]=="Capacity limit" and panel.draw()[3]=="268435200 kg")
 assert(not aim(left) and not aim(right))
--- A returning Mk I owner pinned Mk II before the intermediate step existed.
+-- A four-tier save's second order is the 400 kg stage, now Mk III.
 state.Cargo,state["Cargo.Steps"]=1,0
 state.Pinned,state.PinnedMark,state.PinnedCargoV2=46,2,0
 C.refresh(site,20)
-use(right,"Review Cargo hold Mk I+")
-use(left,"Pay and fit Cargo hold Mk I+")
-assert(state.Pinned==46 and state["Cargo.Steps"]==1)
-modules.sy_terminals.pin()
-assert(pinText.value:find("Cargo hold Mk II   /   Pinned",1,true))
 use(right,"Review Cargo hold Mk II")
 use(left,"Pay and fit Cargo hold Mk II")
+assert(state.Pinned==46 and state["Cargo.Steps"]==1)
+modules.sy_terminals.pin()
+assert(pinText.value:find("Cargo hold Mk III   /   Pinned",1,true))
+use(right,"Review Cargo hold Mk III")
+use(left,"Pay and fit Cargo hold Mk III")
 assert(state.Pinned==0 and state["Cargo.Steps"]==2 and debits==20)
 use({-316,143},"Browse Wireless")
 assert(panel.buttons.group8.entry[2] and panel.draw()[1]=="Wireless power")

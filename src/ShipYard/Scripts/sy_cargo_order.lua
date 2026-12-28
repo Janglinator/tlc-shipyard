@@ -2,11 +2,11 @@
 -- inventory, so these are total capacities, never per-hatch allowances.
 local S=require("sy_state")
 local boat=require("sy_boat")
-local stages={"Mk I","Mk I+","Mk II","Mk II+","Mk III","Mk IV"}
+local stages={"Mk I","Mk II","Mk III","Mk IV","Mk V","Mk VI"}
 local legacy={[0]=0,1,3,5,6}
 local sizes={[0]=0,100,250,400,600,800,1200}
 local extension=400
--- Every total after Mk IV is a multiple of 16. The native float can
+-- Every total after Mk VI is a multiple of 16. The native float can
 -- represent these exactly through 2^28 kg, then skips the next +400.
 local lastExact=#stages+((1<<28)-sizes[#stages])//extension
 local r={id="Cargo",label="Cargo hold",hint="Shared   /   Cabin + workshop"}

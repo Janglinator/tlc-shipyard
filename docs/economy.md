@@ -2,7 +2,7 @@
 
 [Issue #49](https://github.com/Janglinator/tlc-shipyard/issues/49) · [T07–T12](../planning/playtests.md#t07) · [Field checks](m5.md)
 
-The first diesel refit costs **seven parts**. After commissioning, buying every upgrade through Cargo Mk IV on one ship costs **2,543 pieces in 101 orders**. Each optional [cargo expansion](#integrated-cargo-hold) adds 400 kg for another 10 pieces. Compare runs at the same number of expansions.
+The first diesel refit costs **seven parts**. After commissioning, buying every upgrade through Cargo Mk VI on one ship costs **2,543 pieces in 101 orders**. Each optional [cargo expansion](#integrated-cargo-hold) adds 400 kg for another 10 pieces. Compare runs at the same number of expansions.
 
 ## Parts at first eligibility
 
@@ -26,14 +26,14 @@ Learn **Durapack** and choose **Cargo → Cargo hold** at Ship Engineering. Both
 | Mark | Yard | Total | Gain | Chest comparison | Bill for this step |
 | --- | ---: | ---: | ---: | --- | --- |
 | I | 1 | 100 kg | 100 kg | Two small chests | 2 Alloy Frames, 1 Display Screen, 1 Connector Port |
-| I+ | 2 | 250 kg | 150 kg | One large and one small | 3 Alloy Frames, 1 Display Screen, 1 Connector Port |
-| II | 3 | 400 kg | 150 kg | Two large chests | 3 Alloy Frames, 1 Display Screen, 1 Connector Port |
-| II+ | 4 | 600 kg | 200 kg | Three large chests | 4 Alloy Frames, 1 Display Screen, 1 Connector Port |
-| III | 5 | 800 kg | 200 kg | Four large chests | 4 Alloy Frames, 1 Display Screen, 1 Connector Port |
-| IV | 6 | 1,200 kg | 400 kg | Six large chests | 8 Alloy Frames, 2 Display Screens, 2 Connector Ports |
+| II | 2 | 250 kg | 150 kg | One large and one small | 3 Alloy Frames, 1 Display Screen, 1 Connector Port |
+| III | 3 | 400 kg | 150 kg | Two large chests | 3 Alloy Frames, 1 Display Screen, 1 Connector Port |
+| IV | 4 | 600 kg | 200 kg | Three large chests | 4 Alloy Frames, 1 Display Screen, 1 Connector Port |
+| V | 5 | 800 kg | 200 kg | Four large chests | 4 Alloy Frames, 1 Display Screen, 1 Connector Port |
+| VI | 6 | 1,200 kg | 400 kg | Six large chests | 8 Alloy Frames, 2 Display Screens, 2 Connector Ports |
 | Each expansion | 6 | Previous total + 400 kg | 400 kg | Two more large chests | 8 Alloy Frames, 2 Display Screens |
 
-On Steam build 27464364 a 50 kg Durapack costs 2 Alloy Frames and 1 Display Screen. A 200 kg FortiHold costs 4 Alloy Frames and 1 Display Screen. Mk I doubles the smaller chest’s capacity for one extra Connector Port. Each expansion after Mk IV costs the parts for exactly two FortiHolds. For example, two expansions bring the shared limit to 2,000 kg for 16 additional Alloy Frames and 4 additional Display Screens.
+On Steam build 27464364 a 50 kg Durapack costs 2 Alloy Frames and 1 Display Screen. A 200 kg FortiHold costs 4 Alloy Frames and 1 Display Screen. Mk I doubles the smaller chest’s capacity for one extra Connector Port. Each expansion after Mk VI costs the parts for exactly two FortiHolds. For example, two expansions bring the shared limit to 2,000 kg for 16 additional Alloy Frames and 4 additional Display Screens.
 
 The [cargo order fixture](../tools/test-cargo-orders.lua) checks legacy marks, gates, bills, repeated orders, duplicate confirmation and recovery after an interrupted installation. The only expansion ceiling comes from the game's numeric precision. The last exact consecutive step is 268,435,200 kg. The terminal stops offering purchases before a 400 kg gain would round to a different amount.
 

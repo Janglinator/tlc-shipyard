@@ -28,10 +28,10 @@ local function read(name)
 end
 local S=read("state")
 S.asset=function(id) return id end
+local cargo=read("cargo_order")
 local K,L,R=read("catalog"),read("levels"),read("recipes")
 local reel=read("reel")
 local flow,trunk,wireless,H=read("flow"),read("trunk"),read("wireless"),read("handling")
-local cargo=read("cargo_order")
 
 -- Yard, tanks, distribution, production, running gear, cargo, orders.
 local expected={

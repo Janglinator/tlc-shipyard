@@ -48,11 +48,13 @@ function state.buy(key,bill,validate,apply,undo,prior,target)
     return true,"Order complete"
 end
 local objects={PlayerController=pc,VoyageQuestSubsystem=log}
+local modules={sy_state=state,sy_boat=function() error("Unexpected ship lookup") end}
 local env=setmetatable({
-    require=function(id) assert(id=="sy_state") return state end,
+    require=function(id) return assert(modules[id],id) end,
     FName=tostring,
     FindFirstOf=function(id) return assert(objects[id],id) end
 },{__index=_G})
+modules.sy_cargo_order=assert(loadfile("src/ShipYard/Scripts/sy_cargo_order.lua","t",env))()
 local levels=assert(loadfile("src/ShipYard/Scripts/sy_levels.lua","t",env))()
 local function credit(n)
     local count,done=levels.credit(pc)
@@ -139,7 +141,7 @@ end
 local initial=desk.draw()
 assert(initial.target==1 and initial.data[1][1]=="Rivet" and initial.data[1][2]=="Offline")
 assert(initial.data[2][2]=="Ready" and not initial.actions.right)
-local cargo={"Mk I","Mk I+","Mk II","Mk II+","Mk III","Mk IV"}
+local cargo={"Mk I","Mk II","Mk III","Mk IV","Mk V","Mk VI"}
 local function checkPlan(plan)
     assert(#plan.unlocks<=6,"Unlocks exceed the six visible rows")
     local hasCargo,repeatable=false,false

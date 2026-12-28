@@ -58,7 +58,7 @@ local S=loadModule("sy_state")
 S.asset=function(id) return id end
 local base=S.hull(ship,"Cargo")
 local steps=base..".Steps"
-local labels={"Mk I","Mk I+","Mk II","Mk II+","Mk III","Mk IV","Expansion 1","Expansion 2","Expansion 3"}
+local labels={"Mk I","Mk II","Mk III","Mk IV","Mk V","Mk VI","Expansion 1","Expansion 2","Expansion 3"}
 local sizes={100,250,400,600,800,1200,1600,2000,2400}
 S.set("Pinned",45)
 for i,label in ipairs(labels) do
@@ -136,6 +136,7 @@ for old,stage in ipairs({1,3,5,6}) do
     S.set("Level",6)
     capacity=O.capacity(stage)
     assert(O.mark(ship)==stage and O.legacy(old)==stage)
+    assert(O.label(O.mark(ship))==labels[stage] and capacity==sizes[stage])
     assert(capacity>=({25,100,400,1200})[old])
     local r=O.list[1]
     local q=assert(O.quote(r,stage+1))

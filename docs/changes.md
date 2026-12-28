@@ -1,5 +1,9 @@
 # ShipYard changes
 
+## 0.5.0-m5 · Integrated cargo marks #56
+
+- Cargo marks now run from Mk I through Mk VI, one per yard level. Existing saves keep the same paid upgrades, contents and pinned orders. The 1,200 kg hold now reads Mk VI and still accepts repeatable 400 kg expansions.
+
 ## 0.5.0-m5 · Rivet guidance #55
 
 - The dedicated screen above Ship Engineering tracks the hull, heading and distance to the nearest gate and quay. A moving scan and highlighted edges show where the ship fits as you browse orders.
@@ -9,7 +13,7 @@
 
 - The hatch prompt reports whether nearby crafting can use the shared hold. New holds start with Proximity on. Existing settings survive upgrades.
 - Each yard level unlocks a cargo purchase. Existing marks carry forward. The six capacities are 100, 250, 400, 600, 800 and 1,200 kg.
-- After Mk IV, buy another 400 kg as often as needed for 8 Alloy Frames and 2 Display Screens per expansion.
+- After reaching 1,200 kg, buy another 400 kg as often as needed for 8 Alloy Frames and 2 Display Screens per expansion.
 
 ## 0.5.0-m5 · Yard Operations and cargo #53
 

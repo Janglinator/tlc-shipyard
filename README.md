@@ -50,9 +50,9 @@ Reserves apply to ShipYard automatic inputs. Connected tanks and engines can sti
 
 ### Integrated cargo hold
 
-Learn **Durapack** and choose **Cargo → Cargo hold** at Ship Engineering. Bring 2 Alloy Frames, 1 Display Screen and 1 Connector Port for Mk I. Each yard level opens another [purchase](docs/economy.md#integrated-cargo-hold). The shared limit rises from 100 kg to 250, 400, 600, 800 and 1,200 kg. Existing holds keep their named mark and all contents.
+Learn **Durapack** and choose **Cargo → Cargo hold** at Ship Engineering. Bring 2 Alloy Frames, 1 Display Screen and 1 Connector Port for Mk I. Each yard level opens the [matching cargo mark](docs/economy.md#integrated-cargo-hold), from Mk I through Mk VI. The shared limit rises from 100 kg to 250, 400, 600, 800 and 1,200 kg. Existing holds keep all paid upgrades and contents.
 
-After Mk IV you can keep buying **400 kg** at a time. Each expansion costs 8 Alloy Frames and 2 Display Screens, the same as building two large FortiHolds. A separate chest is still handy when you need more room away from the yard or want to sort supplies.
+After Mk VI you can keep buying **400 kg** at a time. Each expansion costs 8 Alloy Frames and 2 Display Screens, the same as building two large FortiHolds. A separate chest is still handy when you need more room away from the yard or want to sort supplies.
 
 Aim at a hatch beside the upper cabin entrance or on the bulkhead between the workshop and engine room. Press **E** or **Xbox X** to open the usual chest interface. If the wall is crowded, check its other face. Stow a stack upstairs and you can collect it below. Both hatches open the same inventory. Ordinary chests keep their contents separately. Carry parts to the yard yourself when paying for an order.
 

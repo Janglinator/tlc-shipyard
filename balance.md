@@ -11,14 +11,14 @@ Buy one [hold](README.md#integrated-cargo-hold) per main vessel. Both hatches sh
 | Mark | Yard | Added capacity | Total capacity | Parts this step |
 | --- | ---: | ---: | ---: | ---: |
 | I | 1 | 100 kg | 100 kg | 4 |
-| I+ | 2 | 150 kg | 250 kg | 5 |
-| II | 3 | 150 kg | 400 kg | 5 |
-| II+ | 4 | 200 kg | 600 kg | 6 |
-| III | 5 | 200 kg | 800 kg | 6 |
-| IV | 6 | 400 kg | 1,200 kg | 12 |
+| II | 2 | 150 kg | 250 kg | 5 |
+| III | 3 | 150 kg | 400 kg | 5 |
+| IV | 4 | 200 kg | 600 kg | 6 |
+| V | 5 | 200 kg | 800 kg | 6 |
+| VI | 6 | 400 kg | 1,200 kg | 12 |
 | Each expansion | 6 | 400 kg | Previous total + 400 kg | 10 |
 
-Mk I holds two small chests’ worth of supplies. At Mk I+ a single large chest still adds 80% more capacity, a useful buffer on a long salvage run. After Mk IV, one expansion adds the capacity of two large chests at the [same materials cost](docs/economy.md#integrated-cargo-hold). Players can free deck space with a return trip to the yard or build chests at sea for immediate storage and sorting.
+Mk I holds two small chests’ worth of supplies. At Mk II a single large chest still adds 80% more capacity, a useful buffer on a long salvage run. After Mk VI, one expansion adds the capacity of two large chests at the [same materials cost](docs/economy.md#integrated-cargo-hold). Players can free deck space with a return trip to the yard or build chests at sea for immediate storage and sorting.
 
 Compare similar hauls with nearby crafting enabled and disabled. Record the first chest removed, peak cargo weight, trips saved between decks and how often the ship returns for an expansion.
 

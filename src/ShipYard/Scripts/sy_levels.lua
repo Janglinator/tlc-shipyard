@@ -1,4 +1,5 @@
 local S=require("sy_state")
+local cargo=require("sy_cargo_order")
 local L={}
 local quests={
     {"CU5_5_WayofFluids","MOSES Field Reserve","Warehouse Alpha"},
@@ -6,15 +7,17 @@ local quests={
     {"CU4_Gyro_Lost_Blueprints","Salvage Gyro","Service towers"},
     {"CU5_Dumpster","Ugly Work","MCV silos"}
 }
+local function hold(level)
+    return cargo.list[1].label.." "..cargo.label(level)
+end
 -- Show the incremental gains even on future and previously bought levels.
--- Cargo also has two intermediate marks and repeatable extensions after Mk IV.
 local works={
-    {"Service bay","Rivet","Hull diagnostic","Tanks Mk I","Cargo hold Mk I","Fixed connections","Service step"},
-    {"Control room","Cargo hold Mk I+","Reserve settings","Machine status","High flow","First wall tap"},
-    {"Pipe shop","Tanks Mk II","Cargo hold Mk II","Move or add taps","Fuel injection","Efficient motors","Reinforced hull"},
-    {"Machine shop","Cargo hold Mk II+","Machines I   50%","20 m hose reels","Transmission","Advanced stabilizer"},
-    {"Gallery","Tanks Mk III","Cargo hold Mk III","Machines II   100%","Universal trunk","Advanced propellers","Composite armor"},
-    {"Assembly hall","Tanks Mk IV","Cargo hold Mk IV","Repeat +400 kg","Machines III   200%","Wireless power"}
+    {"Service bay","Rivet","Hull diagnostic","Tanks Mk I",hold(1),"Fixed connections","Service step"},
+    {"Control room",hold(2),"Reserve settings","Machine status","High flow","First wall tap"},
+    {"Pipe shop","Tanks Mk II",hold(3),"Move or add taps","Fuel injection","Efficient motors","Reinforced hull"},
+    {"Machine shop",hold(4),"Machines I   50%","20 m hose reels","Transmission","Advanced stabilizer"},
+    {"Gallery","Tanks Mk III",hold(5),"Machines II   100%","Universal trunk","Advanced propellers","Composite armor"},
+    {"Assembly hall","Tanks Mk IV",hold(6),"Repeat +400 kg","Machines III   200%","Wireless power"}
 }
 local prices={[2]={2,3,1,1},[3]={4,5,4,1},[4]={8,8,4,2},[5]={12,12,8,4},[6]={20,16,12,6}}
 local parts={"AlloyFrame","ConnectorPorts","StorageCylinder","LogicChip"}

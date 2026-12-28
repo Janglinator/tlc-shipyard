@@ -125,7 +125,7 @@ end
 pawn=boat
 refresh()
 pawn=player
-assert(#actors==2 and top.labels[2].text:find("IV") and below.labels[2].text:find("1200 kg"))
+assert(#actors==2 and top.labels[2].text=="Mk VI / 1200 kg" and below.labels[2].text==top.labels[2].text)
 -- A crossing cable forces the inside fallback. A trunk using its second
 -- route reserves the normal workshop position, even without collision.
 cables={{GetOwner=function()return boat end,GetCableParticleLocations=function(_,out)

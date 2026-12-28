@@ -365,7 +365,7 @@ function T.build(site,install)
             if not enough then return "Bring missing parts" end
             cancel()
             local msg=service.buy(b,r,near,site,time,q)
-            -- A legacy Mk II list is still useful after buying the new Mk I+.
+            -- A pinned four-tier order can still be ahead of the purchased stage.
             if S.read("Pinned")==index and (service~=cargo or q.mark>=(pinnedMark(service) or 0))
                 and ((service.mark and service.mark(b,r)==q.mark)
                 or (not service.mark and service.owned(b,r))) then S.set("Pinned",0) end
