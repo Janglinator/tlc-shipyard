@@ -12,7 +12,7 @@ Run `node tools/fieldbook.mjs` from the repository to build `dist/ShipYard-Playt
 
 ### Prepared saves
 
-The isolated playtest starts at the powered berth. Use **Load Game** to switch tests. For an ordinary campaign, choose **New Game** and save in an empty slot. The prepared saves use staged resources and progression.
+The isolated playtest starts at the powered berth. Use **Load Game** to switch tests. For an ordinary campaign, choose **New Game** and save in an empty slot or reuse the verified copy of the powered berth as described below. The prepared saves use staged resources and progression.
 
 | Load Game title | What to test |
 | --- | --- |
@@ -22,10 +22,16 @@ The isolated playtest starts at the powered berth. Use **Load Game** to switch t
 | PECO - plumbing & reserves | Check the nine Mk I stores, wall taps, reels and reserve controls before adding machines. |
 | Machinery & wireless power | Test nine machines and wireless power, or take baseline handling measurements. |
 | Ship handling & armor | Compare the same equipment with all seven handling orders installed. |
+| All upgrades - loaded ship | Start at the helm with the existing deck build, storage and wiring. Check access, transfers and clearance. |
+| All upgrades - empty ship | Try a fresh layout on the same hull with loose cargo and player builds cleared. Retain the engine cylinders and the stabilizer required for upgraded handling. |
+
+The final pair starts with a powered level 6 yard and all 101 finite purchases. Cargo stops at Mk VI (1,200 kg). Solar and wind are on. Other machines and wireless start off. Place high-flow taps in PECO to use the purchased reels. Both ships keep the fixed tank fittings.
+
+**All eight manual slots are occupied with the full set.** The first manual slot is also the powered berth that the launcher loads from a separate seed. For a campaign, verify that the first slot still matches its powered berth reference before reusing it. Save subsequent progress to that same slot. If the slot already contains a campaign, back it up separately before any replacement. After a manual save changes, select it by its native slot title. To restore a prepared test, close the game, back up the changed file and copy the matching reference back under the original numbered filename.
 
 The [optional Scenarios helper](../tools/Scenarios/Scripts/main.lua) names the menu row and details panel. The game identifies a manual save by its numbered filename. Renaming that file would break slot lookup. This helper reads the files and changes only the displayed text. If a save changes, its original test name disappears when the menu reopens.
 
-For a separate test host, prepare your own six manual slots in the order shown. With the game closed, keep a copy of each under `ShipYardLab/Playtest/Scenarios` alongside the isolated `Profile` folder. Use the exact title above and the `.sav` extension for each reference copy. Install `tools/Scenarios` as a separate UE4SS mod with an empty `enabled.txt` in the test installation. Removing that flag restores native labels. The helper accepts only the isolated playtest path and its disposable validation counterpart `ShipYardLab/M5names`. It is excluded from the release package.
+For a separate test host, prepare your own eight manual slots in the order shown. With the game closed, keep a copy of each under `ShipYardLab/Playtest/Scenarios` alongside the isolated `Profile` folder. Use the exact title above and the `.sav` extension for each reference copy. Install `tools/Scenarios` as a separate UE4SS mod with an empty `enabled.txt` in the test installation. Removing that flag restores native labels. The helper accepts only the isolated playtest path and its disposable validation counterpart `ShipYardLab/M5names`. It is excluded from the release package.
 
 ### Optional event recording
 

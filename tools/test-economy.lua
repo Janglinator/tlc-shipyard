@@ -35,10 +35,10 @@ local flow,trunk,wireless,H=read("flow"),read("trunk"),read("wireless"),read("ha
 
 -- Yard, tanks, distribution, production, running gear, cargo, orders.
 local expected={
-    {0,88,0,0,0,4,10}, {7,0,81,0,0,5,11}, {14,167,0,0,42,5,14},
-    {22,0,144,178,29,6,22}, {36,325,59,220,42,6,23}, {54,641,26,330,0,12,21}
+    {0,77,0,0,0,4,10}, {7,0,81,0,0,5,11}, {14,135,0,0,42,5,14},
+    {22,0,144,136,29,6,22}, {36,333,59,182,42,6,23}, {54,638,26,271,0,12,21}
 }
-local cumulative={92,185,413,792,1480,2543}
+local cumulative={81,174,370,707,1365,2366}
 local order={"CU4_Gyro_Lost_Blueprints","CU5_Dumpster","CU8_Player_Portal","CU5_5_WayofFluids"}
 local total,orders,largest=0,0,0
 local caps={}
@@ -57,10 +57,23 @@ for level=1,6 do
             assert(L.purchase(level,yes))
         else
             local mark=q.mark or 1
+            -- Missing one rare part must leave the mark and every other
+            -- stack intact, even when the missing item is last in the quote.
+            if id=="Machine.Refine" or id=="Machine.React" then
+                for _,missing in ipairs({"IsotopeStabilizer","StorageMatrix"}) do
+                    assert(stock[missing]==(mark==3 and 2 or 1))
+                    stock[missing]=stock[missing]-1
+                    local ok,why=S.buy(id,q.cost,yes,nil,nil,mark-1,mark)
+                    assert(not ok and why=="Missing "..missing)
+                    assert(S.check() and S.read(id)==mark-1)
+                    stock[missing]=stock[missing]+1
+                    for _,part in ipairs(q.cost) do assert(stock[part[1]]==part[2]) end
+                end
+            end
             assert(S.buy(id,q.cost,function()return S.read("Level")==level end,nil,nil,mark-1,mark))
         end
         for _,part in ipairs(q.cost) do assert(stock[part[1]]==0) end
-        if pieces>=121 then assert(id=="Oxygen" and q.mark==4) end
+        if pieces>=113 then assert(id=="Oxygen" and q.mark==4) end
         largest=math.max(largest,pieces)
         stage[group]=stage[group]+pieces
         stage[7]=stage[7]+1
@@ -108,12 +121,12 @@ for level=1,6 do
     end
     assert(total==cumulative[level])
     if level==6 then
-        assert(largest==121 and orders==101)
+        assert(largest==113 and orders==101)
         for n=1,2 do
             local q=cargo.quote(cargo.list[1],6+n)
             assert(q.total==1200+n*400 and q.before==q.total-400)
             charge(6,"Cargo.Steps",q)
-            assert(total==2543+n*10 and orders==101+n)
+            assert(total==2366+n*10 and orders==101+n)
         end
     end
     -- Full inputs, 20% electricity reserve, empty outputs. Determine
@@ -128,5 +141,5 @@ for level=1,6 do
         end
     end
 end
-assert(largest==121 and S.check())
-print("Checked 101 orders for 2543 pieces, two extra cargo orders for 20 pieces, 121-piece peak and gas limits")
+assert(largest==113 and S.check())
+print("Checked 101 orders for 2366 pieces, two extra cargo orders for 20 pieces, 113-piece peak and gas limits")

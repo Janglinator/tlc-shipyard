@@ -1,5 +1,11 @@
 # ShipYard changes
 
+## 0.5.0-m5 · Salvage and machinery balance #49
+
+- Repriced all 36 tank and 27 machine steps. The [raw material comparison](materials.md) covers every payment and equivalent deck equipment. Iron and Copper totals stay the same. A complete build uses 68 more Plastic, 544 less Aluminium and 323 less Titanium.
+- The refinery and Sabatier now each require one Storage Matrix and one Isotope Stabilizer at Mk I, one more of each at Mk II and two more of each at Mk III.
+- Installed upgrades, tank contents, throughput, unlocks and repeat cargo pricing are unchanged. Pinned orders use the new prices. Review the bill before crafting.
+
 ## 0.5.0-m5 · Integrated cargo marks #56
 
 - Cargo marks now run from Mk I through Mk VI, one per yard level. Existing saves keep the same paid upgrades, contents and pinned orders. The 1,200 kg hold now reads Mk VI and still accepts repeatable 400 kg expansions.

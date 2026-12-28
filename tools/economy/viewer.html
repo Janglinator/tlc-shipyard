@@ -105,9 +105,12 @@ function draw() {
   el('alt').hidden=!r.alt
   text('title',r.title+' · L'+r.level)
   text('result',r.result)
-  text('note',r.note)
+  const rare=['Refine','React'].includes(r.id)?
+    ' This payment includes '+r.raw.Neutronium+' Neutronium, '+r.raw.Gold+' Gold and '+r.raw.PlasmaGel+
+    ' Plasma Gel. That matches the rare inputs of '+(r.size>1?'two deck machines.':'one deck machine.'):''
+  text('note',r.note+rare)
   el('mod').innerHTML=amount(a)
-  const required=r.needs.length?'Required refits: '+r.needs.join(', ')+'. ':''
+  const required=r.needs.length?'Requires '+r.needs.join(', ')+'. ':''
   text('needs',required+'Current payment '+fmt(count(r.raw))+' · Through tier '+fmt(count(r.series))+
     (['Roof','Repair'].includes(r.group)?'':' · From scratch '+fmt(count(r.start))))
   text('ref',ref?ref.name:'No direct base-game build')

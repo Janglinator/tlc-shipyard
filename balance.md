@@ -2,7 +2,7 @@
 
 [Shipyard](README.md) · [Eligibility and payment](progression.md) · [Ship systems](systems.md)
 
-**Agreed starting values.** Preserve the original parts bill for each of the eight existing refit lines. Include a ninth line for optional saltwater storage using the Water Tank recipe. The capacity curve and prices below are the starting balance for playtesting.
+[Ship Engineering](progression.md#carry-craft-and-confirm) charges separately for each tank and mark. The [revised prices](docs/economy.md) favor Iron and Plastic for large tanks, limit repeated Titanium and Aluminium costs and retain a Storage Matrix on every Mk IV order. Installed marks, capacity and contents carry over.
 
 ## Integrated cargo hold
 
@@ -24,18 +24,16 @@ Compare similar hauls with nearby crafting enabled and disabled. Record the firs
 
 ## Prices and capacity gains
 
-For tanks and batteries, one capacity unit is the space in a standard deck module of that resource. One recipe is the corresponding list of loose parts below. Buy marks sequentially for each resource. Pay the listed recipe multiple plus one fitting each time. Actual modules stay on the ship.
+One unit is the capacity of a standard deck module for that resource. Buy marks in order. The [parts table](#tank-parts-by-mark) lists the entire payment for each step. Your deck equipment stays in place.
 
-| Purchase | Starting price | Additional fitting | Yard level | Gain | Total extra space above stock |
-| --- | ---: | --- | ---: | ---: | ---: |
-| Mk I | 1 recipe | 1 Connector Ports | 1 | ¼ unit | ¼ unit |
-| Mk II | 2 recipes | 1 Logic Chip | 3 | ¾ unit | 1 unit |
-| Mk III | 4 recipes | 1 Nano Mesh | 5 | 3 units | 4 units |
-| Mk IV | 8 recipes | 1 Storage Matrix | 6 | 6 units | 10 units |
+| Purchase | Yard level | Gain | Total extra space above stock |
+| --- | ---: | ---: | ---: |
+| Mk I | 1 | ¼ unit | ¼ unit |
+| Mk II | 3 | ¾ unit | 1 unit |
+| Mk III | 5 | 3 units | 4 units |
+| Mk IV | 6 | 6 units | 10 units |
 
-**Why this curve?** At levels 1–2, a deck tank offers four times the incremental capacity of a first refit for fewer parts. The player buys integrated storage early for access to fixed outlets and a small buffer. The first challenge opens a path to a full module of extra space. Large gains arrive after three and four completions in the [six-level progression](progression.md).
-
-Keep the original end capacity and total cost of 15 recipes plus four fittings. If Mk I feels too small to buy, test ½ unit before reducing the price. Measure how long players keep deck tanks and why they decide to remove them.
+At levels 1–2, Mk I buys a fixed outlet and a small buffer. For example, the same 30 raw items buy either 500 L of integrated diesel capacity or 2,000 L on deck. After one [qualifying challenge](progression.md#how-challenges-work), Mk II brings the total extra space to one deck unit. Three and four challenges allow the largest gains. A deck tank still adds capacity immediately at sea.
 
 ## Total capacity on the ship
 
@@ -53,32 +51,51 @@ Totals include the existing [stock hull](https://thelastcaretaker.wiki.gg/wiki/B
 | CO₂ (L) | 6,000 | — | 1,500 | 6,000 | 24,000 | 60,000 |
 | Crude oil (L) | 2,000 | — | 500 | 2,000 | 8,000 | 20,000 |
 
-## Parts for one recipe
+## Tank parts by mark
 
-Multiply only the parts row by the number of recipes, then add the fitting once. Combine repeated parts into a single line on the terminal. A dash costs nothing.
+Carry the Alloy Frames, Connector Ports and other parts on the same row. A dash means zero. **Pieces** counts the finished parts handed over at the terminal. **Raw items** counts the ingredients to craft them from scratch. Resources sharing a price still require separate purchases. See the [catalog](src/ShipYard/Scripts/sy_catalog.lua) and [material breakdown](docs/materials.csv).
 
-| Standard module | Alloy Frame | Connector Ports | Filtering System | Storage Cylinder | Advanced Alloy Mesh | Battery Cell | Logic Chip |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Diesel Tank | 2 | 2 | 1 | 1 | — | — | — |
-| Medium Battery | 2 | 3 | — | — | — | 2 | 1 |
-| Petrol Tank | 2 | 2 | 1 | 2 | — | — | — |
-| Water Tank | 2 | 2 | 1 | 2 | — | — | — |
-| Salt water (Water Tank recipe) | 2 | 2 | 1 | 2 | — | — | — |
-| Oxygen Tank | 6 | 2 | 1 | 4 | 2 | — | — |
-| Methane Tank | 4 | 2 | 1 | 2 | 2 | — | — |
-| CO₂ Tank | 4 | 2 | 1 | 1 | 2 | — | — |
-| Oil Tank | 2 | 2 | 1 | 2 | 1 | — | — |
+| Purchase | Alloy Frames | Connector Ports | Other parts | Pieces | Raw items |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Diesel or petrol Mk I | 2 | 3 | 1 × Filtering System, 1 × Storage Cylinder | 7 | 30 |
+| Diesel or petrol Mk II | 3 | 4 | 1 × Logic Chip, 3 × Storage Cylinder | 11 | 46 |
+| Diesel or petrol Mk III | 8 | 8 | 1 × Magnetic Coil, 9 × Storage Cylinder | 26 | 108 |
+| Diesel or petrol Mk IV | 16 | 16 | 18 × Storage Cylinder, 1 × Storage Matrix | 51 | 210 |
+| Battery Mk I | 2 | 3 | 2 × Battery Cell, 1 × Logic Chip | 8 | 34 |
+| Battery Mk II | 4 | 6 | 4 × Battery Cell, 1 × Logic Chip | 15 | 62 |
+| Battery Mk III | 10 | 12 | 8 × Battery Cell, 1 × Logic Chip, 2 × Magnetic Coil | 33 | 142 |
+| Battery Mk IV | 21 | 24 | 16 × Battery Cell, 1 × Logic Chip, 3 × Magnetic Coil, 1 × Storage Matrix | 66 | 284 |
+| Fresh or salt water Mk I | 2 | 3 | 1 × Filtering System, 1 × Storage Cylinder | 7 | 30 |
+| Fresh or salt water Mk II | 3 | 4 | 1 × Logic Chip, 3 × Storage Cylinder | 11 | 46 |
+| Fresh or salt water Mk III | 9 | 8 | 3 × Filtering System, 10 × Storage Cylinder | 30 | 126 |
+| Fresh or salt water Mk IV | 18 | 18 | 5 × Filtering System, 20 × Storage Cylinder, 1 × Storage Matrix | 62 | 264 |
+| Oxygen Mk I | 5 | 3 | 1 × Advanced Alloy Mesh, 1 × Filtering System, 3 × Storage Cylinder | 13 | 55 |
+| Oxygen Mk II | 10 | 5 | 2 × Advanced Alloy Mesh, 1 × Logic Chip, 9 × Storage Cylinder | 27 | 112 |
+| Oxygen Mk III | 27 | 10 | 3 × Advanced Alloy Mesh, 3 × Filtering System, 1 × Nano Fabric Mesh, 25 × Storage Cylinder | 69 | 287 |
+| Oxygen Mk IV | 45 | 20 | 4 × Advanced Alloy Mesh, 5 × Filtering System, 38 × Storage Cylinder, 1 × Storage Matrix | 113 | 472 |
+| Methane Mk I | 3 | 3 | 2 × Advanced Alloy Mesh, 1 × Filtering System, 2 × Storage Cylinder | 11 | 48 |
+| Methane Mk II | 6 | 5 | 2 × Advanced Alloy Mesh, 1 × Logic Chip, 4 × Storage Cylinder | 18 | 76 |
+| Methane Mk III | 17 | 10 | 3 × Advanced Alloy Mesh, 3 × Filtering System, 1 × Nano Fabric Mesh, 12 × Storage Cylinder | 46 | 195 |
+| Methane Mk IV | 34 | 20 | 4 × Advanced Alloy Mesh, 5 × Filtering System, 24 × Storage Cylinder, 1 × Storage Matrix | 88 | 372 |
+| CO₂ Mk I | 3 | 3 | 1 × Advanced Alloy Mesh, 1 × Filtering System, 1 × Storage Cylinder | 9 | 39 |
+| CO₂ Mk II | 6 | 5 | 2 × Advanced Alloy Mesh, 1 × Logic Chip, 3 × Storage Cylinder | 17 | 72 |
+| CO₂ Mk III | 17 | 10 | 3 × Advanced Alloy Mesh, 3 × Filtering System, 1 × Nano Fabric Mesh, 8 × Storage Cylinder | 42 | 179 |
+| CO₂ Mk IV | 34 | 20 | 4 × Advanced Alloy Mesh, 5 × Filtering System, 16 × Storage Cylinder, 1 × Storage Matrix | 80 | 340 |
+| Crude oil Mk I | 2 | 3 | 1 × Advanced Alloy Mesh, 1 × Filtering System, 1 × Storage Cylinder | 8 | 35 |
+| Crude oil Mk II | 4 | 4 | 2 × Advanced Alloy Mesh, 1 × Logic Chip, 3 × Storage Cylinder | 14 | 60 |
+| Crude oil Mk III | 9 | 8 | 2 × Advanced Alloy Mesh, 3 × Filtering System, 9 × Storage Cylinder | 31 | 132 |
+| Crude oil Mk IV | 18 | 18 | 3 × Advanced Alloy Mesh, 4 × Filtering System, 21 × Storage Cylinder, 1 × Storage Matrix | 65 | 277 |
 
 **Verified unlocks.** Use the [standard skills](docs/m2.md#sy-203). The separate Salt Water Tank skill is disabled on build 27464364. Use Water Tank for both water types. Keep their purchases independent.
 
-**Reference values.** The [native survey](docs/vanilla.csv) on Steam build 27464364 confirmed the standard capacities, including 6,000 L for CO₂. The pricing table above gives ShipYard's design recipes. The native Diesel Tank uses two cylinders to the mod's one before fittings. See the [raw material analysis](docs/materials.md#integrated-tanks) for the cost of this difference and separate comparisons with barrels and bulk tanks.
+**Reference values.** The [native survey](docs/vanilla.csv) on Steam build 27464364 confirmed the standard capacities, including 6,000 L for CO₂. The native Diesel Tank uses two cylinders and two Connector Ports. Diesel Mk I uses one cylinder and three Connector Ports. See the [raw material analysis](docs/materials.md#integrated-tanks) for comparisons with barrels and bulk tanks.
 
 ## Worked quotes
 
 - **Diesel Mk I** costs 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. A boat with 850 L in a 2,000 L tank leaves with 850 L in a 2,500 L tank.
-- **Diesel Mk II** costs 4 Alloy Frames, 4 Connector Ports, 2 Filtering Systems, 2 Storage Cylinders and 1 Logic Chip. Capacity increases from 2,500 L to 4,000 L.
-- **Oxygen Mk III** costs 24 Alloy Frames, 8 Connector Ports, 4 Filtering Systems, 16 Storage Cylinders, 8 Advanced Alloy Mesh and 1 Nano Mesh. Capacity increases from 9,000 L to 36,000 L.
-- **Oxygen Mk IV** costs 48 Alloy Frames, 16 Connector Ports, 8 Filtering Systems, 32 Storage Cylinders, 16 Advanced Alloy Mesh and 1 Storage Matrix. Carrying all 121 pieces is the stress case for inventory payment.
+- **Diesel Mk II** costs 3 Alloy Frames, 4 Connector Ports, 3 Storage Cylinders and 1 Logic Chip. Capacity increases from 2,500 L to 4,000 L.
+- **Oxygen Mk III** adds 27,000 L. Its 69 pieces include 3 Advanced Alloy Mesh and 1 Nano Fabric Mesh.
+- **Oxygen Mk IV** adds another 54,000 L. This is the largest single payment at 113 pieces, including 1 Storage Matrix. From stock, all four oxygen purchases together cost 222 pieces or 926 raw items.
 
 ## Balance checks
 

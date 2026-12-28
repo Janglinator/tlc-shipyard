@@ -28,7 +28,7 @@ local function row(id)
         GetSlotName=function() return text("12/12_"..id) end,
         SetText=function(self,v) self.Text=v end}
 end
-local rows={row(2),row(1),row(0),row(6),row("AutoSave_0")}
+local rows={row(2),row(1),row(0),row(6),row("AutoSave_0"),row(7),row(8)}
 local path,header=saves.."/12/12_0.sav","Native"
 local details={
     IsValid=yes,IsVisible=yes,
@@ -56,7 +56,7 @@ files[path]=common.."a"
 files[saves.."/12/12_1.sav"]=common.."c" -- Same size, different final byte
 tick()
 assert(header==first and rows[3].Text:ToString()==first)
-for _,i in ipairs({1,2,4,5}) do assert(rows[i].Text:ToString()=="Native") end
+for _,i in ipairs({1,2,4,5,6,7}) do assert(rows[i].Text:ToString()=="Native") end
 -- A second Load Game screen may be built before the first is collected.
 local duplicate=row(0)
 duplicate.GetAddress=function() return 100 end
@@ -77,4 +77,27 @@ header,path="Native",saves.."/12/12_1.sav"
 files[path]=common.."b"
 tick()
 assert(header==second and rows[2].Text:ToString()==second and rows[1].Text:ToString()=="Native")
+-- Both fully upgraded ships have distinct references. A swap or resave
+-- must never advertise an unverified loadout, even for the same hull.
+local loaded,empty="All upgrades - loaded ship","All upgrades - empty ship"
+local sixth,seventh=saves.."/12/12_6.sav",saves.."/12/12_7.sav"
+files[folder.."/Scenarios/"..loaded..".sav"]="deck"
+files[folder.."/Scenarios/"..empty..".sav"]="bare"
+files[sixth],files[seventh]="deck","bare"
+rows={row(7),row(6),row(8)}
+header,path="Native",seventh
+tick()
+assert(rows[1].Text:ToString()==empty and rows[2].Text:ToString()==loaded)
+assert(header==empty and rows[3].Text:ToString()=="Native")
+path=sixth
+tick()
+assert(header==loaded)
+state="Loading"
+tick()
+state="PreparePlay"
+files[sixth],files[seventh]="bare","deck"
+rows={row(6),row(7)}
+header="Native"
+tick()
+assert(header=="Native" and rows[1].Text:ToString()=="Native" and rows[2].Text:ToString()=="Native")
 print("Checked prepared names, selected details, slot reuse, profile isolation and autosaves")

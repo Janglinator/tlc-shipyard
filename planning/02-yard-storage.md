@@ -18,7 +18,7 @@ Set a progression baseline that rewards exploration and keeps the material bill 
 
 - [ ] Verify a proposed four-quest set on the target build, including prerequisites and any dependence on another quest in the set. Explain the choice and any substitute.
 - [ ] Record itemized expansion costs for levels 2–6 and compare with the effort of buying the associated equipment. Check that earlier tiers can provide every required part.
-- [ ] Test the 121-piece Oxygen Mk IV bill with ordinary carrying capacity. Decide whether carried-only payment works or a separate hand-in design needs review.
+- [ ] Test the 113-piece Oxygen Mk IV bill with ordinary carrying capacity. Decide whether carried-only payment works or a separate hand-in design needs review.
 
 ## SY-202
 
@@ -48,7 +48,7 @@ Make the nine independent storage lines and their four sequential marks calculab
 
 **Reference** [Storage prices](../balance.md) · [T07](playtests.md#t07), [T08](playtests.md#t08)
 
-- [ ] Match all totals and costs in the balance tables, including fractional kWh, base capacity, 1/2/4/8 recipe multiples, one fitting and combined duplicate ingredients.
+- [ ] Match all totals and costs in the balance tables, including fractional kWh, base capacity, the four individual payments per line and one count per distinct ingredient.
 - [ ] Check yard levels 1/3/5/6 and the actual standard skill. Use the shared Water Tank skill for salt water if there is no obtainable saltwater skill. Keep the tanks distinct.
 - [ ] Cover all 36 quotes in repeatable tests, including attempts to skip marks, pay twice, use nearby parts or add a separate MOSES requirement.
 
@@ -82,7 +82,7 @@ Extend the proven diesel path to battery, petrol, oil, two water types, oxygen, 
 
 - [ ] Fit accessible dedicated connections at first installation or reuse equivalent stock connections. Separate fresh from salt water. Permit filling and drawing each resource.
 - [ ] Apply each quoted capacity without adding or losing contents. Keep external tank capacity, normal equalization, existing connections and unrelated marks intact.
-- [ ] Test all marks, including a reload with live connections, repeated purchases and a crowded hull. Verify the 121-piece order or record its agreed alternative.
+- [ ] Test all marks, including a reload with live connections, repeated purchases and a crowded hull. Verify the 113-piece order or record its agreed alternative.
 
 ## SY-206
 

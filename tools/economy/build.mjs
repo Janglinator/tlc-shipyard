@@ -200,13 +200,28 @@ assert.equal(orders.length,105)
 assert.deepEqual(repeat.raw,match({PlayerBoxLarge:2}).bill)
 const stages=Array.from({length:6},(_,i)=>finite.filter(r=>r.level===i+1))
 assert.deepEqual(stages.map(a=>a.filter(r=>r.group!=='Repair').reduce((n,r)=>n+total(r.cost),0)),
-  [92,93,228,379,688,1063])
+  [81,93,196,337,658,1001])
 const stageBills=stages.map(a=>sum(a.map(r=>r.raw)))
-assert.deepEqual(stageBills.map(total),[413,392,973,1520,3002,4846])
+assert.deepEqual(stageBills.map(total),[367,392,803,1281,2749,4359])
 assert.deepEqual(rowFor('Tank','Diesel').raw,{Iron:7,Plastic:7,Copper:6,Fabric:5,Aluminium:2,Polyurethane:2,Rubber:1})
 assert.deepEqual(rowFor('Machine','React',3).outputs,{Oxygen:240000,Methane:120000})
-assert.equal(total(rowFor('Machine','React',3).series),1056)
 const whole=sum(stageBills)
+// A stable item count alone can mask a shift from scrap to scarce inputs.
+assert.deepEqual(whole,{
+  Iron:3026,Plastic:2309,Copper:1383,Fabric:891,Aluminium:572,Titanium:250,
+  Rubber:478,Silicon:394,Polyurethane:286,CarbonFiber:187,Glass:116,
+  Gold:34,Neutronium:17,PlasmaGel:8
+})
+// Apply the floor to each payment. The matching deck build uses one
+// machine at I and II, and two machines at III for twice the output.
+for (const id of ['React','Refine']) {
+  for (const tier of [1,2,3]) {
+    const r=rowFor('Machine',id,tier)
+    for (const material of ['Neutronium','Gold','PlasmaGel','CarbonFiber']) {
+      assert(r.raw[material]>=r.ref.bill[material],r.title+' below deck cost for '+material)
+    }
+  }
+}
 // Native roof damage quotes are per actor. Keep them out of the core path.
 for (const {id,count,health,seconds,Wh,perUnit} of roof) {
   const item=equipment[id]

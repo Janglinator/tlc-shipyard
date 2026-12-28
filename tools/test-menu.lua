@@ -385,7 +385,7 @@ assert(panel.draw()[1]=="Battery reels" and not aim(right))
 for i=21,28 do use(nextItem,"Next resource") end
 rows=panel.draw()
 assert(rows[1]=="Desalination Mk I" and rows[2]:find("50%%") and rows[3]=="Fresh 5000 L/h")
-assert(rows[4]:find("Pump 2/2") and rows[7]=="Install salt water first" and not aim(right))
+assert(rows[4]:find("Pump 1/1") and rows[7]=="Install salt water first" and not aim(right))
 use(left,"Pin parts")
 assert(state.Pinned==28 and state.PinnedMark==1)
 stores=true
@@ -418,7 +418,14 @@ assert(debits==7 and machineMarks.Desal==3 and panel.draw()[2]=="Fully upgraded"
 assert(not aim(left) and not aim(right))
 use(nextItem,"Next resource")
 assert(aim(right):find("Review Rain collector Mk I"))
-for i=30,37 do use(nextItem,"Next resource") end
+for i=30,37 do
+    use(nextItem,"Next resource")
+    if i==33 or i==34 then
+        rows=panel.draw()
+        local bill=table.concat(rows," ",4,6)
+        assert(bill:find("Stabilizer 1/1") and bill:find("Matrix 1/1"))
+    end
+end
 assert(aim(right):find("Review Universal trunk"))
 use(left,"Pin")
 assert(state.Pinned==37)

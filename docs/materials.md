@@ -1,12 +1,30 @@
 # What does a refit cost in raw materials?
 
-[SY-512 · #58](https://github.com/Janglinator/tlc-shipyard/issues/58) · [Raw bills by purchase](materials.csv) · [Base game bills](vanilla.csv) · [Earlier economy tests](economy.md)
+[SY-503 · #49](https://github.com/Janglinator/tlc-shipyard/issues/49) · [Original analysis · #58](https://github.com/Janglinator/tlc-shipyard/issues/58) · [Raw bills by purchase](materials.csv) · [Base game bills](vanilla.csv) · [Economy tests](economy.md)
 
-**A complete yard and one fully upgraded vessel take 11,146 raw items** before optional roof repairs and repeated cargo purchases. That is 2,394.75 kg of inputs before crafting. The three startup repairs cost 20, the five yard expansions cost 560 and the 96 ship purchases cost 10,566. The yard can be shared. Do not charge it again for another vessel.
+**A complete yard and one fully upgraded vessel take 9,951 raw items** before optional roof repairs and repeated cargo purchases. That is 2,136.65 kg of inputs before crafting. The three startup repairs cost 20, the five yard expansions cost 560 and the 96 ship purchases cost 9,371. The yard can be shared. Do not charge it again for another vessel.
 
-**The largest premium buys machinery without a deck footprint.** For six comparable lines, reaching Mk III costs 2,874 items against 896 for two of each deck reference. That is **3.21×** for the same peak primary outputs, before support equipment. The refinery loses byproducts and the integrated reactor couples its outputs. Rain, exhaust and heat have no direct counterpart.
+**Integrated machines trade materials for deck space.** For six comparable lines, reaching Mk III costs 2,193 items against 896 for two of each deck reference. That is **2.45×** for the same peak primary outputs, before support equipment. The refinery loses byproducts and the integrated reactor couples its outputs. Rain, exhaust and heat have no direct counterpart.
 
-**Cargo is closest to parity.** At Mk I the same 100 kg costs 16 items in the hold or in a StorTite, with different ingredients. From Mk VII onward each 400 kg purchase costs exactly the raw materials for two FortiHolds. At the opposite extreme, 20,000 L of added petrol capacity costs 476 integrated or 62 in one bulk tank.
+**Cargo is closest to parity.** At Mk I the same 100 kg costs 16 items in the hold or in a StorTite, with different ingredients. From Mk VII onward each 400 kg purchase costs exactly the raw materials for two FortiHolds. At the opposite extreme, 20,000 L of added petrol capacity costs 394 integrated or 62 in one bulk tank.
+
+## What changed in the salvage economy?
+
+The [previous bills](https://github.com/Janglinator/tlc-shipyard/blob/5e453c5/docs/materials.md) multiplied the entire recipe at later marks. The new prices assign parts separately to each tier. Dismantling ordinary boxes and scrap still pays off. Iron and Plastic together supply **5,335 items**, over half the full bill. The cost reduction comes largely from fewer repeated rare-metal components. Unlocks, capacities, machine speeds and resource use stay the same.
+
+| Full build | Previous | Revised | Change |
+| --- | ---: | ---: | ---: |
+| Iron | 3,026 | 3,026 | 0 |
+| Plastic | 2,241 | 2,309 | +68 |
+| Copper | 1,383 | 1,383 | 0 |
+| Aluminium | 1,116 | 572 | −544 |
+| Titanium | 573 | 250 | −323 |
+| Gold | 18 | 34 | +16 |
+| Neutronium | 9 | 17 | +8 |
+| Plasma Gel | 20 | 8 | −12 |
+| **All 14 materials** | **11,146** | **9,951** | **−1,195** |
+
+The first diesel order still costs 30. Gold, Neutronium and Plasma Gel first appear at L4 with the two large industrial machines. A player who skips both can wait until Mk IV tanks for Gold and Neutronium and skip Plasma Gel entirely. See the [individual bills](#recipe-differences-that-change-the-decision) and [level breakdown](#full-campaign-bill).
 
 ## Reading the numbers
 
@@ -34,7 +52,7 @@ Reproduced the [placement damage](../src/ShipYard/Scripts/sy_salvage.lua) on one
 | 3 LumiMid | 48/300 | 9 Plastic, 5 Glass, 3 Iron, 2 Aluminium, 1 Copper, 1 Silicon, 1 Fabric = 22 | 5 s, 25 Wh | 26 | 6 kW |
 | 2 Cyclone | 88/400 | 7 Iron, 6 Plastic, 3 Fabric, 2 Copper, 1 Silicon = 19 | 4 s, 24 Wh | 24 | 5 kW |
 
-**All five** take 39 Plastic, 23 Iron, 15 Glass, 9 Fabric, 7 Copper, 6 Aluminium and 5 Silicon. That is **104 items**, 123 Wh and 23 seconds shown, versus **126 items** to build replacements. Combined peak is 28 kW under ideal conditions. Restoring them brings the build to **11,250** before additional cargo or wiring. They are independent of startup. No allowance for salvaging the originals is credited.
+**All five** take 39 Plastic, 23 Iron, 15 Glass, 9 Fabric, 7 Copper, 6 Aluminium and 5 Silicon. That is **104 items**, 123 Wh and 23 seconds shown, versus **126 items** to build replacements. Combined peak is 28 kW under ideal conditions. Restoring them brings the build to **10,055** before additional cargo or wiring. They are independent of startup. No allowance for salvaging the originals is credited.
 
 ### Shared yard upgrades
 
@@ -54,27 +72,27 @@ Read entries left to right at **L4 / L5 / L6**. Peak inputs and outputs scale to
 
 | Integrated line | Step I / II / III | Through I / II / III | One native reference | Mk III vs two | III with required ship refits | III from scratch |
 | --- | ---: | ---: | --- | ---: | ---: | ---: |
-| Desalination | 56 / 64 / 96 | 56 / 120 / 216 | 32 Water Purifier | 3.38× | 284 | 864 |
-| Rain collector | 32 / 36 / 54 | 32 / 68 / 122 | 18 Dehumidifier, different process | — | 156 | 736 |
-| Oxygen compressor | 82 / 90 / 135 | 82 / 172 / 307 | 45 Portable Oxygen Extractor | 3.41× | 375 | 955 |
-| Exhaust capture | 56 / 64 / 96 | 56 / 120 / 216 | Engine byproduct | — | 264 | 844 |
-| Waste heat | 82 / 96 / 144 | 82 / 178 / 322 | Engine byproduct | — | 322 | 902 |
-| Oil refinery | 189 / 240 / 360 | 189 / 429 / 789 | 128 Distillation Tower | 3.08× | 862 | 1,442 |
-| Sabatier | 246 / 324 / 486 | 246 / 570 / 1,056 | 168 Sabatier Reactor | 3.14× | 1,258 | 1,838 |
-| Solar roof | 68 / 76 / 114 | 68 / 144 / 258 | 38 LumiMax | 3.39× | 258 | 838 |
-| Compact wind | 63 / 74 / 111 | 63 / 137 / 248 | 37 Typhoon | 3.35× | 248 | 828 |
+| Desalination | 36 / 48 / 70 | 36 / 84 / 154 | 32 Water Purifier | 2.41× | 214 | 794 |
+| Rain collector | 26 / 34 / 46 | 26 / 60 / 106 | 18 Dehumidifier, different process | — | 136 | 716 |
+| Oxygen compressor | 57 / 73 / 97 | 57 / 130 / 227 | 45 Portable Oxygen Extractor | 2.52× | 282 | 862 |
+| Exhaust capture | 44 / 56 / 76 | 44 / 100 / 176 | Engine byproduct | — | 215 | 795 |
+| Waste heat | 50 / 66 / 104 | 50 / 116 / 220 | Engine byproduct | — | 220 | 800 |
+| Oil refinery | 147 / 187 / 288 | 147 / 334 / 622 | 128 Distillation Tower | 2.43× | 687 | 1,267 |
+| Sabatier | 188 / 248 / 392 | 188 / 436 / 828 | 168 Sabatier Reactor | 2.46× | 1,000 | 1,580 |
+| Solar roof | 46 / 58 / 82 | 46 / 104 / 186 | 38 LumiMax | 2.45× | 186 | 766 |
+| Compact wind | 41 / 56 / 79 | 41 / 97 / 176 | 37 Typhoon | 2.38× | 176 | 756 |
 
-For all nine lines together, **3,534** buys the machinery. Count the seven new Mk I resource stores once (**309**). Stock diesel and battery qualify. Add **580** for the shared yard to reach **4,423** total. These are the minimum tanks for installation. Clear space for the control cabinet and roof mounts is also required. The mod checks for internal stores, with no extra machine skill fee.
+For all nine lines together, **2,695** buys the machinery. Count the seven new Mk I resource stores once (**267**). Stock diesel and battery qualify. Add **580** for the shared yard to reach **3,542** total. These are the minimum tanks for installation. Clear space for the control cabinet and roof mounts is also required. The mod checks for internal stores, with no extra machine skill fee.
 
 ### What the premium buys
 
 | Six matched lines together | Paid to date | Whole deck builds | Cost vs whole builds | Cost per rated output vs deck |
 | --- | ---: | ---: | ---: | ---: |
-| Mk I | 704 | 448 | 1.57× | 3.14× |
-| Mk II | 1,572 | 448 | 3.51× | 3.51× |
-| Mk III | 2,874 | 896 | 3.21× | 3.21× |
+| Mk I | 515 | 448 | 1.15× | 2.30× |
+| Mk II | 1,185 | 448 | 2.65× | 2.65× |
+| Mk III | 2,193 | 896 | 2.45× | 2.45× |
 
-Mk II is the most expensive point per unit of output. Once Mk II is installed, the **additional** Mk III spend across those lines is 1,302 for one more deck set's output, versus 448 to place that set externally. With room on deck, adding those six modules saves 854 items. Mk I wind and solar face even cheaper early competitors. Two Whispers give 5 kW for 22 items and two LumiLites give 6 kW for 24, compared with 63 and 68 respectively for 5 kW integrated.
+Mk II is the most expensive point per unit of output. Once Mk II is installed, the **additional** Mk III spend across those lines is 1,008 for one more deck set's output, versus 448 to place that set externally. With room on deck, adding those six modules saves 560 items. Mk I wind and solar face even cheaper early competitors. Two Whispers give 5 kW for 22 items and two LumiLites give 6 kW for 24, compared with 41 and 46 respectively for 5 kW integrated.
 
 | Per game hour at Mk II | Input | Primary output | Practical difference |
 | --- | --- | --- | --- |
@@ -94,23 +112,25 @@ These are **nominal** rates. Peak comparisons assume unrestricted flow, full dur
 
 | Raw material | Two towers | Refinery through III | Two reactors | Sabatier through III |
 | --- | ---: | ---: | ---: | ---: |
-| Copper | 30 | 66 | 52 | 130 |
-| Iron | 40 | 195 | 64 | 280 |
-| Plastic | 34 | 130 | 48 | 182 |
-| Fabric | 16 | 26 | 30 | 85 |
-| Aluminium | 44 | 120 | 40 | 78 |
-| Polyurethane | 20 | 66 | 24 | 92 |
-| Rubber | 0 | 0 | 8 | 39 |
-| Glass | 6 | 7 | 4 | 13 |
-| Silicon | 24 | 52 | 28 | 0 |
-| Titanium | 28 | 120 | 12 | 78 |
-| Carbon Fiber | 6 | 0 | 18 | 66 |
-| Plasma Gel | 2 | 7 | 2 | 13 |
-| Gold | 4 | 0 | 4 | 0 |
-| Neutronium | 2 | 0 | 2 | 0 |
-| **Total** | **256** | **789** | **336** | **1,056** |
+| Copper | 30 | 64 | 52 | 118 |
+| Iron | 40 | 166 | 64 | 196 |
+| Plastic | 34 | 136 | 48 | 225 |
+| Fabric | 16 | 32 | 30 | 81 |
+| Aluminium | 44 | 36 | 40 | 24 |
+| Polyurethane | 20 | 60 | 24 | 60 |
+| Rubber | 0 | 0 | 8 | 0 |
+| Glass | 6 | 0 | 4 | 4 |
+| Silicon | 24 | 68 | 28 | 16 |
+| Titanium | 28 | 32 | 12 | 24 |
+| Carbon Fiber | 6 | 12 | 18 | 64 |
+| Plasma Gel | 2 | 4 | 2 | 4 |
+| Gold | 4 | 8 | 4 | 8 |
+| Neutronium | 2 | 4 | 2 | 4 |
+| **Total** | **256** | **622** | **336** | **828** |
 
-An integrated reactor avoids all 4 Gold and 2 Neutronium in a matched pair but needs **11 more Plasma Gel and 66 more Titanium**. The refinery avoids the same Gold and Neutronium while adding 5 Plasma Gel and 92 Titanium. All 20 Plasma Gel in the complete upgrade path goes to these two lines. This creates a route around one rare-material constraint at the machine counter. Buying Mk IV tanks introduces it again.
+**Each industrial payment now covers at least one native machine’s rare ingredients.** A tower and a reactor each cost 1 Neutronium, 2 Gold and 1 Plasma Gel. The integrated refinery and Sabatier each require that combination at Mk I and again at Mk II. Mk III requires two sets in a single payment. Each finished line therefore costs 4 Neutronium, 8 Gold and 4 Plasma Gel, twice the amounts in two deck machines. All 8 Plasma Gel in the full build goes to these two lines.
+
+The integrated Sabatier uses 24 Titanium through Mk III, down from 78, and the refinery uses 32, down from 120. Compared with the matched deck pairs those still cost 12 and 4 extra Titanium, respectively. The largest increases by quantity are Iron and Plastic. Together they account for 421 of the reactor’s 828 items and 302 of the refinery’s 622.
 
 ### Sustained delivery
 
@@ -125,23 +145,23 @@ Every line is sequential at **L1 / L3 / L5 / L6**. The four marks add **0.25 / 1
 
 | Line | Standard capacity | Standard cost | Payments I / II / III / IV | Through I / II / III / IV | Deck cost to match IV |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Diesel | 2,000 L | 30 | 30 / 58 / 110 / 218 | 30 / 88 / 198 / 416 | 62 bulk or 300 |
-| Battery | 6 kWh | 34 | 38 / 74 / 142 / 282 | 38 / 112 / 254 / 536 | 132 bulk or 340 |
-| Petrol | 2,000 L | 30 | 34 / 66 / 126 / 250 | 34 / 100 / 226 / 476 | 62 bulk or 300 |
-| Fresh water | 2,000 L | 30 | 34 / 66 / 126 / 250 | 34 / 100 / 226 / 476 | 300 |
-| Salt water | 2,000 L | 30 proxy | 34 / 66 / 126 / 250 | 34 / 100 / 226 / 476 | 300 proxy |
-| Oxygen | 9,000 L | 64 | 68 / 134 / 262 / 522 | 68 / 202 / 464 / 986 | 640 |
-| Methane | 6,000 L | 48 | 52 / 102 / 198 / 394 | 52 / 154 / 352 / 746 | 480 |
-| CO₂ | 6,000 L | 44 | 48 / 94 / 182 / 362 | 48 / 142 / 324 / 686 | 440 |
-| Crude oil | 2,000 L | 35 | 39 / 76 / 146 / 290 | 39 / 115 / 261 / 551 | 350 |
+| Diesel | 2,000 L | 30 | 30 / 46 / 108 / 210 | 30 / 76 / 184 / 394 | 62 bulk or 300 |
+| Battery | 6 kWh | 34 | 34 / 62 / 142 / 284 | 34 / 96 / 238 / 522 | 132 bulk or 340 |
+| Petrol | 2,000 L | 30 | 30 / 46 / 108 / 210 | 30 / 76 / 184 / 394 | 62 bulk or 300 |
+| Fresh water | 2,000 L | 30 | 30 / 46 / 126 / 264 | 30 / 76 / 202 / 466 | 300 |
+| Salt water | 2,000 L | 30 proxy | 30 / 46 / 126 / 264 | 30 / 76 / 202 / 466 | 300 proxy |
+| Oxygen | 9,000 L | 64 | 55 / 112 / 287 / 472 | 55 / 167 / 454 / 926 | 640 |
+| Methane | 6,000 L | 48 | 48 / 76 / 195 / 372 | 48 / 124 / 319 / 691 | 480 |
+| CO₂ | 6,000 L | 44 | 39 / 72 / 179 / 340 | 39 / 111 / 290 / 630 | 440 |
+| Crude oil | 2,000 L | 35 | 35 / 60 / 132 / 277 | 35 / 95 / 227 / 504 | 350 |
 
 - Mk I diesel costs exactly as many items as a standard tank but adds just 500 L. Its bill swaps 3 Iron and 1 Rubber for 2 Copper, 1 Fabric and 1 Plastic. A 500 L barrel costs 18. A fresh, petrol or oil barrel also delivers the first mark's gain for 18.
-- At Mk II a full standard unit of extra capacity costs **2.93–3.33×** a new deck unit. At Mk IV the premium falls to **1.39–1.59×** against ten standard modules. Compare with bulk instead and diesel costs **6.71×**, petrol **7.68×** and battery **4.06×**. Bulk requires the unlock and physical room.
+- At Mk II a full standard unit of extra capacity costs **2.52–2.82×** a new deck unit. At Mk IV the premium falls to **1.31–1.55×** against ten standard modules. Against bulk tanks the ratio is **6.35×** for diesel or petrol and **3.95×** for battery. A bulk fuel tank saves 332 items over a fully upgraded integrated line, but needs 4 Titanium and room on deck. The integrated fuel lines use no Titanium.
 - A 12,000 L CO₂ Reactor Tank costs 96 versus 88 for two regular CO₂ Tanks. It saves a placement at the expense of 8 more items including 2 Gold and 1 Neutronium. The 6,000 L standard capacity was measured on this build.
 - Salt uses the Water Tank unlock and recipe in the mod. The native Salt Water Tank skill is disabled. The proxy does not imply that a normal fresh tank stores salt. See [skill checks](m2.md#sy-203).
-- The largest single payment is Oxygen Mk IV at **522**. Every final tank has 1 Neutronium and 2 Gold in its step. No other core order consumes either one.
+- The largest single payment is Oxygen Mk IV at **472**. Every final tank has 1 Neutronium and 2 Gold in its step. The nine final tanks account for 9 of the build’s 17 Neutronium and 18 of its 34 Gold.
 
-**Example load.** For a target of 12,000 L oxygen, 3,000 L methane and 60 kWh without reserves, keep the stock 6 kWh. Two Oxygen Tanks, one Methane Tank and nine Medium Batteries cost **482** across 12 deck placements. Two Bulk Batteries in place of the nine mediums reduce that to **308** across five placements, with 6 kWh to spare. Oxygen III, Methane II and Battery IV meet the same minimum with zero deck placements for **1,154** plus yard access. This compares capacity only, before filling, travel and balancing losses.
+**Example load.** For a target of 12,000 L oxygen, 3,000 L methane and 60 kWh without reserves, keep the stock 6 kWh. Two Oxygen Tanks, one Methane Tank and nine Medium Batteries cost **482** across 12 deck placements. Two Bulk Batteries in place of the nine mediums reduce that to **308** across five placements, with 6 kWh to spare. Oxygen III, Methane II and Battery IV meet the same minimum with zero deck placements for **1,100** plus yard access. This compares capacity only, before filling, travel and balancing losses.
 
 ## Cargo hold
 
@@ -194,36 +214,36 @@ Buy every item at its first eligible level, assuming skills, mounts and challeng
 
 | Yard | Yard work | Tanks | Cargo | Distribution | Machinery | Handling | Stage | Running |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| L1 | 20 | 377 | 16 | 0 | 0 | 0 | 413 | 413 |
-| L2 | 30 | 0 | 20 | 342 | 0 | 0 | 392 | 805 |
-| L3 | 58 | 736 | 20 | 0 | 0 | 159 | 973 | 1,778 |
-| L4 | 92 | 0 | 24 | 360 | 874 | 170 | 1,520 | 3,298 |
-| L5 | 152 | 1,418 | 24 | 156 | 1,064 | 188 | 3,002 | 6,300 |
-| L6 | 228 | 2,818 | 48 | 156 | 1,596 | 0 | 4,846 | 11,146 |
-| **Total** | **580** | **5,349** | **152** | **1,014** | **3,534** | **517** | **11,146** | |
+| L1 | 20 | 331 | 16 | 0 | 0 | 0 | 367 | 367 |
+| L2 | 30 | 0 | 20 | 342 | 0 | 0 | 392 | 759 |
+| L3 | 58 | 566 | 20 | 0 | 0 | 159 | 803 | 1,562 |
+| L4 | 92 | 0 | 24 | 360 | 635 | 170 | 1,281 | 2,843 |
+| L5 | 152 | 1,403 | 24 | 156 | 826 | 188 | 2,749 | 5,592 |
+| L6 | 228 | 2,693 | 48 | 156 | 1,234 | 0 | 4,359 | 9,951 |
+| **Total** | **580** | **4,993** | **152** | **1,014** | **2,695** | **517** | **9,951** | |
 
 | Raw material | L1 | L2 | L3 | L4 | L5 | L6 | Total | kg |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Iron | 124 | 107 | 305 | 311 | 816 | 1,363 | 3,026 | 907.8 |
-| Plastic | 90 | 87 | 189 | 313 | 610 | 952 | 2,241 | 336.15 |
-| Copper | 65 | 83 | 103 | 177 | 379 | 576 | 1,383 | 276.6 |
-| Aluminium | 32 | 20 | 100 | 204 | 298 | 462 | 1,116 | 223.2 |
-| Fabric | 49 | 44 | 88 | 94 | 290 | 461 | 1,026 | 102.6 |
-| Titanium | 14 | 0 | 34 | 111 | 168 | 246 | 573 | 171.9 |
-| Polyurethane | 16 | 0 | 38 | 62 | 158 | 230 | 504 | 100.8 |
-| Rubber | 18 | 19 | 48 | 37 | 104 | 212 | 438 | 87.6 |
-| Silicon | 2 | 20 | 44 | 122 | 82 | 166 | 436 | 130.8 |
-| Carbon Fiber | 0 | 0 | 8 | 36 | 54 | 85 | 183 | 18.3 |
-| Glass | 3 | 12 | 16 | 48 | 37 | 57 | 173 | 17.3 |
-| Plasma Gel | 0 | 0 | 0 | 5 | 6 | 9 | 20 | 10 |
-| Gold | 0 | 0 | 0 | 0 | 0 | 18 | 18 | 7.2 |
-| Neutronium | 0 | 0 | 0 | 0 | 0 | 9 | 9 | 4.5 |
+| Iron | 101 | 107 | 274 | 263 | 860 | 1,421 | 3,026 | 907.8 |
+| Plastic | 83 | 87 | 172 | 307 | 646 | 1,014 | 2,309 | 346.35 |
+| Copper | 63 | 83 | 109 | 157 | 379 | 592 | 1,383 | 276.6 |
+| Aluminium | 28 | 20 | 52 | 142 | 154 | 176 | 572 | 114.4 |
+| Fabric | 48 | 44 | 59 | 84 | 258 | 398 | 891 | 89.1 |
+| Titanium | 10 | 0 | 22 | 65 | 76 | 77 | 250 | 75 |
+| Polyurethane | 16 | 0 | 6 | 42 | 96 | 126 | 286 | 57.2 |
+| Rubber | 13 | 19 | 47 | 26 | 128 | 245 | 478 | 95.6 |
+| Silicon | 2 | 20 | 40 | 114 | 74 | 144 | 394 | 118.2 |
+| Carbon Fiber | 0 | 0 | 8 | 36 | 50 | 93 | 187 | 18.7 |
+| Glass | 3 | 12 | 14 | 37 | 20 | 30 | 116 | 11.6 |
+| Plasma Gel | 0 | 0 | 0 | 2 | 2 | 4 | 8 | 4 |
+| Gold | 0 | 0 | 0 | 4 | 4 | 26 | 34 | 13.6 |
+| Neutronium | 0 | 0 | 0 | 2 | 2 | 13 | 17 | 8.5 |
 
-**Where to test balance first.** L6 alone consumes 43.5% of the raw bill. L5 and L6 together consume 70.4%. For a campaign run, time the first Mk II industrial machine, note the first material that stalls a Mk IV tank, and compare time to acquire one bulk tank against clearing the same deck space. Log actual duty cycle and which input or output stopped the machine. These checks distinguish a shortage of materials from a shortage of storage. [Campaign checklist](../planning/fieldwork.md).
+**Where to test balance first.** L6 alone consumes 43.8% of the raw bill. L5 and L6 together consume 71.4%. L6 needs 1,421 Iron and 1,014 Plastic, but only 77 Titanium. For an optional campaign run, time the first Mk II industrial machine, note the first material that stalls a Mk IV tank, and compare time to acquire one bulk tank against clearing the same deck space. Log actual duty cycle and which input or output stopped the machine. These checks distinguish a shortage of materials from a shortage of storage. [Campaign checklist](../planning/fieldwork.md).
 
 ## Evidence and reproducibility
 
-Steam build **27464364**, ShipYard gameplay revision **e2cddf1**. The [Lua exporter](../tools/economy/orders.lua) calls the actual price and rate functions without applying orders. Native repairs are recorded separately. The [calculator](../tools/economy/build.mjs) reconciles the 101 upgrade orders to the earlier 2,543-piece [fixture](../tools/test-economy.lua), checks all six stage totals and verifies the repeat against two FortiHolds.
+Steam build **27464364**, ShipYard [SY-503 salvage revision](https://github.com/Janglinator/tlc-shipyard/issues/49). The [Lua exporter](../tools/economy/orders.lua) calls the actual price and rate functions without applying orders. Native repairs are recorded separately. The [calculator](../tools/economy/build.mjs) reconciles the 101 upgrade orders to the 2,366-piece [fixture](../tools/test-economy.lua), checks six stage totals and the full material breakdown, verifies rare ingredients per industrial payment and compares each repeat with two FortiHolds.
 
 The [native observations](../tools/economy/vanilla.json) contain numerical inputs for this build. In a disposable profile with ShipYard inactive, read item Components and CraftAmount, follow part inputs to material leaves and record material Weight. All 18 surveyed subassemblies yielded one per craft and contained raw inputs only. The four cable batches yielded 5 m. The two native commissioning templates use RepairComponents. Roof quotes come from the in-game wrench at the listed damage, not from multiplying construction costs by missing health.
 

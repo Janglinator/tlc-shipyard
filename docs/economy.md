@@ -1,25 +1,35 @@
 # M5 economy check
 
-For a material-by-material comparison with base-game builds, see the [raw material analysis](materials.md), [purchase costs](materials.csv) and [native references](vanilla.csv). The tables below count finished pieces handed to the terminal.
+For a material-by-material comparison with base-game builds, see the [raw material analysis](materials.md), [purchase costs](materials.csv) and [native references](vanilla.csv). A piece is one item handed to the terminal. Its raw cost counts every material needed to craft it.
 
 [Issue #49](https://github.com/Janglinator/tlc-shipyard/issues/49) · [T07–T12](../planning/playtests.md#t07) · [Field checks](m5.md)
 
-The first diesel refit costs **seven parts**. After commissioning, buying every upgrade through Cargo Mk VI on one ship costs **2,543 pieces in 101 orders**. Each optional [cargo expansion](#integrated-cargo-hold) adds 400 kg for another 10 pieces. Compare runs at the same number of expansions.
+The first diesel refit costs **seven parts**. After commissioning, buying every upgrade through Cargo Mk VI on one ship costs **2,366 pieces in 101 orders**. Each optional [cargo expansion](#integrated-cargo-hold) adds 400 kg for another 10 pieces. Compare runs at the same number of expansions.
+
+The [tank](../balance.md#tank-parts-by-mark) and [machine](../systems.md#machine-parts-by-mark) tables show what to bring. Revised prices favor common salvage and retain the native industrial machines’ Neutronium, Gold and Plasma Gel requirements. The [full material comparison](materials.md#what-changed-in-the-salvage-economy) includes startup repairs and totals **9,951 raw items**. Capacity, throughput, blueprint requirements and yard gates stay unchanged.
+
+| Purchases after commissioning | Previous pieces | Revised pieces | Change |
+| --- | ---: | ---: | ---: |
+| 36 tank orders | 1,221 | 1,183 | −38 |
+| 27 machine orders | 728 | 589 | −139 |
+| 38 other orders, including yard expansions | 594 | 594 | 0 |
+| **All 101** | **2,543** | **2,366** | **−177** |
 
 ## Parts at first eligibility
 
 | Yard | Quests | Expansion | Tanks | Distribution | Machines | Handling | Cargo | Stage | Cumulative |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0 | 0 | 88 | 0 | 0 | 0 | 4 | 92 | 92 |
-| 2 | 0 | 7 | 0 | 81 | 0 | 0 | 5 | 93 | 185 |
-| 3 | 1 | 14 | 167 | 0 | 0 | 42 | 5 | 228 | 413 |
-| 4 | 2 | 22 | 0 | 144 | 178 | 29 | 6 | 379 | 792 |
-| 5 | 3 | 36 | 325 | 59 | 220 | 42 | 6 | 688 | 1,480 |
-| 6 | 4 | 54 | 641 | 26 | 330 | 0 | 12 | 1,063 | 2,543 |
+| 1 | 0 | 0 | 77 | 0 | 0 | 0 | 4 | 81 | 81 |
+| 2 | 0 | 7 | 0 | 81 | 0 | 0 | 5 | 93 | 174 |
+| 3 | 1 | 14 | 135 | 0 | 0 | 42 | 5 | 196 | 370 |
+| 4 | 2 | 22 | 0 | 144 | 136 | 29 | 6 | 337 | 707 |
+| 5 | 3 | 36 | 333 | 59 | 182 | 42 | 6 | 658 | 1,365 |
+| 6 | 4 | 54 | 638 | 26 | 271 | 0 | 12 | 1,001 | 2,366 |
+| **Total** | | **133** | **1,183** | **310** | **589** | **113** | **38** | **2,366** | |
 
-Count each physical unit in a bill once, regardless of weight, rarity or crafting ingredients. Distribution includes nine branches, nine reel conversions, the trunk and wireless power. Exclude commissioning, electricity, skills, cables, ordinary construction and operating inputs. Facility expansions cost 133 pieces once per world. The other 2,410 pieces cover one vessel.
+Count each physical unit in a bill once, regardless of weight, rarity or crafting ingredients. Distribution includes nine branches, nine reel conversions, the trunk and wireless power. Exclude commissioning, electricity, skills, cables, ordinary construction and operating inputs. Facility expansions cost 133 pieces once per world. The other 2,233 pieces cover one vessel.
 
-The original M5 audit counted 2,505 pieces in 95 orders. The [first cargo build](m5.md#sy-507) added four orders totaling 94 pieces, bringing that build to 2,599 pieces in 99 orders. The [revised progression](https://github.com/Janglinator/tlc-shipyard/issues/54) replaces those four bills with six totaling 38 pieces before repeat purchases.
+The original M5 audit counted 2,505 pieces in 95 orders. The [first cargo build](m5.md#sy-507) added four orders totaling 94 pieces, bringing that build to 2,599 pieces in 99 orders. The [revised progression](https://github.com/Janglinator/tlc-shipyard/issues/54) replaced those four bills with six totaling 38 pieces before repeat purchases.
 
 ## Integrated cargo hold
 
@@ -41,13 +51,21 @@ The [cargo order fixture](../tools/test-cargo-orders.lua) checks legacy marks, g
 
 ## Reasons to keep deck equipment
 
-- **Levels 1–2.** A first tank adds a quarter of the matching [deck capacity](../balance.md) for the recipe plus a fitting. A deck tank remains cheaper for bulk capacity. The integral tank provides the fixed outlet and the optional high-flow branch.
+- **Levels 1–2.** A first tank adds a quarter of the matching [deck capacity](../balance.md#total-capacity-on-the-ship). For the first 500 L of diesel, carry seven finished parts costing 30 raw items. A deck barrel with the same capacity costs 18 raw items. The integrated tank provides a fixed outlet and qualifies for an optional high-flow branch.
 - **Levels 3–4.** At Mk II, added tank capacity reaches one deck unit. The first [integrated machines](m4.md#sy-401--deck-comparisons) run at half of reference throughput. A player targeting 12,000 L of oxygen still lacks 3,000 L at maximum level 4 storage.
-- **Levels 5–6.** Production reaches one then two reference units. A dedicated overflow tank still helps when only one product of a paired recipe is used. The single largest order is Oxygen Mk IV at 121 pieces. The [M2 loaded walk](m2.md#sy-201) covered 21.9 m in 4.42 seconds after supplying the stacks. That measurement excludes gathering, crafting and boarding.
+- **Levels 5–6.** Production reaches one then two reference units. A dedicated overflow tank still helps when only one product of a paired recipe is used. The largest order is [Oxygen Mk IV](../balance.md#worked-quotes) at 113 pieces.
 
-In the M5 loaded walk, adding all 121 pieces raised an established character's calculated weight from 96.3 to 204.7. The display capped at 200. Scripted movement over 21.5 m took 6.15 seconds. One confirmation debited 108.4 weight, a duplicate charged nothing, and the original 850 L survived marks II through IV and reloaded at 850 / 90,000 L. The two walks used different characters and starting loads.
+### Carrying trials
 
-For example, start Sabatier with empty gas outputs, full inputs, 20% battery reserve, no other consumers, no external flow and the highest available marks. The **oxygen tank fills first** at all three levels. These are ideal game-time limits computed from rates. A discrete cycle can pause just short of the limit.
+**Revised Oxygen Mk IV.** On an isolated copy of Steam build 27464364, the harness simulated berth approval and supplied parts. With Mk III installed, a bill missing Alloy Frames blocked payment. The complete 113-piece bill added 100.35 kg to a 99.6 kg inventory. One confirmation removed that load and increased capacity from 36,000 to 90,000 L with 850 L still aboard. The duplicate returned *Order changed*. After reload the character carried 99.6 kg, the tank held 850 / 90,000 L and all 101 finite purchases persisted, including the yard expansions and Cargo Mk VI.
+
+**Repeat at the berth.** With the ship anchored and the yard reporting ready, the same character walked to the 21.5 m threshold twice under scripted input. At 96.30 kg the walk took 4.38 s (21.65 m). With the full bill, 196.65 kg, the walk took 5.64 s (21.52 m). The order fit in one trip below the 200 kg display limit. A single payment, duplicate refusal and reload again left 850 / 90,000 L. This measures a short walk with supplied parts. Gathering, crafting and boarding remain untimed.
+
+**Earlier bills.** The [M2 loaded walk](m2.md#sy-201) covered 21.9 m in 4.42 seconds after supplying the old 121-piece order. In the original M5 loaded walk, adding all 121 pieces raised an established character's calculated weight from 96.3 to 204.7. The display capped at 200. Scripted movement over 21.5 m took 6.15 seconds. One confirmation debited 108.4 weight, a duplicate charged nothing, and the original 850 L survived marks II through IV and reloaded at 850 / 90,000 L. The two walks used different characters and starting loads.
+
+### Sustaining Sabatier production
+
+Start Sabatier with empty gas outputs, full inputs, 20% battery reserve, no other consumers, no external flow and the highest available marks. The **oxygen tank fills first** at all three levels. These are ideal game-time limits computed from rates. A discrete cycle can pause just short of the limit.
 
 | Yard | O₂ at limit | Methane at limit | Electricity used | Time until full |
 | ---: | ---: | ---: | ---: | ---: |
@@ -55,7 +73,7 @@ For example, start Sabatier with empty gas outputs, full inputs, 20% battery res
 | 5 | 36,000 L | 18,000 L | 18 kWh | 18 min |
 | 6 | 90,000 L | 45,000 L | 45 kWh | 22.5 min |
 
-At level 6 the reactor needs 120,000 L/h of CO₂ while running. Even the nominal 2,000 L/h exhaust recovery ceiling supplies at most one sixtieth of that demand. Collect CO₂ beforehand or bring another source. Keeping the current prices and rates preserves this supply constraint. Level 6 accounts for 42% of the total piece count, so time spent gathering the last bills deserves a separate campaign check before price changes.
+At level 6 the reactor needs 120,000 L/h of CO₂ while running. Even the nominal 2,000 L/h exhaust recovery ceiling supplies at most one sixtieth of that demand. Collect CO₂ beforehand or bring another source. The revised prices leave these rates unchanged. Level 6 accounts for 42% of finished pieces, so time spent gathering the last bills deserves separate attention in a campaign.
 
 ## Reproduction and limits
 
@@ -79,13 +97,13 @@ The diesel run saved 2.90 seconds and 28.59 L against the first baseline. Electr
 
 ### Choosing when to clear the deck
 
-The fixture checks 259 combinations across all six yard levels for the [proposed cargo test](../balance.md) of 12,000 L oxygen, 3,000 L methane and 60 kWh. Assume the agreed deck recipes, all skills, enough space and no travel draw. Compare the fewest deck units, then the cheapest parts bill at that count. Include previous marks and required deck units from stock. Exclude yard expansions, salvage and operating reserves. A piece count measures neither rarity nor time spent gathering.
+The fixture checks 259 combinations across all six yard levels for the [capacity target](../balance.md#balance-checks) of 12,000 L oxygen, 3,000 L methane and 60 kWh. Use the standard Oxygen Tank (15 pieces), Methane Tank (11) and Medium Battery (8). Assume all skills, enough space and no travel draw. Compare the fewest deck units, then the cheapest parts bill at that count. Include previous marks and required deck units from stock. Exclude yard expansions, salvage and operating reserves. A piece count measures neither rarity nor time spent gathering.
 
 | Level | Deck modules needed | Parts | Oxygen / Methane / Battery |
 | --- | ---: | ---: | --- |
 | 1–2 | 12 | 113 | Stock on all three lines |
-| 3–4 | 9 | 187 | II / II / II |
-| 5 | 5 | 242 | III / II / III |
-| 6 | 0 | 267 | III / II / IV |
+| 3–4 | 9 | 171 | II / II / II |
+| 5 | 5 | 234 | III / II / III |
+| 6 | 0 | 260 | III / II / IV |
 
-At level 6 a mixed solution costs 165 pieces for Battery IV and three external tanks. Clearing those last three slots costs another 102 pieces. Maxing all three lines costs 522. Record which spaces actually matter and whether the extra plumbing is worth the cost. Separately, a full Mk IV battery with a 20% reserve powers refining 17,600 of 20,000 L crude with no other loads or generation. Processing the rest needs 7.2 kWh. These estimates use reference values. No prices changed pending player evidence.
+At level 6 a mixed solution costs 163 pieces for Battery IV and three external tanks. Clearing those last three slots costs another 97 pieces. Maxing all three lines costs 507 pieces. Record which spaces actually matter and whether the extra plumbing is worth the cost. Separately, a full Mk IV battery with a 20% reserve powers refining 17,600 of 20,000 L crude with no other loads or generation. Processing the rest needs 7.2 kWh. These estimates use reference values.

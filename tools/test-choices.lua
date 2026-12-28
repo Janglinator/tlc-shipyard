@@ -11,10 +11,10 @@ for _,r in ipairs(K.list) do resources[r.id]=r end
 -- a verified launch requirement. Assume all capacity available, no reserve,
 -- no travel consumption and no spare tanks. Count standard deck modules,
 -- without assuming they occupy identical areas or fit a particular layout.
+local deckPieces={Oxygen=15,Methane=11,Battery=8} -- native recipes in tools/economy/vanilla.json
 local function choices(id,load,level)
     local r=assert(resources[id])
-    local deckBill=0
-    for _,n in ipairs(r.recipe) do deckBill=deckBill+n end
+    local deckBill=assert(deckPieces[id])
     local options={}
     local capacity,spent=r.stock,0
     for m=0,#K.marks do
@@ -34,8 +34,8 @@ end
 -- Check the cheapest way to achieve the smallest deck count at each level.
 -- Columns are deck modules, total pieces, O2, methane and battery marks.
 local expected={
-    {12,113,0,0,0}, {12,113,0,0,0}, {9,187,2,2,2},
-    {9,187,2,2,2}, {5,242,3,2,3}, {0,267,3,2,4}
+    {12,113,0,0,0}, {12,113,0,0,0}, {9,171,2,2,2},
+    {9,171,2,2,2}, {5,234,3,2,3}, {0,260,3,2,4}
 }
 for level,row in ipairs(expected) do
     local oxygen=choices("Oxygen",12000,level)
@@ -59,8 +59,8 @@ for level,row in ipairs(expected) do
     assert(best[12].cost==113) -- stock hull with standard deck modules
     if level==6 then
         -- A lone battery line plus two O2 tanks and one methane tank.
-        assert(best[3].cost==165 and table.concat(best[3],",")=="0,0,4")
-        assert(oxygen[#oxygen].cost+methane[#methane].cost+battery[#battery].cost==522)
+        assert(best[3].cost==163 and table.concat(best[3],",")=="0,0,4")
+        assert(oxygen[#oxygen].cost+methane[#methane].cost+battery[#battery].cost==507)
     end
 end
 

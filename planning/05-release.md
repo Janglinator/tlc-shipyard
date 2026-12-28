@@ -42,13 +42,13 @@ Improve survival and handling while preserving the original vessel shape and man
 
 P1 · Test · Quality
 
-Test the complete build with ordinary progression as well as a late-game save. Record evidence for each tuning decision.
+Implement the revised integrated tank and machinery prices. Verify the full economy against native equipment and document compatibility evidence. Unassisted campaign play is a separate, optional maintainer playtest.
 
 **Depends on** [SY-306](03-ship-controls.md#sy-306), [SY-308](03-ship-controls.md#sy-308), [SY-403](04-production.md#sy-403), [SY-404](04-production.md#sy-404), [SY-405](04-production.md#sy-405), [SY-406](04-production.md#sy-406), [SY-408](04-production.md#sy-408), [SY-409](04-production.md#sy-409), [SY-501](05-release.md#sy-501), [SY-502](05-release.md#sy-502)
 
 **Reference** [Storage prices](../balance.md) · [T07](playtests.md#t07), [T08](playtests.md#t08), [T09](playtests.md#t09), [T10](playtests.md#t10), [T11](playtests.md#t11), [T12](playtests.md#t12)
 
-- [ ] Measure time to first refit, challenge order, hauling time, reasons to revisit, and deck tanks and machines still used at each stage. Compare identical voyages before and after upgrades.
+- [ ] Verify all 63 tank and machine payments, rare ingredients, overall totals and deck alternatives. Preserve the matched voyage evidence and distinguish assisted tests from ordinary progression.
 - [ ] Record all recipe and rate changes in the design tables and retest affected orders. Include the largest load, gas capacity, blocked outputs, weather and recovery.
 - [ ] Verify user input, crowded geometry, terminal fallback, reload and performance against baseline. Record compatible versions, unresolved conflicts and impacts.
 

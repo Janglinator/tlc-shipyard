@@ -103,7 +103,7 @@ Require all internal stores used by a machine before installation. Show missing 
 | Solar roof | Sunlight | Battery, on the forward port roof bracket and maintenance-free |
 | Compact wind turbines | Wind | Battery, on the forward starboard roof bracket, maintenance-free underway and at anchor |
 
-**Agreed output targets.** Compare each integrated machine with one equivalent deck unit operating under the same conditions. The first installation trades throughput for space. The final upgrade produces twice as much per machine as the deck equivalent. See [yard progression](progression.md) for the matching facility levels and [physical refits](physical-refits.md) for the proposed fit checks.
+**Output.** The first installation trades throughput for space. The last mark doubles the Mk II rate. Each mark scales input and output together. Compare the six machines with direct deck equivalents under the same conditions. Rain, exhaust and heat have their own [reference rates](docs/m4.md#sy-401--deck-comparisons). See [yard progression](progression.md) for unlocks and [physical refits](physical-refits.md) for clearance checks.
 
 | Yard access | Installed output relative to one deck machine | Test question |
 | --- | ---: | --- |
@@ -111,11 +111,49 @@ Require all internal stores used by a machine before installation. Show missing 
 | Level 5 | 100% | Can the integrated system handle background use while a deck unit handles bursts? |
 | Level 6 | 200% | Can the ship supply inputs and store both units' worth of output under sustained load? |
 
-**Pricing and testing proposal.** Try a first installation costing roughly 1.5 times the deck recipe by material value, with additional parts per improvement. Keep energy per unit comparable. For solar and wind compare total output over the same weather cycle, including the benefit of maintenance-free operation. Define separate references for systems without a deck equivalent.
+**Performance checks.** Compare solar and wind generation over the same weather cycle and account for maintenance saved. Compare consumption per unit of product for powered equipment. Even at the same rated output, either full destination can stop the integrated Sabatier reactor or refinery.
 
 **Energy check.** Treat waste heat as a contribution to the shared electrical system. As a starting rule, reclaim only a fraction of actual diesel engine losses after efficiency upgrades. Never recover energy from the recovery system itself. Verify that electric-only propulsion cannot sustain itself.
 
 **Storage tradeoff.** Saltwater storage is an independent player choice. Installing integrated desalination makes that choice useful because the machine needs a saltwater source. Ordinary deck production remains available without buying the integrated line. Run exhaust recovery only against exhaust still available after any external consumption.
+
+### Machine parts by mark
+
+Buy each line in order at yard levels 4, 5 and 6. Bring the Alloy Frames, Connector Ports and other parts on that row. A dash means zero. **Pieces** counts finished parts. **Raw items** counts materials needed to craft them. Required tanks are [separate purchases](balance.md#tank-parts-by-mark).
+
+| Purchase | Alloy Frames | Connector Ports | Other parts | Pieces | Raw items |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Desalination Mk I | 3 | 3 | 1 × Compression Pump, 1 × Filtering System | 8 | 36 |
+| Desalination Mk II | 4 | 5 | 1 × Compression Pump, 1 × Filtering System | 11 | 48 |
+| Desalination Mk III | 6 | 7 | 2 × Compression Pump, 1 × Filtering System | 16 | 70 |
+| Rain collector Mk I | — | 3 | 1 × Filtering System, 2 × Storage Cylinder | 6 | 26 |
+| Rain collector Mk II | — | 4 | 1 × Filtering System, 3 × Storage Cylinder | 8 | 34 |
+| Rain collector Mk III | — | 6 | 1 × Filtering System, 4 × Storage Cylinder | 11 | 46 |
+| Oxygen compressor Mk I | 4 | 4 | 1 × Advanced Alloy Mesh, 1 × Cooling Radiator, 1 × Filtering System, 1 × Power Core | 12 | 57 |
+| Oxygen compressor Mk II | 6 | 6 | 1 × Advanced Alloy Mesh, 1 × Cooling Radiator, 1 × Filtering System, 1 × Power Core | 16 | 73 |
+| Oxygen compressor Mk III | 9 | 9 | 1 × Advanced Alloy Mesh, 1 × Cooling Radiator, 1 × Filtering System, 1 × Power Core | 22 | 97 |
+| Exhaust capture Mk I | 2 | 4 | 1 × Cooling Radiator, 1 × Filtering System, 2 × Storage Cylinder | 10 | 44 |
+| Exhaust capture Mk II | 3 | 5 | 1 × Cooling Radiator, 1 × Filtering System, 3 × Storage Cylinder | 13 | 56 |
+| Exhaust capture Mk III | 5 | 7 | 1 × Cooling Radiator, 1 × Filtering System, 4 × Storage Cylinder | 18 | 76 |
+| Waste heat Mk I | 3 | 4 | 1 × Cooling Radiator, 2 × Magnetic Coil | 10 | 50 |
+| Waste heat Mk II | 5 | 6 | 1 × Cooling Radiator, 2 × Magnetic Coil | 14 | 66 |
+| Waste heat Mk III | 8 | 9 | 2 × Cooling Radiator, 3 × Magnetic Coil | 22 | 104 |
+| Oil refinery Mk I | 12 | 7 | 3 × Advanced Alloy Mesh, 6 × Compression Pump, 1 × Isotope Stabilizer, 1 × Storage Matrix | 30 | 147 |
+| Oil refinery Mk II | 16 | 10 | 3 × Advanced Alloy Mesh, 8 × Compression Pump, 1 × Isotope Stabilizer, 1 × Storage Matrix | 39 | 187 |
+| Oil refinery Mk III | 24 | 15 | 4 × Advanced Alloy Mesh, 12 × Compression Pump, 2 × Isotope Stabilizer, 2 × Storage Matrix | 59 | 288 |
+| Sabatier Mk I | 19 | 12 | 1 × Isotope Stabilizer, 6 × Nano Fabric Mesh, 1 × Power Core, 1 × Storage Matrix | 40 | 188 |
+| Sabatier Mk II | 26 | 17 | 1 × Isotope Stabilizer, 8 × Nano Fabric Mesh, 1 × Power Core, 1 × Storage Matrix | 54 | 248 |
+| Sabatier Mk III | 40 | 26 | 2 × Isotope Stabilizer, 12 × Nano Fabric Mesh, 2 × Power Core, 2 × Storage Matrix | 84 | 392 |
+| Solar roof Mk I | 4 | 2 | 1 × Logic Chip, 1 × Magnetic Coil, 2 × Solar Cells | 10 | 46 |
+| Solar roof Mk II | 6 | 3 | 1 × Logic Chip, 1 × Magnetic Coil, 2 × Solar Cells | 13 | 58 |
+| Solar roof Mk III | 9 | 4 | 1 × Logic Chip, 1 × Magnetic Coil, 4 × Solar Cells | 19 | 82 |
+| Compact wind Mk I | 4 | 2 | 1 × Advanced Alloy Mesh, 1 × Logic Chip, 2 × Turbine Blade | 10 | 41 |
+| Compact wind Mk II | 6 | 3 | 1 × Advanced Alloy Mesh, 1 × Logic Chip, 3 × Turbine Blade | 14 | 56 |
+| Compact wind Mk III | 9 | 5 | 1 × Advanced Alloy Mesh, 1 × Logic Chip, 4 × Turbine Blade | 20 | 79 |
+
+**Industrial materials.** A deck Sabatier Reactor and a Distillation Tower each use one Storage Matrix and one Isotope Stabilizer. Each integrated line requires both at Mk I, both again at Mk II and two of each at Mk III. Together these parts account for 4 Neutronium, 8 Gold and 4 Plasma Gel per completed line. The [machine bills](src/ShipYard/Scripts/sy_recipes.lua) use at most six distinct parts per purchase so the terminal can display every requirement.
+
+**Deck comparison.** The six lines with matching primary outputs cost 515 raw items to install at half output. One full set of deck units costs 448. The final integrated marks bring cumulative spend to 2,193 against 896 for two sets on deck. See the [raw bills, rates and operating differences](docs/materials.md#production-machinery).
 
 ## Propulsion and hull
 

@@ -6,7 +6,9 @@ local names={
     "Level 6 - storage orders",
     "PECO - plumbing & reserves",
     "Machinery & wireless power",
-    "Ship handling & armor"
+    "Ship handling & armor",
+    "All upgrades - loaded ship",
+    "All upgrades - empty ship"
 }
 
 -- A player may have used the slot for something else. Match the entire

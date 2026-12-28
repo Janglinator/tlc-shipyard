@@ -6,7 +6,9 @@ The [first M5 follow-up](docs/m5.md#sy-506) covers the berth, wall seams, commis
 
 [Shared crafting and cargo expansion](docs/m5.md#sy-508) add a purchase at every yard level. [Cargo marks](docs/m5.md#sy-510) match levels 1 through 6, with repeatable extensions beyond Mk VI.
 [Rivet’s guidance display](docs/m5.md#sy-509) tracks the ship and shows clearance while the player browses refits.
-[Named playtest saves](docs/m5.md#sy-511) separate the six prepared scenarios from ordinary campaigns.
+[Named playtest saves](docs/m5.md#sy-511) separate the eight prepared scenarios from ordinary campaigns.
+
+The [revised economy](docs/m5.md#revised-prices-and-full-ship-fixtures) applies the [tank](balance.md#tank-parts-by-mark) and [machine prices](systems.md#integrated-production) to new purchases. The final two scenarios compare fully upgraded ships with and without a deck build. Unassisted campaign notes are optional.
 
 ## First playable target
 
@@ -25,7 +27,7 @@ Test the full refit inside the [expanded shipyard](docs/m1.md#sy-109--expanded-s
 | [M4 · Production and distribution](planning/04-production.md) | 9 | Nine machines, measured 50% / 100% / 200% output, isolated universal cable channels and limited wireless power. |
 | [M5 · Handling and release](planning/05-release.md) | 5 | Measured handling improvements, economy review, installable package, clean installation and recovery evidence for a release decision. |
 
-**M5 playtest status.** The [seven handling upgrades](docs/m5.md) are available for isolated testing. [Hold public release](docs/m5.md#sy-505--candidate-verdict) pending [ordinary campaign measurements](https://github.com/Janglinator/tlc-shipyard/issues/49) and the [remaining clean-install tests](https://github.com/Janglinator/tlc-shipyard/issues/51). Preserve the matching mod and profile when testing an upgraded save.
+**M5 playtest status.** The [seven handling upgrades](docs/m5.md) are available for isolated testing. [Hold public release](docs/m5.md#sy-505--candidate-verdict) pending the [remaining clean-install tests](https://github.com/Janglinator/tlc-shipyard/issues/51). Preserve the matching mod and profile when testing an upgraded save.
 
 Milestone order expresses delivery priority. Use the dependencies on each issue to identify parallel work. A research issue records a finding even if the idea fails. Dependent implementation needs a workable outcome or an agreed revision. Schedule estimates follow the feasibility tests.
 
@@ -55,7 +57,7 @@ Milestone order expresses delivery priority. Use the dependencies on each issue 
 | Decision | Starting position | Evidence needed |
 | --- | --- | --- |
 | [PECO or separate panel](planning/00-feasibility.md#sy-005) | Prefer an Engineering app on the ship's PECO desktop. Use the cabinet as fallback. | Native apps intact, input focus restored, preferences retained on both paths. |
-| [Challenge pool and yard prices](planning/02-yard-storage.md#sy-201) | Four qualifying completions, then pay for each expansion. Keep inventory-only payment. | Verified quest flags and dependencies, available parts by level, practical handling of a 121-piece oxygen order. |
+| [Challenge pool and yard prices](planning/02-yard-storage.md#sy-201) | Four qualifying completions, then pay for each expansion. Keep inventory-only payment. | Verified quest flags and dependencies, available parts by level, practical handling of a 113-piece oxygen order. |
 | [Installation complexity](planning/02-yard-storage.md#sy-204) | Survey 22 predefined deck positions. Offer full and compact fittings with a player-selected preview. | [Tested clearances and scripted Gyro Deck checks](docs/m2.md#sy-204). Follow up on hand wiring and build-menu placement. |
 | [Reserve scope](planning/03-ship-controls.md#sy-304) | Protect supplies from automatic consumption. | ShipYard automatic inputs only. Native propulsion and external transfers can draw below the reserve. |
 | [Functional removal](planning/03-ship-controls.md#sy-307) | Keep cosmetic changes reversible at sea. Preserve working systems until removal is safe. | [Removal policy](docs/m3.md#sy-307--removal-decision) keeps paid systems installed and checks blockers before stowing the service step. |

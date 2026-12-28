@@ -17,7 +17,7 @@ Establish how to measure an upgrade against one equivalent deck machine under id
 **Reference** [Production](../systems.md#integrated-production) · [T11](playtests.md#t11)
 
 - [ ] Record rates, costs, inputs, outputs and test conditions for all nine machines. Pick a measurable alternative reference when a deck equivalent does not exist.
-- [ ] Price each installation and its improvements. Test the higher material cost against the benefit of space and maintenance saved. Keep the 1.5× first-cost suggestion a tuning experiment.
+- [ ] Price each installation and its improvements. Test the higher material cost against the benefit of space and maintenance saved. Check each refinery and Sabatier payment against the exotic inputs in one, one and two deck machines respectively.
 - [ ] Specify 50%, 100% and 200% output at facility levels 4, 5 and 6, including energy per unit and a consistent interval for weather-dependent generation.
 
 ## SY-402

@@ -25,7 +25,7 @@ The separate [shipboard Engineering interface](systems.md#shipboard-engineering)
 On Steam 27464364 the [standard Diesel Tank](https://thelastcaretaker.wiki.gg/wiki/Diesel_Tank) costs 2 SP at tier 8. M2 uses this skill for new purchases. Existing M1 marks remain installed. At yard level 1 the entire **Diesel Mk I** charge is 2 Alloy Frames, 3 Connector Ports, 1 Filtering System and 1 Storage Cylinder. Keep every deck tank in place.
 
 - **Yard expansion** · Pay a single materials bill for the facility level. Completed challenges grant eligibility and stay credited. See [expansion prices](#expansion-prices).
-- **Individual refit** · Pay only the listed parts for that step. A yard level grants access to eligible refits. It does not install every system.
+- **Individual refit** · Pay only the listed parts for that step. The [tank](balance.md#tank-parts-by-mark) and [machine](systems.md#machine-parts-by-mark) tables give each mark’s complete bill. Raising the yard level unlocks the next eligible refits. Existing equipment keeps its paid marks.
 - **Cargo hold** · Learn **Durapack** for the first purchase. Each yard level opens one [cargo upgrade](docs/economy.md#integrated-cargo-hold). After Mk VI, every additional 400 kg costs 8 Alloy Frames and 2 Display Screens. Both hatches need clear access. A purchase never consumes a chest or moves player gear.
 - **Salt water** · Use the Water Tank skill for both water types if the target game lacks a separate obtainable saltwater blueprint. Pay for each tank separately, with independent marks, sockets and gauges.
 - **Quality of life** · Include controls like reserve settings in the yard expansion itself. Hardware such as pumps, physical outlets and production equipment still costs parts. Avoid unlocking the same control nine times.
@@ -102,7 +102,7 @@ Quest credit          1 / 2
 Oxygen Mk II                             Locked
 ✓ Oxygen Tank skill       ✓ Oxygen Mk I
 ○ Yard level 3            Visit Yard Operations
-○ Storage Cylinders       6 carried / 8 needed
+○ Storage Cylinders       6 carried / 9 needed
 
 Keep remaining parts list pinned
 ```
@@ -116,4 +116,4 @@ Shipboard crafting stations can draw ingredients from the shared cargo hold when
 - Recheck the relevant vessel, current mark or yard level, unlocks and quantities at confirmation. Record the upgrade and consumption together. If a condition changes, refresh the quote without losing parts.
 - Store the schema, yard, quest and preferences in the loaded world’s native save variables. Key installations by the persistent hull ID within that world. Exclude M0 data. Refuse new work on unknown versions or an unfinished transaction and recover from the last verified backup. Never downgrade while contents exceed the lower limit.
 - An interrupted animation or reload must preserve exactly one completed purchase or leave the prior state and parts intact. Keep the yard, Rivet, ship marks, settings and challenge credit consistent across saves.
-- Keep carried payment for Oxygen Mk IV. The 121 pieces weigh 108.4 units. Stow other cargo first. See [the carrying trial](docs/m2.md#sy-201).
+- Stow other cargo before carrying all 113 pieces for [Oxygen Mk IV](balance.md#worked-quotes). This is the largest single payment. The [revised bill weighed 100.35 kg](docs/economy.md#carrying-trials) on Steam build 27464364. Check the pinned quantities before crafting.

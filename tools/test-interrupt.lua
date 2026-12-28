@@ -4,7 +4,7 @@
 local function yes() return true end
 local function noop() end
 local function zero() return 0 end
-local bill={AlloyFrame=2,ConnectorPorts=3,FilteringSystem=1,StorageCylinder=2}
+local bill={AlloyFrame=2,ConnectorPorts=3,FilteringSystem=1,StorageCylinder=1}
 local parts,vars={},{}
 for id,n in pairs(bill) do parts[id]=2*n end
 local spent,refunds,live,jobs=0,0,0,0
@@ -86,7 +86,7 @@ near=true
 press("right","REVIEW")
 assert(press("left","INSTALL"):find("Cannot secure fitting",1,true))
 check(0)
-assert(spent==8 and refunds==8)
+assert(spent==7 and refunds==7)
 attach=true
 press("right","REVIEW")
 assert(press("left","INSTALL")=="Petrol Mk I fitted")
@@ -94,5 +94,5 @@ check(1)
 -- A delayed duplicate still has a whole spare bill available.
 panel.press(6,2)
 check(1)
-assert(spent==16 and refunds==8)
+assert(spent==14 and refunds==7)
 print("Checked new obstruction, recheck, lost reach, port rollback, retry and duplicate payment")
