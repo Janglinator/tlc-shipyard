@@ -68,11 +68,11 @@ footer{margin:20px 0;color:var(--muted);font-size:14px}
 </section>
 <section>
 <div class="row"><h2>Campaign spending by yard level</h2><label>Show<select id="metric"></select></label></div>
-<p class="meta">Includes the three repairs and all 101 purchases at first eligibility. Excludes optional roof work and repeated cargo expansions.</p>
+<p class="meta">Includes the three repairs and all 107 purchases at first eligibility. Excludes optional roof work and repeated cargo expansions.</p>
 <div class="scroller"><table id="stages"></table></div>
 </section>
 <footer>Each raw item counts once, regardless of scarcity. Mass measures uncrafted inputs.
-Differences subtract whole base builds from the selected ShipYard bill. The base column always covers the target capacity or rated output, even when comparing only the latest payment. Where no equivalent exists, labeled proxies show related equipment only.
+Differences subtract whole base builds from the selected ShipYard bill, even when comparing only the latest payment. Dive sonar Mk III uses the highest native range of 500 m as its reference. Labeled proxies show related equipment where no equivalent exists.
 Deck wiring, external support stores, salvage and operating inputs are separate. Each repeated cargo purchase after Mk VI costs 40 raw units for another 400 kg.</footer>
 </main>
 <script>
@@ -83,8 +83,8 @@ const fmt=v=>v.toLocaleString('en-US',{maximumFractionDigits:2})
 const count=b=>Object.values(b).reduce((a,v)=>a+v,0)
 const mass=b=>Object.entries(b).reduce((a,[k,v])=>a+v*kg[k],0)
 const label=k=>k.replace(/([a-z])([A-Z])/g,'$1 $2')
-const ids=['Machine','Tank','Cargo','Repair','Roof','Yard','Flow','Reel','Distribution','Handling']
-const groups=['Machinery','Integrated tanks','Cargo hold','Commissioning','Optional roof repairs','Yard expansion','High flow','Hose reels','Trunk and wireless','Handling and hull']
+const ids=['Machine','Tank','Cargo','Moonpool','Repair','Roof','Yard','Flow','Reel','Distribution','Handling']
+const groups=['Machinery','Integrated tanks','Cargo hold','Moonpool','Commissioning','Optional roof repairs','Yard expansion','High flow','Hose reels','Trunk and wireless','Handling and hull']
 const group=el('group'),order=el('order'),basis=el('basis'),mix=el('mix'),metric=el('metric')
 groups.forEach((s,i)=>group.add(new Option(s,ids[i])))
 text('build',build)
@@ -142,8 +142,8 @@ materials.forEach(k=>metric.add(new Option(label(k),k)))
 function stages(){
   const value=b=>metric.value==='all'?count(b):b[metric.value]||0
   let sum=0
-  const buckets=['Repair','Yard','Tank','Cargo','Lines','Machine','Handling']
-  el('stages').innerHTML='<thead><tr><th>Yard</th><th>Repair</th><th>Expansion</th><th>Tanks</th><th>Cargo</th><th>Distribution</th><th>Machines</th><th>Handling</th><th>Stage</th><th>Cumulative</th></tr></thead><tbody>'+
+  const buckets=['Repair','Yard','Tank','Cargo','Lines','Machine','Handling','Moonpool']
+  el('stages').innerHTML='<thead><tr><th>Yard</th><th>Repair</th><th>Expansion</th><th>Tanks</th><th>Cargo</th><th>Distribution</th><th>Machines</th><th>Handling</th><th>Moonpool</th><th>Stage</th><th>Cumulative</th></tr></thead><tbody>'+
     stageBills.map((bill,i)=>{
       sum+=value(bill)
       const costs=buckets.map(g=>orders.filter(r=>r.level===i+1 && !r.repeatable &&

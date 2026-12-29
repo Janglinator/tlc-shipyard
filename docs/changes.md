@@ -1,5 +1,11 @@
 # ShipYard changes
 
+## 0.5.0-m5 · Aft moonpool #64 and #65
+
+- Buy the [moonpool](moonpool.md) at yard level 2. Both side bays now open beneath the rear deck. Drop anchor to open the covers, then swim through the hull.
+- Fit a rechargeable heal station or a 500 kW dive outlet. A connected lead holds the ship at anchor.
+- Learn the corresponding sonar skills to buy the 100 m and 500 m displays. Level 4 adds a 900 m upgrade. [Compare costs](economy.md#moonpool).
+
 ## 0.5.0-m5 · One wall socket unlock #63
 
 - Each High flow order at yard level 2 unlocks both wall sockets for that resource. Tap A and Tap B are identical. Both connect directly to the same internal store. Open **Build → Shipyard → Wall sockets** to place either one first or move a disconnected socket.

@@ -29,21 +29,22 @@ end
 local S=read("state")
 S.asset=function(id) return id end
 local cargo=read("cargo_order")
+local moon=read("moon_order")
 local K,L,R=read("catalog"),read("levels"),read("recipes")
 local reel=read("reel")
 local flow,trunk,wireless,H=read("flow"),read("trunk"),read("wireless"),read("handling")
 
--- Yard, tanks, distribution, production, running gear, cargo, orders.
+-- Yard, tanks, distribution, production, running gear, cargo, moonpool, orders.
 local expected={
-    {0,77,0,0,0,4,10}, {7,0,81,0,0,5,11}, {14,135,0,0,42,5,14},
-    {22,0,144,136,29,6,22}, {36,333,59,182,42,6,23}, {54,638,26,271,0,12,21}
+    {0,77,0,0,0,4,0,10}, {7,0,81,0,0,5,117,16}, {14,135,0,0,42,5,0,14},
+    {22,0,144,136,29,6,4,23}, {36,333,59,182,42,6,0,23}, {54,638,26,271,0,12,0,21}
 }
-local cumulative={81,174,370,707,1365,2366}
+local cumulative={81,291,487,828,1486,2487}
 local order={"CU4_Gyro_Lost_Blueprints","CU5_Dumpster","CU8_Player_Portal","CU5_5_WayofFluids"}
 local total,orders,largest=0,0,0
 local caps={}
 for level=1,6 do
-    local stage={0,0,0,0,0,0,0}
+    local stage={0,0,0,0,0,0,0,0}
     local function charge(group,id,q)
         if q.level~=level then return end
         local pieces=0
@@ -76,7 +77,7 @@ for level=1,6 do
         if pieces>=113 then assert(id=="Oxygen" and q.mark==4) end
         largest=math.max(largest,pieces)
         stage[group]=stage[group]+pieces
-        stage[7]=stage[7]+1
+        stage[8]=stage[8]+1
         orders,total=orders+1,total+pieces
     end
     if level>2 then
@@ -116,17 +117,24 @@ for level=1,6 do
     end
     for _,r in ipairs(H.list) do charge(5,r.id,H.quote(r,1)) end
     charge(6,"Cargo.Steps",cargo.quote(cargo.list[1],level))
+    for _,r in ipairs(moon.list) do
+        for mark=1,r.id=="Sonar" and 3 or 1 do
+            local q=moon.quote(r,mark)
+            if q.level==level and r.id~="Room" then assert(S.read("Moonpool.Room")==1) end
+            charge(7,"Moonpool."..r.id,q)
+        end
+    end
     for i,n in ipairs(expected[level]) do
         assert(stage[i]==n,("Level %d column %d expected %d got %d"):format(level,i,n,stage[i]))
     end
     assert(total==cumulative[level])
     if level==6 then
-        assert(largest==113 and orders==101)
+        assert(largest==113 and orders==107)
         for n=1,2 do
             local q=cargo.quote(cargo.list[1],6+n)
             assert(q.total==1200+n*400 and q.before==q.total-400)
             charge(6,"Cargo.Steps",q)
-            assert(total==2366+n*10 and orders==101+n)
+            assert(total==2487+n*10 and orders==107+n)
         end
     end
     -- Full inputs, 20% electricity reserve, empty outputs. Determine
@@ -142,4 +150,4 @@ for level=1,6 do
     end
 end
 assert(largest==113 and S.check())
-print("Checked 101 orders for 2366 pieces, two extra cargo orders for 20 pieces, 113-piece peak and gas limits")
+print("Checked 107 orders for 2487 pieces, two extra cargo orders for 20 pieces, 113-piece peak and gas limits")

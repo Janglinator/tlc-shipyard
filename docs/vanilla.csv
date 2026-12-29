@@ -1,48 +1,50 @@
-﻿"Base game","Reference","Capacity or rating","Hourly process","Raw units","Raw kg","Aluminium","Carbon Fiber","Copper","Fabric","Glass","Gold","Iron","Neutronium","Plasma Gel","Plastic","Polyurethane","Rubber","Silicon","Titanium"
-"Hull Stabilizer Mk.I","Build","","8 kW while active",16,3.35,0,0,2,1,0,0,6,0,0,7,0,0,0,0
-"CO2 Reactor Tank","Build","12,000 L","",96,22.75,14,3,10,5,0,2,22,1,0,11,6,2,12,8
-"CO2 Tank","Build","6,000 L","",44,9.6,6,0,4,4,0,0,13,0,0,10,2,1,0,4
-"Electric Cable","Build","5 m","",2,0.35,0,0,1,0,0,0,0,0,0,1,0,0,0,0
-"Electric cable extender","Build","","",2,0.45,0,0,0,0,0,0,1,0,0,1,0,0,0,0
-"Fuel cable extender","Build","","",2,0.45,0,0,0,0,0,0,1,0,0,1,0,0,0,0
-"Gas cable extender","Build","","",2,0.45,0,0,0,0,0,0,1,0,0,1,0,0,0,0
-"Water cable extender","Build","","",2,0.45,0,0,0,0,0,0,1,0,0,1,0,0,0,0
-"Fuel Cable","Build","5 m","",2,0.35,0,0,0,0,0,0,0,0,0,1,0,1,0,0
-"Gas Cable","Build","5 m","",2,0.35,0,0,0,0,0,0,0,0,0,1,0,1,0,0
-"Water Cable","Build","5 m","",2,0.35,0,0,0,0,0,0,0,0,0,1,0,1,0,0
-"Communications Array","Repair","","",8,1.9,0,0,2,0,0,0,4,0,0,2,0,0,0,0
-"Dehumidifier","Build","","4 kWh → 8,000 L fresh",18,3.4,2,0,4,4,0,0,3,0,0,2,2,1,0,0
-"Distillation Tower","Build","","20,000 L oil + 60 kWh → 10,000 L diesel + 3,600 L petrol + byproducts",128,28.95,22,3,15,8,3,2,20,1,1,17,10,0,12,14
-"Bulk Diesel Tank","Build","20,000 L","",62,13.9,8,0,4,6,0,0,22,0,0,10,4,4,0,4
-"Bulk Petrol Tank","Build","20,000 L","",62,13.9,8,0,4,6,0,0,22,0,0,10,4,4,0,4
-"LumiLite","Build","3,000 W","",12,2.05,0,0,2,1,2,0,2,0,0,5,0,0,0,0
-"Bulk Battery","Build","30 kWh","",66,13.35,8,0,10,11,2,0,12,0,0,11,0,4,4,4
-"Diesel Tank","Build","2,000 L","",30,6.3,2,0,4,4,0,0,10,0,0,6,2,2,0,0
-"Methane Tank","Build","6,000 L","",48,10.7,6,0,4,4,0,0,16,0,0,10,2,2,0,4
-"Oxygen Tank","Build","9,000 L","",64,14.7,6,0,4,4,0,0,26,0,0,14,2,4,0,4
-"Oil Tank","Build","2,000 L","",35,7.6,4,0,4,4,0,0,11,0,0,6,2,2,0,2
-"Petrol Tank","Build","2,000 L","",30,6.3,2,0,4,4,0,0,10,0,0,6,2,2,0,0
-"Salt Water Tank","Disabled","2,000 L","",40,9.1,0,0,4,2,0,0,14,0,0,10,4,2,4,0
-"Water Tank","Build","2,000 L","",30,6.3,2,0,4,4,0,0,10,0,0,6,2,2,0,0
-"Medium Battery","Build","6 kWh","",34,6.35,2,0,8,7,1,0,5,0,0,7,0,2,2,0
-"Sabatier Reactor","Build","","5,000 L fresh + 60,000 L CO₂ + 60 kWh → 120,000 L oxygen + 60,000 L methane. Separate water process.",168,36,20,9,26,15,2,2,32,1,1,24,12,4,14,6
-"FortiHold","Build","200 kg","",20,4.15,0,0,1,0,2,0,8,0,0,9,0,0,0,0
-"StorTite","Build","100 kg","",16,3.25,0,0,1,0,2,0,6,0,0,7,0,0,0,0
-"Durapack","Build","50 kg","",12,2.35,0,0,1,0,2,0,4,0,0,5,0,0,0,0
-"LumiMid","Build","6,000 W","",26,4.85,2,0,2,1,5,0,5,0,0,9,0,0,2,0
-"LumiMax","Build","10,000 W","",38,7.55,2,2,2,1,5,0,9,0,0,11,0,2,4,0
-"Battery Barrel","Build","1 kWh","",18,3.55,2,0,3,3,1,0,3,0,0,3,0,1,2,0
-"CO2 Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,1,0,0
-"Diesel Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,1,0,0
-"Methane Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,1,0,0
-"Portable Oxygen Extractor","Build","","10 kWh → 20,000 L oxygen",45,9.5,8,0,8,4,1,0,7,0,0,8,2,0,2,5
-"Oxygen Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,1,0,0
-"Oil Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,1,0,0
-"Petrol Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,1,0,0
-"Salt Water Barrel","Disabled","200 L","",14,2.95,0,0,2,1,0,0,5,0,0,5,0,1,0,0
-"Fresh Water Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,1,0,0
-"Outlet","Repair","","",4,1.2,0,0,0,0,0,0,4,0,0,0,0,0,0,0
-"Water Purifier","Build","","10,000 L salt + 8 kWh → 10,000 L fresh",32,6.35,2,0,6,5,0,0,6,0,0,7,4,0,2,0
-"Typhoon","Build","10,000 W","",37,7.8,4,0,4,4,1,0,10,0,0,10,0,0,2,2
-"Cyclone","Build","5,000 W","",24,4.95,2,0,2,3,1,0,7,0,0,7,0,0,2,0
-"Whisper","Build","2,500 W","",11,2.1,0,0,2,2,0,0,3,0,0,4,0,0,0,0
+﻿"Base game","Reference","Capacity or rating","Hourly process","Raw units","Raw kg","Aluminium","Carbon Fiber","Copper","Fabric","Glass","Gold","Iron","Neutronium","Plasma Gel","Plastic","Polyurethane","Quantum Crystal","Rubber","Silicon","Titanium"
+"Hull Stabilizer Mk.I","Build","","8 kW while active",16,3.35,0,0,2,1,0,0,6,0,0,7,0,0,0,0,0
+"CO2 Reactor Tank","Build","12,000 L","",96,22.75,14,3,10,5,0,2,22,1,0,11,6,0,2,12,8
+"CO2 Tank","Build","6,000 L","",44,9.6,6,0,4,4,0,0,13,0,0,10,2,0,1,0,4
+"Electric Cable","Build","5 m","",2,0.35,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0
+"Electric cable extender","Build","","",2,0.45,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0
+"Fuel cable extender","Build","","",2,0.45,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0
+"Gas cable extender","Build","","",2,0.45,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0
+"Water cable extender","Build","","",2,0.45,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0
+"Fuel Cable","Build","5 m","",2,0.35,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0
+"Gas Cable","Build","5 m","",2,0.35,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0
+"Water Cable","Build","5 m","",2,0.35,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0
+"Communications Array","Repair","","",8,1.9,0,0,2,0,0,0,4,0,0,2,0,0,0,0,0
+"Dehumidifier","Build","","4 kWh → 8,000 L fresh",18,3.4,2,0,4,4,0,0,3,0,0,2,2,0,1,0,0
+"Deep Scan-500 Add-On","Build","500 m range","",15,3.9,8,0,0,0,0,0,1,0,0,0,0,1,0,0,5
+"Distillation Tower","Build","","20,000 L oil + 60 kWh → 10,000 L diesel + 3,600 L petrol + byproducts",128,28.95,22,3,15,8,3,2,20,1,1,17,10,0,0,12,14
+"Bulk Diesel Tank","Build","20,000 L","",62,13.9,8,0,4,6,0,0,22,0,0,10,4,0,4,0,4
+"Bulk Petrol Tank","Build","20,000 L","",62,13.9,8,0,4,6,0,0,22,0,0,10,4,0,4,0,4
+"LumiLite","Build","3,000 W","",12,2.05,0,0,2,1,2,0,2,0,0,5,0,0,0,0,0
+"Bulk Battery","Build","30 kWh","",66,13.35,8,0,10,11,2,0,12,0,0,11,0,0,4,4,4
+"Diesel Tank","Build","2,000 L","",30,6.3,2,0,4,4,0,0,10,0,0,6,2,0,2,0,0
+"Methane Tank","Build","6,000 L","",48,10.7,6,0,4,4,0,0,16,0,0,10,2,0,2,0,4
+"Oxygen Tank","Build","9,000 L","",64,14.7,6,0,4,4,0,0,26,0,0,14,2,0,4,0,4
+"Oil Tank","Build","2,000 L","",35,7.6,4,0,4,4,0,0,11,0,0,6,2,0,2,0,2
+"Petrol Tank","Build","2,000 L","",30,6.3,2,0,4,4,0,0,10,0,0,6,2,0,2,0,0
+"Salt Water Tank","Disabled","2,000 L","",40,9.1,0,0,4,2,0,0,14,0,0,10,4,0,2,4,0
+"Water Tank","Build","2,000 L","",30,6.3,2,0,4,4,0,0,10,0,0,6,2,0,2,0,0
+"Medium Battery","Build","6 kWh","",34,6.35,2,0,8,7,1,0,5,0,0,7,0,0,2,2,0
+"Sabatier Reactor","Build","","5,000 L fresh + 60,000 L CO₂ + 60 kWh → 120,000 L oxygen + 60,000 L methane. Separate water process.",168,36,20,9,26,15,2,2,32,1,1,24,12,0,4,14,6
+"FortiHold","Build","200 kg","",20,4.15,0,0,1,0,2,0,8,0,0,9,0,0,0,0,0
+"StorTite","Build","100 kg","",16,3.25,0,0,1,0,2,0,6,0,0,7,0,0,0,0,0
+"Durapack","Build","50 kg","",12,2.35,0,0,1,0,2,0,4,0,0,5,0,0,0,0,0
+"LumiMid","Build","6,000 W","",26,4.85,2,0,2,1,5,0,5,0,0,9,0,0,0,2,0
+"LumiMax","Build","10,000 W","",38,7.55,2,2,2,1,5,0,9,0,0,11,0,0,2,4,0
+"Battery Barrel","Build","1 kWh","",18,3.55,2,0,3,3,1,0,3,0,0,3,0,0,1,2,0
+"CO2 Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,0,1,0,0
+"Diesel Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,0,1,0,0
+"Methane Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,0,1,0,0
+"Portable Oxygen Extractor","Build","","10 kWh → 20,000 L oxygen",45,9.5,8,0,8,4,1,0,7,0,0,8,2,0,0,2,5
+"Oxygen Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,0,1,0,0
+"Oil Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,0,1,0,0
+"Petrol Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,0,1,0,0
+"Salt Water Barrel","Disabled","200 L","",14,2.95,0,0,2,1,0,0,5,0,0,5,0,0,1,0,0
+"Fresh Water Barrel","Build","500 L","",18,3.65,2,0,2,3,0,0,5,0,0,3,2,0,1,0,0
+"Outlet","Repair","","",4,1.2,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0
+"Scan-50 Sonar","Build","100 m range","",40,8.35,4,0,7,3,4,2,5,0,0,7,2,0,1,2,3
+"Water Purifier","Build","","10,000 L salt + 8 kWh → 10,000 L fresh",32,6.35,2,0,6,5,0,0,6,0,0,7,4,0,0,2,0
+"Typhoon","Build","10,000 W","",37,7.8,4,0,4,4,1,0,10,0,0,10,0,0,0,2,2
+"Cyclone","Build","5,000 W","",24,4.95,2,0,2,3,1,0,7,0,0,7,0,0,0,2,0
+"Whisper","Build","2,500 W","",11,2.1,0,0,2,2,0,0,3,0,0,4,0,0,0,0,0

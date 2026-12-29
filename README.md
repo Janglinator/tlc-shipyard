@@ -4,7 +4,7 @@ A ship refit facility for *The Last Caretaker*. Bring your ship to a dormant ind
 
 **[M5 · Handling and release checks](docs/m5.md)** · Candidate `0.5.0-m5` is on hold for testing. Follow [installation and recovery](docs/install.md) on isolated disposable saves. This build spends real inventory and stores upgrades in the world. Keep a full backup. Continue using ShipYard with upgraded saves. To disable it, restore a separate pre-mod profile.
 
-Use **Yard Operations** to inspect all six levels, including future unlocks and their costs. **Ship Engineering** offers a [shared cargo hold](#integrated-cargo-hold) from level 1 and seven [handling orders](docs/m5.md#sy-501--propulsion) starting at level 3. See [the complete economy](docs/economy.md) and [changes](docs/changes.md).
+Use **Yard Operations** to inspect all six levels, including future unlocks and their costs. **Ship Engineering** offers a [shared cargo hold](#integrated-cargo-hold) from level 1, an [aft moonpool with dive services](docs/moonpool.md) from level 2 and seven [handling orders](docs/m5.md#sy-501--propulsion) starting at level 3. See [the complete economy](docs/economy.md) and [changes](docs/changes.md).
 
 ## Playing the development build
 
@@ -45,6 +45,8 @@ The screen above **Ship Engineering** stays live while you browse. The arrow poi
 7. From level 4, buy a line under **Machinery** at Ship Engineering. Install all of its internal stores first. Check its mark and controls on **Engineering → Machinery** at PECO. For a local switch, aim at the matching row on the starboard wall beside the engine room door and press E or pad X. Check the engine room side first, then the workshop side. New lines start off. The last row pauses production while generators and propulsion stay available. The solar wing and turbine extend from opposite front roof corners.
 8. At level 5 buy the **Universal trunk** under **Trunk** to add **Trunk A** beside the cabin. If B is missing, the order fits both banks. It also unlocks one movable nine-port **Universal node** in **Build → Shipyard**. All three panels share the same stores. Disconnect all leads from the node before moving it.
 9. At level 6 buy **Wireless** and place its transmitter through **Build → Shipyard**. Open **PECO → Engineering → Wireless** to check coverage and use **Set** to switch it on. The ship battery supplies eligible equipment within 12 m of the transmitter. An electrical cable takes priority. Older saves keep coverage centered on the cabin door until you move the transmitter.
+
+**Going diving?** At level 2, fit **Ship Engineering → Moonpool**. Take the illuminated steps beside the engine to the aft room. Drop anchor to open the pool and swim out through the keel. The optional wall station heals you, the submerged power outlet accepts electric cable, and the sonar plots loaded deposits at 100, 500 or 900 m. Disconnect dive power before raising anchor. See [orders and unlocks](docs/economy.md#moonpool).
 
 **Updating an older save?** Back it up first. Remove old jumper hoses if possible. If the HUD reports an old trunk lead, disconnect it at the indicated bank. The old plug disappears once unplugged. Reconnect your equipment directly to the matching colored socket. A hose from a former side outlet may need rerouting if it cannot reach B.
 

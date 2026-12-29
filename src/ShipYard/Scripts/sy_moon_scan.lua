@@ -1,7 +1,7 @@
 -- Ship-up dive survey. Query the current world's native actor class index
 -- once per sweep. Only numbers and names survive the sweep, never ore actors.
 local shaft=require("sy_moon_shaft")
-local scan={range=300}
+local scan={}
 local oreClass="/Game/Blueprints/Interactives/Destructibles/BP_Mineable_Ore.BP_Mineable_Ore_C"
 
 local function valid(v) return v and v:IsValid() end
@@ -24,6 +24,7 @@ local function nearer(a,b)
 end
 
 local function sweep(pool)
+    local range=pool.scope.range
     local boat=pool.boat
     local class=StaticFindObject(oreClass)
     local locator=FindFirstOf("VoyageLocatorSubsystem")
@@ -43,7 +44,7 @@ local function sweep(pool)
             local r2=dx*dx+dy*dy
             -- Measure depth below mean sea level, independently of the
             -- lowered pool surface. Use the live water test for dry caves.
-            if r2<=scan.range^2 and p.Z<0 and locator:IsLocationInWater(p) then
+            if r2<=range^2 and p.Z<0 and locator:IsLocationInWater(p) then
                 local label=mineral(a)
                 if label then
                     contacts[#contacts+1]={name=label,x=dx*c+dy*s,y=dy*c-dx*s,

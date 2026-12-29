@@ -88,7 +88,7 @@ local function sync()
     node.sync(b,stores)
     generation.sync(b)
     local now=service.time(player)
-    moonpool.sync(b,now)
+    local diveWarning=moonpool.sync(b,now)
     machines.tick(b,now)
     vessel=b
     wireless.sync(b,now)
@@ -98,7 +98,7 @@ local function sync()
         if intro.sync()~="waiting" then synced=loc end
     end
     local s=yard.update(loc:GetFullName(),player,fitOut)
-    terminals.pin(warning or wiring)
+    terminals.pin(warning or wiring or diveWarning)
     if s then
         salvage.update(s,player)
         if not s.last then nextService,lastFrame=nil,nil end

@@ -17,7 +17,9 @@ function P.inside(p,active,sealed)
     if p.Z<=-395 then
         return not sealed and p.Z>=(active and -795 or -760) and well(p,active and 0 or 30)
     end
-    if p.X<-1540 and p.X>-1995 and math.abs(p.Y)<565 then return true end
+    if p.X>shaft.aft and p.X<shaft.front and math.abs(p.Y)<shaft.side then
+        if p.X<-1540 or p.Y<shaft.bays[1].inner or p.Y>shaft.bays[2].inner then return true end
+    end
     local reach=active and shaft.half+4 or shaft.half-10
     return p.X>=-1540 and p.X<(active and -1010 or -1040) and math.abs(p.Y-shaft.entry)<reach
 end

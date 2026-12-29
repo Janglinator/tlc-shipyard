@@ -2,7 +2,7 @@
 
 [SY-503 · #49](https://github.com/Janglinator/tlc-shipyard/issues/49) · [Original analysis · #58](https://github.com/Janglinator/tlc-shipyard/issues/58) · [Raw bills by purchase](materials.csv) · [Base game bills](vanilla.csv) · [Economy tests](economy.md)
 
-**A complete yard and one fully upgraded vessel take 9,951 raw items** before optional roof repairs and repeated cargo purchases. That is 2,136.65 kg of inputs before crafting. The three startup repairs cost 20, the five yard expansions cost 560 and the 96 ship purchases cost 9,371. The yard can be shared. Do not charge it again for another vessel.
+**A complete yard and one fully upgraded vessel take 10,318 raw items** before optional roof repairs and repeated cargo purchases. That is 2,219.25 kg of inputs before crafting. The three startup repairs cost 20, the five yard expansions cost 560 and the 102 ship purchases cost 9,738. The yard can be shared. Do not charge it again for another vessel.
 
 **Integrated machines trade materials for deck space.** For six comparable lines, reaching Mk III costs 2,193 items against 896 for two of each deck reference. That is **2.45×** for the same peak primary outputs, before support equipment. The refinery loses byproducts and the integrated reactor couples its outputs. Rain, exhaust and heat have no direct counterpart.
 
@@ -10,7 +10,7 @@
 
 ## What changed in the salvage economy?
 
-The [previous bills](https://github.com/Janglinator/tlc-shipyard/blob/5e453c5/docs/materials.md) multiplied the entire recipe at later marks. The new prices assign parts separately to each tier. Dismantling ordinary boxes and scrap still pays off. Iron and Plastic together supply **5,335 items**, over half the full bill. The cost reduction comes largely from fewer repeated rare-metal components. Unlocks, capacities, machine speeds and resource use stay the same.
+This comparison covers the salvage revision before the moonpool was added. The [previous bills](https://github.com/Janglinator/tlc-shipyard/blob/5e453c5/docs/materials.md) multiplied the entire recipe at later marks. The new prices assign parts separately to each tier. Dismantling ordinary boxes and scrap still pays off. Iron and Plastic together supply **5,335 items**, over half the full bill. The cost reduction comes largely from fewer repeated rare-metal components. Unlocks, capacities, machine speeds and resource use stay the same.
 
 | Full build | Previous | Revised | Change |
 | --- | ---: | ---: | ---: |
@@ -24,13 +24,13 @@ The [previous bills](https://github.com/Janglinator/tlc-shipyard/blob/5e453c5/do
 | Plasma Gel | 20 | 8 | −12 |
 | **All 14 materials** | **11,146** | **9,951** | **−1,195** |
 
-The first diesel order still costs 30. Gold, Neutronium and Plasma Gel first appear at L4 with the two large industrial machines. A player who skips both can wait until Mk IV tanks for Gold and Neutronium and skip Plasma Gel entirely. See the [individual bills](#recipe-differences-that-change-the-decision) and [level breakdown](#full-campaign-bill).
+The first diesel order still costs 30. Dive sonar introduces Gold at L2 with Mk I and Quantum Crystal with Mk II. Neutronium and Plasma Gel first appear in the L4 industrial machines. A player who skips both can wait until Mk IV tanks for Neutronium and skip Plasma Gel entirely. See the [individual bills](#recipe-differences-that-change-the-decision) and [level breakdown](#full-campaign-bill).
 
 ## Reading the numbers
 
-- **Step** means only the current payment. **Through tier** adds all earlier marks of that line. **With refits** adds any required first tanks or branch missing on a stock ship. **From scratch** also adds startup and yard levels through the gate. These last two are standalone paths. Adding them across machines would count shared equipment more than once.
-- A **raw item** is a unit of one of the 14 terminal materials in the surveyed recipes. We count Iron and Neutronium equally for volume, with separate columns for scarcity. Kilograms use the material inventory weights. Neither measure predicts hours of scavenging. Parts already in inventory, bonuses, recovered materials, travel, skills, crafting power and labor are outside the gross bills.
-- The [purchase sheet](materials.csv) has **one payment per row**. Filter Scope to Core and sum the material columns for the complete build. Optional roof rows cover groups of identical units. Repeat is one example after Mk VI. The [native sheet](vanilla.csv) lists 47 reference bills, including disabled salt equipment, repairs and cable batches. Match on the named item and multiply by the number of units shown.
+- **Step** means only the current payment. **Through tier** adds all earlier marks of that line. **With refits** adds any required room, first tanks or branch missing on a stock ship. **From scratch** also adds startup and yard levels through the gate. These last two are standalone paths. Adding them across machines would count shared equipment more than once.
+- A **raw item** is a unit of one of the 15 terminal materials in the surveyed recipes. We count Iron and Neutronium equally for volume, with separate columns for scarcity. Kilograms use the material inventory weights. Neither measure predicts hours of scavenging. Parts already in inventory, bonuses, recovered materials, travel, skills, crafting power and labor are outside the gross bills.
+- The [purchase sheet](materials.csv) has **one payment per row**. Filter Scope to Core and sum the material columns for the complete build. Optional roof rows cover groups of identical units. Repeat is one example after Mk VI. The [native sheet](vanilla.csv) lists 49 reference bills, including disabled salt equipment, repairs and cable batches. Match on the named item and multiply by the number of units shown.
 - For the offline comparison, run `node tools/economy/build.mjs` from the repository root with Lua 5.4 on PATH. Open `dist/ShipYard-Economy.html`. Change cost basis to see each material difference. The optional lowest-count comparison allows excess capacity and assumes the relevant skill, space and placement. It minimizes the number of raw items among the surveyed builds, with fewer pieces of equipment breaking ties.
 
 ## Commissioning, repairs and expansion
@@ -52,7 +52,7 @@ Reproduced the [placement damage](../src/ShipYard/Scripts/sy_salvage.lua) on one
 | 3 LumiMid | 48/300 | 9 Plastic, 5 Glass, 3 Iron, 2 Aluminium, 1 Copper, 1 Silicon, 1 Fabric = 22 | 5 s, 25 Wh | 26 | 6 kW |
 | 2 Cyclone | 88/400 | 7 Iron, 6 Plastic, 3 Fabric, 2 Copper, 1 Silicon = 19 | 4 s, 24 Wh | 24 | 5 kW |
 
-**All five** take 39 Plastic, 23 Iron, 15 Glass, 9 Fabric, 7 Copper, 6 Aluminium and 5 Silicon. That is **104 items**, 123 Wh and 23 seconds shown, versus **126 items** to build replacements. Combined peak is 28 kW under ideal conditions. Restoring them brings the build to **10,055** before additional cargo or wiring. They are independent of startup. No allowance for salvaging the originals is credited.
+**All five** take 39 Plastic, 23 Iron, 15 Glass, 9 Fabric, 7 Copper, 6 Aluminium and 5 Silicon. That is **104 items**, 123 Wh and 23 seconds shown, versus **126 items** to build replacements. Combined peak is 28 kW under ideal conditions. Restoring them brings the build to **10,422** before additional cargo or wiring. They are independent of startup. No allowance for salvaging the originals is credited.
 
 ### Shared yard upgrades
 
@@ -177,6 +177,23 @@ Every line is sequential at **L1 / L3 / L5 / L6**. The four marks add **0.25 / 1
 
 Mk I costs 4 Iron, 6 Plastic, 3 Copper, 1 Fabric and 2 Glass. If only Durapack is available, two cost 24, so the hold saves one third. At 400 kg the premium relative to large chests peaks at 40%. From VI onward the **absolute** difference stays at 32 items. Each further mark adds 400 kg for **16 Iron, 18 Plastic, 2 Copper and 4 Glass**. The hold has two access points and one shared weight limit. Keep separate chests for sorting and extra capacity. [Progression and precision limits](economy.md#integrated-cargo-hold).
 
+## Moonpool and dive services
+
+The [six moonpool orders](economy.md#moonpool) add **367 items (82.6 kg)**. Opening the room at L2 takes 212, including 102 Iron and 78 Plastic. Divers can use it without spending any Aluminium, Titanium or Gold. The services are independent once the room is fitted. The two early sonar purchases also require the corresponding native skills.
+
+| Purchase | Yard | Step | Through tier | With room | From scratch | Base game comparison |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Room | 2 | 212 | 212 | 212 | 262 | No direct equivalent |
+| Dive power | 2 | 34 | 34 | 246 | 296 | 2 for an extender alone |
+| Heal station | 2 | 36 | 36 | 248 | 298 | No craftable equivalent surveyed |
+| Dive sonar Mk I | 2 | 40 | 40 | 252 | 302 | 40 for Scan-50 Sonar at 100 m |
+| Dive sonar Mk II | 2 | 15 | 55 | 267 | 317 | 55 with the Deep Scan-500 Add-On at 500 m |
+| Dive sonar Mk III | 4 | 30 | 85 | 297 | 497 | 900 m, 400 m beyond the highest native setting |
+
+The 500 kW outlet draws on the ship battery. Budget cable separately at 1 Copper and 1 Plastic per 5 m. The native extender comparison covers only the fitting. It needs an existing power connection.
+
+Mk I and II use the same ingredients and effective ranges as the native sonar and its upgrade. The dive display tracks submerged deposits in the loaded area. Mk II adds 8 Aluminium, 5 Titanium, 1 Iron and 1 Quantum Crystal. Mk III doubles that payment for another 400 m. Buying everything up to Mk II costs 337 items including the room, power outlet and heal station. Count the room once when combining services.
+
 ## Plumbing and distribution
 
 | Purchase | Gate | Payment | Total across lines | Capacity or purpose |
@@ -213,39 +230,40 @@ The four propulsion orders cost **256**. In [matched 300 m trials](economy.md#ma
 
 Buy every item at its first eligible level, assuming skills, mounts and challenge progress. Distribution includes all branches, reels, trunk and wireless. L1 includes repairs. No optional roof work or repeat expansions here.
 
-| Yard | Yard work | Tanks | Cargo | Distribution | Machinery | Handling | Stage | Running |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| L1 | 20 | 331 | 16 | 0 | 0 | 0 | 367 | 367 |
-| L2 | 30 | 0 | 20 | 342 | 0 | 0 | 392 | 759 |
-| L3 | 58 | 566 | 20 | 0 | 0 | 159 | 803 | 1,562 |
-| L4 | 92 | 0 | 24 | 360 | 635 | 170 | 1,281 | 2,843 |
-| L5 | 152 | 1,403 | 24 | 156 | 826 | 188 | 2,749 | 5,592 |
-| L6 | 228 | 2,693 | 48 | 156 | 1,234 | 0 | 4,359 | 9,951 |
-| **Total** | **580** | **4,993** | **152** | **1,014** | **2,695** | **517** | **9,951** | |
+| Yard | Yard work | Tanks | Cargo | Distribution | Machinery | Handling | Moonpool | Stage | Running |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| L1 | 20 | 331 | 16 | 0 | 0 | 0 | 0 | 367 | 367 |
+| L2 | 30 | 0 | 20 | 342 | 0 | 0 | 337 | 729 | 1,096 |
+| L3 | 58 | 566 | 20 | 0 | 0 | 159 | 0 | 803 | 1,899 |
+| L4 | 92 | 0 | 24 | 360 | 635 | 170 | 30 | 1,311 | 3,210 |
+| L5 | 152 | 1,403 | 24 | 156 | 826 | 188 | 0 | 2,749 | 5,959 |
+| L6 | 228 | 2,693 | 48 | 156 | 1,234 | 0 | 0 | 4,359 | 10,318 |
+| **Total** | **580** | **4,993** | **152** | **1,014** | **2,695** | **517** | **367** | **10,318** | |
 
 | Raw material | L1 | L2 | L3 | L4 | L5 | L6 | Total | kg |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Iron | 101 | 107 | 274 | 263 | 860 | 1,421 | 3,026 | 907.8 |
-| Plastic | 83 | 87 | 172 | 307 | 646 | 1,014 | 2,309 | 346.35 |
-| Copper | 63 | 83 | 109 | 157 | 379 | 592 | 1,383 | 276.6 |
-| Aluminium | 28 | 20 | 52 | 142 | 154 | 176 | 572 | 114.4 |
-| Fabric | 48 | 44 | 59 | 84 | 258 | 398 | 891 | 89.1 |
-| Titanium | 10 | 0 | 22 | 65 | 76 | 77 | 250 | 75 |
-| Polyurethane | 16 | 0 | 6 | 42 | 96 | 126 | 286 | 57.2 |
-| Rubber | 13 | 19 | 47 | 26 | 128 | 245 | 478 | 95.6 |
-| Silicon | 2 | 20 | 40 | 114 | 74 | 144 | 394 | 118.2 |
-| Carbon Fiber | 0 | 0 | 8 | 36 | 50 | 93 | 187 | 18.7 |
-| Glass | 3 | 12 | 14 | 37 | 20 | 30 | 116 | 11.6 |
+| Iron | 101 | 228 | 274 | 265 | 860 | 1,421 | 3,149 | 944.7 |
+| Plastic | 83 | 189 | 172 | 307 | 646 | 1,014 | 2,411 | 361.65 |
+| Copper | 63 | 116 | 109 | 157 | 379 | 592 | 1,416 | 283.2 |
+| Aluminium | 28 | 36 | 52 | 158 | 154 | 176 | 604 | 120.8 |
+| Fabric | 48 | 58 | 59 | 84 | 258 | 398 | 905 | 90.5 |
+| Titanium | 10 | 8 | 22 | 75 | 76 | 77 | 268 | 80.4 |
+| Polyurethane | 16 | 8 | 6 | 42 | 96 | 126 | 294 | 58.8 |
+| Rubber | 13 | 30 | 47 | 26 | 128 | 245 | 489 | 97.8 |
+| Silicon | 2 | 32 | 40 | 114 | 74 | 144 | 406 | 121.8 |
+| Carbon Fiber | 0 | 4 | 8 | 36 | 50 | 93 | 191 | 19.1 |
+| Glass | 3 | 17 | 14 | 37 | 20 | 30 | 121 | 12.1 |
 | Plasma Gel | 0 | 0 | 0 | 2 | 2 | 4 | 8 | 4 |
-| Gold | 0 | 0 | 0 | 4 | 4 | 26 | 34 | 13.6 |
+| Gold | 0 | 2 | 0 | 4 | 4 | 26 | 36 | 14.4 |
 | Neutronium | 0 | 0 | 0 | 2 | 2 | 13 | 17 | 8.5 |
+| Quantum Crystal | 0 | 1 | 0 | 2 | 0 | 0 | 3 | 1.5 |
 
-**Where to test balance first.** L6 alone consumes 43.8% of the raw bill. L5 and L6 together consume 71.4%. L6 needs 1,421 Iron and 1,014 Plastic, but only 77 Titanium. For an optional campaign run, time the first Mk II industrial machine, note the first material that stalls a Mk IV tank, and compare time to acquire one bulk tank against clearing the same deck space. Log actual duty cycle and which input or output stopped the machine. These checks distinguish a shortage of materials from a shortage of storage. [Campaign checklist](../planning/fieldwork.md).
+**Where to test balance first.** L6 alone consumes 42.2% of the raw bill. L5 and L6 together consume 68.9%. L6 needs 1,421 Iron and 1,014 Plastic, but only 77 Titanium. For an optional campaign run, time the first Mk II industrial machine, note the first material that stalls a Mk IV tank, and compare time to acquire one bulk tank against clearing the same deck space. Log actual duty cycle and which input or output stopped the machine. These checks distinguish a shortage of materials from a shortage of storage. [Campaign checklist](../planning/fieldwork.md).
 
 ## Evidence and reproducibility
 
-Steam build **27464364**, ShipYard [SY-503 salvage revision](https://github.com/Janglinator/tlc-shipyard/issues/49). The [Lua exporter](../tools/economy/orders.lua) calls the actual price and rate functions without applying orders. Native repairs are recorded separately. The [calculator](../tools/economy/build.mjs) reconciles the 101 upgrade orders to the 2,366-piece [fixture](../tools/test-economy.lua), checks six stage totals and the full material breakdown, verifies rare ingredients per industrial payment and compares each repeat with two FortiHolds.
+Steam build **27464364**, ShipYard [SY-503 salvage revision](https://github.com/Janglinator/tlc-shipyard/issues/49) and [SY-519 moonpool](https://github.com/Janglinator/tlc-shipyard/issues/65). The [Lua exporter](../tools/economy/orders.lua) calls the actual price and rate functions without applying orders. Native repairs are recorded separately. The [calculator](../tools/economy/build.mjs) reconciles the 107 upgrade orders to the 2,487-piece [fixture](../tools/test-economy.lua), checks six stage totals and the full material breakdown, verifies rare ingredients per industrial payment and compares each repeat with two FortiHolds.
 
-The [native observations](../tools/economy/vanilla.json) contain numerical inputs for this build. In a disposable profile with ShipYard inactive, read item Components and CraftAmount, follow part inputs to material leaves and record material Weight. All 18 surveyed subassemblies yielded one per craft and contained raw inputs only. The four cable batches yielded 5 m. The two native commissioning templates use RepairComponents. Roof quotes come from the in-game wrench at the listed damage, not from multiplying construction costs by missing health.
+The [native observations](../tools/economy/vanilla.json) contain numerical inputs for this build. In a disposable profile with ShipYard inactive, read item Components and CraftAmount, follow part inputs to material leaves and record material Weight. All 20 surveyed subassemblies yielded one per craft and contained raw inputs only. The four cable batches yielded 5 m. The two native commissioning templates use RepairComponents. Roof quotes come from the in-game wrench at the listed damage, not from multiplying construction costs by missing health.
 
 Read the primary storage limit on placed native modules, weight limits on chest inventories, rated generation and runtime process speeds and resource maps on the reference machines. Compare with [M4 trials](m4.md) for actual production. The native snapshot is build-specific. Recheck it when the game changes. On a machine with a separate Lua host, write the exporter output as UTF-8 JSON lines and pass its path to `node tools/economy/build.mjs <path>`. The build rewrites both CSVs and creates a standalone offline comparison. Narrative and observed rates need review after balance changes. No save, game installation or network access is needed to recalculate.

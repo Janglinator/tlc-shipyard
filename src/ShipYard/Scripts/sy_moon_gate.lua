@@ -1,10 +1,11 @@
 -- Native anchor state is authoritative for both the helm and local lever.
 -- Open the hull first, seal the walking surface first on departure.
+local power=require("sy_moon_power")
 local stop=require("sy_moon_stop")
 local surface=require("sy_moon_surface")
 local shaft=require("sy_moon_shaft")
 local G={}
-local leverX,leverY=-1945,-202
+local leverX,leverY=shaft.aft+40,-202
 local function valid(v) return v and v:IsValid() end
 local function clamp(v) return math.max(0,math.min(1,v)) end
 local function ease(v)
@@ -45,11 +46,11 @@ function G.build(pool,part,bar,asset,ladder)
 
     -- Display-only parts avoid adding a second persistent anchor module.
     -- This is the same pivot and swing as the boat's large lever assembly.
-    bar(-1971,leverY,-253,17,59,98,"enamel")
-    bar(-1962,leverY,-253,4,53,92,"steel")
-    bar(-1959,leverY,-216,3,49,15,"rubber")
-    bar(-1959,leverY,-290,3,49,15,"rubber")
-    bar(-1956,leverY,-253,48,60,99)
+    bar(leverX-26,leverY,-253,17,59,98,"enamel")
+    bar(leverX-17,leverY,-253,4,53,92,"steel")
+    bar(leverX-14,leverY,-216,3,49,15,"rubber")
+    bar(leverX-14,leverY,-290,3,49,15,"rubber")
+    bar(leverX-11,leverY,-253,48,60,99)
     local kit=require("sy_kit")
     local function add(class,x,z,yaw)
         local q=pool.math:Conv_RotatorToQuaternion({Pitch=0,Roll=0,Yaw=yaw})
@@ -69,7 +70,7 @@ function G.build(pool,part,bar,asset,ladder)
     lever(kit.leverBase,leverX-2,-90)
     gate.handle=lever(kit.lever,leverX,90)
     local function label(z,size)
-        local t=add("TextRenderComponent",-1957,z,0)
+        local t=add("TextRenderComponent",leverX-12,z,0)
         t:SetHorizontalAlignment(1)
         t:SetWorldSize(size)
         return t
@@ -154,8 +155,11 @@ function G.update(pool,pawn,time)
         occupied=p.Z< -115 and p.Z>(g.travel==1 and -743 or -395) and math.abs(p.X-shaft.x)<shaft.rx+8
             and math.abs(p.Y-shaft.y)<shaft.ry+8
     end
+    -- Native leads can reconnect several seconds after loading the hull.
+    -- Reopen a shut gate for a late lead without overriding STEP CLEAR.
+    local hold=not down and power.connected(pool)
     local old=g.down
-    if G.advance(g,down,occupied,dt) then
+    if G.advance(g,down or hold,occupied,dt) or hold then
         stop.engage(b,true)
         mirror(pool,true,false)
     elseif old~=down then
@@ -184,6 +188,7 @@ function G.control(pool,pc,player,pressed,time)
         or pc:WasInputKeyJustPressed({KeyName=FName("Gamepad_FaceButton_Left")})) then
         g.nextUse=time+.45
         local b=pool.boat
+        if b.AnchorsDropped and power.connected(pool) then return "Disconnect dive power" end
         local down=not b.AnchorsDropped
         -- Route the command through the existing helm button and use the
         -- boat's anchor functions if the button isn't streamed in.
@@ -192,6 +197,7 @@ function G.control(pool,pc,player,pressed,time)
         elseif b.AnchorsDropped then b:LiftAnchors() end
         g.down=b.AnchorsDropped
     end
+    if power.connected(pool) then return "Disconnect dive power" end
     return pool.boat.AnchorsDropped and "E  /  X    Raise anchor" or "E  /  X    Drop anchor"
 end
 return G

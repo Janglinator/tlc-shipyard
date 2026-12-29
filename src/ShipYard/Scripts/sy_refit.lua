@@ -300,7 +300,7 @@ return function(s,p,title)
     local mode=field(0,332,16)
     local family=field(316,332,16)
     local systems=field(-316,332,16)
-    for i=1,8 do button("group"..i,-316,307-i*20.5,86,10,15,true,true) end
+    for i=1,9 do button("group"..i,-316,306-i*18.5,86,9,14,true,true) end
     for i=1,9 do button("item"..i,316,306-i*18.5,86,9,14,true) end
     button("prev",-149,295,31,16,13)
     button("next",149,295,31,16,13)
@@ -326,7 +326,7 @@ return function(s,p,title)
             end
             selectRow(side,z)
         end
-        updateList("group",n.groups,8,1)
+        updateList("group",n.groups,9,1)
         updateList("item",n.items,9,2)
         local ink=rows[7]=="READY" or rows[7]=="Ready to install" or rows.actions.left and rows.actions.left[2]=="INSTALL"
         ink=ink and green or amber

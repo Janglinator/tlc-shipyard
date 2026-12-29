@@ -8,7 +8,7 @@ local white={R=215,G=239,B=255,A=255}
 local amber={R=255,G=196,B=75,A=255}
 
 -- One fixed graticule, one expanding ping. No mesh rebuild per frame.
-local function dial(add,material,pulse)
+local function dial(add,material,pulse,rings)
     local v=add("/Script/ProceduralMeshComponent.ProceduralMeshComponent",pulse and -1576.4 or -1576,cy,cz)
     local points,indices={},{}
     local function stroke(y,z,u,w,width)
@@ -26,9 +26,9 @@ local function dial(add,material,pulse)
         local angle=i*math.pi/48
         local c,s=math.cos(angle),math.sin(angle)
         local u,w=math.cos(angle-math.pi/48),math.sin(angle-math.pi/48)
-        for j=pulse and 3 or 1,3 do
-            local r=radius*j/3
-            stroke(c*r,s*r,u*r,w*r,pulse and 1.05 or j==3 and .58 or .32)
+        for j=pulse and rings or 1,rings do
+            local r=radius*j/rings
+            stroke(c*r,s*r,u*r,w*r,pulse and 1.05 or j==rings and .58 or .32)
         end
         if not pulse and i%2==0 then
             local r=radius+(i%8==0 and 3 or 1.4)
@@ -75,11 +75,13 @@ function scope.build(pool,part,bar,asset)
         return field
     end
     local glow=asset("/Game/ModulesAnimations/Common/Materials/FakeEmissive_Inst.FakeEmissive_Inst")
-    dial(add,glow,false)
-    local d={rows={},marks={},ping=dial(add,glow,true)}
+    local range=require("sy_moon_order").range(pool.sonar)
+    local rings=({4,5,3})[pool.sonar]
+    dial(add,glow,false,rings)
+    local d={range=range,rows={},marks={},ping=dial(add,glow,true,rings)}
     label(-95,-190,10,amber,"DIVE SONAR")
-    label(-51,-302,5.7,teal,"BOW UP   /   100 m RINGS",1)
-    label(94,-190,7,teal,scan.range.." m",2)
+    label(-51,-302,5.7,teal,"BOW UP   /   "..(range//rings).." m RINGS",1)
+    label(94,-190,7,teal,range.." m",2)
     d.count=label(4,-190,7,white)
     d.status=label(4,-239,7,white)
     d.gate=label(4,-302,6,teal)
@@ -111,7 +113,7 @@ local function paint(d,contacts,status)
     local points={}
     for i,mark in ipairs(d.marks) do
         local a=contacts[i]
-        local k=radius/scan.range
+        local k=radius/d.range
         local visible=a and distinct(points,a.y*k,a.x*k)
         if visible then
             mark:K2_SetRelativeLocation({X=-1578,Y=cy+k*a.y,Z=cz+k*a.x-3},false,{},false)
