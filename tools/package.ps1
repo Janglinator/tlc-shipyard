@@ -39,6 +39,12 @@ try {
             $text -match '(?i)(?:[A-Z]:[\\/]Users[\\/]|/(?:Users|home)/[^/\s]+/|\b7656119\d{10}\b|github_pat_|gh[pousr]_[a-z0-9]{20,}|-----BEGIN .*PRIVATE KEY-----)') {
             throw "Review release input $path for binary or private data"
         }
+        # Voyage exports each hull surface to a temporary GLB in ProjectSavedDir.
+        # Exempt only the one reviewed binary read from the instrumentation scan.
+        if ($path -ceq 'src/ShipYard/Scripts/sy_moon_surface.lua') {
+            $read = [regex]'(?m)^ +local f <close> = assert\(io\.open\(file,"rb"\)\)\r?$'
+            $text = $read.Replace($text, '', 1)
+        }
         if ($path.EndsWith('.lua') -and $text -match '(?i)ShipYardLab|\b(?:io\.open|loadfile|dofile)\s*\(|\bdebug\.|\.sav\b') {
             throw "Review $path for test instrumentation"
         }
@@ -49,6 +55,15 @@ try {
 }
 foreach ($path in $docs + 'src/ShipYard/Scripts/main.lua') {
     if (!$tree.Where({ $_.EndsWith("`t$path") })) { throw "Missing $path" }
+}
+# The ZIP contains only selected documents, flattened into its root.
+foreach ($name in $files.Keys.Where({ $_.EndsWith('.md') })) {
+    foreach ($link in [regex]::Matches($utf8.GetString($files[$name]), '\]\(([^)#\s]+)')) {
+        $target = $link.Groups[1].Value
+        if ($target -notmatch '^https://' -and $target -cnotin $files.Keys) {
+            throw "Missing archive link target in ${name}: $target"
+        }
+    }
 }
 if (!$utf8.GetString($files['ShipYard/Scripts/main.lua']).Contains("[ShipYard] $version ready")) {
     throw 'Package and runtime versions disagree'

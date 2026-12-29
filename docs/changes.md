@@ -2,9 +2,9 @@
 
 ## 0.5.0-m5 · Aft moonpool #64 and #65
 
-- Buy the [moonpool](moonpool.md) at yard level 2. Both side bays now open beneath the rear deck. Drop anchor to open the covers, then swim through the hull.
+- Buy the [moonpool](https://github.com/Janglinator/tlc-shipyard/blob/main/docs/moonpool.md) at yard level 2. Both side bays now open beneath the rear deck. Drop anchor to open the covers, then swim through the hull.
 - Fit a rechargeable heal station or a 500 kW dive outlet. A connected lead holds the ship at anchor.
-- Learn the corresponding sonar skills to buy the 100 m and 500 m displays. Level 4 adds a 900 m upgrade. [Compare costs](economy.md#moonpool).
+- Learn the corresponding sonar skills to buy the 100 m and 500 m displays. Level 4 adds a 900 m upgrade. [Compare costs](https://github.com/Janglinator/tlc-shipyard/blob/main/docs/economy.md#moonpool).
 
 ## 0.5.0-m5 · One wall socket unlock #63
 
@@ -37,7 +37,7 @@
 
 ## 0.5.0-m5 · Salvage and machinery balance #49
 
-- Repriced all 36 tank and 27 machine steps. The [raw material comparison](materials.md) covers every payment and equivalent deck equipment. Iron and Copper totals stay the same. A complete build uses 68 more Plastic, 544 less Aluminium and 323 less Titanium.
+- Repriced all 36 tank and 27 machine steps. The [raw material comparison](https://github.com/Janglinator/tlc-shipyard/blob/main/docs/materials.md) covers every payment and equivalent deck equipment. Iron and Copper totals stay the same. A complete build uses 68 more Plastic, 544 less Aluminium and 323 less Titanium.
 - The refinery and Sabatier now each require one Storage Matrix and one Isotope Stabilizer at Mk I, one more of each at Mk II and two more of each at Mk III.
 - Installed upgrades, tank contents, throughput, unlocks and repeat cargo pricing are unchanged. Pinned orders use the new prices. Review the bill before crafting.
 
