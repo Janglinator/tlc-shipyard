@@ -36,6 +36,8 @@ function g.floor:SetCollisionEnabled(c) self.c=c end
 local pawn={IsValid=valid,InteractiveDetectorPointerComponent={IsValid=valid,bAllowInteract=true}}
 local p={X=-1761,Y=-202,Z=-294}
 function pawn:K2_GetActorLocation() return p end
+function pawn:IsSwimming() return self.swim end
+function pawn:IsUsingLadder() return self.ladder end
 local pool={boat=boat,pass={pawn=pawn},gate=g,ladder={},math={
     InverseTransformLocation=identity,InverseTransformDirection=identity,
     GetForwardVector=function() return {X=-1,Y=0,Z=0} end}}
@@ -120,4 +122,32 @@ assert(stops==6 and boat.AnchorsDropped and g.status=="STEP CLEAR")
 p.Y=-202
 tick(55)
 assert(not pool.sealed and stops==6)
+-- Cold starts use the current occupant while the transient doors are rebuilt.
+local function reload(y,z,down,swim,ladder)
+    p.Y,p.Z=y,z
+    pawn.swim,pawn.ladder=swim,ladder
+    g.button=button
+    button:SetValue(down and 1 or 0,false)
+    g.travel,g.throw,g.last,g.time,g.down,pool.sealed=nil,nil,nil,nil,nil,nil
+    tick(1)
+end
+connected=false
+reload(330,-294,true)
+tick(55)
+assert(pool.sealed and g.status=="STEP CLEAR" and g.travel==0)
+p.Y=-202
+tick(55)
+assert(not pool.sealed and g.status=="POOL OPEN")
+reload(330,-327,true)
+assert(pool.sealed and g.status=="STEP CLEAR")
+reload(330,-391,true,true)
+assert(not pool.sealed)
+reload(200,-341,true,false,true)
+assert(not pool.sealed)
+reload(330,-560,false,true)
+assert(not pool.sealed and boat.AnchorsDropped and button.down and stops==7)
+reload(330,-920,false,true)
+assert(pool.sealed and not boat.AnchorsDropped and stops==7)
+reload(-202,-294,true)
+assert(not pool.sealed and stops==7)
 print("Moonpool deck and hull sequencing, lever, helm and occupancy passed")

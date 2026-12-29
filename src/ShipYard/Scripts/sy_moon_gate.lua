@@ -115,10 +115,13 @@ local function paint(pool)
     end
 end
 
-function G.advance(g,down,occupied,dt)
+function G.advance(g,down,occupied,dt,diver)
     local target=down and 1 or 0
     if g.travel==nil then
         g.travel,g.throw=target,target
+        -- Travel is transient. Restore a floor under a standing player,
+        -- but leave the shaft open around a swimmer or ladder user.
+        if occupied then g.travel=diver and 1 or 0 end
     end
     local trip=occupied and g.travel==1 and not down
     down=down or trip
@@ -149,17 +152,21 @@ function G.update(pool,pawn,time)
     local down=b.AnchorsDropped
     local dt=g.time and math.max(0,math.min(.1,time-g.time)) or 0
     g.time=time
-    local occupied=false
+    local occupied,diver=false,false
     if valid(pawn) and pawn~=b then
         local p=pool.math:InverseTransformLocation(b:GetTransform(),pawn:K2_GetActorLocation())
-        occupied=p.Z< -115 and p.Z>(g.travel==1 and -743 or -395) and math.abs(p.X-shaft.x)<shaft.rx+8
+        local startup=g.travel==nil
+        occupied=p.Z< -115 and p.Z>((startup or g.travel==1) and -743 or -395) and math.abs(p.X-shaft.x)<shaft.rx+8
             and math.abs(p.Y-shaft.y)<shaft.ry+8
+        if startup and occupied then
+            diver=p.Z<=-395 or pawn:IsSwimming() or pawn:IsUsingLadder()
+        end
     end
     -- Native leads can reconnect several seconds after loading the hull.
     -- Reopen a shut gate for a late lead without overriding STEP CLEAR.
     local hold=not down and power.connected(pool)
     local old=g.down
-    if G.advance(g,down or hold,occupied,dt) or hold then
+    if G.advance(g,down or hold,occupied,dt,diver) or hold then
         stop.engage(b,true)
         mirror(pool,true,false)
     elseif old~=down then
