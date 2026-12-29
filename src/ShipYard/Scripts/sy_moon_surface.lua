@@ -120,8 +120,9 @@ function surface.prepare(b,shell)
     assert(found.SM_Deck and found.Hull_Hull_Geo and found.SM_EngineRoom,"Incompatible ship")
     local hatch=create(shell,found.Hull_Hull_Geo,{shaft.x-shaft.rx,shaft.x+shaft.rx,
         shaft.y-shaft.ry,shaft.y+shaft.ry,-710,-400},true)
-    create(shell,found.SM_Deck,{-1534,-1140,-230,-50,-354,-71})
-    create(shell,found.SM_EngineRoom,{-1565,-1140,-230,-50,-442,-92})
+    local port,stairs=shaft.entry-shaft.half,shaft.entry+shaft.half
+    create(shell,found.SM_Deck,{-1550,-1095,port,stairs,-354,-68})
+    create(shell,found.SM_EngineRoom,{-1565,-1080,port,stairs,-442,-68})
     return found,hatch
 end
 

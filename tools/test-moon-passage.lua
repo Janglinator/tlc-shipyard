@@ -52,24 +52,25 @@ local function dive(z,active)
 end
 -- The lid remains walkable when shut, with no path in from the sea.
 pool.sealed=true
-step(-1766,320,-700,false)
+step(-1766,336,-700,false)
 cm.MovementMode=1
 step(-1766,320,-324,true,false)
 assert(cm.height==70)
-step(-1020,-143,-226,false)
+step(-993,-236,-226,false)
 pool.sealed=false
-step(-1766,142,-324,true,false)
-step(-1020,-143,-226,false)
+step(-1766,175,-324,true,false)
+step(-993,-236,-226,false)
 cm.MovementMode=nil
 -- Neither the uncut rear deck nor the hull beside the new doorway opens.
 step(-1800,370,34,false)
 step(-1120,0,-226,false)
-step(-1020,-143,-226,false)
-step(-1120,-143,-226,true,false)
-step(-1350,-143,-263,true,false)
-step(-1540,-143,-294,true,false)
-step(-1766,-143,-294,true,false)
-step(-1766,115,-294,true,false)
+step(-1120,-130,-226,false)
+step(-993,-236,-226,false)
+step(-1120,-236,-226,true,false)
+step(-1350,-236,-263,true,false)
+step(-1540,-236,-294,true,false)
+step(-1766,-236,-294,true,false)
+step(-1766,135,-294,true,false)
 assert(cm.height==70)
 dive(-355,true)
 assert(cm.height==100)
@@ -96,9 +97,9 @@ dive(-355,true)
 assert(cm.height==70)
 pawn.ladder=false
 step(-1766,115,-294,true,false)
-step(-1766,-143,-294,true,false)
-step(-1120,-143,-226,true,false)
-step(-1020,-143,-226,false)
+step(-1766,-236,-294,true,false)
+step(-1120,-236,-226,true,false)
+step(-993,-236,-226,false)
 dive(-440,true)
 P.tick(pool,nil)
 assert(not pool.pass and cm.height==70 and a.response==2 and b.response==1)
@@ -110,6 +111,7 @@ assert(cm.height==70 and a.response==2 and b.response==1)
 -- camera's own initial offset and ease out of the correction at the keel.
 local parent={IsValid=alive}
 local camera={IsValid=alive,IsActive=alive,RelativeLocation={X=2,Y=1,Z=5}}
+function camera:GetAddress() return 12 end
 function camera:GetAttachParent() return parent end
 function camera:GetAttachSocketName() return "headSocket" end
 function parent:GetSocketTransform(name)
@@ -130,7 +132,7 @@ local function visible()
     local v=camera.RelativeLocation
     assert(v.X==2 and v.Y==1 and v.Z==5 and not suit.bOwnerNoSee)
 end
-step(-1766,-143,-294,true,false)
+step(-1766,-236,-294,true,false)
 step(-1766,115,-294,true,false)
 visible()
 dive(-530,true)
@@ -150,5 +152,28 @@ assert(pool.pass and cm.height==70)
 dive(-430,true)
 assert(suit.bOwnerNoSee)
 P.tick(pool,nil)
+visible()
+local handoff={}
+local body={X=-1766,Y=252,Z=-408}
+local eye={Z=-370,Y=215}
+P.board(handoff,body,eye,0,false)
+eye.Z=-376
+P.board(handoff,body,eye,.02,true)
+assert(eye.Z==-370)
+eye.Z=-358
+P.board(handoff,body,eye,.04,true)
+assert(eye.Z==-358)
+body.Y=324
+P.board(handoff,body,eye,.06,false)
+assert(not handoff.climb)
+
+-- A diving eye can reach into the side of a fitting even when the
+-- character's own capsule stops short.
+pool.guards={{x=-1968,y=510,z=-289,a=35,b=75,c=112}}
+cm.MovementMode=1
+step(-1880,512,-294,true,false)
+step(-1880,512,-294,true,false)
+assert(camera.RelativeLocation.X==37)
+step(-961,-236,-225,false,false)
 visible()
 print("Moonpool boundaries, native swim transitions and cleanup passed")

@@ -18,8 +18,8 @@ function P.inside(p,active,sealed)
         return not sealed and p.Z>=(active and -795 or -760) and well(p,active and 0 or 30)
     end
     if p.X<-1540 and p.X>-1995 and math.abs(p.Y)<565 then return true end
-    if active then return p.X>=-1540 and p.X<-1040 and p.Y>-238 and p.Y<-46 end
-    return p.X>=-1540 and p.X<-1070 and p.Y>-218 and p.Y<-61
+    local reach=active and shaft.half+4 or shaft.half-10
+    return p.X>=-1540 and p.X<(active and -1010 or -1040) and math.abs(p.Y-shaft.entry)<reach
 end
 
 -- When the character hits the surface the game crouches the capsule. The
@@ -82,9 +82,17 @@ local function clearView(s)
         s.hidden=nil
     end
     if s.camera and s.camera:IsValid() then
+        local parent=s.camera:GetAttachParent()
+        if s.head and s.head:IsValid() and parent and parent:IsValid() and s.pawn:IsValid()
+            and parent:GetAddress()==s.pawn.CapsuleComponent:GetAddress() then
+            s.camera:K2_AttachToComponent(s.head,s.socket,0,1,1,false)
+        end
         s.camera:K2_SetRelativeLocation(s.home,false,{},false)
     end
+    s.head,s.socket=nil,nil
     s.camera=nil
+    s.adjusted=nil
+    s.climb=nil
 end
 
 local function hideEquipment(s,actor)
@@ -98,24 +106,65 @@ local function hideEquipment(s,actor)
     end
 end
 
-local function view(s,ship,m)
+-- Apply the same clearance to the first-person lens as to the pawn.
+-- Select the face approached by the body. This keeps the camera on
+-- the player's side of thin panels even if the eye has passed the face.
+local function clearFittings(boxes,body,p)
+    for _,v in ipairs(boxes) do
+        if math.abs(p.X-v.x)<v.a and math.abs(p.Y-v.y)<v.b and math.abs(p.Z-v.z)<v.c then
+            local dx,dy,dz=body.X-v.x,body.Y-v.y,body.Z-v.z
+            local a,b,c=math.abs(dx)-v.a,math.abs(dy)-v.b,math.abs(dz)-v.c
+            if a>=b and a>=c then p.X=v.x+(dx>0 and v.a or -v.a)
+            elseif b>=c then p.Y=v.y+(dy>0 and v.b or -v.b)
+            else p.Z=v.z+(dz>0 and v.c or -v.c) end
+        end
+    end
+end
+
+-- The grab animation lowers the head as swimming hands off to climbing.
+-- Keep the ascent continuous at the ladder, then let the socket catch up.
+-- Descending deliberately or swimming away releases the correction.
+function P.board(s,body,eye,time,climbing)
+    local edge=shaft.y-shaft.ry
+    local last=s.climb
+    if body.Y>edge+135 or math.abs(body.X-shaft.x)>75 or body.Z< -530 or body.Z> -301 then
+        s.climb=nil
+        return
+    end
+    local height=eye.Z
+    if last then
+        local dt=math.min(.1,math.max(0,time-last.time))
+        local loss=climbing and 0 or (body.Z<last.z-150*dt and 120 or 10)*dt
+        height=math.max(height,math.min(height+22,last.height-loss))
+    end
+    local weight=math.min(1,math.max(0,(-eye.Z-320)/28))
+    eye.Z=eye.Z+(height-eye.Z)*weight
+    eye.Y=eye.Y+math.max(0,edge+34-eye.Y)*weight
+    s.climb={time=time,height=height,z=body.Z}
+end
+
+local function view(s,ship,m,pool,body)
+    if not s.wet and not pool.guards then clearView(s) return end
     local cam=s.pawn.FirstPersonCameraComponent
     if not cam or not cam:IsValid() or not cam:IsActive() then clearView(s) return end
     local parent=cam:GetAttachParent()
     if not parent or not parent:IsValid() then clearView(s) return end
-    if s.camera~=cam then
+    if not s.camera or not s.camera:IsValid() or s.camera:GetAddress()~=cam:GetAddress() then
         clearView(s)
         local v=cam.RelativeLocation
         s.home={X=v.X,Y=v.Y,Z=v.Z}
         s.camera=cam
     end
-    local head=parent:GetSocketTransform(cam:GetAttachSocketName(),0)
+    local socket=s.socket or cam:GetAttachSocketName()
+    local source=s.head or parent
+    if not source:IsValid() then clearView(s) return end
+    local head=source:GetSocketTransform(socket,0)
     local p=m:InverseTransformLocation(ship,m:TransformLocation(head,s.home))
     local t=math.max(0,math.min(1,(-320-p.Z)/75,(p.Z+755)/100))
-    if t==0 then clearView(s) return end
+    if not s.wet then t=0 end
     -- The socket can move through the diver's own collar when constrained.
     -- Suppress only the owner's view of their suit during the passage.
-    if not s.hidden then
+    if t>0 and not s.hidden then
         s.hidden={}
         hideEquipment(s,s.pawn)
         local gear={}
@@ -128,7 +177,27 @@ local function view(s,ship,m)
     t=t*t*(3-2*t)
     local x,y=p.X-shaft.x,p.Y-shaft.y
     local target={X=p.X+(limit(x,shaft.rx)-x)*t,Y=p.Y+(limit(y,shaft.ry)-y)*t,Z=p.Z}
-    local offset=m:InverseTransformLocation(head,m:TransformLocation(ship,target))
+    if s.wet and pool.clock then
+        P.board(s,body,target,pool.clock:GetTimeSeconds(s.pawn),s.pawn:IsUsingLadder())
+    elseif pool.guards then
+        clearFittings(pool.guards,body,target)
+    end
+    if t==0 and target.X==p.X and target.Y==p.Y and target.Z==p.Z then
+        if s.adjusted or s.hidden then clearView(s) else s.camera=nil end
+        return
+    end
+    s.adjusted=true
+    -- The movement tick advances the head animation before the next
+    -- correction runs. Follow the capsule during the grab so that even
+    -- that first frame uses the smoothed height. Sample the original
+    -- socket above and restore it as soon as the lens clears the lip.
+    local c=s.pawn.CapsuleComponent
+    if s.climb and not s.head and cam.bUsePawnControlRotation
+        and cam:K2_AttachToComponent(c,FName("None"),1,1,1,false) then
+        s.head,s.socket=parent,socket
+    end
+    local base=s.head and c:K2_GetComponentToWorld() or head
+    local offset=m:InverseTransformLocation(base,m:TransformLocation(ship,target))
     cam:K2_SetRelativeLocation(offset,false,{},false)
 end
 
@@ -182,11 +251,11 @@ function P.tick(pool,pawn)
         state.wet=wet
         if state.wet then
             surface(state,p.Z)
-            view(state,ship,pool.math)
         else
             releaseHeight(state)
-            clearView(state)
+            if state.hidden or state.climb then clearView(state) end
         end
+        view(state,ship,pool.math,pool,p)
         return
     end
     local entries={pawn=pawn}

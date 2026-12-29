@@ -15,6 +15,7 @@ function E.parts(shell,x,y,z)
     local mathLib=StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
     local cls=StaticFindObject("/Script/Engine.StaticMeshComponent")
     local meshes={}
+    local finish=require("sy_moon_finish").new()
     local function part(id,dx,dy,dz,l,w,h,yaw,pitch,roll)
         local mesh=meshes[id]
         if not mesh then
@@ -39,6 +40,7 @@ function E.parts(shell,x,y,z)
         v:SetCollisionEnabled(0)
         v:SetGenerateOverlapEvents(false)
         assert(v:SetStaticMesh(mesh),id)
+        finish(v,id)
         return v
     end
 

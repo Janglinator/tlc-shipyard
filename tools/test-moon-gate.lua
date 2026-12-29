@@ -34,11 +34,11 @@ function g.sign:SetTextRenderColor() end
 function g.handle:K2_SetRelativeRotation(r) self.roll=r.Roll end
 function g.floor:SetCollisionEnabled(c) self.c=c end
 local pawn={IsValid=valid,InteractiveDetectorPointerComponent={IsValid=valid,bAllowInteract=true}}
-local p={X=-1740,Y=38,Z=-294}
+local p={X=-1740,Y=-202,Z=-294}
 function pawn:K2_GetActorLocation() return p end
 local pool={boat=boat,pass={pawn=pawn},gate=g,ladder={},math={
     InverseTransformLocation=identity,InverseTransformDirection=identity,
-    GetForwardVector=function() return {X=1,Y=0,Z=0} end}}
+    GetForwardVector=function() return {X=-1,Y=0,Z=0} end}}
 function pool.ladder:SetActorEnableCollision(open) self.active=open end
 local camera={IsValid=valid,GetCameraRotation=function() return {} end}
 function camera:GetCameraLocation() return {X=p.X,Y=p.Y,Z=-253} end
@@ -61,7 +61,7 @@ assert(not pull())
 pc.bShowMouseCursor=false
 p.Y=99
 assert(not pull())
-p.Y=38
+p.Y=-202
 pcKey="Gamepad_FaceButton_Left"
 assert(gate.control(pool,pc,pawn,false,now):find("Raise anchor"))
 pcKey=nil
@@ -75,7 +75,7 @@ p.Y,p.Z=320,-525
 button:SetValue(0,false)
 tick(1)
 assert(boat.AnchorsDropped and button.down and not pool.sealed and stops==2)
-p.Y,p.Z=38,-294
+p.Y,p.Z=-202,-294
 button:SetValue(0,false)
 tick(22)
 assert(pool.sealed and hull[#hull]==1 and g.handle.roll==0)
@@ -85,7 +85,7 @@ p.Y=320
 button:SetValue(1,false)
 tick(65)
 assert(g.status=="STEP CLEAR" and g.travel==0 and stops==3)
-p.Y=38
+p.Y=-202
 tick(32)
 assert(g.travel>.46 and g.travel<1 and pool.sealed)
 p.Y=320
@@ -95,7 +95,7 @@ assert(g.travel==0)
 p.Z=-684
 tick(60)
 assert(not pool.sealed and stops==3)
-p.Y,p.Z=38,-294
+p.Y,p.Z=-202,-294
 g.button=nil
 assert(pull():find("Drop anchor"))
 tick(55)

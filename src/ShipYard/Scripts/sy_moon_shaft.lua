@@ -1,6 +1,6 @@
 -- Dimensions in the barge's local frame, in cm. The exclusion, swim gate,
 -- skin cut and visual coaming share the same well.
-local shaft={level=-415,x=-1766,y=320,rx=185,ry=184}
+local shaft={level=-415,x=-1766,y=336,rx=185,ry=168,entry=-236,half=90}
 local function asset(path)
     local v=StaticFindObject(path)
     if not v:IsValid() then v=LoadAsset(path) end
@@ -56,6 +56,7 @@ function shaft.build(pool)
         return {Translation={X=x,Y=y,Z=z},Rotation={X=0,Y=0,Z=0,W=1},
             Scale3D={X=w/100,Y=d/100,Z=h/100}}
     end
+    pool.guards={}
     local function bar(x,y,z,w,d,h,color)
         local v=shell:AddComponentByClass(cls,false,transform(x,y,z,w,d,h),false)
         v:SetMobility(2)
@@ -63,6 +64,11 @@ function shaft.build(pool)
         v:SetGenerateOverlapEvents(false)
         assert(v:SetStaticMesh(cube))
         if not color then
+            -- Mirror the dry collision for the head socket, which can extend
+            -- beyond the physical capsule during a crouch or a lean.
+            if z+h/2> -390 then
+                pool.guards[#pool.guards+1]={x=x,y=y,z=z,a=w/2+14,b=d/2+14,c=h/2+14}
+            end
             -- Guard the annulus independently of the boat's Vehicle channel.
             v:SetVisibility(false,false)
             v:SetCastShadow(false)
@@ -95,6 +101,8 @@ function shaft.build(pool)
     end
     -- The port half of the old stair descends. Leave the starboard flight
     -- and the salt pump landing alone. A partition separates the two flights.
+    local lane,half=shaft.entry,shaft.half
+    local port,stairs=lane-half,lane+half
     local function floor(x1,x2,y1,y2,z,id)
         local x,y=(x1+x2)/2,(y1+y2)/2
         local w,d=x2-x1,y2-y1
@@ -102,24 +110,33 @@ function shaft.build(pool)
         bar(x,y,z-10,w,d,10,"rubber")
         part(id or "deck",x,y,z-4,w,d,9)
     end
-    floor(-1535,-1140,-230,-50,-69)
-    floor(-1145,-1010,-231,-49,-328)
+    -- Outer jamb lines up with the LV3 engine at Y -326. Retain the native
+    -- stair flight up to the new divider and cap the exposed upper landing.
+    floor(-1550,-1095,port,stairs,-69)
+    floor(-1145,-1000,port,stairs,-328)
     for i=1,4 do
         local x,z=-1145-(i-.5)*39,-328-i*17
-        bar(x,-140,z-13,39,180,26)
-        part("step",x,-140,z-8,180,39,16,90)
-        bar(x+17,-140,z,5,170,1,"yellow")
+        bar(x,lane,z-13,39,180,26)
+        part("step",x,lane,z-8,180,39,16,90)
+        bar(x+17,lane,z,5,164,1,"yellow")
     end
-    floor(-1550,-1301,-231,-49,-396,"grate")
-    for _,y in ipairs({-233,-47}) do
-        bar(-1340,y,-234,423,9,333)
-        trim.liner(bar,-1340,y,-234,422,10,332,y==-47 and 180 or 0)
-        part("beam",-1340,y,-312,421,14,10)
-        part("pipe",-1340,y,-253,421,16,16)
-        bar(-1370,y+(y==-47 and -9 or 9),-309,297,2,3,"guide")
+    floor(-1550,-1301,port,stairs,-396,"grate")
+    for _,side in ipairs({-1,1}) do
+        local y=lane+side*(half-5)
+        bar(-1323,y,-234,454,16,333)
+        trim.liner(bar,-1323,y,-234,454,10,332,side>0 and 180 or 0)
+        part("beam",-1323,y,-312,454,14,10)
+        part("pipe",-1323,y,-253,454,16,16)
+        bar(-1330,y-side*9,-309,338,2,3,"guide")
     end
-    part("strip",-1360,-140,-87,126,46,9)
-    light(-1360,-140,-154,345,450,.78,.9,1)
+    part("beam",-1096,lane,-70,181,14,19,90)
+    for _,side in ipairs({-1,1}) do
+        local y=lane+side*85
+        part("girder",-1095,y,-202,267,14,12,0,90)
+        bar(-1087,y,-204,2,4,189,"yellow")
+    end
+    part("strip",-1360,lane,-87,126,46,9)
+    light(-1360,lane,-154,345,450,.78,.9,1)
     -- Watertight liner and door surround. All coordinates are ship-local.
     local function wall(x,y,w,yaw)
         local side=math.abs(yaw)==90
@@ -129,19 +146,20 @@ function shaft.build(pool)
         part("beam",x,y,-114,w,23,24,yaw)
     end
     wall(-1985,0,1120,-90)
-    wall(-1544,-395,330,90)
-    wall(-1544,255,610,90)
+    wall(-1544,(port-560)/2,port+560,90)
+    wall(-1544,(stairs+560)/2,560-stairs,90)
     for s=-1,1,2 do
         wall(-1765,s*560,453,s==1 and 180 or 0)
-        part("girder",-1555,-140+s*90,-245,307,22,18,0,90)
-        bar(-1567,-140+s*90,-247,3,5,202,"yellow")
+        part("girder",-1555,lane+s*half,-245,307,22,18,0,90)
+        bar(-1555,lane+s*half,-245,27,23,310)
+        bar(-1567,lane+s*half,-247,3,5,202,"yellow")
         part("ceiling",-1765,s*280,-86,446,561,16)
     end
-    bar(-1765,0,-86,446,1120,16)
-    bar(-1557,-140,-128,26,191,54)
-    part("girder",-1557,-140,-128,191,26,54,90)
-    part("strip",-1571,-140,-129,84,21,7,90,0,-90)
-    for _,y in ipairs({-511,-168,118,518}) do
+    bar(-1765,0,-96,446,1120,36)
+    bar(-1557,lane,-128,26,191,54)
+    part("girder",-1557,lane,-128,191,26,54,90)
+    part("strip",-1571,lane,-129,84,21,7,90,0,-90)
+    for _,y in ipairs({-511,-267,122,518}) do
         part("girder",-1970,y,-245,300,24,23,0,90)
         part("girder",-1765,y,-105,430,24,23)
     end
@@ -151,15 +169,17 @@ function shaft.build(pool)
     floor(-1981,x-w,y-d,y+d,-396)
     floor(x+w,-1550,y-d,y+d,-396)
     floor(-1981,-1550,y+d,555,-396)
-    engine.build(shell,-1766,-355,-93)
+    engine.build(shell,-1766,-398,-93)
     trim.build(part,bar,light)
-    -- A spar under the engine prevents jumps into the cylinders.
-    bar(-1766,-355,-139,290,113,91)
-    -- Protect the edge of the landing above the passage.
-    part("rail",-1336,-49,-19,15,392,100,90)
-    part("rail",-1147,-140,-19,15,178,100)
-    bar(-1336,-50,-19,392,11,100)
-    bar(-1147,-140,-19,11,181,100)
+    -- The slings hang slightly below the engine itself.
+    bar(-1766,-398,-139,330,149,94)
+    bar(-1920,-398,-127,52,100,68)
+    bar(-1766,-398,-117,320,191,56)
+    -- Protect both open edges above the passage.
+    part("rail",-1325,stairs-6,-19,15,429,100,90)
+    part("rail",-1111,lane,-19,15,172,100)
+    bar(-1325,stairs-6,-19,429,11,100)
+    bar(-1111,lane,-19,11,172,100)
     -- Only the coaming has constant depth. The liner and its supports
     -- terminate at the edge computed from the ship's skin.
     for _,v in ipairs(pool.keel.blockers) do bar(v.x,v.y,v.z,v.w,v.d,v.h) end
@@ -183,6 +203,7 @@ function shaft.build(pool)
     for z=-398,-565,-29 do ladder[#ladder+1]=bar(x,y-d+11,z,53,6,5,"steel") end
     pool.wetParts={pool.water,pool.keel.liner,
         light(x,y,-451,310,465,.05,.76,1),light(x,y,-554,265,253,.11,.81,1)}
+    require("sy_moon_scope").build(pool,part,bar,asset)
     require("sy_moon_gate").build(pool,part,bar,asset,ladder)
 end
 return shaft

@@ -4,6 +4,7 @@ local stop=require("sy_moon_stop")
 local surface=require("sy_moon_surface")
 local shaft=require("sy_moon_shaft")
 local G={}
+local leverX,leverY=-1945,-202
 local function valid(v) return v and v:IsValid() end
 local function clamp(v) return math.max(0,math.min(1,v)) end
 local function ease(v)
@@ -44,15 +45,16 @@ function G.build(pool,part,bar,asset,ladder)
 
     -- Display-only parts avoid adding a second persistent anchor module.
     -- This is the same pivot and swing as the boat's large lever assembly.
-    bar(-1558,38,-253,17,59,98,"enamel")
-    bar(-1567,38,-253,4,53,92,"steel")
-    bar(-1570,38,-216,3,49,15,"rubber")
-    bar(-1570,38,-290,3,49,15,"rubber")
+    bar(-1971,leverY,-253,17,59,98,"enamel")
+    bar(-1962,leverY,-253,4,53,92,"steel")
+    bar(-1959,leverY,-216,3,49,15,"rubber")
+    bar(-1959,leverY,-290,3,49,15,"rubber")
+    bar(-1956,leverY,-253,48,60,99)
     local kit=require("sy_kit")
     local function add(class,x,z,yaw)
         local q=pool.math:Conv_RotatorToQuaternion({Pitch=0,Roll=0,Yaw=yaw})
         local v=pool.shell:AddComponentByClass(asset("/Script/Engine."..class),false,{
-            Translation={X=x,Y=38,Z=z},Rotation={X=q.X,Y=q.Y,Z=q.Z,W=q.W},
+            Translation={X=x,Y=leverY,Z=z},Rotation={X=q.X,Y=q.Y,Z=q.Z,W=q.W},
             Scale3D={X=1,Y=1,Z=1}},false)
         v:SetMobility(2)
         v:SetCollisionEnabled(0)
@@ -64,10 +66,10 @@ function G.build(pool,part,bar,asset,ladder)
         assert(v:SetStaticMesh(asset("/Game/"..path.."."..path:match("[^/]+$"))))
         return v
     end
-    lever(kit.leverBase,-1582,90)
-    gate.handle=lever(kit.lever,-1584,-90)
+    lever(kit.leverBase,leverX-2,-90)
+    gate.handle=lever(kit.lever,leverX,90)
     local function label(z,size)
-        local t=add("TextRenderComponent",-1572,z,180)
+        local t=add("TextRenderComponent",-1957,z,0)
         t:SetHorizontalAlignment(1)
         t:SetWorldSize(size)
         return t
@@ -108,7 +110,7 @@ local function paint(pool)
     end
     if g.angle~=g.throw then
         g.angle=g.throw
-        g.handle:K2_SetRelativeRotation({Pitch=0,Yaw=-90,Roll=-180*ease(g.throw)},false,{},false)
+        g.handle:K2_SetRelativeRotation({Pitch=0,Yaw=90,Roll=-180*ease(g.throw)},false,{},false)
     end
 end
 
@@ -171,11 +173,11 @@ function G.control(pool,pc,player,pressed,time)
     if not valid(detector) or not detector.bAllowInteract or not valid(camera) then return end
     local m,t=pool.math,pool.boat:GetTransform()
     local p=m:InverseTransformLocation(t,camera:GetCameraLocation())
-    if p.X>=-1584 or p.X< -1810 or p.Y< -45 or p.Y>135 then return end
+    if p.X<=leverX or p.X>leverX+220 or math.abs(p.Y-leverY)>111 then return end
     local dir=m:InverseTransformDirection(t,m:GetForwardVector(camera:GetCameraRotation()))
-    if dir.X<=0 then return end
-    local reach=(-1584-p.X)/dir.X
-    if reach>220 or math.abs(p.Y+dir.Y*reach-38)>25 or math.abs(p.Z+dir.Z*reach+253)>42 then return end
+    if dir.X>=0 then return end
+    local reach=(leverX-p.X)/dir.X
+    if reach>220 or math.abs(p.Y+dir.Y*reach-leverY)>25 or math.abs(p.Z+dir.Z*reach+253)>42 then return end
     local g=pool.gate
     if (not g.nextUse or time>=g.nextUse) and (pressed
         or pc:WasInputKeyJustPressed({KeyName=FName("E")})

@@ -5,7 +5,9 @@ local passage=require("sy_moon_passage")
 local surface=require("sy_moon_surface")
 local shaft=require("sy_moon_shaft")
 local stop=require("sy_moon_stop")
+local audio=require("sy_moon_audio")
 local gate=require("sy_moon_gate")
+local scope=require("sy_moon_scope")
 local M={}
 local pool,enabled,waiting,started,attempted
 
@@ -17,6 +19,7 @@ local function remove()
     if not pool then return end
     local old=pool
     pool=nil
+    audio.remove(old)
     passage.restore(old.pass)
     for _,v in pairs(old.originals or {}) do
         if valid(v) then v:SetVisibility(true,false) end
@@ -48,11 +51,14 @@ local function ladder(p)
 end
 
 local function assemble(b)
-    local scope <close> = fit.beginSync(false)
+    local sync <close> = fit.beginSync(false)
     local ctx=fit.space(b)
     local ignore={b,ctx.pc:K2_GetPawn()}
-    local why=fit.obstruction(ctx,{x=-1338,y=-140,z=-216},192,90,146,0,ignore)
-        or fit.obstruction(ctx,{x=-1338,y=-145,z=-15},192,91,54,0,ignore)
+    -- The pump deck is already solid outboard of Y -234. Test the
+    -- new landing between that edge and the relocated stair rail.
+    local rail=shaft.entry+shaft.half
+    local why=fit.obstruction(ctx,{x=-1338,y=shaft.entry,z=-216},192,shaft.half-7,146,0,ignore)
+        or fit.obstruction(ctx,{x=-1338,y=(rail-234)/2,z=-15},192,(234+rail)/2,54,0,ignore)
     if why then return false,why end
     pool={boat=b,math=ctx.math,clock=StaticFindObject("/Script/Engine.Default__GameplayStatics")}
     local cl=StaticFindObject("/Script/Engine.StaticMeshActor")
@@ -69,6 +75,7 @@ local function assemble(b)
     shaft.water(pool)
     ladder(pool)
     for _,v in pairs(pool.originals) do v:SetVisibility(false,false) end
+    audio.build(pool)
     gate.update(pool,ctx.pc:K2_GetPawn(),0)
     return true
 end
@@ -105,9 +112,12 @@ function M.frame(pc)
         return
     end
     local pawn=valid(pc) and pc:K2_GetPawn() or nil
-    gate.update(pool,pawn,pool.clock:GetTimeSeconds(pool.boat))
+    local time=pool.clock:GetTimeSeconds(pool.boat)
+    gate.update(pool,pawn,time)
+    audio.update(pool,pool.gate.travel)
     passage.tick(pool,pawn)
     stop.tick(pool,pawn,pool.pass and pool.pass.wet and pawn:IsSwimming())
+    scope.update(pool,time)
 end
 function M.control(pc,player,pressed,time)
     return gate.control(pool,pc,player,pressed,time)
