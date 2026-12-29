@@ -24,7 +24,7 @@ Test the full refit inside the [expanded shipyard](docs/m1.md#sy-109--expanded-s
 | [M1 · First playable refit](planning/01-first-refit.md) | 11 | Stock and crowded ships clear the roofed bay in either direction. Native salvage stays collected on return. Both starting saves complete the Diesel Mk I loop, including interrupted payments, reload and safe recovery. |
 | [M2 · Yard progression and storage](planning/02-yard-storage.md) | 8 | Six yard levels, four challenge credits, 36 verified quotes, nine working storage lines, crowded-ship fit checks, an explorable complex and animated Rivet. |
 | [M3 · Onboard controls and plumbing](planning/03-ship-controls.md) | 8 | PECO-style navigation, reversible Appearance, working gauges and reserves, dedicated outlets, flow limits and retractable lines. |
-| [M4 · Production and distribution](planning/04-production.md) | 9 | Nine machines, measured 50% / 100% / 200% output, isolated universal cable channels and limited wireless power. |
+| [M4 · Production and distribution](planning/04-production.md) | 9 | Nine machines, measured 50% / 100% / 200% output, dedicated ports for simultaneous transfers and limited wireless power. |
 | [M5 · Handling and release](planning/05-release.md) | 5 | Measured handling improvements, economy review, installable package, clean installation and recovery evidence for a release decision. |
 
 **M5 playtest status.** The [seven handling upgrades](docs/m5.md) are available for isolated testing. [Hold public release](docs/m5.md#sy-505--candidate-verdict) pending the [remaining clean-install tests](https://github.com/Janglinator/tlc-shipyard/issues/51). Preserve the matching mod and profile when testing an upgraded save.
@@ -58,11 +58,11 @@ Milestone order expresses delivery priority. Use the dependencies on each issue 
 | --- | --- | --- |
 | [PECO or separate panel](planning/00-feasibility.md#sy-005) | Prefer an Engineering app on the ship's PECO desktop. Use the cabinet as fallback. | Native apps intact, input focus restored, preferences retained on both paths. |
 | [Challenge pool and yard prices](planning/02-yard-storage.md#sy-201) | Four qualifying completions, then pay for each expansion. Keep inventory-only payment. | Verified quest flags and dependencies, available parts by level, practical handling of a 113-piece oxygen order. |
-| [Installation complexity](planning/02-yard-storage.md#sy-204) | Keep tanks below deck and check their workshop outlets before payment. | [Loaded ship and storage checks](docs/m5.md#sy-513). The optional step still uses deck stations. |
+| [Installation complexity](planning/02-yard-storage.md#sy-204) | Keep tanks below deck and check wall space for Trunk B before installing the first new tank type. | [Loaded ship and storage checks](docs/m5.md#sy-513). The optional step still uses deck stations. |
 | [Reserve scope](planning/03-ship-controls.md#sy-304) | Protect supplies from automatic consumption. | ShipYard automatic inputs only. Native propulsion and external transfers can draw below the reserve. |
 | [Functional removal](planning/03-ship-controls.md#sy-307) | Keep cosmetic changes reversible at sea. Preserve working systems until removal is safe. | [Removal policy](docs/m3.md#sy-307--removal-decision) keeps paid systems installed and checks blockers before stowing the service step. |
 | [Production costs](planning/04-production.md#sy-401) | Reward compactness early and throughput late. | Comparable deck output, energy and material measurements. |
-| [Universal cable selection](planning/04-production.md#sy-407) | Deliver several distinct resources simultaneously. | [Fixed labelled ports](docs/m4.md#sy-407--pick-a-port) with separate water channels and six restored leads in the mixed test. |
+| [Universal cable selection](planning/04-production.md#sy-407) | Keep each resource on a dedicated, labelled socket. | The [M4 trial](docs/m4.md#sy-408--universal-trunk) restored six leads on the original pass-through. [#61](https://github.com/Janglinator/tlc-shipyard/issues/61) replaces those junctions with direct storage connections. Check both banks in [T10](planning/playtests.md#t10). |
 
 Keep [deferred ideas](backlog.md) outside these milestones. Gas compression and icebreaking remain conditional. Record a decision before promoting either to a delivery commitment.
 

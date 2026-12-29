@@ -1,144 +1,317 @@
--- T10. Exercise the real order and cold restore against native-shaped junctions.
-local K=assert(loadfile("src/ShipYard/Scripts/sy_catalog.lua"))()
+-- T10. Real payment journal, direct bank sockets and PECO service taps.
+-- Stub only the ship, native component registry, inventory, traces and artwork.
+local base="src/ShipYard/Scripts/"
 local types={Diesel=16,Battery=0,Petrol=1,Fresh=4,Salt=3,Oxygen=11,Methane=10,CO2=17,Oil=2}
 local function yes() return true end
+local function no() return false end
 local function noop() end
+local function self(v) return v end
 local function second(_,v) return v end
-local b={RootComponent={},GetTransform=noop,GetWorld=noop,K2_GetActorRotation=noop}
-local route,paid,actors,data=nil,0,{},{Level=4}
-local function mesh(tag)
-    return {IsValid=yes,SetCollisionEnabled=noop,GetNumMaterials=function()return 3 end,
-        [0]={IsValid=yes,tag=tag},[1]="socket",[2]={IsValid=yes,tag=tag},
-        GetMaterial=function(m,j)return m[j]end,
-        SetMaterial=function(m,j,v)assert(j==0 or j==2) m[j]=v end}
+local b={VoyagePersistentActor={PersistentUniqueId=17},IsValid=yes,IsActorBeingDestroyed=no,
+    GetTransform=noop,K2_GetActorRotation=noop}
+function b:GetModuleMaxResources(t)assert(t==16) return self.streaming and 0 or 2000 end
+function b:GetWorld()error("Direct fittings must not spawn actors")end
+local vars,parts,actors,stores={},{},{},{}
+local game={IsValid=yes,HasCameraWidgetFocus=no,WasInputKeyJustPressed=no}
+function game:HasPendingSaveGame() return self.saving end
+function game:GetQuestVariable(k,fallback) return vars[k] or fallback end
+function game:SetQuestVariable(k,v) vars[k]=v end
+function game:GetNumItems(id) return parts[id] or 100 end
+function game:RemoveItem(id,n) parts[id]=self:GetNumItems(id)-n end
+function game:AddItem(id,s) parts[id]=self:GetNumItems(id)+s.ItemCount end
+local lib={TransformLocation=function(_,_,p)return p end,
+    GreaterGreater_VectorRotator=second,ComposeRotators=second}
+local deps={sy_boat=function()return b end,sy_yard={berth=function()return "READY",b end},
+    sy_service={time=function()return game.age end},
+    sy_reel={owned=yes,configure=function(v)v.reel=true end,check=noop},
+    sy_kit={},sy_fit={},sy_cabinet={},sy_cargo_ports={}}
+local env=setmetatable({require=function(k)return assert(deps[k],k)end,FName=tostring,
+    StaticFindObject=function(path)assert(path:find("KismetMathLibrary")) return lib end,
+    FindFirstOf=function()return game end,
+    FindAllOf=function(class)assert(class=="BP_Cable_Extender_Socket_Base_C") return actors end},
+    {__index=_G})
+local function loadModule(name)
+    deps[name]=assert(loadfile(base..name..".lua","t",env))()
+    return deps[name]
 end
-local stores,lookups={},0
-for id,t in pairs(types) do
-    stores[id]={ModuleComponent={Sockets={{Port={ResourceType=t},mesh=mesh(id)}}}}
+local K,S=loadModule("sy_catalog"),loadModule("sy_state")
+S.asset,S.bag=self,function()return game end
+local key=S.hull(b,"Trunk")
+local function mark(h,r)return S.read(S.hull(h,r.id)) end
+deps.sy_storage={mark=mark,resolve=function(h,r)assert(h==b) return stores[r.id] end}
+local M,F=loadModule("sy_mount"),loadModule("sy_trunk_fit")
+local preview,drawn,active,blocked
+function M.aim()return preview end
+function M.clear(_,m)return m==preview end
+function M.free(_,m)return not m.blocked end
+function F.sync(h,index,installed)
+    assert(not h or h==b)
+    drawn,active=index,installed
 end
-local storage={resolve=function(h,r)
-    assert(h==b and r.id~="Battery")
-    lookups=lookups+1
-    return stores[r.id]
-end}
-local function junction(item,id)
-    local sockets={}
-    for n=1,4 do
-        sockets[n]={bIsVirtual=true,SocketId=100+n,
-            Port={AdditionalAcceptedResourceTypes={},Bandwidth={},bMatchByResourceCategory=true},
-            mesh=mesh("original"),
-            GetSocketBandwidth=function(s,t)assert(t==s.Port.ResourceType) return s.Port.Bandwidth end,
-            K2_SetWorldLocationAndRotation=function(s,p)s.location=p end,
-            SetHiddenInGame=function(s,h)s.hidden=h end,SetVisibility=noop,
-            SetCollisionEnabled=function(s,v)s.collision=v end}
+function F.workshop(h)
+    assert(h==b)
+    if blocked then return nil,"Clear lower workshop wall" end
+    return 2
+end
+function F.fit(h,lower)
+    assert(h==b and lower==S.read(key..".Route"))
+    if blocked then return nil,"Clear cabin" end
+    return 10+(lower==0 and 1 or lower)
+end
+
+-- Each external socket registers on exactly one native tank. The original
+-- socket lives at index 1 and is never eligible for component destruction.
+local failId,added,removed=nil,0,0
+local function socket(a,id)
+    local c=a.ModuleComponent
+    local v={SocketId=id,DataAsset={},IsValid=function(s)return not s.dead end,
+        GetOwner=function()return a end,GetModule=function()return c end,GetAddress=self,
+        GetClass=function()return "TankSocket" end,SetSocketID=function(s,k)s.SocketId=k end,
+        IsSocketConnectedOrHasCable=function(s)return s.cable end,
+        Port={ResourceType=c.kind,AdditionalAcceptedResourceTypes={},Bandwidth={Input=73,Output=73}}}
+    function v:GetSocketBandwidth(t)assert(t==c.kind) return self.Port.Bandwidth end
+    function v:K2_SetWorldLocationAndRotation(p)self.pos=p end
+    function v:K2_DestroyComponent(owner)
+        assert(owner==a and self~=c.Sockets[1] and not self.dead)
+        self.dead=true
     end
-    local a={IsValid=yes,IsActorBeingDestroyed=noop,GetAttachParentActor=function()return b end,
-        Button={ChildActor={IsValid=function() return false end}},PersistentComponent={PersistentUniqueId=id},DestructibleObjectComponent={},
-        RootComponent={SetVisibility=noop,SetCollisionEnabled=noop,SetSimulatePhysics=noop},
-        ModuleComponent={Sockets=sockets,GetNumSockets=function()return #sockets end,
-            GetItemData=function()return item end},
-        K2_AttachToComponent=function(_,root)return root==b.RootComponent end}
+    return v
+end
+local function tank(r)
+    local c={kind=types[r.id],Sockets={},GetAddress=self,
+        GetPrimaryResourceType=function(m)return m.kind end,GetNumSockets=function(m)return #m.Sockets end}
+    local a={ModuleComponent=c,IsValid=yes}
+    c.Sockets[1]=socket(a,"Original")
+    function c:GetSocketWithID(id)
+        for _,v in ipairs(self.Sockets) do if v.SocketId==id then return v end end
+    end
+    function a:AddComponentByClass(class)
+        assert(class=="TankSocket")
+        return socket(self)
+    end
+    function a:FinishAddComponent(v)assert(v.DataAsset==c.Sockets[1].DataAsset and v.SocketId) end
+    function c:AddExternalSocket(v)
+        assert(v:GetOwner()==a and not self:GetSocketWithID(v.SocketId))
+        table.insert(self.Sockets,v)
+        added=added+1
+        if v.SocketId==failId then error("Rejected socket") end
+    end
+    function c:RemoveExternalSocket(v)
+        for i=2,#self.Sockets do
+            if self.Sockets[i]==v then table.remove(self.Sockets,i) removed=removed+1 return end
+        end
+        error("Unregistered socket")
+    end
     return a
 end
-local lib={TransformLocation=function(_,_,p)return p end,Conv_RotatorToQuaternion=noop,
-    GreaterGreater_VectorRotator=second,ComposeRotators=second,Conv_ObjectToSoftObjectReference=second}
-function lib:SpawnActorForItem(_,item)
-    local a=junction(item,-401-#actors)
-    actors[#actors+1]=a
-    return {{get=function()return a end}}
-end
-local function find(path)
-    local id=path:match("%.(DA_Cable_Extender_%w+)$")
-    if not id then return lib end
-    return {IsValid=yes,GetFName=function(self)return self end,ToString=function()return id end}
-end
-local S={hull=function(h,k)assert(h==b) return k end,read=function(k)return data[k] or 0 end}
-function S.buy(k,cost,check,apply)
-    local ok,msg=check()
-    if not ok then return false,msg end
-    assert(#cost>0 and not data[k])
-    assert(apply(function(field,v)assert(not data[field]) data[field]=v end))
-    paid,data[k]=paid+1,1
-    return true
-end
-local F={fit=function()return route,"blocked" end,sync=function(h,index)
-    if h then assert(h==b and index==11) end
-end}
-function F.slot(index,i,n)
-    assert(index==11)
-    return {x=n*1000,y=i,z=100,yaw=0}
-end
-local deps={sy_catalog=K,sy_state=S,sy_storage=storage,sy_trunk_fit=F,sy_boat=function()return b end,
-    sy_yard={berth=function()return "READY",b end},
-    sy_mount={pose=function(_,p)return {X=p.x,Y=p.y,Z=p.z},{} end}}
-local env=setmetatable({require=function(k)return assert(deps[k],k) end,
-    StaticFindObject=find,FindAllOf=function()return actors end,FName=noop},{__index=_G})
-local function loadTrunk()
-    return assert(loadfile("src/ShipYard/Scripts/sy_trunk.lua","t",env))()
-end
-local T=loadTrunk()
-local r=T.list[1]
-local q=T.quote(r,1)
-assert(q.level==5 and not T.quote(r,2))
-local function order()
-    T.buy(b,r,yes,{animate=noop},1,q)
-end
-order()
-data.Level=5
-order()
-assert(paid==0 and #actors==0)
-route=11
-order()
-order()
-assert(paid==1 and #actors==9)
-local function verify(a,i)
-    local id=K.list[i].id
-    local t=assert(types[id])
-    local rate=t==0 and 500000 or 36000
-    for n,s in ipairs(a.ModuleComponent.Sockets) do
-        local p=s.Port
-        assert(s.SocketId==100+n and p.ResourceType==t)
-        assert(p.bMatchByResourceCategory==false and p.bIgnoreCableBandwidth==false)
-        assert(p.Bandwidth.Input==rate and p.Bandwidth.Output==rate)
-        if n<=2 and id~="Battery" and stores[id] then
-            local source=stores[id].ModuleComponent.Sockets[1].mesh
-            assert(s.mesh[0]==source[0] and s.mesh[2]==source[2])
-        else
-            assert(s.mesh[0].tag=="original" and s.mesh[2].tag=="original")
-        end
-        assert(s.mesh[1]=="socket")
-        if n<=2 then assert(s.location.Y==i and s.location.X==n*1000+5)
-        else assert(s.collision==0 and s.hidden) end
+
+local P,T
+local function reload()
+    P,T=loadModule("sy_flow"),loadModule("sy_trunk")
+    stores={}
+    for _,r in ipairs(K.list) do
+        if r.stock>0 or mark(b,r)>0 then stores[r.id]=tank(r) end
     end
 end
-local before=actors
-actors={}
-for i,a in ipairs(before) do
-    verify(a,i)
-    -- The two water junctions are the same item. Reverse enumeration so
-    -- only persistent ID, not actor search order, can restore their types.
-    actors[10-i]=junction(a.ModuleComponent:GetItemData(),a.PersistentComponent.PersistentUniqueId)
+local function verifySocket(v,a,r)
+    local p=v.Port
+    local rate=r.id=="Battery" and 500000 or 36000
+    assert(not v.bIsVirtual and v:IsValid() and v:GetOwner()==a and v:GetModule()==a.ModuleComponent)
+    assert(p.ResourceType==types[r.id] and p.Type==0 and p.DefaultDirection==0)
+    assert(p.bBalanceResourceLevels and not p.bMatchByResourceCategory and not p.bIgnoreCableBandwidth)
+    assert(p.Bandwidth.Input==rate and p.Bandwidth.Output==rate)
 end
-actors[10]=junction(before[4].ModuleComponent:GetItemData(),777)
-route=nil
-local salt,oxygen=stores.Salt,stores.Oxygen
-stores.Salt,stores.Oxygen=nil,nil
-T=loadTrunk()
+local function verify(index)
+    assert(drawn==index)
+    for i,r in ipairs(K.list) do
+        local a=stores[r.id]
+        assert(active[i]==a,r.id)
+        if a then
+            local c=a.ModuleComponent
+            local src=c.Sockets[1]
+            assert(src.SocketId=="Original")
+            if r.stock>0 then assert(not src.pos and src.Port.Bandwidth.Input==73)
+            else assert(P.valid(a,r)) end
+            local count=r.stock>0 and 1 or 0
+            for n,bank in ipairs({"A","B"}) do
+                local v=c:GetSocketWithID("ShipYardBank"..bank..r.id)
+                if n==1 and index<10 then assert(not v)
+                else
+                    if n==2 and r.stock==0 then assert(not v) v=src end
+                    local m=F.slot(index,i,n)
+                    verifySocket(v,a,r)
+                    assert(not v.reel and v.pos.X==m.x+7 and v.pos.Y==m.y and v.pos.Z==m.z)
+                    count=count+1
+                end
+            end
+            for j=1,2 do
+                local v,m=P.tap(b,r,j,a)
+                if m then
+                    verifySocket(v,a,r)
+                    assert(v.reel and v.SocketId=="ShipYard"..r.id..j and v.pos.X==m.x+7)
+                    count=count+1
+                else assert(not v) end
+            end
+            assert(c:GetNumSockets()==count,r.id)
+        end
+    end
+end
+
+-- A save with no optional tanks has no side ports. The first paid tank
+-- supplies the workshop. Keep its original ID and already-connected lead.
+local petrol=K.list[3]
+S.set("Level",2)
+reload()
 T.sync(b)
-for i=1,9 do verify(actors[10-i],i) end
--- A later purchase should update both faces with no new junctions.
--- A wrong resource must never label a physically similar socket.
-stores.Salt,stores.Oxygen=stores.Fresh,oxygen
-local prior=lookups
+assert(not drawn and added==0 and not P.allowed(b,petrol))
+S.set(S.hull(b,petrol.id),1)
+reload()
+local src=stores.Petrol.ModuleComponent.Sockets[1]
+src.cable=true
+b.streaming=true
 T.sync(b)
+assert(not drawn and added==0 and S.read(key..".Route")==0)
+b.streaming=false
+blocked=true
+assert(T.sync(b)=="Clear lower workshop wall" and S.read(key..".Route")==0)
+blocked=false
 T.sync(b)
-assert(lookups==prior+2 and actors[5].ModuleComponent.Sockets[1].mesh[2].tag=="original")
-stores.Salt=salt
+verify(2)
+assert(src.cable and added==2 and S.read(key..".Route")==2)
+local pos=src.pos
+
+-- Real PECO input path. Reject the housing, an off-hull point and other
+-- vessels, then allow a separate tap and an L3 second tap on the main ship.
+local site={animate=noop}
+assert(P.buy(b,petrol,yes,site,0):find("PECO"))
+local one={x=120,y=140,z=160,yaw=0,pitch=0}
+local two={x=220,y=140,z=160,yaw=0,pitch=0}
+assert(not P.place({},petrol,1,one) and not P.place(b,petrol,2,two))
+assert(not P.place(b,petrol,1,{x=1,y=2,z=3,blocked=true}))
+assert(P.page(b,{},"apply",{petrol},2):find("Exit PECO"))
+preview=F.slot(2,3,2)
+assert(P.frame(game,game,false,0):find("Keep trunk clear") and not P.place(b,petrol,1,preview))
+preview=one
+assert(P.frame(game,game,false,1):find("Mount outlet"))
+assert(P.frame(game,game,true,1):find("fitted"))
+assert(not P.place(b,petrol,1,two))
+S.set("Level",3)
+game.age=1
+assert(not P.place(b,petrol,1,two))
+game.age=31
+local tap=P.tap(b,petrol,1,stores.Petrol)
+tap.cable=true
+assert(not P.place(b,petrol,1,two))
+assert(P.place(b,petrol,2,two))
+verify(2)
+
+-- Reject an order late in registration. Refund the entire bill and remove
+-- only the new bank, retaining B and both manual taps. Retry and reload.
+local function order()
+    local r=T.list[1]
+    return T.buy(b,r,yes,site,1,T.quote(r,1))
+end
+assert(order():find("Check trunk order"))
+S.set("Level",5)
+blocked=true
+assert(order():find("Clear cabin"))
+blocked=false
+local bill=S.quote(T.quote(T.list[1],1).cost)
+local function paid(factor)
+    for _,row in ipairs(bill) do assert(game:GetNumItems(row.id)==row.have-factor*row.need) end
+end
+local baseline=added-removed
+failId="ShipYardBankAPetrol"
+assert(order():find("Rejected socket"))
+assert(T.mark(b)==0 and S.read(key..".Direct")==0 and S.read(key..".Route")==2)
+assert(S.check() and added-removed==baseline)
+paid(0)
 T.sync(b)
-prior=lookups
+verify(2)
+failId=nil
+assert(order()=="Cabin + workshop walls")
+assert(T.mark(b)==1 and S.read(key..".Direct")==1 and S.read(key..".Route")==12)
+assert(src.pos==pos and src.cable and tap.cable and tap==P.tap(b,petrol,1,stores.Petrol))
+verify(12)
+assert(order():find("Order changed"))
+paid(1)
+assert(not P.place(b,petrol,2,F.slot(12,8,1)))
+local prior=added
+for i=4,9 do
+    local r=K.list[i]
+    S.set(S.hull(b,r.id),1)
+    stores[r.id]=tank(r)
+    T.connect(b,12,r,stores[r.id])
+    T.sync(b)
+    verify(12)
+end
+assert(added==prior+6)
+reload()
+P.restore(b,petrol,stores.Petrol)
 T.sync(b)
-assert(lookups==prior)
-for i=1,9 do verify(actors[10-i],i) end
-assert(not actors[10].ModuleComponent.Sockets[1].location and paid==1 and #actors==10)
-assert(actors[10].ModuleComponent.Sockets[1].mesh[2].tag=="original")
-print("Checked trunk fit, payment, nine fixed filters and rates, socket IDs, tank badges and shuffled reload")
+verify(12)
+prior=added
+local verified={}
+for i,r in ipairs(K.list) do verified[i]=stores[r.id] end
+local resolve=deps.sy_storage.resolve
+deps.sy_storage.resolve=function()error("Repeated lookup after verification")end
+T.sync(b,verified)
+deps.sy_storage.resolve=resolve
+P.restore(b,petrol,stores.Petrol)
+verify(12)
+assert(added==prior and #actors==0)
+
+-- Older junctions can arrive out of order and restore cables later.
+-- Only journalled actors are retired. Old leads remain disconnectable.
+local function junction(id)
+    local c={Sockets={},GetNumSockets=function()return 4 end}
+    local a={IsValid=yes,IsActorBeingDestroyed=no,GetAttachParentActor=function()return b end,
+        ModuleComponent=c,PersistentComponent={PersistentUniqueId=id},DestructibleObjectComponent={},
+        Button={ChildActor={IsValid=no}},RootComponent={SetVisibility=noop,SetCollisionEnabled=noop}}
+    for i=1,4 do
+        local v=socket(a,i)
+        v.bIsVirtual=true
+        v.SetHiddenInGame=function(s,on)s.hidden=on end
+        v.SetCollisionEnabled=function(s,n)s.collision=n end
+        v.mesh={IsValid=yes,SetCollisionEnabled=noop}
+        c.Sockets[i]=v
+    end
+    return a
+end
+S.set(key..".Direct",0)
+local player=junction(777)
+actors={player}
+for i=1,9 do
+    S.set(key..(".%016x"):format(i),i)
+    table.insert(actors,1,junction(i))
+end
+assert(not T.sync(b))
+for i=1,9 do
+    for _,v in ipairs(actors[10-i].ModuleComponent.Sockets) do
+        assert(v.hidden and v.collision==0 and v.Port.ResourceType==types[K.list[i].id])
+        assert(v.Port.Bandwidth.Input==0 and v.Port.Bandwidth.Output==0)
+    end
+end
+local lead=actors[7].ModuleComponent.Sockets[2]
+lead.cable=true
+assert(T.sync(b):find("Disconnect Petrol") and not lead.hidden and lead.collision==1)
+assert(lead.pos.X==F.slot(12,3,2).x+7+22)
+lead.cable=false
+assert(not T.sync(b) and lead.hidden and lead.collision==0)
+assert(player.ModuleComponent.Sockets[1].hidden==nil and added==prior)
+verify(12)
+T.sync(nil)
+assert(not drawn)
+-- A gallery bought before any optional tank enables only the two native
+-- resources on each panel. Buying a tank later fills both capped positions.
+vars,parts,actors={},{},{}
+S.set("Level",5)
+reload()
+assert(order()=="Cabin + workshop walls")
+verify(11)
+S.set(S.hull(b,petrol.id),1)
+stores.Petrol=tank(petrol)
+T.connect(b,11,petrol,stores.Petrol)
+T.sync(b)
+verify(11)
+print("Checked direct tank sockets, fixed IDs, costs, rollback, PECO taps, cold restore and legacy leads")

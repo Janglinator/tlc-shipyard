@@ -62,8 +62,8 @@ local function sync()
     if not player:IsValid() then return end
     local world <close> = S.beginSync()
     local clearance <close> = fit.beginSync(true)
-    local safe,why=S.check()
-    if safe then safe,why=storage.verify() end
+    local safe,why,stores=S.check()
+    if safe then safe,why,stores=storage.verify() end
     if not safe then
         peco.sync(false)
         terminals.pin(why)
@@ -78,7 +78,7 @@ local function sync()
     hull.sync(b)
     armor.sync(b)
     structure.sync(b)
-    trunk.sync(b)
+    local wiring=trunk.sync(b,stores)
     generation.sync(b)
     local now=service.time(player)
     machines.tick(b,now)
@@ -90,7 +90,7 @@ local function sync()
         if intro.sync()~="waiting" then synced=loc end
     end
     local s=yard.update(loc:GetFullName(),player,fitOut)
-    terminals.pin(warning)
+    terminals.pin(warning or wiring)
     if s then
         salvage.update(s,player)
         if not s.last then nextService,lastFrame=nil,nil end

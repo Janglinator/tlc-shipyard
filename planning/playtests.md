@@ -100,7 +100,7 @@ Expect ceilings of 2, 3, 4, 5 and 6 for zero through four distinct completions. 
 
 **Storage and crowded builds.** Check all [nine storage lines and four marks](../balance.md) against the tables. For each of 36 quotes, compare prerequisites, the individual tier bill, the pinned ingredient list, prior and final capacity, absolute contents and independence from other lines.
 
-Repeat on a [crowded vessel](../physical-refits.md). Obstruct the workshop outlet with a crate or crossing hose between Review and Install. Clear it, choose **Recheck** and verify that payment still needs explicit confirmation. Repeat with the Gyro Deck installed first and last. Expect no charge for a blocked outlet, a fixed footprint through Mk IV and no displaced builds. Check the deck for unwanted barrels and the grates for visual-only tank details. Try the grinder. Connect a hose from the workshop to Trunk B, compare colors and symbols with the tank on both banks, then save and reload. Verify quantity and connection. Load a pre-change save and confirm only the paid modules move below deck.
+Repeat on a [crowded vessel](../physical-refits.md). Obstruct the first new tank’s workshop bank with a crate or crossing hose between Review and Install. Clear it, choose **Recheck** and verify that payment still needs explicit confirmation. Repeat with the Gyro Deck installed first and last. Expect no charge for a blocked bank, a fixed footprint through Mk IV and no displaced builds. Check the deck for unwanted barrels and the grates for visual-only tank details. Try the grinder. Connect a hose to B, then save and reload. Verify quantity and connection. Check that a second tank activates its own socket without adding another panel.
 
 ## T09
 
@@ -116,7 +116,9 @@ In Fittings, deploy a service step, reload and try to stow it with equipment on 
 
 **Reserves and plumbing.** Set 20% on a 2,000 L tank with 550 L remaining. At a steady net draw of 30 L/min, expect 150 L available, five minutes to reserve and protected consumers paused at 400 L. Check external draws against the stated reserve scope. For M3, exercise the automatic input guard and verify native exports and propulsion remain independent. From M4, test production pause and resume with one machine already off.
 
-Check [transfer equipment](../systems.md#plumbing-power-and-transfer) in both directions. Verify fixed and placeable sockets, shared rate limits, 20 m reels, disconnection and reconnection after reload. For later upgrades, verify wireless range. Send power, fresh water and salt water at once through paired extenders. Empty one supply and reload. Independent channels must remain isolated and correctly routed.
+Check [transfer equipment](../systems.md#plumbing-power-and-transfer) in both directions. Buy a level 2 high-flow branch. Try **PECO → Engineering → Plumbing** on shore, a second vessel and the main ship. Only a clear surface on the main ship should accept a tap. Verify direct access to its store, shared rate limits, relocation and a second tap at level 3, then 20 m reels at level 4. Disconnect and reconnect after reload. For later upgrades, verify wireless range.
+
+Buy the level 5 trunk with and without an existing B. Check nine sockets on each bank, no side outlets, active colors and symbols, and blank sockets for missing resources. Draw diesel and power at A with B disconnected, then reverse the test. Use both banks simultaneously. Compare PECO with receiver deltas. Try a mismatched resource. Run power and both waters, empty one supply, save and reload. Check for cross-feed, duplicated resources or dropped leads. On a disposable copy of an older save, record what happens to existing junction leads, stored amounts and player equipment after updating.
 
 ## T11
 

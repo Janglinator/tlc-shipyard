@@ -12,20 +12,23 @@ local mounts={{-405,-185},{-405,180},{-491,-185},{-491,180},{-405,265},{-491,265
 function P.layout(r,code)
     local i=lanes[r.id]
     if not i then return end
-    local row,col=(i-1)//2,(i-1)%2
     local legacy=code and F.decode(code)
     if code and not legacy and code~=100+i then return end
-    return {index=100+i,x=mounts[i][1],y=mounts[i][2],z=-446,
-        port={x=-239,y=-318-35*col,z=-114-35*row},legacy=legacy}
+    return {index=100+i,x=mounts[i][1],y=mounts[i][2],z=-446,legacy=legacy}
 end
 
 function P.check(b,r)
     local f=P.layout(r)
     if not f then return false,"Unknown tank" end
-    -- No part of the order depends on a free deck pad. Only the service
-    -- connection has to be reachable. Check again before debiting parts.
-    local reason=F.obstruction(F.space(b),f.port,15,16,16,0)
-    if reason then return false,"Clear workshop port / "..reason end
+    -- Reserve the complete panel once. Later tanks fill their own capped
+    -- positions even when the neighbouring sockets have hoses attached.
+    local S=require("sy_state")
+    f.route=S.read(S.hull(b,"Trunk")..".Route")
+    if f.route==0 then
+        local route,why=require("sy_trunk_fit").workshop(b)
+        if not route then return false,why end
+        f.route=route
+    end
     return true,nil,f
 end
 return P

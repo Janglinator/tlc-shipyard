@@ -38,7 +38,19 @@ function native:SpawnActorForItem()
     return {{get=function() return a end}}
 end
 local near,panel=true,nil
+local crate=false
+local fault,connections=true,0
 local deps={sy_boat=function() return b end,sy_yard={berth=function() return "READY",b end},
+    sy_trunk_fit={workshop=function(ship)
+        assert(ship==b)
+        if crate then return nil,"Crate blocking workshop" end
+        return 2
+    end},
+    sy_trunk={list={},connect=function(ship,route,r,a)
+        assert(ship==b and route==2 and r.id=="Petrol" and a==placed)
+        if fault then error("Socket failed") end
+        connections=connections+1
+    end},
     sy_console={near=function() return near end,new=function(_,_,_,_,draw,press)
         panel={draw=draw,press=press}
         return panel
@@ -49,14 +61,11 @@ local env=setmetatable({require=function(k) return deps[k] or {list={}} end,
 for _,k in ipairs({"sy_state","sy_catalog","sy_fit","sy_preview","sy_storage","sy_terminals"}) do
     deps[k]=assert(loadfile("src/ShipYard/Scripts/"..k..".lua","t",env))()
 end
-local S,F=deps.sy_state,deps.sy_fit
+local S=deps.sy_state
 S.asset=function(id) return id end
 S.set("Level",1)
 S.set("Pinned",3) -- Petrol
 deps.sy_catalog.skill=function() return true,"Learned" end
-local crate=false
-function F.space() return {} end
-function F.obstruction() if crate then return "Crate" end end
 deps.sy_terminals.build({animate=function() jobs=jobs+1 end},deps.sy_storage.install)
 local function press(side,label)
     local action=panel.draw().actions[side]
@@ -67,6 +76,7 @@ local function check(mark)
     for id,n in pairs(bill) do assert(parts[id]==(2-mark)*n,id) end
     assert(S.check() and S.read("Pending")==0 and live==mark and jobs==mark)
     local key,port=S.hull(b,"Petrol"),"Port.000000000000002a"
+    assert(S.read(S.hull(b,"Trunk")..".Route")==2*mark and connections==mark)
     assert(S.read(key)==mark and S.read(port)==mark)
     assert(S.read(key..".Mount")==101*mark and S.read(key.."."..port)==101*mark)
 end
@@ -86,13 +96,19 @@ assert(press("left","INSTALL"):find("Cannot secure fitting",1,true))
 check(0)
 assert(spent==7 and refunds==7)
 attach=true
+-- A socket failure follows the route write. Roll back B as well as the tank.
+press("right","REVIEW")
+assert(press("left","INSTALL"):find("Socket failed",1,true))
+check(0)
+assert(spent==14 and refunds==14)
+fault=false
 press("right","REVIEW")
 assert(press("left","INSTALL")=="Petrol Mk I fitted")
 check(1)
 -- A delayed duplicate still has a whole spare bill available.
 panel.press(6,2)
 check(1)
-assert(spent==14 and refunds==7)
+assert(spent==21 and refunds==14)
 -- Only the paid persistent ID may restore the installation. A streamed
 -- hull can arrive before the tank, or lose it after a successful lookup.
 function b:GetModuleMaxResources() return 1 end

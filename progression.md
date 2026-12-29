@@ -14,7 +14,7 @@ The player improves the facility to make new work possible, then chooses which e
 Aim at a highlighted control and tap **E**. The shore cabinets have their own PECO-style menus. **Review** opens an order on the right. Confirm with **Upgrade** or **Install** on the left. The right control becomes **Cancel**, so a second press in the same spot cancels the review.
 
 - **Yard Operations** · Inspect any level on the left, even before startup. The center reports the previous level required, qualifying quest count and carried parts against the bill. Completed levels show the quantities paid. The right screen previews the selected level’s unlocks. Above the screens, amber segments show installed levels and a separate marker follows the selection. Choose **Quests** to see credit, **Locations** to find the sites and **Back** to return. **Resume** restores a dismissed introduction. Paid expansions require a commissioned yard and the next eligible plan.
-- **Ship Engineering** · Complete the free **Diagnose** action when prompted. Choose a system on the left screen and a refit on the right. The highlight follows the selection and the station remembers the last item in each system during a visit. **Prev** and **Next** still browse orders. **Pin List** tracks one bill on the HUD. Use **Unpin** on that order to remove it. Only the center screen can confirm a purchase. During review the side lists lock. A first order for a new tank type checks the fixed workshop outlet. If blocked, clear the outlet and choose **Recheck** before confirming. No deck position is required.
+- **Ship Engineering** · Complete the free **Diagnose** action when prompted. Choose a system on the left screen and a refit on the right. The highlight follows the selection and the station remembers the last item in each system during a visit. **Prev** and **Next** still browse orders. **Pin List** tracks one bill on the HUD. Use **Unpin** on that order to remove it. Only the center screen can confirm a purchase. During review the side lists lock. The first tank beyond diesel and battery checks the wall space for Trunk B. If blocked, clear the wall and choose **Recheck** before confirming. No deck position is required.
 
 The separate [shipboard Engineering interface](systems.md#shipboard-engineering) and [removal controls](physical-refits.md#removing-modifications) operate installed gear. New capability purchases and installation remain at the yard. Access by a small vehicle or gate alone never authorizes work on an absent ship.
 
@@ -40,18 +40,20 @@ The level 1 plan reports the state of Rivet, Engineering, the switch and the sta
 
 | Yard level | Distinct quests needed | Restored area | Included service or new purchase choices |
 | --- | ---: | --- | --- |
-| 1 | 0 | Service bay | Rivet, hull diagnostic, Mk I tanks and cargo hold, fixed connections and an optional deck step with the first new tank type. |
+| 1 | 0 | Service bay | Rivet, hull diagnostic, Mk I tanks and cargo hold, Trunk B and an optional deck step with the first tank beyond diesel and battery. |
 | 2 | 0 | Control room | Cargo hold Mk II, reserve settings, machine status, high-flow branches and the first wall tap. |
 | 3 | 1 | Pipe shop | Mk II tanks, cargo hold Mk III, tap relocation and a second tap, fuel injection, efficient motors and reinforced hull. |
 | 4 | 2 | Machine shop | Cargo hold Mk IV, production Mk I (50% of one deck machine), 20 m hose reels, transmission and advanced stabilization. |
-| 5 | 3 | Gallery | Mk III tanks, cargo hold Mk V, production Mk II (100%), universal trunk, advanced propellers and composite armor. |
+| 5 | 3 | Gallery | Mk III tanks, cargo hold Mk V, production Mk II (100%), universal trunk (cabin bank A), advanced propellers and composite armor. |
 | 6 | 4 | Assembly hall | Mk IV tanks, cargo hold Mk VI, repeatable cargo expansions, production Mk III (200%) and range-limited wireless power. |
 
 Equipment marks and yard levels are separate. For example, a player buying their first methane tank at a level 5 yard starts at Mk I. They can buy Mk II and Mk III during that visit if they bring enough parts.
 
 Existing holds retain their paid upgrades, expansions and contents. Cargo marks now match the yard level that unlocks them. The original four purchases from [the first cargo build](docs/m5.md#sy-507) count as Mk I, III, V and VI respectively, including the intervening steps. For example, a 400 kg hold now reads Mk III. Its next purchase is Mk IV at level 4. A 1,200 kg hold can buy repeatable expansions immediately at level 6.
 
-**Socket placement.** Diesel and battery reuse their factory connections. Each new tank type adds a dedicated socket on the lower workshop bulkhead. It works immediately, independently of the level 5 trunk. Later marks keep the same outlet. A high-flow order unlocks a first wall tap at level 2. After restoring the pipe shop, a player rearranging a workbench at sea can move that tap or add a second one. Expanding the internal plumbing system itself still requires a yard visit.
+**Fixed sockets.** Trunk B in the workshop provides direct access to installed tanks, factory diesel and power. Each new resource activates a matching socket. Later marks reuse it. The level 5 trunk order adds A beside the cabin or both banks if B is missing.
+
+**Extra sockets.** Buy a high-flow branch at Ship Engineering from level 2. Use **PECO → Engineering → Plumbing** to place a dedicated wall, floor or ceiling tap on your main ship. The pipe shop unlocks a second tap and relocation at sea. At level 4 you can add 20 m reels.
 
 ### Candidate quest list
 

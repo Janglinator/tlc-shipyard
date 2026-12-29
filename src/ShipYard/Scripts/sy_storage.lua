@@ -168,6 +168,8 @@ function D.install(b,q,fit,near,site,time)
     end,function(record)
         if fresh then
             fixture(b,r,fit,function(actor) a,created=actor,true end)
+            record(S.hull(b,"Trunk")..".Route",fit.route)
+            require("sy_trunk").connect(b,fit.route,r,a)
             local mount=fit.index
             record(key..".Mount",mount)
             record(key.."."..portKey(a),mount)
@@ -196,7 +198,8 @@ function D.verify()
     local b=boat()
     if not b or b:GetModuleMaxResources(16)==0 then waiting={} return true end
     local flow=require("sy_flow")
-    for _,r in ipairs(K.list) do
+    local stores={}
+    for i,r in ipairs(K.list) do
         local mark=D.mark(b,r)
         if mark~=0 or r.stock>0 then
             local a=D.resolve(b,r)
@@ -229,8 +232,9 @@ function D.verify()
             flow.restore(b,r,a)
             if r.stock==0 and not flow.valid(a,r) then return false,msg end
             if a.ModuleComponent:GetMaxResourceAmount(t)~=K.capacity(r,mark) then return false,msg end
+            stores[i]=a
         end
     end
-    return true
+    return true,nil,stores
 end
 return D

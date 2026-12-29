@@ -27,9 +27,9 @@ The isolated playtest starts at the powered berth. Use **Load Game** to switch t
 
 The final pair starts with a powered level 6 yard and all 101 finite purchases. Cargo stops at Mk VI (1,200 kg). Solar and wind are on. Other machines and wireless start off. Place high-flow taps in PECO to use the purchased reels.
 
-For [#59](https://github.com/Janglinator/tlc-shipyard/issues/59), walk the same route on each ship after loading. Record any warnings, recurring pauses and where they occur.
+For [#59](https://github.com/Janglinator/tlc-shipyard/issues/59) and [#61](https://github.com/Janglinator/tlc-shipyard/issues/61), walk the same route on each ship after loading. Record any warnings, recurring pauses and where they occur.
 
-- Check all nine lines on **PECO → Engineering → Storage**. Diesel and battery keep their original connections. Find the other seven outlets on the lower workshop wall beside the usual position of Trunk B. Compare both trunk banks with the corresponding tank colors and symbols.
+- Check all nine stores on **PECO → Engineering → Storage** against the symbols and colors on Trunk B in the workshop and Trunk A beside the cabin. Expect nine sockets per bank and no extra side outlets. With other consumers isolated, draw diesel and power from each bank in turn. Compare PECO changes with the amounts received. Check the original factory fittings too.
 - Look through the engine room grating. Toggle a tank shell in **Appearance** and check the same socket, stored amount and capacity again. The shell should offer no dismantle action and the deck should remain free of ShipYard barrels. Leave player-built tanks in place.
 - Check both hatch lids from straight on and at an angle. Each should show the same capacity. Look up the cargo mark in **Overview**. Check the machinery controls beside the engine room door on the starboard bulkhead, including the workshop side near the lower hatch. Switch a line and compare its state with **Machinery** in PECO.
 

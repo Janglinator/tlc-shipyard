@@ -123,6 +123,10 @@ local function build(p)
     for i,btn in ipairs(buttons) do p.keys[i]=label(btn[3],102,4.1,aqua) end
 end
 
+function C.site(b)
+    if panel and panel.b==b and valid(panel.actor) then return panel.fit end
+end
+
 function C.ready(b)
     return valid(b) and panel~=nil and panel.b==b and valid(panel.actor)
         and panel.actor:GetAttachParentActor()==b and place(panel,panel.fit)~=nil

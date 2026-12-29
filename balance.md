@@ -24,7 +24,7 @@ Compare similar hauls with nearby crafting enabled and disabled. Record the firs
 
 ## Prices and capacity gains
 
-One unit is the capacity of a standard deck module for that resource. Buy marks in order. The [parts table](#tank-parts-by-mark) lists the entire payment for each step. New tank types include their own fixed workshop outlet at Mk I. The tank shell uses space below the floor and adds no capacity of its own. Count only the paid capacity in the table. Your deck equipment stays in place.
+One unit is the capacity of a standard deck module for that resource. Buy marks in order. The [parts table](#tank-parts-by-mark) lists the entire payment for each step. The first tank type beyond factory diesel and power includes Trunk B. Further tanks activate their own sockets on the same panel. The tank shell uses space below the floor and adds no capacity of its own. Count only the paid capacity in the table. Your deck equipment stays in place.
 
 | Purchase | Yard level | Gain | Total extra space above stock |
 | --- | ---: | ---: | ---: |

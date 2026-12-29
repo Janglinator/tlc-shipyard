@@ -4,7 +4,7 @@
 
 ## One footprint, several marks
 
-Keep the bulk of an integrated tank inside the hull. Expose a small service panel with the resource name, gauge and dedicated fittings. A shared [machinery cabinet](systems.md#integrated-machinery-cabinet) houses the controls for installed machines.
+Keep the bulk of an integrated tank inside the hull. Expose a shared panel with labelled sockets. A shared [machinery cabinet](systems.md#integrated-machinery-cabinet) houses the controls for installed machines.
 
 The first installation establishes the functional footprint. Higher marks change details within it. Keep the mounting surface, socket positions, connection identities and amount stored constant through an upgrade. A player who made room for Oxygen Mk I has already made room for Mk IV.
 
@@ -39,14 +39,14 @@ Players should be able to remove an unwanted change at any time, including at se
 
 The [M2 deck picker](docs/m2.md#sy-204) has been retired for tanks. The 22 deck positions still serve the optional step. Existing saves keep their original purchase records.
 
-1. **Review the order.** Diesel and battery upgrades reuse factory connections. Each new tank type has one dedicated outlet on the workshop wall beside the engine room entrance. The two columns hold petrol and crude oil, fresh and salt water, oxygen and methane, then CO2 on the left. The universal trunk is a separate pass-through. It needs a hose from the tank to carry its contents.
-2. **Check the outlet.** Ship Engineering checks the working space at the selected fitting, including flexible cables. If blocked, clear the named obstruction and choose **Recheck**. No need to clear space on deck. Rechecking spends nothing.
-3. **Install.** Confirm the bill. Immediately before payment, the order checks the berth, tier, parts and outlet again. A blocked mount leaves the parts with the player. Later marks reuse the same store and fitting.
+1. **Review the order.** Factory diesel and battery connections stay available. The first new tank type includes Trunk B on the workshop bulkhead by the engine room. The level 5 universal trunk order adds A by the cabin and includes B if needed.
+2. **Check the wall.** Leave room for the bank, the plugs and a player to reach them. Move any blocking equipment or hoses and choose **Recheck**. Rechecking spends nothing.
+3. **Install.** Confirm the bill. Immediately before payment, the order checks the berth, tier, parts and fit again. A blocked mount leaves the parts with the player. Later marks reuse the same store and fitting.
 4. **Inspect aboard.** The engine room grates give glimpses of tank shells and colored caps where the floor is clear. The caps have no interaction or collision. Hide this detail in PECO Appearance without affecting hose access.
 
 ### An example on a crowded boat
 
-With a crate on the oxygen fitting, the quote identifies the blocked workshop port. Move the crate, choose **Recheck**, then **Install**. The deck and the crate stay where you left them. Connect the oxygen hose to the white fitting in the third row. For access from the upper deck, lead it into the oxygen lane of Trunk B and draw from Trunk A.
+Suppose oxygen is your first new tank and a crate blocks the workshop bank. Move the crate, choose **Recheck**, then **Install**. Attach a gas hose to **Oxygen** on B. Once A is installed, equipment upstairs can draw from the same tank through A’s oxygen socket. No jumper hose is needed.
 
 ## After installation
 

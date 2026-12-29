@@ -258,7 +258,7 @@ function T.build(site,install)
         elseif diag then rows[7]="Run the free diagnostic first"
         elseif quote then
             local order=title(q)
-            rows[3]=mark==0 and r.stock==0 and "Below deck   /   Workshop port"
+            rows[3]=mark==0 and r.stock==0 and "Below deck   /   Trunk B"
                 or "Review parts   /   Current sockets"
             rows[7]=quote.blocked or why or "Ready to install"
             -- Confirmation deliberately sits opposite Review. A repeat

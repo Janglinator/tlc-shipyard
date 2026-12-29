@@ -59,18 +59,18 @@ Make room for petrol to resume refining.
 
 | Feature | Required behavior |
 | --- | --- |
-| Fixed sockets | The workshop outlets work independently of high-flow taps and the universal trunk. Use the appropriate hose to fill or draw from a tank. Fresh and salt water each have a dedicated socket. |
-| Placeable sockets | Midgame access lets players place dedicated sockets on ship walls, ceilings and floors for resources stored internally. Each connects directly to its matching system. Early builds still require cable runs from fixed points. |
-| Retractable sockets | A proposed Mk II socket supplies up to 20 m of compatible hose or cable when grabbed. It stays extended while connected and retracts when released loose. The player need not carry a spare line. |
+| Fixed sockets | The first new tank type adds Trunk B on the workshop bulkhead. Its nine labelled sockets access installed stores directly, including factory diesel and power. The original factory connections remain usable. Missing stores leave blank, inactive sockets. |
+| Placeable sockets | Buy a resource’s high-flow branch from level 2. Place a direct tap through **PECO → Engineering → Plumbing** on a clear wall, ceiling or floor of the main ship only. Level 3 allows a second tap and relocation of a disconnected tap. |
+| Retractable sockets | A level 4 reel supplies up to 20 m of compatible hose or cable when grabbed. It stays extended while connected and retracts when released loose. The player need not carry a spare line. |
 | High-flow pumps and heavy-duty circuits | Let players improve transfer rates in both directions for each resource independently, including electricity. Show which resource benefits and its transfer limit. |
 | Wireless power | Level 6 supplies dedicated electric inputs within 12 m of the cabin doorway on the same hull. Shares 12 kW at 80% efficiency. Any electrical lead has priority. |
-| Universal trunk | The level 5 trunk connects a pair of wall banks through the hull. Keep the nine lanes isolated. Mark both ends of each installed line with the matching tank's color and resource symbol. Keep the resource name visible even when the badge is neutral. |
+| Universal trunk | The level 5 order adds Trunk A beside the cabin and fits B if needed. Both banks share the same stores. Each active socket shows its resource color and symbol. |
 
-**Routing example.** Connect separate leads for power, salt water and fresh water to the lower bank. At the cabin bank, connect salt water to the purifier feed, fresh water to a separate outlet and electricity to the power lead. If fresh water runs out, only that outlet stops.
+**Routing example.** Connect a cabin purifier to **Power** and **Salt water** on A. Lead its output to **Fresh water** on A. Draw fresh water from B downstairs. The purifier can fill the integrated tank even when B has no hoses connected.
 
-**[Output selection](docs/m4.md#sy-407--pick-a-port).** Aim at a permanently labelled port on the receiving bank. The port chooses the resource before the lead connects. Disconnect to pick another port. Ordinary ship sockets keep their dedicated resource types.
+**[Output selection](docs/m4.md#sy-407--pick-a-port).** Aim at a permanently labelled port on either bank. The port chooses the resource before the lead connects. Disconnect to pick another port. Ordinary ship sockets keep their dedicated resource types.
 
-**Connection safeguards.** Require disconnection before changing lanes. Preserve each port's resource type on reload. Reject incompatible connections. Test a connected retractable socket at the end of its reach. A loose end should return to the reel without spawning a spare inventory cable.
+**Connection safeguards.** Require disconnection before changing sockets. Preserve each port's resource type on reload. Reject incompatible connections. Test a connected retractable socket at the end of its reach. A loose end should return to the reel without spawning a spare inventory cable.
 
 **Flow proposal.** Treat pumps and electrical transfer as independent upgrades per resource. Improve the ship-side limit only. A weak source, a slow cable or a full destination still limits transfer. Parallel outlets share the ship-side limit. Compare the routing benefit with [the game's mounted cables and signal controls](https://steamcommunity.com/app/1783560/discussions/0/743820496266630064/). Dedicated outlets save a run back to the fixed socket. A universal cable lets several distinct resources share a run.
 

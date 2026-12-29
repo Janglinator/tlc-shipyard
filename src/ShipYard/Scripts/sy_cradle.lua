@@ -8,7 +8,7 @@ local rendered={}
 local function hideKey(b,r) return S.hull(b,r.id)..".HideTrim" end
 function C.hidden(b,r) return S.read(hideKey(b,r))~=0 end
 
-local function create(a,parts,p)
+local function create(a,parts)
     local function component(xf,m)
         local c=a:AddComponentByClass(StaticFindObject("/Script/Engine.StaticMeshComponent"),false,xf,false)
         c:SetMobility(2)
@@ -29,10 +29,6 @@ local function create(a,parts,p)
         return component(xf,m)
     end
 
-    -- Socket bezels have no collision. They stay visible when cosmetic
-    -- tank bodies are hidden, just like the factory hose endpoints.
-    add("steel",p.X-10,p.Y,p.Z,12,34,34)
-    add("yellow",p.X-3,p.Y+15,p.Z,3,2,34)
     parts[#parts+1]=add("deck",0,0,-3,82,82,6)
     for _,sign in ipairs({-1,1}) do
         parts[#parts+1]=add("beam",sign*39,0,52,4,15,110)
@@ -68,17 +64,12 @@ end
 function C.mount(b,r,a,f)
     local zero={Pitch=0,Yaw=0,Roll=0}
     local body=a.RootComponent
-    local socket=a.ModuleComponent.Sockets[1]
     body:K2_SetRelativeLocationAndRotation({X=f.x,Y=f.y,Z=f.z},zero,false,{},true)
-    local p={X=f.port.x-f.x,Y=f.port.y-f.y,Z=f.port.z-f.z}
-    local m=StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
-    local facing=m:ComposeRotators({Pitch=0,Yaw=-90,Roll=0},{Pitch=90,Yaw=0,Roll=0})
-    socket:K2_SetRelativeLocationAndRotation(p,facing,false,{},true)
     local item=rendered[r.id]
     if not item or not item.actor:IsValid() or item.actor~=a then
         item={actor=a,parts={},fit=f}
         rendered[r.id]=item
-        local ok,err=pcall(create,a,item.parts,p)
+        local ok,err=pcall(create,a,item.parts)
         if not ok then print("[ShipYard] Tank trim unavailable: "..tostring(err).."\n") end
     end
     visible(item,not C.hidden(b,r))

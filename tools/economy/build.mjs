@@ -80,7 +80,7 @@ const details={
   Hull:'10,000 to 12,500 maximum. Existing missing points persist.',
   Armor:'200 ordinary test damage fell to 160. Direct component damage can bypass armor.',
   Stabilizer:'Works with the running 8 kW stabilizer. Test roll RMS fell from 1.82° to 1.03°.',
-  Trunk:'Nine independent lanes. Each carries up to 10 L/s or 500 kW. External leads still required.',
+  Trunk:'Adds cabin bank A and workshop bank B if needed. Nine sockets per bank access installed stores directly, including factory diesel and power. External leads still required.',
   Wireless:'12 kW shared at 12 m. Full draw 15 kW, zero idle. Eligible unwired devices only.'
 }
 const roman=['','I','II','III','IV','V','VI','VII']

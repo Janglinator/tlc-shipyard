@@ -46,17 +46,31 @@ end
 function P.tap(b,r,i,a)
     return socket(a,r,i),M.read(S.read,tap(b,r,i))
 end
-local function pose(b,v,m)
+local function pose(b,v,m,bank)
     local loc,rot=M.pose(b,m)
     local lib=StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
     -- Native socket meshes face down local Z and extend 7 cm behind the pivot.
     local n=lib:GreaterGreater_VectorRotator({X=5,Y=0,Z=0},rot)
     loc.X,loc.Y,loc.Z=loc.X+n.X,loc.Y+n.Y,loc.Z+n.Z
     local direction=lib:ComposeRotators({Pitch=90,Yaw=0,Roll=0},rot)
+    if bank then direction=lib:ComposeRotators({Pitch=0,Yaw=-90,Roll=0},direction) end
     v:K2_SetWorldLocationAndRotation(loc,direction,false,{},true)
 end
+P.position=pose
 
-local function create(b,a,r,i,m)
+local function configure(v,r,t)
+    local p=v.Port
+    p.ResourceType=t
+    p.Type=0
+    p.DefaultDirection=0
+    p.bBalanceResourceLevels=true
+    p.bMatchByResourceCategory=false
+    p.bIgnoreCableBandwidth=false
+    assert(#p.AdditionalAcceptedResourceTypes==0,"Check resource filter")
+    p.Bandwidth.Input,p.Bandwidth.Output=rating(r),rating(r)
+end
+
+local function create(b,a,r,i,m,bank)
     local c=a.ModuleComponent
     local src=c.Sockets[1]
     local t=c:GetPrimaryResourceType()
@@ -66,21 +80,13 @@ local function create(b,a,r,i,m)
     local function mount()
         v.DataAsset=src.DataAsset
         v.bAutoInitialize=false
-        if R.owned(b,r) then R.configure(v,r) end
-        v:SetSocketID(FName(id(r,i)))
+        if not bank and R.owned(b,r) then R.configure(v,r) end
+        v:SetSocketID(FName(bank and "ShipYardBank"..bank..r.id or id(r,i)))
         a:FinishAddComponent(v,false,xf)
-        local p=v.Port
-        p.ResourceType=t
-        p.Type=0
-        p.DefaultDirection=0
-        p.bBalanceResourceLevels=true
-        p.bMatchByResourceCategory=false
-        p.bIgnoreCableBandwidth=false
-        assert(#p.AdditionalAcceptedResourceTypes==0,"Check resource filter")
-        p.Bandwidth.Input,p.Bandwidth.Output=rating(r),rating(r)
-        pose(b,v,m)
+        configure(v,r,t)
+        pose(b,v,m,bank)
         c:AddExternalSocket(v)
-        assert(v:GetModule():GetAddress()==c:GetAddress()
+        assert(not v.bIsVirtual and v:GetModule():GetAddress()==c:GetAddress()
             and c:GetSocketWithID(v.SocketId):GetAddress()==v:GetAddress()
             and v:GetSocketBandwidth(t).Input==rating(r)
             and v:GetSocketBandwidth(t).Output==rating(r),"Cannot register outlet")
@@ -93,8 +99,40 @@ local function create(b,a,r,i,m)
         end
         error(err)
     end
-    sockets[id(r,i)]=v
+    if not bank then sockets[id(r,i)]=v end
     return v
+end
+
+-- The workshop reuses the original endpoint on each paid tank. Its ID
+-- and any existing hose survive the move. Never move a factory fitting.
+-- Fixed outlets are independent of the two PECO taps and their reels.
+local fixed={}
+function P.bank(b,a,r,bank,m,created)
+    local name=bank..r.id
+    local v=fixed[name]
+    if v and v:IsValid() and v:GetOwner()==a then return v end
+    local c=a.ModuleComponent
+    if bank=="B" and r.stock==0 then
+        v=c.Sockets[1]
+        assert(not v.bIsVirtual and v.Port.ResourceType==c:GetPrimaryResourceType(),"Check workshop socket")
+        configure(v,r,c:GetPrimaryResourceType())
+        pose(b,v,m,true)
+    else
+        v=create(b,a,r,nil,m,bank)
+        if created then created[#created+1]={name=name,actor=a,socket=v} end
+    end
+    fixed[name]=v
+    return v
+end
+function P.undoBanks(created)
+    for _,entry in ipairs(created) do
+        local a,v=entry.actor,entry.socket
+        fixed[entry.name]=nil
+        if a:IsValid() and v:IsValid() then
+            a.ModuleComponent:RemoveExternalSocket(v)
+            v:K2_DestroyComponent(a)
+        end
+    end
 end
 
 function P.restore(b,r,a)
@@ -110,19 +148,20 @@ end
 function P.valid(a,r)
     local c=a.ModuleComponent
     local n=1
-    for i=1,2 do
-        local v=socket(a,r,i)
-        if v then
-            n=n+1
-            if v.Port.ResourceType~=c:GetPrimaryResourceType()
-                or v:GetModule():GetAddress()~=c:GetAddress()
-                or c:GetSocketWithID(v.SocketId):GetAddress()~=v:GetAddress() then return false end
-        end
+    local function registered(v)
+        if not v or not v:IsValid() or v:GetOwner()~=a then return true end
+        n=n+1
+        return v.Port.ResourceType==c:GetPrimaryResourceType()
+            and v:GetModule():GetAddress()==c:GetAddress()
+            and c:GetSocketWithID(v.SocketId):GetAddress()==v:GetAddress()
     end
-    return c:GetNumSockets()==n
+    -- On a non-factory tank B is already the first socket.
+    return registered(sockets[id(r,1)]) and registered(sockets[id(r,2)])
+        and registered(fixed["A"..r.id]) and c:GetNumSockets()==n
 end
 
 local function canPlace(b,r,i)
+    if not b or boat()~=b then return false,"Aim at the main ship" end
     local level=S.read("Level")
     if not P.owned(b,r) or level<2 or (i~=1 and i~=2) then return false,"Check pump" end
     local a=D.resolve(b,r)
@@ -135,12 +174,16 @@ local function canPlace(b,r,i)
     return true,nil,a,v
 end
 
+local function reserved(b,m)
+    return require("sy_trunk_fit").reserved(S.read(S.hull(b,"Trunk")..".Route"),m)
+end
 function P.place(b,r,i,m)
     local ok,why,a,v=canPlace(b,r,i)
     if not ok then return false,why end
     if not S.check() or FindFirstOf("VoyageGameStateSubsystem"):HasPendingSaveGame() then
         return false,"Saving / Retry later"
     end
+    if reserved(b,m) then return false,"Keep trunk clear" end
     if not M.free(b,m) then return false,"Mount obstructed" end
     local prefix=tap(b,r,i)
     local prior=M.read(S.read,prefix)
@@ -218,6 +261,7 @@ function P.frame(pc,player,pressed,time)
     end
     if not p.next or time>=p.next then
         local m,why=M.aim(p.b,pc)
+        if m and reserved(p.b,m) then m,why=nil,"Keep trunk clear" end
         p.mount=m
         p.message=p.r.label.." "..p.i.."   /   "..(why or "E   Mount outlet").."   /   RMB   Cancel"
         p.next=time+.15
