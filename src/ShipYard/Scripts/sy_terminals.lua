@@ -14,13 +14,14 @@ local trunk=require("sy_trunk")
 local wireless=require("sy_wireless")
 local handling=require("sy_handling")
 local cargo=require("sy_cargo_order")
+local moon=require("sy_moon_order")
 local T = {}
 local names = {Plastic="Plastic", AlloyFrame="Frame", ConnectorPorts="Ports", FilteringSystem="Filter",
     StorageCylinder="Cylinder", AdvancedAlloyMesh="Alloy mesh", BatteryCell="Cell",
     LogicChip="Logic", NanoFabricMesh="Nano", StorageMatrix="Matrix",
     CompressionPump="Pump", CoolingRadiator="Cooler", PowerCore="Core",
     IsotopeStabilizer="Stabilizer", MagneticCoil="Coil", SolarCells="Solar",
-    TurbineBlade="Blade", DisplayScreen="Screen"}
+    TurbineBlade="Blade", DisplayScreen="Screen",DataStorageChip="Data",ReactiveCore="Reactive"}
 
 function T.skill(r) return K.skill(r or K.list[1]) end
 
@@ -33,7 +34,8 @@ local groups={
     {name="Trunk",level=5,catalog=trunk,service=trunk},
     {name="Wireless",level=6,catalog=wireless,service=wireless},
     {name="Handling",level=3,catalog=handling,service=handling},
-    {name="Cargo",level=1,catalog=cargo,service=cargo}
+    {name="Cargo",level=1,catalog=cargo,service=cargo},
+    {name="Moonpool",level=2,catalog=moon,service=moon}
 }
 local pages={}
 for _,g in ipairs(groups) do
@@ -79,7 +81,7 @@ local function parts(q,hud)
         if hud then
             lines[i] = r.item.Name:ToString().."   "..r.have.."/"..r.need..(lack>0 and "   need "..lack or "")
         else
-            local row = (i+1)//2
+            local row = #q.cost==7 and (i<4 and 1 or i//2) or (i+1)//2
             local counts = math.min(r.have,r.need).."/"..r.need
             lines[row] = (lines[row] and lines[row].."   " or "")..(names[r.id] or r.id).." "..counts
         end
@@ -277,7 +279,7 @@ function T.build(site,install)
     end
     -- Side glass only selects a page. Keep permanent pin numbers and
     -- the existing payment path independent of the visible menu order.
-    local last,order={},{1,2,7,8,3,4,5,6}
+    local last,order={},{1,2,7,8,3,4,5,6,9}
     local function board()
         local nav={level=S.read("Level"),groups={},items={}}
         local rows=draw(nav)

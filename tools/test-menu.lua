@@ -113,6 +113,7 @@ local modules={
         end},
     sy_intro={diagnose=function() state.Intro=2 return true end},
     sy_storage={mark=function() return mark end},
+    sy_moonpool={ready=yes},
     sy_cargo={supported=yes,install=function()return yes,yes end},
     sy_flow=flow,
     sy_reel=reel,
@@ -146,7 +147,7 @@ local env=setmetatable({
         return {IsValid=function()return false end,LineTraceSingleByProfile=function() return blocked end}
     end
 },{__index=_G})
-for _,name in ipairs({"sy_console","sy_refit","sy_operations","sy_cargo_order","sy_levels","sy_catalog","sy_recipes","sy_handling","sy_terminals"}) do
+for _,name in ipairs({"sy_console","sy_refit","sy_operations","sy_cargo_order","sy_moon_order","sy_levels","sy_catalog","sy_recipes","sy_handling","sy_terminals"}) do
     modules[name]=assert(loadfile("src/ShipYard/Scripts/"..name..".lua","t",env))()
 end
 modules.sy_catalog.skill=function() return true,"Learned" end
@@ -316,8 +317,10 @@ assert(panel.draw()[7]=="Install salt water first" and not aim(right))
 for i=6,9 do use(nextItem,"Next resource") end
 assert(aim(right):find("Review Crude oil High flow"))
 use(nextItem,"Next resource") -- Cargo
+for i=1,4 do use(nextItem,"Next resource") end
 use(nextItem,"Next resource")
 assert(panel.draw()[1]=="Diesel Mk II" and debits==3)
+for i=1,4 do use(prev,"Previous resource") end
 use(prev,"Previous resource") -- Cargo
 use(prev,"Previous resource")
 assert(aim(right):find("Review Crude oil High flow"))
@@ -338,8 +341,11 @@ assert(not aim(right) and panel.draw()[7]=="Needs yard level 4")
 for i=4,#modules.sy_handling.list do use(nextItem,"Next resource") end
 assert(panel.draw()[1]=="Cargo hold Mk I")
 use(nextItem,"Next resource")
+assert(panel.draw()[1]=="Moonpool" and aim(right):find("Review Moonpool"))
+for i=1,4 do use(nextItem,"Next resource") end
 assert(panel.draw()[1]=="Diesel Mk II")
 state.Level=4
+for i=1,4 do use(prev,"Previous resource") end
 use(prev,"Previous resource") -- Cargo
 for i=1,#modules.sy_handling.list do use(prev,"Previous resource") end
 use(prev,"Previous resource")
@@ -352,6 +358,7 @@ assert(state.Pinned==27)
 for i=28,36 do use(nextItem,"Next resource") end
 for i=1,#modules.sy_handling.list do use(nextItem,"Next resource") end
 use(nextItem,"Next resource") -- Cargo
+for i=1,4 do use(nextItem,"Next resource") end
 use(nextItem,"Next resource")
 for i=2,19 do use(nextItem,"Next resource") end
 rows=panel.draw()
@@ -542,7 +549,18 @@ assert(pinText.value:find("Cargo hold Mk III   /   Pinned",1,true))
 use(right,"Review Cargo hold Mk III")
 use(left,"Pay and fit Cargo hold Mk III")
 assert(state.Pinned==0 and state["Cargo.Steps"]==2 and debits==20)
-use({-316,143},"Browse Wireless")
+use({-316,139.5},"Browse Moonpool")
+-- Previous-page traversal visited the final sonar page. Returning
+-- to its group should keep it and show all seven ingredients.
+rows=panel.draw()
+assert(panel.buttons.group9.entry[2] and rows[1]=="Dive sonar Mk I")
+local _,count=table.concat(rows," ",4,6):gsub("%d+/%d+","")
+assert(count==7)
+use({316,287.5},"Select Moonpool")
+assert(panel.draw()[1]=="Moonpool")
+use({316,269},"Select Dive power")
+assert(panel.draw()[7]=="Fit moonpool first")
+use({-316,158},"Browse Wireless")
 assert(panel.buttons.group8.entry[2] and panel.draw()[1]=="Wireless power")
 use({-316,245.5},"Browse Handling")
 assert(aim(right):find("Review Advanced stabilizer"))

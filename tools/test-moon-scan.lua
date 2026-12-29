@@ -17,7 +17,8 @@ local origin={X=-20000,Y=1900,Z=-40}
 local boat={IsValid=valid,yaw=90}
 function boat:GetTransform() return self end
 function boat:K2_GetActorRotation() return {Yaw=self.yaw,Pitch=-11,Roll=17} end
-local pool={boat=boat,clock={},math={}}
+local range=500
+local pool={scope={range=range},boat=boat,clock={},math={}}
 function pool.math:TransformLocation(t,localPoint)
     assert(t==boat and localPoint.X==shaft.x and localPoint.Y==shaft.y and localPoint.Z==shaft.level)
     return origin
@@ -39,9 +40,9 @@ local function add(id,x,y,z)
 end
 local function near(a,b) assert(math.abs(a-b)<.00001) end
 local ore="DA_ItemLoot_Trash_Ore_"
-add(ore.."Quantum_Crystal_Large",0,scan.range,-52)
+add(ore.."Quantum_Crystal_Large",0,range,-52)
 local copper=add(ore.."CopperLarge",-3,4,-12.5)
-add(ore.."Iron",0,scan.range+.01,-23)
+add(ore.."Iron",0,range+.01,-23)
 add(ore.."Gold",1,2,1)
 add(ore.."Titanium",1,2,-5).p.dry=true
 add(ore.."Iron",1,2,-5).invalid=true
@@ -53,7 +54,7 @@ add("DA_ItemLoot_Trash_Rock",1,2,-5)
 local list,status=scan.read(pool,40)
 assert(not status and #list==2 and list[1].name=="Copper" and list[2].name=="Quantum Crystal")
 near(list[1].x,4) near(list[1].y,3) near(list[1].range,5) near(list[1].depth,12.5)
-near(list[2].x,scan.range)
+near(list[2].x,range)
 for i=1,59 do assert(scan.read(pool,40+i/60)==list) end
 assert(calls==1)
 boat.yaw=0

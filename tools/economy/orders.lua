@@ -9,6 +9,7 @@ local function read(name)
     return modules[id]
 end
 local cargo=read("cargo_order")
+local moon=read("moon_order")
 local levels,catalog,recipes=read("levels"),read("catalog"),read("recipes")
 local reel=read("reel")
 local flow,trunk,wireless,handling=read("flow"),read("trunk"),read("wireless"),read("handling")
@@ -85,6 +86,12 @@ local hold=cargo.list[1]
 for mark=1,7 do
     emit("Cargo",hold.id,mark==7 and "Cargo expansion" or hold.label,
         cargo.quote(hold,mark),{repeatable=mark==7})
+end
+for _,r in ipairs(moon.list) do
+    for mark=1,r.id=="Sonar" and 3 or 1 do
+        local q=moon.quote(r,mark)
+        emit("Moonpool",r.id,q.title,q,{range=r.id=="Sonar" and moon.range(mark) or nil})
+    end
 end
 
 -- Nameplate amounts per game hour at full source availability. All

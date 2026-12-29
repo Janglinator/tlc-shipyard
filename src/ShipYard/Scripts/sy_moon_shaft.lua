@@ -1,6 +1,17 @@
 -- Dimensions in the barge's local frame, in cm. The exclusion, swim gate,
 -- skin cut and visual coaming share the same well.
-local shaft={level=-415,x=-1766,y=336,rx=185,ry=168,entry=-236,half=90}
+-- The skin turns inward at the bottom corners. Keep the floor short of
+-- X -2014 at Y 630 and the side sills inside Y 646 at Z -411. The 90 cm
+-- aft walk and the winch-side return give dry access with the gate open.
+local shaft={level=-415,x=-1745,y=336,rx=164,ry=168,entry=-236,half=90,
+    aft=-2006,side=632,front=-1118}
+-- Port leaves a channel outside the passage. Starboard ends at the
+-- untouched stair stringer. Exclude wall and ceiling thickness from
+-- build/line checks so equipment sitting on the deck above stays valid.
+shaft.bays={
+    {inner=-350,outer=-shaft.side,x=-1331,y=-491,z=-242,rx=199,ry=127,rz=139},
+    {inner=275,outer=shaft.side,x=-1331,y=453.5,z=-242,rx=199,ry=164.5,rz=139}
+}
 local function asset(path)
     local v=StaticFindObject(path)
     if not v:IsValid() then v=LoadAsset(path) end
@@ -15,7 +26,7 @@ function shaft.water(pool)
     local volume=asset("/Game/Blueprints/BP_WaterBodyExclusionVolumeDynamicVoyage.BP_WaterBodyExclusionVolumeDynamicVoyage_C")
     local b,m=pool.boat,pool.math
     local g=asset("/Script/Engine.Default__GameplayStatics")
-    local center=m:TransformLocation(b:GetTransform(),{X=-1560,Y=0,Z=(top+level)/2})
+    local center=m:TransformLocation(b:GetTransform(),{X=(shaft.aft+shaft.front)/2,Y=0,Z=(top+level)/2})
     local t=m:MakeTransform(center,b:K2_GetActorRotation(),{X=1,Y=1,Z=1})
     local dry=g:BeginDeferredActorSpawnFromClass(b,volume,t,1,nil,0)
     pool.dry=dry
@@ -24,7 +35,7 @@ function shaft.water(pool)
     g:FinishSpawningActor(dry,t,0)
     dry.RootComponent:SetMobility(2)
     assert(dry:K2_AttachToComponent(b.RootComponent,FName("None"),1,1,1,false),"Air pocket attachment failed")
-    dry:SetActorScale3D({X=8.7,Y=11.3,Z=(top-level)/100})
+    dry:SetActorScale3D({X=(shaft.front-shaft.aft)/100,Y=shaft.side/50,Z=(top-level)/100})
 
     -- The mask also hides the ocean mesh. Draw the calm interior surface at
     -- the bottom of the exclusion with no extra overlap or collision.
@@ -145,36 +156,50 @@ function shaft.build(pool)
         part("beam",x,y,-383,w,23,22,yaw)
         part("beam",x,y,-114,w,23,24,yaw)
     end
-    wall(-1985,0,1120,-90)
-    wall(-1544,(port-560)/2,port+560,90)
-    wall(-1544,(stairs+560)/2,560-stairs,90)
+    local aft,side,front=shaft.aft,shaft.side,shaft.front
+    local main=(-1544+aft)/2
+    local function ceiling(x,y,w,d)
+        part("ceiling",x,y,-86,w,d,16)
+        bar(x,y,-96,w,d,36)
+    end
+    wall(aft,0,side*2,-90)
+    wall(-1544,(port+shaft.bays[1].inner)/2,port-shaft.bays[1].inner,90)
+    wall(-1544,(stairs+shaft.bays[2].inner)/2,shaft.bays[2].inner-stairs,90)
     for s=-1,1,2 do
-        wall(-1765,s*560,453,s==1 and 180 or 0)
+        wall((aft+front)/2,s*side,front-aft+12,s==1 and 180 or 0)
         part("girder",-1555,lane+s*half,-245,307,22,18,0,90)
         bar(-1555,lane+s*half,-245,27,23,310)
         bar(-1567,lane+s*half,-247,3,5,202,"yellow")
-        part("ceiling",-1765,s*280,-86,446,561,16)
+        ceiling(main,s*side/2,-1544-aft,side)
     end
-    bar(-1765,0,-96,446,1120,36)
+    -- Both formerly closed spaces flank the existing stair flight.
+    for _,bay in ipairs(shaft.bays) do
+        local depth=math.abs(bay.inner-bay.outer)
+        wall(front,bay.y,depth,90)
+        wall(bay.x,bay.inner,front+1550,bay.inner<0 and 180 or 0)
+        ceiling(bay.x,bay.y,front+1544,depth)
+        floor(-1550,front+3,bay.y-depth/2+3,bay.y+depth/2-3,-396)
+    end
     bar(-1557,lane,-128,26,191,54)
     part("girder",-1557,lane,-128,191,26,54,90)
     part("strip",-1571,lane,-129,84,21,7,90,0,-90)
-    for _,y in ipairs({-511,-267,122,518}) do
-        part("girder",-1970,y,-245,300,24,23,0,90)
-        part("girder",-1765,y,-105,430,24,23)
+    for _,y in ipairs({-575,-267,122,590}) do
+        part("girder",aft+15,y,-245,300,24,23,0,90)
+        bar(aft+15,y,-245,19,25,300)
+        part("girder",main,y,-105,454,24,23)
     end
-    floor(-1981,-1550,-555,-140,-396)
     local x,y,w,d=shaft.x,shaft.y,shaft.rx,shaft.ry
-    floor(-1981,-1550,-140,y-d,-396,"grate")
-    floor(-1981,x-w,y-d,y+d,-396)
+    floor(aft+4,-1550,5-side,-140,-396)
+    floor(aft+4,-1550,-140,y-d,-396,"grate")
+    floor(aft+4,x-w,y-d,y+d,-396,"grate")
     floor(x+w,-1550,y-d,y+d,-396)
-    floor(-1981,-1550,y+d,555,-396)
-    engine.build(shell,-1766,-398,-93)
-    trim.build(part,bar,light)
+    floor(aft+4,-1550,y+d,side-5,-396,"grate")
+    engine.build(shell,-1382,-486,-93)
+    trim.build(part,bar,light,pool,asset)
     -- The slings hang slightly below the engine itself.
-    bar(-1766,-398,-139,330,149,94)
-    bar(-1920,-398,-127,52,100,68)
-    bar(-1766,-398,-117,320,191,56)
+    bar(-1382,-486,-139,330,149,94)
+    bar(-1536,-486,-127,52,100,68)
+    bar(-1382,-486,-117,320,191,56)
     -- Protect both open edges above the passage.
     part("rail",-1325,stairs-6,-19,15,429,100,90)
     part("rail",-1111,lane,-19,15,172,100)
@@ -203,7 +228,8 @@ function shaft.build(pool)
     for z=-398,-565,-29 do ladder[#ladder+1]=bar(x,y-d+11,z,53,6,5,"steel") end
     pool.wetParts={pool.water,pool.keel.liner,
         light(x,y,-451,310,465,.05,.76,1),light(x,y,-554,265,253,.11,.81,1)}
-    require("sy_moon_scope").build(pool,part,bar,asset)
+    if pool.sonar>0 then require("sy_moon_scope").build(pool,part,bar,asset) end
     require("sy_moon_gate").build(pool,part,bar,asset,ladder)
+    require("sy_moon_power").build(pool,bar)
 end
 return shaft

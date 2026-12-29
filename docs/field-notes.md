@@ -25,7 +25,7 @@ The isolated playtest starts at the powered berth. Use **Load Game** to switch t
 | All upgrades - loaded ship | Start at the helm with the existing deck build, storage and wiring. Check access, transfers and clearance. |
 | All upgrades - empty ship | Try a fresh layout on the same hull with loose cargo and player builds cleared. Retain the engine cylinders and the stabilizer required for upgraded handling. |
 
-The final pair starts with a powered level 6 yard and all 101 finite purchases. Cargo stops at Mk VI (1,200 kg). Solar and wind are on. Other machines and wireless start off.
+The final pair starts with a powered level 6 yard and the 101 purchases available before the moonpool update. Cargo stops at Mk VI (1,200 kg). Solar and wind are on. Other machines and wireless start off. These two archived saves predate [#65](https://github.com/Janglinator/tlc-shipyard/issues/65). Buy the room and services separately at **Ship Engineering → Moonpool**. The current campaign has 107 finite orders after commissioning.
 
 For [#63](https://github.com/Janglinator/tlc-shipyard/issues/63), buy **High flow** for one resource at level 2. Place **Tap A** and **Tap B** through **Build → Shipyard → Wall sockets**. Disconnect each lead before moving its socket. Transfer through each and check the same internal store in PECO. Confirm other resources stay locked until purchased.
 

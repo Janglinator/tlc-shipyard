@@ -27,6 +27,8 @@ Test the full refit inside the [expanded shipyard](docs/m1.md#sy-109--expanded-s
 | [M4 · Production and distribution](planning/04-production.md) | 9 | Nine machines, measured 50% / 100% / 200% output, dedicated ports for simultaneous transfers and limited wireless power. |
 | [M5 · Handling and release](planning/05-release.md) | 5 | Measured handling improvements, economy review, installable package, clean installation and recovery evidence for a release decision. |
 
+[The aft moonpool](docs/m5.md#sy-519) opens at yard level 2 with optional dive power, healing and three sonar marks.
+
 **M5 playtest status.** The [seven handling upgrades](docs/m5.md) are available for isolated testing. [Hold public release](docs/m5.md#sy-505--candidate-verdict) pending the [remaining clean-install tests](https://github.com/Janglinator/tlc-shipyard/issues/51). Preserve the matching mod and profile when testing an upgraded save.
 
 Milestone order expresses delivery priority. Use the dependencies on each issue to identify parallel work. A research issue records a finding even if the idea fails. Dependent implementation needs a workable outcome or an agreed revision. Schedule estimates follow the feasibility tests.

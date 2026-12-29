@@ -1,22 +1,32 @@
 # Aft moonpool room
 
-[SY-518 / #64](https://github.com/Janglinator/tlc-shipyard/issues/64) is an opt-in experiment on `prototype/64-swim-through-moonpool`. The room adds no purchase, permanent ship part or save fields.
+[SY-519 / #65](https://github.com/Janglinator/tlc-shipyard/issues/65) makes the [swim-through prototype](https://github.com/Janglinator/tlc-shipyard/issues/64) a permanent refit for one ship. The prototype marker no longer opens the hull. An older save without a paid room keeps its original deck.
 
-## Running the swim test
+## Fitting and using the room
 
-1. Build the branch with `tools/build.ps1` in a clean staging directory. Use the [isolated environment](test-environment.md) and a disposable campaign. Create an empty `Moonpool.on` in that profile's `Saved` directory before launch.
-2. Keep the **port edge of the stairs** from the engine room to the rear deck clear of builds and hoses. Wait about eight seconds after the ship loads. A detected obstruction leaves the original stairs intact for this visit. Reroute the line and reload. The dedicated test copy starts on the lower deck facing the entrance.
-3. Face aft from the lower deck. Take the illuminated passage on your right down four steps. The stairs on the left still go up to the pump deck. At the bottom, turn right for the exposed engine or left for the water.
-4. Aim at the yellow **ANCHOR** lever straight ahead, beside the aft vent. Use **E** or gamepad **X**. Raising the anchor retracts the ladder, closes the walking cover and seals the keel. Drop anchor here or at the helm to cut both drives and open the doors in reverse order. Wait for **POOL OPEN**. If the sign says **STEP CLEAR**, move off the cover onto the grating.
-5. Turn back toward the entrance to read **DIVE SONAR**. The bow points up on the dial. The rings are 100 m apart. For the nearest four returns, read the mineral, clockwise bearing from the bow, horizontal distance from the pool and depth below mean sea level. A bearing of 090 degrees is directly to starboard.
-6. Walk into the pool facing away from the yellow ladder. Swim down past the illuminated frame and turn under the keel. Swim back up through the centre of the opening. Face the yellow ladder and swim toward it to climb onto the grating.
-7. To revert, exit on dry deck, quit the game and return to the regular profile. Removing the marker before launch also disables the experiment. For a clean package, switch back to main, move the prototype staging directory aside and rebuild. Never overwrite an existing campaign with a test copy.
+1. At yard level 2, complete the ship diagnostic and open **Ship Engineering → Moonpool** with the ship berthed. Fit the room first. The [terminal bills](economy.md#moonpool) and [raw materials](materials.md#moonpool-and-dive-services) cover the six orders.
+2. Clear the port edge of the aft staircase and both under-deck bays of player equipment and crossing cables. The yard checks these spaces before payment. The stock pump line has its own covered channel. After loading, allow about eight seconds for the ship and room to assemble. An obstruction leaves the original surfaces visible. Move the obstruction and the room will retry.
+3. Face aft from the lower deck. Take the illuminated passage on your right down four steps. The stairs on the left still go up to the pump deck. The yellow **ANCHOR** control is straight ahead. Turn right for the exposed engine or left for the pool.
+4. Use **E** or gamepad **X** on the lever. Raising anchor retracts the ladder, closes the walking cover and seals the keel. Dropping anchor here or at the helm cuts both drives and opens the doors. Wait for **POOL OPEN**. If the sign says **STEP CLEAR**, move off the cover onto the grating.
+5. Walk into the water facing away from the yellow ladder. Swim through the illuminated frame and turn under the keel. Swim back through the centre, face the ladder and swim toward it to climb out.
+
+### Optional fittings
+
+- **Dive power** adds a 500 kW socket on the forward wall low in the tube. Bring electric cable. Aim at the lightning symbol to connect a lead to the ship battery. A connected lead keeps the ship anchored. Disconnect before leaving. Ordinary cable length and the receiving equipment still limit the run.
+- **Heal station** places a rechargeable unit beside the well on the aft wall. Use **E** or **X** on its face and stay near it to recover health. It draws down its own charge, then recharges. Its data reel also remains available.
+- **Dive sonar** adds a wall display opposite the heal station. Learn Scan-50 Sonar for Mk I (100 m, 25 m rings), then Deep Scan-500 for Mk II (500 m, 100 m rings). Their recipes and operating ranges match the installed game. At yard level 4, Mk III buys another 400 m with two sets of Deep Scan parts (900 m, 300 m rings). No additional skill is required.
+
+The dial points bow up. For each of the four nearest returns the list gives the mineral, clockwise bearing from the bow, horizontal distance from the pool and depth below mean sea level. A bearing of 090 degrees means directly to starboard. Only loaded deposits can appear.
+
+Exit on dry deck and disconnect any external lead before changing versions. Keep the matching mod with an upgraded save. To remove it, restore a pre-upgrade backup.
 
 ## How it works
 
 The game exports the three cooked surfaces once per ship. Temporary GLB streams are removed from the active profile before parsing. The mod cuts the deck, engine room liner and hull in disposable runtime copies, taking account of the liner's separate pivot. It hides the originals only after assembly succeeds. The boat keeps its original physics and buoyancy.
 
-The room spans approximately 4.3 × 11 m below the pump deck. The floor sits 68 cm below the engine room. The 3.70 × 3.36 m well is centred at ship-local (−1766, 336) cm. The ladder edge moved 32 cm clear of its earlier position to miss the rudder fitting. The far edge stays at Y 504 cm. Water starts 19 cm below the rim, at Z −415 cm. The exclusion and the reflective surface move with the hull. The same ocean supplies swimming below it. The local level stays fixed relative to the ship as outside waves pass.
+The main span measures 4.48 × 12.50 m. Port and starboard bays extend 4.26 m forward over clear widths of 2.68 m and 3.43 m on either side of the stairs. Together these cover about 82 m² before deducting machinery and water, up from about 47 m². The 90 cm return behind the well gives access to both bays with the cover open. The aft wall at X −2006 cm and side limits at Y ±632 cm leave 8 cm and 14 cm respectively at the measured hull turns. Forward expansion stops at the engine room and the surviving stair stringer.
+
+The floor sits 68 cm below the engine room. The 3.28 × 3.36 m well is centred at ship-local (−1745, 336) cm, clear of the rudder fitting and the aft path. Water starts 19 cm below the rim, at Z −415 cm. The exclusion and the reflective surface move with the hull. The same ocean supplies swimming below it. The local level stays fixed relative to the ship as outside waves pass.
 
 The passage jamb meets the yellow engine at Y −326 cm. Moving the passage 96 cm to port gives that width back to the upper staircase. The landing, railing, overhead drive and generator follow the new partition. Station trim uses local material variants on the moving shell so its wear follows the ship.
 
@@ -28,13 +38,24 @@ The local lever drives the existing helm switch. The boat's actual anchor state 
 
 The hull hydraulics, sliding cover and ladder latch use positional sounds from the installed game. The moving panels control pitch and gain. Reversing a stroke cuts the previous motor and skips the end stop. Loading an idle door is silent.
 
-The sonar polls the current world's mineable ore actors once per game second while the player is in the dry passage or room. It tracks up to 12 submerged, unspent deposits within 300 m. A cluster shows the nearest marker when labels would overlap. An empty sweep only rules out deposits currently loaded by the game. The scan never loads distant areas or adds persistent map markers.
+The sonar polls the current world's mineable ore actors once per game second while the player is in the dry passage or room. It tracks up to 12 submerged, unspent deposits within the purchased range. A cluster shows the nearest marker when labels would overlap. An empty sweep only rules out deposits currently loaded by the game. The scan never loads distant areas or adds persistent map markers.
 
 The liner rolls into the original hull along the clipped triangle edges. A temporary panel uses the removed faces and their UVs during the stroke. The closed position uses the original uncut skin and turns off the lights in the well. This preserves the travel silhouette and the existing hydrodynamics. It adds no physical drag model. The wall sheets use ship-local geometry for the finish and seams. The winch, its axle and the lower guide share a mounting frame.
 
 On swimming into the well under throttle, the interlock uses the boat's native anchors, zeros both engine throttles and switches both modules off. It checks the modules attached to this boat once per swim entry. Walking through the room, wave drift and a swim with zero throttle leave the controls alone. The ship can coast after the cut. Climbing out never restarts the engines.
 
-## Dive sonar and passage test record
+## Paid room test record
+
+T01, T08 and T10 on Steam build 27464364 with UE4SS 4.0.0. These checks used an isolated copy of a loaded ship, offscreen rendering, scripted aim and movement, and muted audio.
+
+- Exercised the six orders at a real berth. Set yard levels and a skill, supplied parts, and simulated a nearby terminal operator without running Rivet's animation. Verified the deductions, prerequisite refusals, paid marks and clear journal. The first fit check caught a pump cable. A covered corner now accommodates it.
+- Walked the upper flight both ways and followed 14 waypoints through the two bays and around the open well. Swam below the keel, came back up the ladder and returned to the lower deck. Checked closed doors, dry routes, overhead drive, pump channel, wall fixtures and lit outlet. The deck and keel opened again on anchoring.
+- Healing raised health from 193 to 200, spent charge and started recharging. A save and reload restored the same unit and left the original ship station alone. The paid room, sonar and battery socket also survived. A second save on the grating returned to the dry room after the ship settled.
+- Charged a temporary battery with the native electric cable. It disappeared and a follow-up diagnostic referencing it crashed the test process. Repeated with an existing ship battery. The cable reconnected after loading and an attempted departure dropped the anchor. Confirmed the connect and disconnect prompts while swimming and used them in the shaft. The pointer can hit the uncut hull there, so the mod handles a close aim at the socket when the hull masks it.
+- Checked Scan-50 at 100 m and Deep Scan with the native add-on at 500 m. The Mk III screen showed four temporary ore deposits in order, including a return at 661 m. The campaign used for reload tests had no added ore.
+- Both Lua runners passed 62 tests, including old pins, all seven Mk I ingredients, stale orders, payment rollback, clearance, optional mounts, sonar limits, dry routes, and late cable reconnection. Physical controller feel, an actual underwater city under sustained load, naturally streamed ore at the outer range, storm travel and saving mid-dive remain unverified.
+
+## Earlier prototype sonar and passage tests
 
 T01 on Steam build 27464364, UE4SS 4.0.0. The test used a disposable powered berth, offscreen rendering and scripted movement and aim.
 

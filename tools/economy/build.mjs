@@ -64,6 +64,10 @@ const nominal={
   Boat_Stabilizer:'8 kW while active'
 }
 const details={
+  Room:'Requires clear space under the aft deck. Both doors open at anchor.',
+  Power:'One 500 kW outlet on the ship battery. The extender is a fitting comparison only. Bring your own cable.',
+  Med:'Wall unit beside the diving well. No craftable base-game equivalent was included.',
+  Sonar:'Tracks loaded submerged deposits. Mk I and II follow the native sonar skills and bills. Mk III adds another 400 m for twice the add-on bill.',
   Desal:'Same 0.8 Wh per litre as the purifier. Requires a salt feed and room for fresh water.',
   Rain:'Full rain above freezing only. The powered dehumidifier is a reference, not a rate match.',
   Air:'Oxygen only. Both use 0.5 Wh per litre.',
@@ -103,6 +107,14 @@ function match(bundle,kind) {
 }
 function compare(r) {
   const {group,id,total:capacity,tier}=r
+  if (group==='Moonpool') {
+    if (id==='Power') return match({Cable_Extender_Electricity:1},'Fitting only')
+    if (id!=='Sonar') return
+    const ref=match(tier===1?{Scan50:1}:{Scan50:1,DeepScan500:1},
+      tier===3?'Highest native range':'Same range')
+    ref.rating=(tier===1?equipment.Scan50.range:equipment.DeepScan500.range)+' m range'
+    return ref
+  }
   if (group==='Repair') {
     const item=id==='Switch'?'RoomOutlet':'Communications_Array_DamagedPart'
     const ref=match({[item]:1},'Wrench repair')
@@ -180,6 +192,7 @@ for (const r of orders) {
   r.series=sum(same.map(s=>s.raw))
   const needed=Object.keys(r.tanks||{}).map(id=>rowFor('Tank',id))
   if (r.flow) needed.push(rowFor('Flow',r.flow))
+  if (r.group==='Moonpool' && r.id!=='Room') needed.push(rowFor('Moonpool','Room'))
   r.needs=needed.map(s=>s.title)
   r.ship=sum([r.series,...needed.map(s=>s.raw)])
   const access=orders.filter(s=>s.group==='Yard' && s.level<=r.level)
@@ -195,22 +208,32 @@ for (const r of orders) {
 }
 const finite=orders.filter(r=>!r.repeatable)
 const repeat=orders.find(r=>r.repeatable)
-assert.equal(finite.length,104)
-assert.equal(orders.length,105)
+assert.equal(finite.length,110)
+assert.equal(orders.length,111)
 assert.deepEqual(repeat.raw,match({PlayerBoxLarge:2}).bill)
 const stages=Array.from({length:6},(_,i)=>finite.filter(r=>r.level===i+1))
 assert.deepEqual(stages.map(a=>a.filter(r=>r.group!=='Repair').reduce((n,r)=>n+total(r.cost),0)),
-  [81,93,196,337,658,1001])
+  [81,210,196,341,658,1001])
 const stageBills=stages.map(a=>sum(a.map(r=>r.raw)))
-assert.deepEqual(stageBills.map(total),[367,392,803,1281,2749,4359])
+assert.deepEqual(stageBills.map(total),[367,729,803,1311,2749,4359])
+const room=rowFor('Moonpool','Room')
+const {Scan50,DeepScan500}=equipment
+assert.deepEqual(room.raw,{Iron:102,Plastic:78,Copper:12,Fabric:6,Polyurethane:4,Silicon:4,Rubber:6})
+for (const tier of [1,2,3]) {
+  const sonar=rowFor('Moonpool','Sonar',tier)
+  assert.equal(sonar.range,Scan50.range+(tier-1)*(DeepScan500.range-Scan50.range))
+  assert.deepEqual(sonar.cost,tier===1?Scan50.cost:add({},DeepScan500.cost,tier-1))
+  if (tier<3) assert.deepEqual(sonar.series,sonar.ref.bill)
+  assert.deepEqual(sonar.ship,sum([room.raw,sonar.series]))
+}
 assert.deepEqual(rowFor('Tank','Diesel').raw,{Iron:7,Plastic:7,Copper:6,Fabric:5,Aluminium:2,Polyurethane:2,Rubber:1})
 assert.deepEqual(rowFor('Machine','React',3).outputs,{Oxygen:240000,Methane:120000})
 const whole=sum(stageBills)
 // A stable item count alone can mask a shift from scrap to scarce inputs.
 assert.deepEqual(whole,{
-  Iron:3026,Plastic:2309,Copper:1383,Fabric:891,Aluminium:572,Titanium:250,
-  Rubber:478,Silicon:394,Polyurethane:286,CarbonFiber:187,Glass:116,
-  Gold:34,Neutronium:17,PlasmaGel:8
+  Iron:3149,Plastic:2411,Copper:1416,Fabric:905,Aluminium:604,Titanium:268,
+  Rubber:489,Silicon:406,Polyurethane:294,CarbonFiber:191,Glass:121,
+  Gold:36,Neutronium:17,PlasmaGel:8,QuantumCrystal:3
 })
 // Apply the floor to each payment. The matching deck build uses one
 // machine at I and II, and two machines at III for twice the output.
@@ -249,7 +272,7 @@ csv('materials',[
 csv('vanilla',[
   ['Base game','Reference','Capacity or rating','Hourly process',...header],
   ...Object.entries(equipment).map(([id,r])=>[r.name,r.disabled?'Disabled':r.repair?'Repair':'Build',
-    r.capacity?units(r.capacity,r.unit):r.length?r.length+' m':'',nominal[id],...vector(r.raw)])
+    r.capacity?units(r.capacity,r.unit):r.range?r.range+' m range':r.length?r.length+' m':'',nominal[id],...vector(r.raw)])
 ])
 mkdirSync('dist',{recursive:true})
 const data={build,kg,materials,orders,whole,stageBills}

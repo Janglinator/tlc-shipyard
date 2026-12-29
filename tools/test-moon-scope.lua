@@ -20,7 +20,7 @@ local function field()
     function t:SetVisibility(b) self.visible=b end
     return {text=t}
 end
-local d={count=field(),status=field(),gate=field(),rows={},marks={},ping=field().text}
+local d={range=300,count=field(),status=field(),gate=field(),rows={},marks={},ping=field().text}
 for i=1,4 do
     d.rows[i]={name=field(),fix=field()}
     d.marks[i]=field().text

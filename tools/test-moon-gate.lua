@@ -34,7 +34,7 @@ function g.sign:SetTextRenderColor() end
 function g.handle:K2_SetRelativeRotation(r) self.roll=r.Roll end
 function g.floor:SetCollisionEnabled(c) self.c=c end
 local pawn={IsValid=valid,InteractiveDetectorPointerComponent={IsValid=valid,bAllowInteract=true}}
-local p={X=-1740,Y=-202,Z=-294}
+local p={X=-1761,Y=-202,Z=-294}
 function pawn:K2_GetActorLocation() return p end
 local pool={boat=boat,pass={pawn=pawn},gate=g,ladder={},math={
     InverseTransformLocation=identity,InverseTransformDirection=identity,
@@ -103,4 +103,21 @@ assert(pool.sealed and not boat.AnchorsDropped)
 assert(pull():find("Raise anchor"))
 tick(55)
 assert(not pool.sealed and boat.AnchorsDropped and stops==4)
+local connected=true
+pool.power={socket={IsValid=valid,IsSocketConnectedOrHasCable=function()return connected end}}
+assert(pull()=="Disconnect dive power" and boat.AnchorsDropped)
+button:SetValue(0,false)
+tick(2)
+assert(boat.AnchorsDropped and not pool.sealed and stops==5)
+connected=false
+button:SetValue(0,false)
+tick(52)
+assert(pool.sealed and not boat.AnchorsDropped)
+p.Y=320
+connected=true
+tick(55)
+assert(stops==6 and boat.AnchorsDropped and g.status=="STEP CLEAR")
+p.Y=-202
+tick(55)
+assert(not pool.sealed and stops==6)
 print("Moonpool deck and hull sequencing, lever, helm and occupancy passed")

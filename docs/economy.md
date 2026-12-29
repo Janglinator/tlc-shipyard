@@ -4,32 +4,49 @@ For a material-by-material comparison with base-game builds, see the [raw materi
 
 [Issue #49](https://github.com/Janglinator/tlc-shipyard/issues/49) · [T07–T12](../planning/playtests.md#t07) · [Field checks](m5.md)
 
-The first diesel refit costs **seven parts**. After commissioning, buying every upgrade through Cargo Mk VI on one ship costs **2,366 pieces in 101 orders**. Each optional [cargo expansion](#integrated-cargo-hold) adds 400 kg for another 10 pieces. Compare runs at the same number of expansions.
+The first diesel refit costs **seven parts**. After commissioning, buying every upgrade through Cargo Mk VI on one ship costs **2,487 pieces in 107 orders**. Each optional [cargo expansion](#integrated-cargo-hold) adds 400 kg for another 10 pieces. Compare runs at the same number of expansions.
 
-The [tank](../balance.md#tank-parts-by-mark) and [machine](../systems.md#machine-parts-by-mark) tables show what to bring. Revised prices favor common salvage and retain the native industrial machines’ Neutronium, Gold and Plasma Gel requirements. The [full material comparison](materials.md#what-changed-in-the-salvage-economy) includes startup repairs and totals **9,951 raw items**. Capacity, throughput, blueprint requirements and yard gates stay unchanged.
+The [tank](../balance.md#tank-parts-by-mark) and [machine](../systems.md#machine-parts-by-mark) tables show what to bring. Revised prices favor common salvage and retain the native industrial machines’ Neutronium, Gold and Plasma Gel requirements. The [full material comparison](materials.md#full-campaign-bill) includes startup repairs and the six [moonpool orders](#moonpool) for a total of **10,318 raw items**.
 
 | Purchases after commissioning | Previous pieces | Revised pieces | Change |
 | --- | ---: | ---: | ---: |
 | 36 tank orders | 1,221 | 1,183 | −38 |
 | 27 machine orders | 728 | 589 | −139 |
 | 38 other orders, including yard expansions | 594 | 594 | 0 |
-| **All 101** | **2,543** | **2,366** | **−177** |
+| Salvage revision before moonpool (101) | 2,543 | 2,366 | −177 |
+| Moonpool room and services (6) | 0 | 121 | +121 |
+| **Current total (107)** | **2,543** | **2,487** | **−56** |
 
 ## Parts at first eligibility
 
-| Yard | Quests | Expansion | Tanks | Distribution | Machines | Handling | Cargo | Stage | Cumulative |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0 | 0 | 77 | 0 | 0 | 0 | 4 | 81 | 81 |
-| 2 | 0 | 7 | 0 | 81 | 0 | 0 | 5 | 93 | 174 |
-| 3 | 1 | 14 | 135 | 0 | 0 | 42 | 5 | 196 | 370 |
-| 4 | 2 | 22 | 0 | 144 | 136 | 29 | 6 | 337 | 707 |
-| 5 | 3 | 36 | 333 | 59 | 182 | 42 | 6 | 658 | 1,365 |
-| 6 | 4 | 54 | 638 | 26 | 271 | 0 | 12 | 1,001 | 2,366 |
-| **Total** | | **133** | **1,183** | **310** | **589** | **113** | **38** | **2,366** | |
+| Yard | Quests | Expansion | Tanks | Distribution | Machines | Handling | Cargo | Moonpool | Stage | Cumulative |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0 | 0 | 77 | 0 | 0 | 0 | 4 | 0 | 81 | 81 |
+| 2 | 0 | 7 | 0 | 81 | 0 | 0 | 5 | 117 | 210 | 291 |
+| 3 | 1 | 14 | 135 | 0 | 0 | 42 | 5 | 0 | 196 | 487 |
+| 4 | 2 | 22 | 0 | 144 | 136 | 29 | 6 | 4 | 341 | 828 |
+| 5 | 3 | 36 | 333 | 59 | 182 | 42 | 6 | 0 | 658 | 1,486 |
+| 6 | 4 | 54 | 638 | 26 | 271 | 0 | 12 | 0 | 1,001 | 2,487 |
+| **Total** | | **133** | **1,183** | **310** | **589** | **113** | **38** | **121** | **2,487** | |
 
-Count each physical unit in a bill once, regardless of weight, rarity or crafting ingredients. Distribution includes nine branches, nine reel conversions, the trunk and wireless power. Exclude commissioning, electricity, skills, cables, ordinary construction and operating inputs. Facility expansions cost 133 pieces once per world. The other 2,233 pieces cover one vessel.
+Count each physical unit in a bill once, regardless of weight, rarity or crafting ingredients. Distribution includes nine branches, nine reel conversions, the trunk and wireless power. Exclude commissioning, electricity, skills, cables, ordinary construction and operating inputs. Facility expansions cost 133 pieces once per world. The other 2,354 pieces cover one vessel.
 
 The original M5 audit counted 2,505 pieces in 95 orders. The [first cargo build](m5.md#sy-507) added four orders totaling 94 pieces, bringing that build to 2,599 pieces in 99 orders. The [revised progression](https://github.com/Janglinator/tlc-shipyard/issues/54) replaced those four bills with six totaling 38 pieces before repeat purchases.
+
+## Moonpool
+
+[SY-519 · #65](https://github.com/Janglinator/tlc-shipyard/issues/65) adds six purchases. The room opens at yard level 2 with no challenge credits. Buy the room first, then choose any of the three service lines. Each sonar mark requires the previous one. The first two also require the corresponding native sonar skills.
+
+| Purchase | Yard | Pieces | Terminal payment |
+| --- | ---: | ---: | --- |
+| Room | 2 | 82 | 28 Alloy Frames, 24 Iron, 16 Plastic, 6 Storage Cylinders, 6 Connector Ports, 2 Compression Pumps |
+| Dive power | 2 | 19 | 2 Alloy Frames, 3 Connector Ports, 8 Copper, 6 Plastic |
+| Heal station | 2 | 6 | 2 Alloy Frames, 1 Logic Chip, 1 Filtering System, 2 Magnetic Coils |
+| Dive sonar Mk I (100 m) | 2 | 8 | 2 Alloy Frames, 1 Battery Cell, 1 Display Screen, 1 Connector Port, 1 Logic Chip, 1 Data Storage Chip, 1 Power Core |
+| Dive sonar Mk II (500 m) | 2 | 2 | 1 Advanced Alloy Mesh, 1 Reactive Core |
+| Dive sonar Mk III (900 m) | 4 | 4 | 2 Advanced Alloy Meshes, 2 Reactive Cores |
+
+The room alone takes [212 raw items](materials.md#moonpool-and-dive-services). Iron and Plastic account for 180 of them. The optional services add 155 more items, including all three Quantum Crystals in the finished build. The power socket uses the stock ship battery. Cable length is a separate player choice.
 
 ## Integrated cargo hold
 
@@ -57,7 +74,7 @@ The [cargo order fixture](../tools/test-cargo-orders.lua) checks legacy marks, g
 
 ### Carrying trials
 
-**Revised Oxygen Mk IV.** On an isolated copy of Steam build 27464364, the harness simulated berth approval and supplied parts. With Mk III installed, a bill missing Alloy Frames blocked payment. The complete 113-piece bill added 100.35 kg to a 99.6 kg inventory. One confirmation removed that load and increased capacity from 36,000 to 90,000 L with 850 L still aboard. The duplicate returned *Order changed*. After reload the character carried 99.6 kg, the tank held 850 / 90,000 L and all 101 finite purchases persisted, including the yard expansions and Cargo Mk VI.
+**Revised Oxygen Mk IV.** On an isolated copy of Steam build 27464364, the harness simulated berth approval and supplied parts. With Mk III installed, a bill missing Alloy Frames blocked payment. The complete 113-piece bill added 100.35 kg to a 99.6 kg inventory. One confirmation removed that load and increased capacity from 36,000 to 90,000 L with 850 L still aboard. The duplicate returned *Order changed*. After reload the character carried 99.6 kg, the tank held 850 / 90,000 L and all 101 purchases available before the moonpool persisted, including the yard expansions and Cargo Mk VI.
 
 **Repeat at the berth.** With the ship anchored and the yard reporting ready, the same character walked to the 21.5 m threshold twice under scripted input. At 96.30 kg the walk took 4.38 s (21.65 m). With the full bill, 196.65 kg, the walk took 5.64 s (21.52 m). The order fit in one trip below the 200 kg display limit. A single payment, duplicate refusal and reload again left 850 / 90,000 L. This measures a short walk with supplied parts. Gathering, crafting and boarding remain untimed.
 
@@ -73,7 +90,7 @@ Start Sabatier with empty gas outputs, full inputs, 20% battery reserve, no othe
 | 5 | 36,000 L | 18,000 L | 18 kWh | 18 min |
 | 6 | 90,000 L | 45,000 L | 45 kWh | 22.5 min |
 
-At level 6 the reactor needs 120,000 L/h of CO₂ while running. Even the nominal 2,000 L/h exhaust recovery ceiling supplies at most one sixtieth of that demand. Collect CO₂ beforehand or bring another source. The revised prices leave these rates unchanged. Level 6 accounts for 42% of finished pieces, so time spent gathering the last bills deserves separate attention in a campaign.
+At level 6 the reactor needs 120,000 L/h of CO₂ while running. Even the nominal 2,000 L/h exhaust recovery ceiling supplies at most one sixtieth of that demand. Collect CO₂ beforehand or bring another source. The revised prices leave these rates unchanged. Level 6 accounts for 40% of finished pieces, so time spent gathering the last bills deserves separate attention in a campaign.
 
 ## Reproduction and limits
 
