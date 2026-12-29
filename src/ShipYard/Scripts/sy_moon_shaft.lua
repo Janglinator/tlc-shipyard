@@ -1,10 +1,44 @@
 -- Dimensions are in hull-local cm. The visible 130 cm opening sits inside
 -- a 140 cm flange. A short extension follows the low side of the sloping keel.
-local shaft={}
+local shaft={level=-415}
 local function asset(path)
     local v=StaticFindObject(path)
     if not v:IsValid() then v=LoadAsset(path) end
-    return assert(v and v:IsValid() and v,"Missing moonpool part")
+    assert(v and v:IsValid(),"Missing moonpool part")
+    return v
+end
+
+-- Keep the air pocket in ship space. The sea below the lip still supplies
+-- swimming. A second WaterBody also captures the boat's buoyancy probes.
+function shaft.water(pool)
+    local top,level=-110,shaft.level
+    local volume=asset("/Game/Blueprints/BP_WaterBodyExclusionVolumeDynamicVoyage.BP_WaterBodyExclusionVolumeDynamicVoyage_C")
+    local b,m=pool.boat,pool.math
+    local g=asset("/Script/Engine.Default__GameplayStatics")
+    local center=m:TransformLocation(b:GetTransform(),{X=-1800,Y=370,Z=(top+level)/2})
+    local t=m:MakeTransform(center,b:K2_GetActorRotation(),{X=1,Y=1,Z=1})
+    local dry=g:BeginDeferredActorSpawnFromClass(b,volume,t,1,nil,0)
+    pool.dry=dry
+    assert(dry and dry:IsValid(),"Air pocket unavailable")
+    dry.bHideWater=true
+    g:FinishSpawningActor(dry,t,0)
+    dry.RootComponent:SetMobility(2)
+    assert(dry:K2_AttachToComponent(b.RootComponent,FName("None"),1,1,1,false),"Air pocket attachment failed")
+    dry:SetActorScale3D({X=1.48,Y=1.48,Z=(top-level)/100})
+
+    -- The mask also hides the ocean mesh. Draw the calm interior surface at
+    -- the bottom of the exclusion with no extra overlap or collision.
+    local plane=pool.shell:AddComponentByClass(asset("/Script/Engine.StaticMeshComponent"),false,{
+        Translation={X=-1800,Y=370,Z=level},Rotation={X=0,Y=0,Z=0,W=1},
+        Scale3D={X=1.3,Y=1.3,Z=1}},false)
+    plane:SetMobility(2)
+    plane:SetCollisionEnabled(0)
+    plane:SetGenerateOverlapEvents(false)
+    assert(plane:SetStaticMesh(asset("/Game/Meshes/WaterPlaneNew.WaterPlaneNew")))
+    plane:SetCastShadow(false)
+    local mat="M_WaterMaterialVoyageOcean_NoExclusion_Less_Reflection"
+    plane:SetMaterial(0,asset("/Game/Materials/Water/"..mat.."."..mat))
+    plane:SetEvaluateWorldPositionOffset(false)
 end
 
 function shaft.build(shell)

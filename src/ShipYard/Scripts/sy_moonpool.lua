@@ -19,6 +19,7 @@ local function remove()
     for _,v in pairs(old.originals or {}) do
         if valid(v) then v:SetVisibility(true,false) end
     end
+    if valid(old.dry) then old.dry:K2_DestroyActor() end
     if valid(old.ladder) then old.ladder:K2_DestroyActor() end
     if valid(old.shell) then old.shell:K2_DestroyActor() end
 end
@@ -35,7 +36,7 @@ local function ladder(p)
     p.ladder=g:BeginDeferredActorSpawnFromClass(b,cl,t,1,nil,0)
     local a=p.ladder
     assert(valid(a),"Missing boarding ladder")
-    a.Height={X=0,Y=0,Z=-240}
+    a.Height={X=0,Y=0,Z=shaft.level+15}
     a.DisableCollisions=true
     a.Visible=false
     a.IsOnMovingObject=true
@@ -61,6 +62,7 @@ local function assemble(b)
     assert(a:K2_AttachToComponent(b.RootComponent,FName("None"),2,2,2,false),"Shell attachment failed")
     pool.originals=surface.prepare(b,a)
     shaft.build(a)
+    shaft.water(pool)
     ladder(pool)
     for _,v in pairs(pool.originals) do v:SetVisibility(false,false) end
     return true
@@ -92,6 +94,7 @@ end
 function M.frame(pc)
     if not pool then return end
     if not valid(pool.boat) or not valid(pool.shell) or not valid(pool.ladder)
+        or not valid(pool.dry) or pool.dry:GetAttachParentActor()~=pool.boat
         or pool.shell:GetAttachParentActor()~=pool.boat then
         remove()
         return
