@@ -104,6 +104,16 @@ local function build(b,index,n,lib)
             z-(lo.Z+hi.Z)*sz/2,{X=sx,Y=sy,Z=sz})
         assert(c:SetStaticMesh(m))
     end
+    -- Uniform, mesh-local finish. The former electrical box and exterior
+    -- panel both ended at Y=14, with their trim showing through each other.
+    local cube=StaticFindObject("/Engine/BasicShapes/Cube.Cube")
+    local paint=StaticFindObject("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")
+    local function plate(x,y,z,width,depth,height,r,g,blue)
+        local c=add("StaticMeshComponent",x,y,z,{X=width/100,Y=depth/100,Z=height/100})
+        assert(c:SetStaticMesh(cube))
+        local mat=c:CreateDynamicMaterialInstance(0,paint,FName("None"))
+        mat:SetVectorParameterValue(FName("Color"),{R=r,G=g,B=blue,A=1})
+    end
     local function text(dx,z,size,color,s)
         local t=add("TextRenderComponent",dx,15,z,nil,90)
         t:SetHorizontalAlignment(1)
@@ -115,13 +125,30 @@ local function build(b,index,n,lib)
         part("deck",0,0,2,112,42,6)
         part("pole",0,9,24,21,21,46)
     end
-    -- The rear casing ends at the bulkhead, clear of the room behind it.
+    -- One face between the guards, with a raised title strip. The front
+    -- planes are 14, 14.5 and 14.75 cm. All lettering sits at 15 cm.
+    plate(0,9,111,101,10,138,.057,.078,.086)
+    plate(0,14,173,100,1,10,.012,.018,.021)
     for _,side in ipairs({-1,1}) do
         part("yellow",53*side,10,111,5,10,138)
+        plate(32*side,14.5,173,26,.5,.52,.77,.36,.045)
     end
-    part("box",0,9,111,103,10,138)
-    part("steel",0,12,111,101,4,136)
-    part("beam",0,13,46,102,4,2)
+    -- The cabin bank faces outside. Confine the night light to the panel
+    -- and keep specular glare off the resource symbols.
+    if n==1 and not f.legacy then
+        local xf={Translation={X=0,Y=116,Z=130},Scale3D={X=1,Y=1,Z=1},
+            Rotation=lib:Conv_RotatorToQuaternion({Pitch=-10,Yaw=-90,Roll=0})}
+        local lamp=a:AddComponentByClass(StaticFindObject("/Script/Engine.SpotLightComponent"),false,xf,false)
+        lamp:SetMobility(2)
+        lamp:SetCastShadows(false)
+        lamp:SetSpecularScale(0)
+        lamp:SetMaxDrawDistance(1000)
+        lamp:SetAttenuationRadius(175)
+        lamp:SetOuterConeAngle(47)
+        lamp:SetInnerConeAngle(36)
+        lamp:SetLightColor({R=.75,G=.90,B=1,A=1},false)
+        lamp:SetIntensity(62)
+    end
     text(0,170,6,{R=255,G=195,B=80,A=255},n==1 and "TRUNK   /   A" or "TRUNK   /   B")
     for i,r in ipairs(K.list) do
         local dx,z=center(i)

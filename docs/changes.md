@@ -1,5 +1,9 @@
 # ShipYard changes
 
+## 0.5.0-m5 · Trunk faceplates #60
+
+- Both trunk banks have a graphite faceplate with a separate title strip. A small light keeps the cabin labels readable at night. Socket locations, filters, capacities and hose routing are unchanged.
+
 ## 0.5.0-m5 · Integrated storage and ship controls #59
 
 - New tank types now use dedicated hose ports on the lower workshop wall. The tank shells sit beneath the engine room floor. Use **Appearance** to hide or restore them. The fixed ports remain available without the universal trunk.
