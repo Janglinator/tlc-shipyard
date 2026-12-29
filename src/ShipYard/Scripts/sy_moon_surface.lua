@@ -2,6 +2,7 @@
 -- collision, water mask or physics body. Cooked render buffers are GPU-only.
 local glb=require("sy_moon_glb")
 local clip=require("sy_moon_clip")
+local shaft=require("sy_moon_shaft")
 local surface={}
 local function object(path)
     local obj=StaticFindObject(path)
@@ -37,8 +38,12 @@ local function stream(mesh,outer)
     return glb.read(result)
 end
 
-local function create(shell,source)
-    local ident={Translation={X=0,Y=0,Z=0},Rotation={X=0,Y=0,Z=0,W=1},Scale3D={X=1,Y=1,Z=1}}
+-- All three originals are axis aligned. The liner has a different pivot.
+local function create(shell,source,cut)
+    local m=object("/Script/Engine.Default__KismetMathLibrary")
+    local origin=m:InverseTransformLocation(shell:GetTransform(),source:K2_GetComponentLocation())
+    local x,y,z=origin.X,origin.Y,origin.Z
+    local ident={Translation={X=x,Y=y,Z=z},Rotation={X=0,Y=0,Z=0,W=1},Scale3D={X=1,Y=1,Z=1}}
     local v=shell:AddComponentByClass(object("/Script/ProceduralMeshComponent.ProceduralMeshComponent"),false,ident,false)
     assert(v and v:IsValid(),"No procedural surface")
     v:SetMobility(2)
@@ -51,7 +56,7 @@ local function create(shell,source)
     end
     local changed=false
     for i,s in ipairs(stream(source.StaticMesh,shell)) do
-        local part=clip.cut(s,-1865,-1735,305,435,-680,-30)
+        local part=clip.cut(s,cut[1]-x,cut[2]-x,cut[3]-y,cut[4]-y,cut[5]-z,cut[6]-z)
         if part~=s then changed=true end
         if #part.indices>0 then
             local mat=assert(materials[part.material],"Unknown surface "..part.material)
@@ -71,15 +76,17 @@ function surface.prepare(b,shell)
         local mesh=v.StaticMesh
         if mesh and mesh:IsValid() then
             local id=mesh:GetFName():ToString()
-            if id=="SM_Deck" or id=="Hull_Hull_Geo" then
+            if id=="SM_Deck" or id=="Hull_Hull_Geo" or id=="SM_EngineRoom" then
                 assert(not found[id] and v:IsVisible(),"Unexpected ship skin")
                 found[id]=v
             end
         end
     end
-    assert(found.SM_Deck and found.Hull_Hull_Geo,"Incompatible ship")
-    create(shell,found.Hull_Hull_Geo)
-    create(shell,found.SM_Deck)
+    assert(found.SM_Deck and found.Hull_Hull_Geo and found.SM_EngineRoom,"Incompatible ship")
+    create(shell,found.Hull_Hull_Geo,{shaft.x-shaft.rx,shaft.x+shaft.rx,
+        shaft.y-shaft.ry,shaft.y+shaft.ry,-710,-400})
+    create(shell,found.SM_Deck,{-1534,-1140,-230,-50,-354,-71})
+    create(shell,found.SM_EngineRoom,{-1565,-1140,-230,-50,-442,-92})
     return found
 end
 return surface

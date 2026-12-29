@@ -2,17 +2,24 @@
 -- character has both a sweep capsule and a physical capsule. While passing
 -- through the shaft both must see the replacement ledges instead of Vehicle.
 local P={}
-local blendBottom=require("sy_moon_shaft").level-295
+local shaft=require("sy_moon_shaft")
+local blendBottom=shaft.level-295
 local VEHICLE=6
 
+local function well(p,margin)
+    return math.abs(p.X-shaft.x)<shaft.rx-margin and math.abs(p.Y-shaft.y)<shaft.ry-margin
+end
+
 function P.inside(p,active)
-    local r=math.max(math.abs(p.X+1800),math.abs(p.Y-370))
-    if active then
-        return p.Z>=-795 and p.Z<=165 and r<117
+    -- Keep the upper deck and the remaining flight of stairs on stock collision.
+    -- Both entrances have a short overlap for restoring the original responses.
+    if p.Z>=(active and -100 or -145) then return false end
+    if p.Z<=-395 then
+        return p.Z>=(active and -795 or -760) and well(p,active and 0 or 30)
     end
-    if p.Z>=-68 then return r<74 and p.Z<135 end
-    if p.Z<=-620 then return r<37 and p.Z>=-760 end
-    return r<37 -- already in the bore, e.g. when resuming
+    if p.X<-1540 and p.X>-1995 and math.abs(p.Y)<565 then return true end
+    if active then return p.X>=-1540 and p.X<-1040 and p.Y>-238 and p.Y<-46 end
+    return p.X>=-1540 and p.X<-1070 and p.Y>-218 and p.Y<-61
 end
 
 -- When the character hits the surface the game crouches the capsule. The
@@ -36,7 +43,7 @@ end
 
 local function surface(state,z)
     local p=state.pawn
-    if z<=blendBottom or z>=-95 or (p:IsUsingLadder() and not p.bIsCrouched) then
+    if z<=blendBottom or z>=-300 or (p:IsUsingLadder() and not p.bIsCrouched) then
         releaseHeight(state)
         return
     end
@@ -61,10 +68,10 @@ end
 -- A diving animation can put the head socket more than a metre ahead of
 -- the collision capsule. Ease the first-person lens away from the walls
 -- only between the two lips. Leave the pawn and the view direction alone.
-local function limit(v)
-    local d=math.abs(v)-20
+local function limit(v,extent)
+    local d=math.abs(v)-(extent-45)
     if d<=0 then return v end
-    return (v>0 and 1 or -1)*(20+d/(1+d/22))
+    return (v>0 and 1 or -1)*(extent-45+d/(1+d/22))
 end
 
 local function clearView(s)
@@ -104,7 +111,7 @@ local function view(s,ship,m)
     end
     local head=parent:GetSocketTransform(cam:GetAttachSocketName(),0)
     local p=m:InverseTransformLocation(ship,m:TransformLocation(head,s.home))
-    local t=math.max(0,math.min(1,(50-p.Z)/85,(p.Z+755)/100))
+    local t=math.max(0,math.min(1,(-320-p.Z)/75,(p.Z+755)/100))
     if t==0 then clearView(s) return end
     -- The socket can move through the diver's own collar when constrained.
     -- Suppress only the owner's view of their suit during the passage.
@@ -119,8 +126,8 @@ local function view(s,ship,m)
         end
     end
     t=t*t*(3-2*t)
-    local x,y=p.X+1800,p.Y-370
-    local target={X=p.X+(limit(x)-x)*t,Y=p.Y+(limit(y)-y)*t,Z=p.Z}
+    local x,y=p.X-shaft.x,p.Y-shaft.y
+    local target={X=p.X+(limit(x,shaft.rx)-x)*t,Y=p.Y+(limit(y,shaft.ry)-y)*t,Z=p.Z}
     local offset=m:InverseTransformLocation(head,m:TransformLocation(ship,target))
     cam:K2_SetRelativeLocation(offset,false,{},false)
 end
@@ -151,8 +158,14 @@ function P.tick(pool,pawn)
         return
     end
     if state then
-        surface(state,p.Z)
-        view(state,ship,pool.math)
+        state.wet=well(p,0) and p.Z<-300
+        if state.wet then
+            surface(state,p.Z)
+            view(state,ship,pool.math)
+        else
+            releaseHeight(state)
+            clearView(state)
+        end
         return
     end
     local entries={pawn=pawn}
@@ -167,6 +180,7 @@ function P.tick(pool,pawn)
     entries.fullHeight=pawn.bIsCrouched and 100 or pawn.CapsuleComponent:GetUnscaledCapsuleHalfHeight()
     pool.pass=entries
     for _,entry in ipairs(entries) do entry.c:SetCollisionResponseToChannel(VEHICLE,0) end
-    surface(entries,p.Z)
+    entries.wet=well(p,0) and p.Z<-300
+    if entries.wet then surface(entries,p.Z) end
 end
 return P

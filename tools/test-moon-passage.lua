@@ -29,39 +29,57 @@ function pawn:K2_GetComponentsByClass(path)
 end
 local pool={boat={GetTransform=function()return {X=0,Y=0,Z=0} end,IsValid=alive},
     math={InverseTransformLocation=function(_,_,v)return v end}}
-local function step(dx,z,active)
-    pawn.position={X=-1800+dx,Y=370,Z=z}
+local function step(x,y,z,active,wet)
+    pawn.position={X=x,Y=y,Z=z}
     P.tick(pool,pawn)
-    assert((pool.pass~=nil)==active)
+    assert((pool.pass~=nil)==active and (not active or pool.pass.wet==wet))
     assert(a.response==(active and 0 or 2) and b.response==(active and 0 or 1))
 end
-step(160,34,false)
-step(60,34,true)
-step(35,-140,true)
+local function dive(z,active)
+    step(-1766,320,z,active,true)
+end
+-- Neither the uncut rear deck nor the hull beside the new doorway opens.
+step(-1800,370,34,false)
+step(-1120,0,-226,false)
+step(-1020,-143,-226,false)
+step(-1120,-143,-226,true,false)
+step(-1350,-143,-263,true,false)
+step(-1540,-143,-294,true,false)
+step(-1766,-143,-294,true,false)
+step(-1766,115,-294,true,false)
+assert(cm.height==70)
+dive(-355,true)
 assert(cm.height==100)
 pawn.swim,pawn.bIsCrouched=true,true
-step(0,-355,true)
-step(0,-505,true)
+dive(-440,true)
+dive(-505,true)
 assert(a.h==100 and cm.height==100)
-step(0,-635,true)
+dive(-635,true)
 assert(a.h<100 and a.h>70)
-step(0,-712,true)
+dive(-740,true)
 assert(a.h==70 and cm.height==70)
-step(0,-820,false)
-step(49,-720,false)
-step(15,-727,true)
-step(10,-450,true)
-step(10,-376,true)
+dive(-800,false)
+-- On return the whole capsule must fit through the rectangular opening.
+-- Crossing either side before entering leaves normal hull collision on.
+step(-1656,320,-725,false)
+step(-1766,451,-725,false)
+step(-1676,430,-725,true,true)
+step(-1656,451,-710,true,true)
+dive(-450,true)
+dive(-376,true)
 assert(a.h==100 and cm.height==100)
 pawn.swim,pawn.bIsCrouched,pawn.ladder=false,false,true
-step(0,-192,true)
+dive(-355,true)
 assert(cm.height==70)
-step(140,34,false)
-step(0,-250,true)
-P.tick(pool,nil)
-assert(not pool.pass and a.response==2 and b.response==1)
 pawn.ladder=false
-step(0,-213,true)
+step(-1766,115,-294,true,false)
+step(-1766,-143,-294,true,false)
+step(-1120,-143,-226,true,false)
+step(-1020,-143,-226,false)
+dive(-440,true)
+P.tick(pool,nil)
+assert(not pool.pass and cm.height==70 and a.response==2 and b.response==1)
+dive(-440,true)
 assert(cm.height==100)
 P.tick(pool,pool.boat)
 assert(cm.height==70 and a.response==2 and b.response==1)
@@ -73,7 +91,7 @@ function camera:GetAttachParent() return parent end
 function camera:GetAttachSocketName() return "headSocket" end
 function parent:GetSocketTransform(name)
     assert(name=="headSocket")
-    return {X=-1957,Y=370,Z=pawn.position.Z}
+    return {X=-1923,Y=492,Z=pawn.position.Z}
 end
 function camera:K2_SetRelativeLocation(p) self.RelativeLocation=p end
 function pool.math:TransformLocation(t,p)
@@ -85,15 +103,29 @@ function pool.math:InverseTransformLocation(t,p)
     return {X=p.X-t.X,Y=p.Y-t.Y,Z=p.Z-t.Z}
 end
 pawn.FirstPersonCameraComponent=camera
-step(0,-610,true)
-step(0,-530,true)
-local x=camera.RelativeLocation.X
-assert(x>115 and x<157 and camera.RelativeLocation.Z==5)
-step(0,-530,true)
-assert(camera.RelativeLocation.X==x and suit.bOwnerNoSee)
-step(0,-780,true)
-assert(camera.RelativeLocation.X==2 and not suit.bOwnerNoSee)
-step(0,-430,true)
+local function visible()
+    local v=camera.RelativeLocation
+    assert(v.X==2 and v.Y==1 and v.Z==5 and not suit.bOwnerNoSee)
+end
+step(-1766,-143,-294,true,false)
+step(-1766,115,-294,true,false)
+visible()
+dive(-530,true)
+local x,y=camera.RelativeLocation.X,camera.RelativeLocation.Y
+local head=parent:GetSocketTransform("headSocket")
+local eyeX,eyeY=head.X+x,head.Y+y
+assert(eyeX> -1766-129 and eyeX< -1766 and eyeY<320+153 and eyeY>320)
+assert(camera.RelativeLocation.Z==5)
+dive(-530,true)
+assert(camera.RelativeLocation.X==x and camera.RelativeLocation.Y==y and suit.bOwnerNoSee)
+dive(-780,true)
+visible()
+dive(-430,true)
+step(-1766,115,-294,true,false)
+visible()
+assert(pool.pass and cm.height==70)
+dive(-430,true)
+assert(suit.bOwnerNoSee)
 P.tick(pool,nil)
-assert(camera.RelativeLocation.X==2 and camera.RelativeLocation.Y==1 and not suit.bOwnerNoSee)
+visible()
 print("Moonpool boundaries, native swim transitions and cleanup passed")

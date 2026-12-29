@@ -1,21 +1,43 @@
-# Aft moonpool experiment
+# Aft moonpool room
 
-[SY-518 / #64](https://github.com/Janglinator/tlc-shipyard/issues/64) is a separate research branch. It adds no purchase, permanent ship part or save fields.
+[SY-518 / #64](https://github.com/Janglinator/tlc-shipyard/issues/64) is an opt-in experiment on `prototype/64-swim-through-moonpool`. The room adds no purchase, permanent ship part or save fields.
 
 ## Running the swim test
 
-1. Build `prototype/64-swim-through-moonpool` with `tools/build.ps1` in a clean staging directory. Use the [isolated environment](test-environment.md) and a disposable campaign. Create an empty `Moonpool.on` in that profile's `Saved` directory before launch.
-2. Leave a 1.4 m square clear on the aft starboard pump deck beside the blue reel. The opening is centered at ship-local X −1800, Y +370 cm. Wait for the cyan lights about eight seconds after the ship loads. A crossing cable or obstruction detected at startup leaves the deck closed for that visit. Reroute it and reload.
-3. Walk into the opening, swim down the center and turn under the keel. Swim back into the lit square from below. Face the yellow ladder toward the bow and swim up to climb out.
-4. To revert, exit on dry deck, quit the game and return to the regular profile. Removing the marker before launch also disables the experiment. For a clean package, switch back to main, move the prototype staging directory aside and rebuild. Never overwrite an existing campaign with a test copy.
+1. Build the branch with `tools/build.ps1` in a clean staging directory. Use the [isolated environment](test-environment.md) and a disposable campaign. Create an empty `Moonpool.on` in that profile's `Saved` directory before launch.
+2. Keep the **port half of the stairs** from the engine room to the rear deck clear of builds and hoses. Wait about eight seconds after the ship loads. A detected obstruction leaves the original stairs intact for this visit. Reroute the line and reload. The dedicated test copy starts on the lower deck facing the entrance.
+3. Face aft from the lower deck. Take the illuminated passage on your right down four steps. The stairs on the left still go up to the pump deck. At the bottom, turn right for the exposed engine or left for the water.
+4. Walk into the pool facing away from the yellow ladder. Swim down past the illuminated frame and turn under the keel. Swim back up through the centre of the opening. Face the yellow ladder and swim toward it to climb onto the grating.
+5. To revert, exit on dry deck, quit the game and return to the regular profile. Removing the marker before launch also disables the experiment. For a clean package, switch back to main, move the prototype staging directory aside and rebuild. Never overwrite an existing campaign with a test copy.
 
-## What the opening changes
+## How it works
 
-The branch uses the game's GLTF exporter to read the two cooked surfaces once per ship. It removes the temporary streams from the active profile before processing them. The mod cuts a 1.30 m square from runtime visual copies, fits a lined shaft through the sloping hull and attaches a stock boat ladder. It hides the two original surfaces only after assembly succeeds. The boat keeps its original physics and buoyancy.
+The game exports the three cooked surfaces once per ship. Temporary GLB streams are removed from the active profile before parsing. The mod cuts the deck, engine room liner and hull in disposable runtime copies, taking account of the liner's separate pivot. It hides the originals only after assembly succeeds. The boat keeps its original physics and buoyancy.
 
-Only the controlled character's two capsules temporarily ignore Vehicle collision at the shaft. Separate ledges and walls support the pawn there. The swim capsule height blends below the surface to prevent the game's crouch change from bouncing the player in and out of the water. The game controls movement, swimming and climbing throughout. Other actors and traces still encounter the stock hull. New builds after assembly are not guarded.
+The room spans approximately 4.3 × 11 m below the pump deck. The floor sits 68 cm below the engine room. The 2.58 × 3.06 m well is centred at ship-local (−1766, 320) cm. Water starts 19 cm below the rim, at Z −415 cm. The exclusion and the reflective surface move with the hull. The same ocean supplies swimming below it. The local level stays fixed relative to the ship as outside waves pass.
 
-## Initial test record
+The ceiling reveals the lower 93 cm of a suspended drive with five heads, an output flange, two slings and paired manifolds. It leaves about 2.1 m of standing clearance. All of it is visual. The real engine and electric motor still provide propulsion. The mod loads mesh references from the installed game.
+
+Only the controlled character's two capsules temporarily ignore Vehicle collision within the passage. Replacement floors, walls, steps and the ladder follow the boat. The game controls movement, swimming and climbing throughout. The swim capsule height blends below the surface to avoid a crouch bounce. The camera correction is confined to the well. Other actors and traces still encounter the stock hull.
+
+On swimming into the well under throttle, the interlock uses the boat's native anchors, zeros both engine throttles and switches both modules off. It checks the modules attached to this boat once per swim entry. Walking through the room, wave drift and a swim with zero throttle leave the controls alone. The ship can coast after the cut. Climbing out never restarts the engines.
+
+## Room test record
+
+Steam build 27464364, UE4SS 4.0.0, M5 plus this branch, isolated Windows copies and scripted movement inputs. The test fixture descends from the powered berth copy. Two additional oxygen lines crossed the new entrance and were disconnected only in the disposable fixture.
+
+- T01 covered cold starts, both stair routes and a walk beneath the drive. The old fixture correctly refused the entrance on crossing oxygen lines. On the prepared copy the character walked in, swam to local Z −1203 cm, returned via the stock ladder and walked out with health unchanged at 193. The first-person recording uses reduced simulation speed sampled at 30 frames per game second. No relocation, forced velocity or forced movement mode was used during traversal.
+- In a powered test the ship accelerated from 2.73 m/s on the approach to 3.56 m/s at swim entry. Both modules had full throttle on the walk in. Both throttles read zero and both anchors were down on entry. Both modules then reported zero power. The test drove the installed modules directly, without simulating helm buttons.
+- A sideways approach while coasting caused a 44 cm ladder hitch in one run. The shorter grab area reduced the largest vertical step to under 10 cm on the next powered pass. A brief surface bob or early ladder grab remains possible.
+- Teardown restored all three original surfaces, reduced the dynamic exclusion count from four to three and left one ocean supplying buoyancy. All 52 Lua checks passed offline and in UE4SS. The 20 existing playtest save checksums matched.
+- Still untested are extreme storms, saving or loading inside the room, manual controller feel, full-speed travel and changes to player builds after the initial clearance check. Keep the ship anchored for normal exploration. Use only a disposable profile for powered runs.
+
+## Earlier shaft experiments
+
+The following results refer to earlier commits. The open hatch on the upper deck has been retired.
+
+
+### Upper deck hatch at 5cb48f0
 
 Steam build 27464364, UE4SS 4.0.0, M5 plus this branch, isolated Windows copies, offscreen rendering and scripted movement input. The initial test uses the **world waterline**. It establishes a passage through the ship. It does not establish a dry room below sea level.
 
@@ -24,13 +46,13 @@ Steam build 27464364, UE4SS 4.0.0, M5 plus this branch, isolated Windows copies,
 - Wave motion moved the hull and shell together from world Z 339.0 to 323.8 cm. Ladder placement remained at local (−1739, 370, 0). Teardown restored visibility of both original surfaces. All 51 Lua checks passed offline and in UE4SS. The original 20 playtest save checksums were unchanged.
 - Still untested are powered travel, extreme storms, save or reload inside the shaft, native controller feel and changes to onboard builds after the clearance check. Use a stationary, anchored ship for this experiment.
 
-## Lowered waterline
+### Lowered waterline at f91e694
 
 The second experiment sets the waterline at local Z −415 cm in `sy_moon_shaft.lua`, about 3.47 m below the deck. A moving water exclusion overlaps the existing dry zone above and ends at that level. A collision-free plane uses the stock ocean material there. The actual ocean remains accessible below it. The same level sets the ladder length and the depth where the diver's capsule returns to normal. The first-person lens eases inward between the lips to avoid viewing the hull from inside the wall. The player's own suit is hidden from that camera in the passage and restored on exit.
 
 An alternative using a second native water body also registered against the barge's buoyancy and sank the disposable ship, even with a pawn-only overlap profile. That approach was discarded. The retained implementation never spawns a water body, changes the global sea height, or replaces boat buoyancy.
 
-The setting controls the dry boundary relative to the ship. It does not simulate pumping or maintain a prescribed pressure difference through arbitrary waves. A wider habitable room would need its own dry floor, surrounding exclusion and an access route. A full room is outside this shaft test.
+The setting controls the dry boundary relative to the ship. It does not simulate pumping or maintain a prescribed pressure difference through arbitrary waves. This early test covered the shaft only.
 
 ### Lowered passage results
 

@@ -4,6 +4,7 @@ local fit=require("sy_fit")
 local passage=require("sy_moon_passage")
 local surface=require("sy_moon_surface")
 local shaft=require("sy_moon_shaft")
+local stop=require("sy_moon_stop")
 local M={}
 local pool,enabled,waiting,started,attempted
 
@@ -30,13 +31,13 @@ local function ladder(p)
     local g=StaticFindObject("/Script/Engine.Default__GameplayStatics")
     local cl=StaticFindObject("/Game/Blueprints/Props/BP_Ladder_Boat.BP_Ladder_Boat_C")
     local b,m=p.boat,p.math
-    local x=m:TransformLocation(b:GetTransform(),{X=-1739,Y=370,Z=0})
-    local r=m:ComposeRotators({Pitch=0,Roll=0,Yaw=180},b:K2_GetActorRotation())
+    local x=m:TransformLocation(b:GetTransform(),{X=-1766,Y=171,Z=-328})
+    local r=m:ComposeRotators({Pitch=0,Roll=0,Yaw=90},b:K2_GetActorRotation())
     local t=m:MakeTransform(x,r,{X=1,Y=1,Z=1})
     p.ladder=g:BeginDeferredActorSpawnFromClass(b,cl,t,1,nil,0)
     local a=p.ladder
     assert(valid(a),"Missing boarding ladder")
-    a.Height={X=0,Y=0,Z=shaft.level+15}
+    a.Height={X=0,Y=0,Z=-155}
     a.DisableCollisions=true
     a.Visible=false
     a.IsOnMovingObject=true
@@ -48,7 +49,9 @@ end
 local function assemble(b)
     local scope <close> = fit.beginSync(false)
     local ctx=fit.space(b)
-    local why=fit.obstruction(ctx,{x=-1800,y=370,z=-68},70,70,104,106,{})
+    local ignore={b,ctx.pc:K2_GetPawn()}
+    local why=fit.obstruction(ctx,{x=-1338,y=-140,z=-216},192,90,146,0,ignore)
+        or fit.obstruction(ctx,{x=-1338,y=-145,z=-15},192,91,54,0,ignore)
     if why then return false,why end
     pool={boat=b, math=ctx.math}
     local cl=StaticFindObject("/Script/Engine.StaticMeshActor")
@@ -95,10 +98,12 @@ function M.frame(pc)
     if not pool then return end
     if not valid(pool.boat) or not valid(pool.shell) or not valid(pool.ladder)
         or not valid(pool.dry) or pool.dry:GetAttachParentActor()~=pool.boat
-        or pool.shell:GetAttachParentActor()~=pool.boat then
+        or pool.shell:GetAttachParentActor()~=pool.boat or pool.ladder:GetAttachParentActor()~=pool.boat then
         remove()
         return
     end
-    passage.tick(pool,valid(pc) and pc:K2_GetPawn() or nil)
+    local pawn=valid(pc) and pc:K2_GetPawn() or nil
+    passage.tick(pool,pawn)
+    stop.tick(pool,pawn,pool.pass and pool.pass.wet and pawn:IsSwimming())
 end
 return M
