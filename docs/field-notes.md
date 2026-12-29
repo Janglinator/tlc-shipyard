@@ -25,7 +25,9 @@ The isolated playtest starts at the powered berth. Use **Load Game** to switch t
 | All upgrades - loaded ship | Start at the helm with the existing deck build, storage and wiring. Check access, transfers and clearance. |
 | All upgrades - empty ship | Try a fresh layout on the same hull with loose cargo and player builds cleared. Retain the engine cylinders and the stabilizer required for upgraded handling. |
 
-The final pair starts with a powered level 6 yard and all 101 finite purchases. Cargo stops at Mk VI (1,200 kg). Solar and wind are on. Other machines and wireless start off. Place high-flow taps in PECO to use the purchased reels.
+The final pair starts with a powered level 6 yard and all 101 finite purchases. Cargo stops at Mk VI (1,200 kg). Solar and wind are on. Other machines and wireless start off.
+
+For [#62](https://github.com/Janglinator/tlc-shipyard/issues/62), press **B** aboard the ship. Choose **Shipyard** and try a tap with its purchased reel, the Universal node, the wireless transmitter and the service step. Aim within 3 m on the main hull. Left-click to place or right-click to cancel. The step uses forward deck stations. Verify that PECO reports the new wireless coverage. Older wireless purchases retain the cabin-door origin until moved.
 
 For [#59](https://github.com/Janglinator/tlc-shipyard/issues/59) and [#61](https://github.com/Janglinator/tlc-shipyard/issues/61), walk the same route on each ship after loading. Record any warnings, recurring pauses and where they occur.
 

@@ -1,6 +1,7 @@
 -- One hull-mounted panel. With cabin PECO it presents machinery switches.
 -- Without PECO it hosts the Engineering controls. Neither owns settings.
 local F=require("sy_fit")
+local M=require("sy_mount")
 local kit=require("sy_kit")
 local hatches=require("sy_cargo_ports")
 local C={}
@@ -39,7 +40,7 @@ local function place(p,prior)
     local pawn=pc:K2_GetPawn()
     local ignore=pawn~=b and pawn:IsValid() and {pawn} or {}
     local function check(f)
-        if overlapsHatch(b,f) then return end
+        if overlapsHatch(b,f) or M.fixtureBlocked(b,f,68,57) then return end
         if f.besideHatch then
             local S=require("sy_state")
             local route=S.read(S.hull(b,"Trunk")..".Route")

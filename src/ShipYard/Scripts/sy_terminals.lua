@@ -219,13 +219,13 @@ function T.build(site,install)
             if ship and not service.mark and service.owned(ship,r) then
                 if not pinned then actions.left=nil end
                 if q.kind=="reel" then
-                    return {title(q),q.rate.."   /   Installed on both taps","PECO > Plumbing",
+                    return {title(q),q.rate.."   /   Installed on both taps","Build > Shipyard",
                         "E to grab   /   Q to drop","Loose ends retract","Connected ends stay in place",
                         "Shared branch limit applies",actions=actions}
                 end
                 rows[4]="Installed"
                 rows[5]="Original ports unchanged"
-                rows[6]="PECO > Plumbing"
+                rows[6]="Build > Shipyard"
                 rows[7]=level<3 and "Yard L3 to move both taps" or "Move taps aboard ship"
                 return rows
             end

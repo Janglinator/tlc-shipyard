@@ -7,7 +7,9 @@ local policy=require("sy_policy")
 local H={}
 local current
 local function key(b) return S.hull(b,"Step") end
-local function entitled(b)
+function H.location(b) return b and S.read(key(b)) or 0 end
+function H.entitled(b)
+    if not b then return false end
     for _,r in ipairs(K.list) do
         if r.stock==0 and D.mark(b,r)>0 then return true end
     end
@@ -21,49 +23,76 @@ function H.sync(b)
     if current and (not current.actor:IsValid() or current.b~=b) then current=nil end
     local index=S.read(key(b))
     if index==0 then return end
-    assert(index>=1 and index<=22 and entitled(b),"Check service step")
+    assert(index>=1 and index<=22 and H.entitled(b),"Check service step")
     if not current then
         local actor=step.build(b,F.station(index))
         current={actor=actor,index=index,b=b}
     end
 end
 
-local function commit(b,q)
+-- Ignore just our own tread for the support trace. On removal the same
+-- hull station is required, even if an adjacent station is also clear.
+function H.target(b,pc)
+    if not H.entitled(b) then return nil,"Install a new tank type" end
+    local old=H.location(b)
+    local actor=current and current.b==b and current.actor
+    if old~=0 and (not actor or not actor:IsValid()) then return nil,"Check step" end
+    local m,why=require("sy_mount").target(b,pc,actor or nil)
+    if not m then return nil,why end
+    local best,dist=nil,90^2
+    for i=1,22 do
+        local f=F.station(i)
+        local d=(m.x-f.x)^2+(m.y-f.y)^2
+        if m.pitch>=85 and math.abs(m.z-f.z)<6 and d<=dist then best,dist=f,d end
+    end
+    if old~=0 and (not best or best.index~=old) then return nil,"Aim at the deployed step" end
+    if not best then return nil,"Aim along the forward cargo deck" end
+    if old==0 and require("sy_mount").fixtureBlocked(b,best,40,19,45) then
+        return nil,"Keep deck fittings clear"
+    end
+    why=step.blocker(b,best,actor)
+    if why then return nil,best.name.." / "..why end
+    best.pitch,best.yaw,best.old=90,0,old
+    return best
+end
+
+function H.place(b,m)
+    if not b or require("sy_boat")()~=b or not H.entitled(b) then return false,"Check ship and tank" end
+    if not m or not S.check() or H.location(b)~=m.old then return false,"Review again" end
+    if FindFirstOf("VoyageGameStateSubsystem"):HasPendingSaveGame() then return false,"Saving / Retry" end
+    local target,reason=H.target(b,FindFirstOf("PlayerController"))
+    if not target or target.index~=m.index then return false,reason or "Aim at the preview again" end
     local field=key(b)
-    if not S.check() or not entitled(b) or S.read(field)~=q.old or q.b~=b then return "Review again" end
-    if FindFirstOf("VoyageGameStateSubsystem"):HasPendingSaveGame() then return "Saving / Retry" end
-    local f=F.station(q.index)
+    local f=F.station(m.index)
     local actor=current and current.actor
-    if q.old~=0 then
-        if not actor or actor~=q.actor or not actor:IsValid() or current.index~=q.old
-            or q.index~=q.old then return "Check step" end
-    elseif current then return "Review again" end
-    local why=step.blocker(b,f,actor)
-    if why then return f.name.." / "..why end
+    if m.old~=0 then
+        if not actor or current.b~=b or not actor:IsValid() or current.index~=m.old
+            or m.index~=m.old then return false,"Check step" end
+    elseif current then return false,"Review again" end
     if actor then
         if not step.visible(actor,false) then
             step.visible(actor,true)
-            return "Check step collision"
+            return false,"Check step collision"
         end
         if not pcall(S.set,field,0) then
             step.visible(actor,true)
-            return "Save failed / Step retained"
+            return false,"Save failed / Step retained"
         end
         if not step.remove(actor) then
-            S.set(field,q.old)
+            S.set(field,m.old)
             step.visible(actor,true)
-            return "Cannot stow / Step retained"
+            return false,"Cannot stow / Step retained"
         end
         current=nil
-        return "Step stowed / Deck clear"
+        return true,"Step stowed / Deck clear"
     end
     actor=step.build(b,f)
-    if not pcall(S.set,field,q.index) then
+    if not pcall(S.set,field,m.index) then
         step.remove(actor)
-        return "Save failed / Canceled"
+        return false,"Save failed / Canceled"
     end
-    current={b=b,index=q.index,actor=actor}
-    return "Step deployed / "..f.name
+    current={b=b,index=m.index,actor=actor}
+    return true,"Step deployed / "..f.name
 end
 
 local function inspectLine(b,r)
@@ -89,53 +118,15 @@ end
 
 function H.page(b,v,action,lines)
     local delta=action=="down" and 1 or action=="up" and -1 or 0
-    local q=v.review
-    if q then
-        if delta~=0 then q.confirm=not q.confirm end
-        if action=="apply" then
-            v.review=nil
-            v.notice=q.confirm and commit(b,q) or "Canceled"
-        else
-            local f=F.station(q.index)
-            return table.concat({"SERVICE STEP    "..f.name,"",q.old==0 and "Deploy on deck?" or "Stow and clear the deck?",
-                "No cost or refund.","","Up / Down   Choose    Set   Accept",
-                q.confirm and "  Cancel        > Confirm" or "> Cancel          Confirm"},"\n")
-        end
-    elseif v.selecting then
-        if delta~=0 then v.station=(v.station+delta)%23 end
-        if v.station==0 then
-            if action=="apply" then v.selecting=nil v.notice="Canceled" action=nil
-            else return "SERVICE STEP\n\nCancel    [Set]\nUp / Down   Choose station" end
-        else
-            local f=F.station(v.station)
-            local why=step.blocker(b,f)
-            if action=="apply" and not why then
-                v.selecting=nil
-                v.review={b=b,index=f.index,old=0}
-                return H.page(b,v,nil,lines)
-            end
-            return table.concat({"SERVICE STEP    "..f.name,"","Up / Down   Cycle mounts or Cancel",
-                why or "Clear    Set to review"},"\n"),f.index/22
-        end
-    elseif delta~=0 then
+    if delta~=0 then
         v.notice=nil
         v.part=((v.part or 0)+delta)%(#lines+1)
     end
     if v.part and lines[v.part] then return inspectLine(b,lines[v.part]) end
-    if not entitled(b) then return "Service step included with a new tank type.\nUp / Down   Inspect installed systems" end
-    local index=S.read(key(b))
-    if action=="apply" and not q then
-        v.notice=nil
-        if index==0 then
-            v.station=F.scan(b).index
-            v.selecting=true
-        else
-            v.review={b=b,index=index,old=index,actor=current and current.actor}
-        end
-        return H.page(b,v,nil,lines)
-    end
+    if not H.entitled(b) then return "Service step included with a new tank type.\nUp / Down   Inspect installed systems" end
+    local index=H.location(b)
     return table.concat({"SERVICE STEP",index==0 and "Stowed" or F.station(index).name,
-        index==0 and "Set to choose a deck station" or "Set to review removal",
-        "Up / Down   Inspect installed systems","",v.notice or "Keep supporting gear and cables clear."},"\n")
+        index==0 and "Build > Shipyard   /   Forward deck" or "Build > Shipyard   /   Aim at step to stow",
+        "Up / Down   Inspect installed systems","","Keep supporting gear and cables clear."},"\n")
 end
 return H

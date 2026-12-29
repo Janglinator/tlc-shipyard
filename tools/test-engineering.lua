@@ -14,6 +14,8 @@ local devices={}
 modules.sy_wireless={
     preview=function()return devices end,
     mark=function(b)return b.mark or 0 end,
+    ready=function(b)return b.mark==1 end,
+    mount=function()end,
     on=function(b)return b.enabled end,
     toggle=function(b)assert(b.mark==1) b.enabled=not b.enabled end,
     status=function()return "Transmitting" end

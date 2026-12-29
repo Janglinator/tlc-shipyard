@@ -71,7 +71,18 @@ function world:SpawnActor(class,p,r)
     actors[#actors+1]=a
     return a
 end
-local deps={sy_state={
+local optional=false
+local deps={
+    sy_catalog={list={}},sy_flow={},
+    sy_wireless={reserved=function(b,f,x,y,z)
+        assert(b==boat and x==8 and y==32 and z==42)
+        return optional and f.z>0 and f.d==1
+    end},
+    sy_node={reserved=function(b,f,x,y,z)
+        assert(b==boat and x==8 and y==32 and z==42)
+        return optional and f.z<0 and f.d==1
+    end},
+    sy_state={
     read=function(k)assert(k=="Trunk.Route") return route end,
     hull=function(b,key)assert(b==boat) return key end
 }}
@@ -167,4 +178,8 @@ refresh()
 assert(P.ready(boat) and aim(actors[6])==2)
 P.sync(nil)
 assert(not aim(actors[5]) and not aim(actors[6]) and not P.lower(boat))
+optional=true
+P.sync(boat,6,"1200 kg")
+assert(P.site(boat,1).d==-1 and P.site(boat,2).d==-1,"Optional panels reserve both bulkheads")
+P.sync(nil)
 print("Checked both cargo hatches, access rays, deck clearance, cables, trunk, alternate sites and cleanup")

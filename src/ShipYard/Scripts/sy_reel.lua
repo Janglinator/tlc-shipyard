@@ -46,7 +46,7 @@ function R.allowed(b,r)
             found[#found+1]=v
         end
     end
-    if #found==0 then return false,"Mount a tap via PECO" end
+    if #found==0 then return false,"Mount a tap via Build" end
     if not item(r):IsValid() then return false,"Missing cable type" end
     return true,nil,found
 end

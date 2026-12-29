@@ -1,6 +1,7 @@
 -- Two bulkhead hatches look into one inventory. The meshes carry no
 -- items or physics and can be rebuilt independently of the saved hold.
 local F=require("sy_fit")
+local M=require("sy_mount")
 local S=require("sy_state")
 local kit=require("sy_kit")
 local P={}
@@ -22,6 +23,7 @@ local function valid(a)
     return a and a:IsValid() and not a:IsActorBeingDestroyed()
 end
 local function clear(ctx,f)
+    if M.fixtureBlocked(ctx.b,f,32,42) then return false end
     local function at(x,y,z)
         return ctx.math:TransformLocation(ctx.tf,{X=f.x+f.d*x,Y=f.y+y,Z=f.z+z})
     end
@@ -61,10 +63,11 @@ end
 
 -- The hatch has no collision. Reserve its actual wall footprint for other
 -- adaptive fixtures without reserving space on the opposite face.
-function P.lower(b)
-    local p=ports[2]
+function P.site(b,n)
+    local p=ports[n]
     if p and p.b==b and valid(p.actor) then return p.fit end
 end
+function P.lower(b) return P.site(b,2) end
 
 local function remove(n)
     local p=ports[n]

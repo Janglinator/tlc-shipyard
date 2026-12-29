@@ -122,4 +122,43 @@ state["Fresh.yaw"]=400
 assert(not M.read(read,"Fresh"))
 state["Fresh.yaw"]=nil
 assert(not M.read(read,"Fresh"))
+
+-- Fittings with no collision, and saved taps still awaiting a socket.
+local tap,tx,hatch,controls,trunk,node
+local modules={
+    sy_state={read=read,hull=function(b,id)assert(b==hull) return id end},
+    sy_trunk_fit={reserved=function(route)assert(route==12) return trunk end},
+    sy_node={reserved=function()return node end},
+    sy_catalog={list={{},{}}},
+    sy_cargo_ports={site=function(_,i)if i==2 then return hatch end end},
+    sy_cabinet={site=function()return controls end},
+    sy_wireless={reserved=function(_,m)return M.panelOverlap(tx,27,27,m,0,0,0)end},
+    sy_flow={owned=yes,tap=function(_,_,i)if i==2 then return nil,tap end end}
+}
+env.require=function(id)return assert(modules[id],id)end
+local pos={x=200,y=100,z=-111,pitch=0,yaw=180}
+local edge={x=200,y=125,z=-111,pitch=0,yaw=180}
+local other={x=240,y=125,z=-111,pitch=0,yaw=0}
+state["Trunk.Route"]=12
+trunk=true
+assert(M.fittingBlocked(hull,pos,"tap")=="Keep trunk clear")
+trunk,node=false,true
+assert(M.fittingBlocked(hull,pos,"wireless")=="Keep node clear")
+node,hatch=false,edge
+assert(M.fittingBlocked(hull,pos,"wireless")=="Keep cargo hatch clear")
+assert(not M.fittingBlocked(hull,other,"tap"))
+hatch,controls=nil,edge
+assert(M.fittingBlocked(hull,pos,"tap")=="Keep controls clear")
+controls,tx=nil,edge
+assert(M.fittingBlocked(hull,pos,"tap")=="Keep transmitter clear")
+assert(not M.fittingBlocked(hull,pos,"wireless"))
+tx,tap=nil,edge
+assert(M.fixtureBlocked(hull,pos,40,19,45))
+assert(not M.fixtureBlocked(hull,other,32,42))
+assert(M.fittingBlocked(hull,pos,"wireless")=="Keep taps clear")
+assert(M.fittingBlocked(hull,pos,"tap",other)=="Keep taps clear")
+assert(not M.fittingBlocked(hull,pos,"tap",{x=200,y=125,z=-111}))
+assert(not M.fittingBlocked(hull,other,"tap"))
+assert(M.panelOverlap(pos,13,13,edge,8,32,42))
+assert(not M.panelOverlap(pos,56,69,other,8,68,57))
 print("Checked hull-only aim, six mounting faces, angled walls, saved pose, clearance and retries")

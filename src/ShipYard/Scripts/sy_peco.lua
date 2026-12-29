@@ -87,6 +87,7 @@ local function buttons(d)
         a:SetContent(label)
         row:AddChildToHorizontalBox(a)
         result[i]={button=a}
+        if k[1]=="apply" then result.apply=a end
     end
     return result
 end
@@ -140,6 +141,8 @@ function E.frame(pc,player,pressed,time)
     if not action and active.next and time<active.next then return end
     active.next=time+.2
     local title,status,body,fraction=view(action)
+    -- Plumbing and Fittings now only report the installations made in Build.
+    active.apply:SetVisibility((cursor.page==5 or cursor.page==6) and 1 or 0)
     d.Window:SetTitle(FText(title))
     d.Window:SetStatus(FText(status))
     d.ProgressBar:SetPercent(fraction)

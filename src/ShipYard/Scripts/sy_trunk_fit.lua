@@ -1,5 +1,5 @@
--- Both banks face the bow. One beside the cabin entrance, one beside
--- the engine room door on the deck below. Never occupy a deck mount.
+-- The fixed banks face the bow beside the cabin and engine room doors.
+-- The portable node has its own hull-relative pose.
 local fit=require("sy_fit")
 local kit=require("sy_kit")
 local K=require("sy_catalog")
@@ -38,10 +38,15 @@ function F.reserved(index,m)
     if not index or index<=0 or index>=100 then return false end
     return overlaps(upper[index//10],m) or overlaps(lower[index%10],m) or false
 end
+function F.site(index,n)
+    if index>0 and bankRoute(index,n)~=0 then return station(index,n) end
+end
 
 local function space(b)
     local ctx=fit.space(b)
     ctx.taps={}
+    local tx=mount.read(S.read,S.hull(b,"Wireless")..".Mount")
+    if tx then ctx.taps[#ctx.taps+1]=tx end
     for _,r in ipairs(K.list) do
         local key=S.hull(b,r.id)..".Flow"
         if S.read(key)==1 then
@@ -101,9 +106,18 @@ end
 local function center(i)
     return ((i-1)%3-1)*34,34-math.floor((i-1)/3)*40
 end
+-- On the front of the panel, increasing X runs opposite hull-local right
+-- when facing the bow. Rotate that entire basis for player-placed nodes.
+local function offset(m,depth,x,z)
+    local n,right,up=mount.axes(m)
+    return {x=m.x+n.X*depth-right.X*x+up.X*z,
+        y=m.y+n.Y*depth-right.Y*x+up.Y*z,
+        z=m.z+n.Z*depth-right.Z*x+up.Z*z,pitch=m.pitch,yaw=m.yaw}
+end
 function F.slot(index,i,n)
-    local f=station(index,n)
     local dx,z=center(i)
+    if n==3 then return offset(index,7,dx,z) end
+    local f=station(index,n)
     if f.legacy then
         return {x=f.x+dx*f.legacy,y=f.y+14*f.legacy,z=f.z+z,pitch=0,yaw=f.legacy*90}
     end
@@ -121,9 +135,12 @@ end
 
 local function build(b,index,n,route,blanks)
     local lib=StaticFindObject("/Script/Engine.Default__KismetMathLibrary")
-    local f=station(index,n)
-    local pos=lib:TransformLocation(b:GetTransform(),{X=f.legacy and f.x or f.x-7,Y=f.y,Z=f.z-111})
-    local rot=lib:ComposeRotators({Yaw=f.legacy and (f.legacy==1 and 0 or 180) or -90,Pitch=0,Roll=0},b:K2_GetActorRotation())
+    local f=n==3 and index or station(index,n)
+    local base=n==3 and offset(f,-7,0,-111) or {x=f.legacy and f.x or f.x-7,y=f.y,z=f.z-111}
+    local pos=lib:TransformLocation(b:GetTransform(),{X=base.x,Y=base.y,Z=base.z})
+    local face=b:K2_GetActorRotation()
+    if n==3 then face=lib:ComposeRotators({Yaw=f.yaw,Pitch=f.pitch,Roll=0},face) end
+    local rot=lib:ComposeRotators({Yaw=f.legacy and (f.legacy==1 and 0 or 180) or -90,Pitch=0,Roll=0},face)
     local a=b:GetWorld():SpawnActor(StaticFindObject("/Script/Engine.StaticMeshActor"),pos,rot)
     banks[n]={actor=a,route=route,blanks=blanks}
     assert(valid(a),"Missing trunk housing")
@@ -200,7 +217,7 @@ local function build(b,index,n,route,blanks)
         lamp:SetLightColor({R=.75,G=.90,B=1,A=1},false)
         lamp:SetIntensity(62)
     end
-    text(0,170,6,{R=255,G=195,B=80,A=255},n==1 and "TRUNK   /   A" or "TRUNK   /   B")
+    text(0,170,6,{R=255,G=195,B=80,A=255},({"TRUNK   /   A","TRUNK   /   B","NODE"})[n])
     local cap
     if blanks~=0 then
         local path="/Engine/BasicShapes/Cylinder.Cylinder"
@@ -229,22 +246,34 @@ local function build(b,index,n,route,blanks)
     end
 end
 
-function F.sync(b,index,installed)
-    if not b or not index or index==0 then remove(1) remove(2) return end
+local function caps(installed)
     local blanks=0
     if installed then
         for i=1,#K.list do if not installed[i] then blanks=blanks | (1<<i) end end
     end
+    return blanks
+end
+
+local function housing(b,index,n,route,blanks)
+    local p=banks[n]
+    if route==0 then remove(n)
+    elseif not p or p.route~=route or p.blanks~=blanks or not valid(p.actor) or p.actor:GetAttachParentActor()~=b then
+        remove(n)
+        local ok,why=pcall(build,b,index,n,route,blanks)
+        if not ok then remove(n) error(why) end
+    end
+end
+function F.syncNode(b,m,installed)
+    if not b or not m then remove(3) return end
+    housing(b,m,3,table.concat({m.x,m.y,m.z,m.pitch,m.yaw},"/"),caps(installed))
+end
+
+function F.sync(b,index,installed)
+    if not b or not index or index==0 then remove(1) remove(2) return end
+    local blanks=caps(installed)
     -- Route 1/2 supplies B alone. Adding A leaves the existing B in place.
     for n=1,2 do
-        local route=bankRoute(index,n)
-        local p=banks[n]
-        if route==0 then remove(n)
-        elseif not p or p.route~=route or p.blanks~=blanks or not valid(p.actor) or p.actor:GetAttachParentActor()~=b then
-            remove(n)
-            local ok,why=pcall(build,b,index,n,route,blanks)
-            if not ok then remove(n) error(why) end
-        end
+        housing(b,index,n,bankRoute(index,n),blanks)
     end
 end
 return F

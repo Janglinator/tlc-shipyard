@@ -8,7 +8,7 @@ end
 
 function C.page(b,v,action,lines,level)
     local W=require("sy_wireless")
-    local installed=W.mark(b)==1
+    local installed=W.ready(b)
     if installed and action=="apply" then W.toggle(b) end
     local enabled=installed and W.on(b)
     local devices=W.preview(b)
@@ -23,9 +23,10 @@ function C.page(b,v,action,lines,level)
     local state=installed and (enabled and "ON" or "OFF") or "PREVIEW"
     local control=level<6 and "Unlock at yard level 6" or "Install at Ship Engineering / 38"
     if installed then control=enabled and "Turn off   [Set]" or "Turn on   [Set]" end
+    if not installed and W.mark(b)==1 then control="Build > Shipyard   /   Wireless power" end
     return table.concat({
         ("TRANSMITTER   %s     %d / %d eligible"):format(state,ready,count),
-        "12 m from front cabin door   /   12 kW shared",
+        (W.mount(b) and "12 m from transmitter" or "12 m from front cabin door").."   /   12 kW shared",
         "80% efficient   /   Battery reserve protected",
         "Onboard power inputs only. Cables take priority.",
         "",

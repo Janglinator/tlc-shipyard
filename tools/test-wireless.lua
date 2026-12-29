@@ -137,4 +137,110 @@ close(a.amount+d.amount,4)
 W.toggle(b)
 W.frame(b,80.6)
 close(source.amount,95)
-print("Wireless eligibility, live range, wired priority, shared budget, reserve, save and reload passed")
+
+-- Old orders have no Build flag and keep the original cabin origin. A
+-- new order needs a physical fitting before it can send any energy.
+assert(W.ready(b) and not W.mount(b))
+W.sync(nil)
+data["boat.Wireless"]=nil
+local near={x=-345,y=0,z=260,pitch=90,yaw=0}
+local far={x=1500,y=0,z=260,pitch=0,yaw=0}
+assert(not W.place(b,near))
+deps.sy_yard={berth=function()return "READY",b end}
+function S.buy(key,cost,verify,apply)
+    assert(key=="boat.Wireless" and #cost==6 and verify() and apply(S.set))
+    S.set(key,1)
+    return true
+end
+assert(W.buy(b,r,yes,{animate=yes},0,q):find("Build"))
+assert(not W.ready(b))
+W.toggle(b)
+W.sync(b,100)
+assert(not W.on(b) and #W.preview(b)==0)
+assert(not W.place(shore,near))
+game.saving=true
+assert(not W.place(b,near))
+game.saving=false
+data.Level=5
+assert(not W.place(b,near))
+data.Level=6
+
+-- Exercise the actual mount journal and non-colliding case assembly.
+local clear,trunk,node,aim=false,false,false,near
+deps.sy_fit={}
+local M=load("sy_mount")
+function M.clear(h,m)
+    assert(h==b and m)
+    if m~=aim then return false,"Aim at the preview again" end
+    return clear,"Occupied"
+end
+deps.sy_node={reserved=function()return node end}
+deps.sy_trunk_fit={reserved=function()return trunk end}
+deps.sy_cargo_ports={site=function()end}
+deps.sy_cabinet={site=function()end}
+deps.sy_flow={owned=no}
+load("sy_kit")
+assert(not W.place(b,near))
+clear,trunk=true,true
+assert(not W.place(b,near))
+trunk,node=false,true
+assert(not W.place(b,near))
+node=false
+assert(not W.place(b,far))
+aim=far
+env.FName=tostring
+b.K2_GetActorRotation=yes
+lib.ComposeRotators,lib.Conv_RotatorToQuaternion,lib.IsValid=yes,yes,yes
+function lib:GetBoundingBox()
+    return {Min={X=-1,Y=-1,Z=-1},Max={X=1,Y=1,Z=1}}
+end
+local count,live,components,color=0,0,0
+local function collision(_,n)assert(n==0)end
+function b:GetWorld()return self end
+function b:SpawnActor(_,pos)
+    count,live=count+1,live+1
+    local actor={StaticMeshComponent={SetMobility=yes,SetCollisionEnabled=collision},
+        IsValid=function(self)return not self.gone end,GetAttachParentActor=function()return b end,
+        K2_AttachToComponent=yes,SetActorEnableCollision=function(_,on)assert(not on) end}
+    function actor:AddComponentByClass()
+        components=components+1
+        return {SetCollisionEnabled=collision,SetStaticMesh=yes,SetMobility=yes,SetMaterial=yes,
+            CreateDynamicMaterialInstance=function()
+                return {SetVectorParameterValue=function(_,_,c)color=c end}
+            end}
+    end
+    function actor:K2_DestroyActor() assert(not self.gone) self.gone=true live=live-1 end
+    return actor
+end
+assert(W.place(b,far))
+assert(live==1 and count==1 and components>=10 and color.R>color.B)
+assert(W.ready(b) and not W.on(b) and W.mount(b).x==far.x)
+assert(W.reserved(b,far) and not W.reserved(b,near))
+W.toggle(b)
+W.sync(b,101)
+assert(color.B>color.R and W.preview(b)[1].reason=="Out of range")
+W.frame(b,101)
+W.frame(b,101.3)
+close(source.amount,95)
+local write=S.set
+aim=near
+function S.set(k,v)
+    if k=="boat.Wireless.Mount.z" then S.set=write error("write interrupted") end
+    write(k,v)
+end
+assert(not W.place(b,near) and live==1 and W.mount(b).x==far.x and W.on(b))
+assert(W.place(b,near) and live==1 and W.reserved(b,near))
+W.sync(b,102)
+assert(not W.preview(b)[1].reason)
+W.frame(b,102)
+W.frame(b,102.3)
+close(source.amount,93.75)
+W.sync(nil)
+assert(live==0)
+W=load("sy_wireless")
+W.sync(b,103)
+W.sync(b,104)
+assert(live==1 and W.mount(b).pitch==90 and W.on(b) and not W.preview(b)[1].reason)
+W.sync(nil)
+assert(live==0)
+print("Wireless Build placement, legacy origin, eligibility, live range, cable priority, reserve and reload passed")

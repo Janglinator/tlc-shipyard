@@ -34,7 +34,7 @@ function P.buy(b,r,near,site,time)
     end)
     if not ok then return why end
     site.animate(time,b,D.resolve(b,r))
-    return "Fitted / Place via PECO"
+    return "Fitted / Build > Shipyard"
 end
 
 local function id(r,i) return "ShipYard"..r.id..i end
@@ -105,12 +105,14 @@ end
 
 -- The workshop reuses the original endpoint on each paid tank. Its ID
 -- and any existing hose survive the move. Never move a factory fitting.
--- Fixed outlets are independent of the two PECO taps and their reels.
+-- Fixed outlets and the universal node are independent of the two
+-- branch taps and their reels.
 local fixed={}
 function P.bank(b,a,r,bank,m,created)
     local name=bank..r.id
     local v=fixed[name]
     if v and v:IsValid() and v:GetOwner()==a then return v end
+    if not m then return end -- Lookup only during node relocation checks.
     local c=a.ModuleComponent
     if bank=="B" and r.stock==0 then
         v=c.Sockets[1]
@@ -157,7 +159,8 @@ function P.valid(a,r)
     end
     -- On a non-factory tank B is already the first socket.
     return registered(sockets[id(r,1)]) and registered(sockets[id(r,2)])
-        and registered(fixed["A"..r.id]) and c:GetNumSockets()==n
+        and registered(fixed["A"..r.id]) and registered(fixed["Node"..r.id])
+        and c:GetNumSockets()==n
 end
 
 local function canPlace(b,r,i)
@@ -174,6 +177,7 @@ local function canPlace(b,r,i)
     return true,nil,a,v
 end
 
+P.canPlace=canPlace
 local function reserved(b,m)
     return require("sy_trunk_fit").reserved(S.read(S.hull(b,"Trunk")..".Route"),m)
 end
@@ -184,10 +188,13 @@ function P.place(b,r,i,m)
         return false,"Saving / Retry later"
     end
     if reserved(b,m) then return false,"Keep trunk clear" end
-    if not M.free(b,m) then return false,"Mount obstructed" end
+    local clear,reason=M.clear(b,m)
+    if not clear then return false,reason or "Mount obstructed" end
     local prefix=tap(b,r,i)
     local prior=M.read(S.read,prefix)
     if prior and not v then return false,"Check existing mount" end
+    local blocked=M.fittingBlocked(b,m,"tap",prior)
+    if blocked then return false,blocked end
     if v then pose(b,v,m) else v=create(b,a,r,i,m) end
     local saved=pcall(M.write,S.set,prefix,m)
     if not saved then
@@ -203,7 +210,7 @@ function P.place(b,r,i,m)
     return true,r.label.." / Tap "..i.." fitted"
 end
 
-local pending
+function P.checkReels(player) R.check(player,sockets) end
 function P.page(b,v,action,lines,level)
     local options={}
     for _,r in ipairs(lines) do
@@ -220,52 +227,18 @@ function P.page(b,v,action,lines,level)
     n=(n-1)%#options+1
     v.tap=n
     local r,i=table.unpack(options[n])
-    local ok,why=canPlace(b,r,i)
+    local _,why=canPlace(b,r,i)
     local placed=M.read(S.read,tap(b,r,i))
-    if action=="apply" and ok then
-        pending={b=b,r=r,i=i}
-        v.notice="Exit PECO. Aim and press E to mount."
-    end
     return table.concat({
         ("%s   Tap %d   %d/%d    Up / Down"):format(r.label,i,n,#options),
         "In / out    "..rate(r).." per tap"..(R.owned(b,r) and "    20 m reel" or ""),
         level<3 and "First mount fixed until level 3" or "Two taps share the branch",
         placed and ("Mounted   %d  %d  %d cm"):format(placed.x,placed.y,placed.z) or "Awaiting placement",
         "",
-        why or (placed and "Set to reposition" or "Set to place"),
+        why or "Build > Shipyard   /   Wall sockets",
         "Use a clear ship wall, ceiling or floor.",
-        "Right mouse cancels placement.",
-        v.notice or ""
+        "Right mouse cancels placement."
     },"\n"),n/#options
 end
 
-function P.reset() pending=nil end
-function P.frame(pc,player,pressed,time)
-    if not pressed then R.check(player,sockets) end
-    local p=pending
-    if not p then return end
-    if not p.b:IsValid() or p.b:IsActorBeingDestroyed() or player==p.b then return P.reset() end
-    if pc:HasCameraWidgetFocus() or pc.bShowMouseCursor then return end
-    if pc:WasInputKeyJustPressed({KeyName=FName("RightMouseButton")}) then return P.reset() end
-    if p.finish then
-        if time>=p.finish then return P.reset() end
-        return p.message
-    end
-    if pressed and not p.mount then return p.message or "Aim at the hull" end
-    if pressed then
-        local ok,why=M.clear(p.b,p.mount)
-        if ok then ok,why=P.place(p.b,p.r,p.i,p.mount) end
-        p.message=why
-        if ok then p.finish=time+2 end
-        return p.message
-    end
-    if not p.next or time>=p.next then
-        local m,why=M.aim(p.b,pc)
-        if m and reserved(p.b,m) then m,why=nil,"Keep trunk clear" end
-        p.mount=m
-        p.message=p.r.label.." "..p.i.."   /   "..(why or "E   Mount outlet").."   /   RMB   Cancel"
-        p.next=time+.15
-    end
-    return p.message
-end
 return P

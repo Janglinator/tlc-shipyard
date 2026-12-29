@@ -1,4 +1,4 @@
--- T10. Real payment journal, direct bank sockets and PECO service taps.
+-- T10. Real payment journal, direct bank sockets and Build service taps.
 -- Stub only the ship, native component registry, inventory, traces and artwork.
 local base="src/ShipYard/Scripts/"
 local types={Diesel=16,Battery=0,Petrol=1,Fresh=4,Salt=3,Oxygen=11,Methane=10,CO2=17,Oil=2}
@@ -12,7 +12,7 @@ local b={VoyagePersistentActor={PersistentUniqueId=17},IsValid=yes,IsActorBeingD
 function b:GetModuleMaxResources(t)assert(t==16) return self.streaming and 0 or 2000 end
 function b:GetWorld()error("Direct fittings must not spawn actors")end
 local vars,parts,actors,stores={},{},{},{}
-local game={IsValid=yes,HasCameraWidgetFocus=no,WasInputKeyJustPressed=no}
+local game={IsValid=yes}
 function game:HasPendingSaveGame() return self.saving end
 function game:GetQuestVariable(k,fallback) return vars[k] or fallback end
 function game:SetQuestVariable(k,v) vars[k]=v end
@@ -24,7 +24,8 @@ local lib={TransformLocation=function(_,_,p)return p end,
 local deps={sy_boat=function()return b end,sy_yard={berth=function()return "READY",b end},
     sy_service={time=function()return game.age end},
     sy_reel={owned=yes,configure=function(v)v.reel=true end,check=noop},
-    sy_kit={},sy_fit={},sy_cabinet={},sy_cargo_ports={}}
+    sy_kit={},sy_fit={},sy_cabinet={site=noop},sy_cargo_ports={site=noop},
+    sy_node={reserved=no},sy_wireless={reserved=no}}
 local env=setmetatable({require=function(k)return assert(deps[k],k)end,FName=tostring,
     StaticFindObject=function(path)assert(path:find("KismetMathLibrary")) return lib end,
     FindFirstOf=function()return game end,
@@ -41,9 +42,11 @@ local function mark(h,r)return S.read(S.hull(h,r.id)) end
 deps.sy_storage={mark=mark,resolve=function(h,r)assert(h==b) return stores[r.id] end}
 local M,F=loadModule("sy_mount"),loadModule("sy_trunk_fit")
 local preview,drawn,active,blocked
-function M.aim()return preview end
-function M.clear(_,m)return m==preview end
-function M.free(_,m)return not m.blocked end
+function M.clear(h,m)
+    assert(h==b)
+    if m~=preview then return false,"Aim at the preview again" end
+    return true
+end
 function F.sync(h,index,installed)
     assert(not h or h==b)
     drawn,active=index,installed
@@ -180,29 +183,53 @@ verify(2)
 assert(src.cable and added==2 and S.read(key..".Route")==2)
 local pos=src.pos
 
--- Real PECO input path. Reject the housing, an off-hull point and other
--- vessels, then allow a separate tap and an L3 second tap on the main ship.
+-- PECO only reports the branch. Build rejects a locked tap, other vessels,
+-- a lost trace and occupied wall space before registering any new sockets.
 local site={animate=noop}
-assert(P.buy(b,petrol,yes,site,0):find("PECO"))
 local one={x=120,y=140,z=160,yaw=0,pitch=0}
 local two={x=220,y=140,z=160,yaw=0,pitch=0}
-assert(not P.place({},petrol,1,one) and not P.place(b,petrol,2,two))
-assert(not P.place(b,petrol,1,{x=1,y=2,z=3,blocked=true}))
-assert(P.page(b,{},"apply",{petrol},2):find("Exit PECO"))
-preview=F.slot(2,3,2)
-assert(P.frame(game,game,false,0):find("Keep trunk clear") and not P.place(b,petrol,1,preview))
 preview=one
-assert(P.frame(game,game,false,1):find("Mount outlet"))
-assert(P.frame(game,game,true,1):find("fitted"))
+assert(not P.canPlace(b,petrol,1) and not P.place(b,petrol,1,one))
+assert(P.buy(b,petrol,yes,site,0):find("Build"))
+local view={}
+assert(P.page(b,view,"apply",{petrol},2):find("Build > Shipyard",1,true))
+assert(not view.notice and not P.tap(b,petrol,1,stores.Petrol))
+assert(P.canPlace(b,petrol,1) and not P.canPlace(b,petrol,2))
+assert(not P.place({},petrol,1,one) and not P.place(b,petrol,2,two))
+assert(not P.place(b,petrol,1,two))
+local ok,why=P.place(b,petrol,1,F.slot(2,3,2))
+assert(not ok and why=="Keep trunk clear")
+deps.sy_node.reserved=yes
+assert(not P.place(b,petrol,1,one))
+deps.sy_node.reserved=no
+game.saving=true
+assert(not P.place(b,petrol,1,one))
+game.saving=false
+assert(P.place(b,petrol,1,one))
+preview=two
 assert(not P.place(b,petrol,1,two))
 S.set("Level",3)
 game.age=1
 assert(not P.place(b,petrol,1,two))
 game.age=31
 local tap=P.tap(b,petrol,1,stores.Petrol)
+local checked
+function deps.sy_reel.check(player,sockets)
+    assert(player==game and sockets.ShipYardPetrol1==tap)
+    checked=true
+end
+P.checkReels(game)
+assert(checked and P.canPlace(b,petrol,1))
 tap.cable=true
-assert(not P.place(b,petrol,1,two))
+assert(not P.canPlace(b,petrol,1) and not P.place(b,petrol,1,two))
+preview=one
+assert(not P.place(b,petrol,2,one))
+preview=two
 assert(P.place(b,petrol,2,two))
+local secondTap=P.tap(b,petrol,2,stores.Petrol)
+preview={x=two.x,y=two.y+2,z=two.z,yaw=0,pitch=0}
+assert(P.place(b,petrol,2,preview))
+assert(P.tap(b,petrol,2,stores.Petrol)==secondTap and secondTap.pos.Y==preview.y)
 verify(2)
 
 -- Reject an order late in registration. Refund the entire bill and remove
@@ -235,7 +262,8 @@ assert(src.pos==pos and src.cable and tap.cable and tap==P.tap(b,petrol,1,stores
 verify(12)
 assert(order():find("Order changed"))
 paid(1)
-assert(not P.place(b,petrol,2,F.slot(12,8,1)))
+preview=F.slot(12,8,1)
+assert(not P.place(b,petrol,2,preview))
 local prior=added
 for i=4,9 do
     local r=K.list[i]
@@ -314,4 +342,4 @@ stores.Petrol=tank(petrol)
 T.connect(b,11,petrol,stores.Petrol)
 T.sync(b)
 verify(11)
-print("Checked direct tank sockets, fixed IDs, costs, rollback, PECO taps, cold restore and legacy leads")
+print("Checked direct tank sockets, fixed IDs, costs, rollback, Build taps, PECO status, cold restore and legacy leads")

@@ -26,7 +26,7 @@ Players should be able to remove an unwanted change at any time, including at se
 
 **Functional removal is unavailable.** Show any excess before a player tries to revert. For example, reverting a 2,500 L diesel tank holding 2,300 L to its 2,000 L stock capacity requires transferring or using at least 300 L first. Never discard the surplus, unplug hoses or dismantle dependent equipment automatically. No parts are refunded or sold back. No reinstall action exists for functional items. Keep a matching pre-refit backup for rollback. An unplugged movable outlet can still be repositioned at level 3.
 
-**Structural parts.** The first new tank type includes one optional shared service step per hull. It starts stowed. Deploy it on an unobstructed station and remove or reinstall it from Engineering at sea for free. The paid fitting stays put. No inventory item changes hands. Show the selected station and require confirmation. Cancel on exit. Refuse to remove a support under attachments, occupants, equipment or crossing lines. Recheck on confirmation and preserve the saved station through reload.
+**Structural parts.** The first new tank type includes one optional service step per hull. It starts stowed. Press **B** and choose **Shipyard → Service step**. Aim at a clear forward deck station within 3 m and left-click to deploy. Select it again and aim at the existing step to stow it. Right-click cancels. Check for attachments, occupants, equipment and crossing lines before stowing. The position survives reload. Moving it costs nothing.
 
 ## Physical design limits
 
@@ -39,7 +39,7 @@ Players should be able to remove an unwanted change at any time, including at se
 
 The [M2 deck picker](docs/m2.md#sy-204) has been retired for tanks. The 22 deck positions still serve the optional step. Existing saves keep their original purchase records.
 
-1. **Review the order.** Factory diesel and battery connections stay available. The first new tank type includes Trunk B on the workshop bulkhead by the engine room. The level 5 universal trunk order adds A by the cabin and includes B if needed.
+1. **Review the order.** Factory diesel and battery connections stay available. The first new tank type includes Trunk B on the workshop bulkhead by the engine room. The level 5 universal trunk order adds A by the cabin and includes B if needed. Place its additional nine-port Universal node through **Build → Shipyard**.
 2. **Check the wall.** Leave room for the bank, the plugs and a player to reach them. Move any blocking equipment or hoses and choose **Recheck**. Rechecking spends nothing.
 3. **Install.** Confirm the bill. Immediately before payment, the order checks the berth, tier, parts and fit again. A blocked mount leaves the parts with the player. Later marks reuse the same store and fitting.
 4. **Inspect aboard.** The engine room grates give glimpses of tank shells and colored caps where the floor is clear. The caps have no interaction or collision. Hide this detail in PECO Appearance without affecting hose access.

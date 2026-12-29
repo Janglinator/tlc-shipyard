@@ -11,6 +11,8 @@ local structure=require("sy_structure")
 local boat=require("sy_boat")
 local ready
 local flow=require("sy_flow")
+local build=require("sy_build")
+local node=require("sy_node")
 local gauges=require("sy_gauges")
 local peco=require("sy_peco")
 local machines=require("sy_machines")
@@ -38,7 +40,7 @@ local function sync()
     game=FindFirstOf("VoyageGameInstance")
     if not game:IsValid() or game:GetCurrentState():ToString()~="Playing" then
         fit.advance(nil)
-        flow.reset()
+        build.reset()
         use.reset()
         vessel=nil
         wireless.sync(nil)
@@ -47,6 +49,7 @@ local function sync()
         armor.sync(nil)
         cargo.sync(nil)
         trunk.sync(nil)
+        node.sync(nil)
         generation.sync(nil)
         machines.tick(nil)
         peco.sync(false)
@@ -57,7 +60,7 @@ local function sync()
     loc=FindFirstOf("VoyageLocatorSubsystem")
     pc=FindFirstOf("PlayerController")
     if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() then return end
-    if not previous or not previous:IsValid() or previous:GetAddress()~=loc:GetAddress() then flow.reset() end
+    if not previous or not previous:IsValid() or previous:GetAddress()~=loc:GetAddress() then build.reset() end
     player=pc:K2_GetPawn()
     if not player:IsValid() then return end
     local world <close> = S.beginSync()
@@ -65,6 +68,7 @@ local function sync()
     local safe,why,stores=S.check()
     if safe then safe,why,stores=storage.verify() end
     if not safe then
+        build.reset()
         peco.sync(false)
         terminals.pin(why)
         if why then error(why) end
@@ -79,6 +83,7 @@ local function sync()
     armor.sync(b)
     structure.sync(b)
     local wiring=trunk.sync(b,stores)
+    node.sync(b,stores)
     generation.sync(b)
     local now=service.time(player)
     machines.tick(b,now)
@@ -114,7 +119,8 @@ local function frame(pressed)
     generation.frame(time)
     local cabinet=peco.frame(pc,player,pressed,time)
     if pressed and cabinet then return end
-    local placement=flow.frame(pc,player,pressed,time)
+    if not pressed then flow.checkReels(player) end
+    local placement=build.frame(pc,player,vessel,time,pressed)
     if not placement and not cabinet then placement=cargo.frame(pc,player,pressed,time) end
     if placement then use.prompt(placement) elseif not s then use.clear() end
     if not s then return end

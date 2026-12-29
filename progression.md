@@ -44,8 +44,8 @@ The level 1 plan reports the state of Rivet, Engineering, the switch and the sta
 | 2 | 0 | Control room | Cargo hold Mk II, reserve settings, machine status, high-flow branches and the first wall tap. |
 | 3 | 1 | Pipe shop | Mk II tanks, cargo hold Mk III, tap relocation and a second tap, fuel injection, efficient motors and reinforced hull. |
 | 4 | 2 | Machine shop | Cargo hold Mk IV, production Mk I (50% of one deck machine), 20 m hose reels, transmission and advanced stabilization. |
-| 5 | 3 | Gallery | Mk III tanks, cargo hold Mk V, production Mk II (100%), universal trunk (cabin bank A), advanced propellers and composite armor. |
-| 6 | 4 | Assembly hall | Mk IV tanks, cargo hold Mk VI, repeatable cargo expansions, production Mk III (200%) and range-limited wireless power. |
+| 5 | 3 | Gallery | Mk III tanks, cargo hold Mk V, production Mk II (100%), universal trunk (cabin bank A and a movable Universal node), advanced propellers and composite armor. |
+| 6 | 4 | Assembly hall | Mk IV tanks, cargo hold Mk VI, repeatable cargo expansions, production Mk III (200%) and a placeable wireless transmitter. |
 
 Equipment marks and yard levels are separate. For example, a player buying their first methane tank at a level 5 yard starts at Mk I. They can buy Mk II and Mk III during that visit if they bring enough parts.
 
@@ -53,7 +53,7 @@ Existing holds retain their paid upgrades, expansions and contents. Cargo marks 
 
 **Fixed sockets.** Trunk B in the workshop provides direct access to installed tanks, factory diesel and power. Each new resource activates a matching socket. Later marks reuse it. The level 5 trunk order adds A beside the cabin or both banks if B is missing.
 
-**Extra sockets.** Buy a high-flow branch at Ship Engineering from level 2. Use **PECO → Engineering → Plumbing** to place a dedicated wall, floor or ceiling tap on your main ship. The pipe shop unlocks a second tap and relocation at sea. At level 4 you can add 20 m reels.
+**Manual fittings.** Press **B** and open **Shipyard** to place the service step, taps, Universal node or wireless transmitter on your main ship. Each level 2 high-flow branch unlocks a dedicated wall, floor or ceiling tap. The pipe shop unlocks a second tap and relocation of disconnected taps. At level 4 you can add 20 m reels.
 
 ### Candidate quest list
 

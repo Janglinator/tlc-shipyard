@@ -6,7 +6,7 @@ local storage=require("sy_storage")
 local boat=require("sy_boat")
 local F=require("sy_trunk_fit")
 local flow=require("sy_flow")
-local T={list={{id="Trunk",label="Universal trunk",installed="Cabin / Workshop"}}}
+local T={list={{id="Trunk",label="Universal trunk",installed="Cabin / Workshop",hint="Build > Shipyard for node"}}}
 local function key(b) return S.hull(b,"Trunk") end
 local function valid(a)
     return a and a:IsValid() and not a:IsActorBeingDestroyed()

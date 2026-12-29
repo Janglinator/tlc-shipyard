@@ -12,46 +12,74 @@ local step={build=function()
     remove=function(actor)actor.on=false removed=removed+1 return true end,
     blocker=function()return obstruction end}
 local K={list={{stock=0}}}
-local F={scan=function()return {index=3}end,station=function(i)return {name="Port "..i,index=i}end}
+local F=assert(loadfile("src/ShipYard/Scripts/sy_fit.lua"))()
+local game={HasPendingSaveGame=function(self)return self.saving end}
+local hit,blocked
 local deps={sy_step=step,sy_fit=F,sy_policy={},sy_state=S,sy_catalog=K,
+    sy_boat=function()return "ship" end,
+    sy_mount={fixtureBlocked=function(_,_,w,h,d)
+        assert(w==40 and h==19 and d==45)
+        return blocked
+    end,target=function(h,pc,ignore)
+        assert(h=="ship" and pc==game)
+        assert(ignore==(slot~=0 and a or nil))
+        return hit,"No hull"
+    end},
     sy_storage={resolve=function()return nil end,mark=function()return paid and 1 or 0 end}}
 local env=setmetatable({require=function(n)return deps[n]end,
-    FindFirstOf=function()return {HasPendingSaveGame=function()return false end}end},{__index=_G})
+    FindFirstOf=function()return game end},{__index=_G})
 local function reload()return loadfile("src/ShipYard/Scripts/sy_structure.lua","t",env)()end
 local H=reload()
-local function select(v,...)
-    local out
-    for _,action in ipairs({...})do out=H.page("ship",v,action,K.list) end
-    return out
+local function aim(i)
+    hit=F.station(i)
+    hit.x,hit.pitch=hit.x+23,90
+    return H.target("ship",game)
 end
-select({},"apply","apply","down","apply")
-assert(slot==0 and created==0)
+assert(not H.entitled("ship") and not aim(3) and not H.place("ship",{}))
 paid=true
-select({},"apply","apply","apply")
+blocked=true
+assert(not aim(3) and not H.place("ship",hit))
+blocked=false
+assert(H.page("ship",{},"apply",K.list):find("Build") and not H.place("shore",{}))
 assert(slot==0 and created==0)
-select({},"apply","apply","down","apply")
+local m=aim(3)
+assert(m.index==3 and m.old==0 and m.x==F.station(3).x)
+hit.pitch=0
+assert(not H.target("ship",game))
+hit.pitch,hit.z=90,hit.z+30
+assert(not H.target("ship",game))
+hit.z,hit.y=hit.z-30,0
+assert(not H.target("ship",game))
+hit=nil
+assert(not H.place("ship",m))
+aim(4)
+assert(not H.place("ship",m))
+aim(3)
+game.saving=true
+assert(not H.place("ship",m))
+game.saving=false
+assert(H.place("ship",m) and not H.place("ship",m))
 assert(slot==3 and created==1 and a.on)
 H=reload()
 H.sync("ship")
 H.sync("ship")
 assert(created==2 and a.on)
-local v={}
-select(v,"apply","down")
+assert(H.location("ship")==3 and not aim(4))
+local stow=aim(3)
 obstruction="Workbench"
-assert(select(v,"apply"):find("Port 3 / Workbench") and a.on)
+local ok,msg=H.place("ship",stow)
+assert(not ok and msg:find("Port 3 / Workbench") and a.on)
 obstruction=nil
-select(v,"apply")
-assert(v.review and not v.review.confirm and slot==3)
-select(v,"apply")
+assert(H.page("ship",{},"apply",K.list):find("stow"))
 assert(slot==3 and removed==0)
 fail=true
-select({},"apply","down","apply")
+assert(not H.place("ship",stow))
 assert(a.on and slot==3)
 fail=false
-select({},"apply","apply")
-assert(slot==3)
-select({},"apply","down","apply","apply")
+assert(H.place("ship",stow) and not H.place("ship",stow))
 assert(not a.on and slot==0 and removed==1)
 H.sync("ship")
 assert(created==2 and removed==1)
-print("Service step entitlement, cancel, retry, rollback, removal and reload passed")
+fail=true
+assert(not H.place("ship",aim(12)) and created==3 and removed==2 and slot==0)
+print("Service step Build placement, support, eligibility, rollback, stow and reload passed")

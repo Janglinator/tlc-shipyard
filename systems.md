@@ -16,8 +16,9 @@ The [shipyard](README.md) has separate terminals for improving the facility and 
 | Storage | Inspect installed capacity, amount, net flow and connected storage. Set available reserve controls and check time to reserve. |
 | Machinery | Check the installed mark, rates and waiting reasons. Switch individual machines or pause production. |
 | Appearance | Hide or restore individual underfloor tank shells and armor plates, or toggle all optional visuals together. The sockets and paid upgrades remain functional. |
-| Plumbing | Choose a high-flow tap to place on the ship. Move a disconnected tap from level 3. |
-| Fittings | Deploy or stow a service step. Inspect stored amounts, stock limits, active links and auxiliary branches before considering a rollback. |
+| Plumbing | Inspect purchased high-flow branches and tap positions. |
+| Fittings | Inspect stored amounts, stock limits, active links and auxiliary branches before considering a rollback. |
+| Wireless | Preview receiver distances and eligibility. Switch the installed transmitter on or off. |
 
 Follow the game's current focus, select, back and close behavior with a mouse, keyboard and controller. Back returns to the previous view and selection. Closing returns control to the game normally. Preserve native PECO apps, cartridges and other terminals. Both purchasing interfaces stay at the yard. Use consistent navigation there without exposing remote orders.
 
@@ -57,14 +58,16 @@ Make room for petrol to resume refining.
 
 ## Plumbing, power and transfer
 
+Buy upgrades at Ship Engineering. For manual placement, press **B**, open **Shipyard** in the normal Build menu and select a fitting. Aim at an eligible surface on your main ship within 3 m. Left-click to place or right-click to cancel. The same menu handles moves and the [service step](physical-refits.md#removing-modifications). PECO handles monitoring and controls.
+
 | Feature | Required behavior |
 | --- | --- |
 | Fixed sockets | The first new tank type adds Trunk B on the workshop bulkhead. Its nine labelled sockets access installed stores directly, including factory diesel and power. The original factory connections remain usable. Missing stores leave blank, inactive sockets. |
-| Placeable sockets | Buy a resource’s high-flow branch from level 2. Place a direct tap through **PECO → Engineering → Plumbing** on a clear wall, ceiling or floor of the main ship only. Level 3 allows a second tap and relocation of a disconnected tap. |
+| Placeable sockets | Buy a resource’s high-flow branch from level 2. Place a direct tap on a clear wall, ceiling or floor. Level 3 allows a second tap and relocation of a disconnected tap. |
 | Retractable sockets | A level 4 reel supplies up to 20 m of compatible hose or cable when grabbed. It stays extended while connected and retracts when released loose. The player need not carry a spare line. |
 | High-flow pumps and heavy-duty circuits | Let players improve transfer rates in both directions for each resource independently, including electricity. Show which resource benefits and its transfer limit. |
-| Wireless power | Level 6 supplies dedicated electric inputs within 12 m of the cabin doorway on the same hull. Shares 12 kW at 80% efficiency. Any electrical lead has priority. |
-| Universal trunk | The level 5 order adds Trunk A beside the cabin and fits B if needed. Both banks share the same stores. Each active socket shows its resource color and symbol. |
+| Wireless power | The level 6 order unlocks one transmitter. Place it to supply dedicated electric inputs within 12 m on the same hull. Shares 12 kW at 80% efficiency. Any electrical lead has priority. |
+| Universal trunk | The level 5 order adds Trunk A beside the cabin, fits B if needed and unlocks one movable nine-port Universal node. All three panels share the same stores. Each active socket shows its resource color and symbol. |
 
 **Routing example.** Connect a cabin purifier to **Power** and **Salt water** on A. Lead its output to **Fresh water** on A. Draw fresh water from B downstairs. The purifier can fill the integrated tank even when B has no hoses connected.
 
@@ -74,7 +77,7 @@ Make room for petrol to resume refining.
 
 **Flow proposal.** Treat pumps and electrical transfer as independent upgrades per resource. Improve the ship-side limit only. A weak source, a slow cable or a full destination still limits transfer. Parallel outlets share the ship-side limit. Compare the routing benefit with [the game's mounted cables and signal controls](https://steamcommunity.com/app/1783560/discussions/0/743820496266630064/). Dedicated outlets save a run back to the fixed socket. A universal cable lets several distinct resources share a run.
 
-**[Wireless coverage](docs/m4.md#sy-409--wireless).** Preview each receiver in Engineering before buying. Shore connections still need a physical cable. The transmitter honors the battery reserve independently of production pause.
+**[Wireless coverage](docs/m4.md#sy-409--wireless).** Preview each receiver in PECO after placement. Earlier saves keep coverage centered on the cabin doorway until the transmitter is moved. Shore connections still need a physical cable. The transmitter honors the battery reserve independently of production pause.
 
 **Conditional upgrade.** High-pressure compression is worth exploring only if it also benefits on-deck gas tanks. Test its combined effect with the largest internal tanks before choosing a bonus. Resolve what happens to extra gas when a compressed tank disconnects before adopting the feature.
 

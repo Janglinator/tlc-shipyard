@@ -110,15 +110,21 @@ For emulated controller tests, send button and stick states through the game inp
 
 Expect accessible [onboard controls](../systems.md), working original menus and no at-sea purchases. Hide individual cosmetics and then all optional visuals. Reload, upgrade and restore the appearance. Verify saved choices, original paint, unchanged performance, working indicators and no invisible collision. Obstructed armor restoration should explain the conflict. Check that the wall-mounted machinery screen leaves the lower aisle clear and only PECO and yard terminals show tiers.
 
-In Fittings, deploy a service step, reload and try to stow it with equipment on top. Check the named blocker, clear it and cancel once. Confirm removal and check that the deck has no invisible collision. Inspect a system with excess contents. No option should remove it.
+**Build menu.** Press **B**. Alternate between ordinary builds and **Shipyard**. Check available fittings before and after each purchase. Yard level alone must not grant paid items. Try each fitting on shore, a second vessel and a blocked spot. Only a valid mount on the main ship within 3 m should work. Right-click to cancel and left-click to place. Reopen and reload to check for duplicate entries, lost focus, extra charges and unintended changes to the ordinary build list.
+
+After the first tank beyond diesel and power, choose **Service step** and aim at a forward deck station. Deploy, reload and select it again. Aim at the existing step with equipment on top. Check the named blocker, clear it and cancel once. Stow and check for invisible collision. Inspect a system with excess contents in PECO. No option should remove it.
 
 ## T10
 
 **Reserves and plumbing.** Set 20% on a 2,000 L tank with 550 L remaining. At a steady net draw of 30 L/min, expect 150 L available, five minutes to reserve and protected consumers paused at 400 L. Check external draws against the stated reserve scope. For M3, exercise the automatic input guard and verify native exports and propulsion remain independent. From M4, test production pause and resume with one machine already off.
 
-Check [transfer equipment](../systems.md#plumbing-power-and-transfer) in both directions. Buy a level 2 high-flow branch. Try **PECO → Engineering → Plumbing** on shore, a second vessel and the main ship. Only a clear surface on the main ship should accept a tap. Verify direct access to its store, shared rate limits, relocation and a second tap at level 3, then 20 m reels at level 4. Disconnect and reconnect after reload. For later upgrades, verify wireless range.
+Check [transfer equipment](../systems.md#plumbing-power-and-transfer) in both directions. Buy a level 2 high-flow branch. Place one direct tap from **Build → Shipyard**. Confirm the second tap and relocation stay locked until level 3, then try moving a connected tap and a disconnected one. Only the disconnected tap should move. Check shared rate limits, then 20 m reels at level 4. Disconnect and reconnect after reload. Check that taps from an earlier PECO save retain their positions and leads.
 
 Buy the level 5 trunk with and without an existing B. Check nine sockets on each bank, no side outlets, active colors and symbols, and blank sockets for missing resources. Draw diesel and power at A with B disconnected, then reverse the test. Use both banks simultaneously. Compare PECO with receiver deltas. Try a mismatched resource. Run power and both waters, empty one supply, save and reload. Check for cross-feed, duplicated resources or dropped leads. On a disposable copy of an older save, record what happens to existing junction leads, stored amounts and player equipment after updating.
+
+Place the **Universal node** from Build. Verify nine positions and the same active resources as A and B. Buy a missing tank and verify all three panels activate that resource. Attempt a move with a lead attached, then disconnect it and retry. Only the second move should work. Reload and check for one movable node, both fixed banks and unchanged storage totals.
+
+Buy level 6 **Wireless**. Expect no new coverage until the transmitter is placed. Use Build to place it and PECO to enable it. Check a receiver on both sides of 12 m, then move the transmitter, reload and compare preview distances with actual transfer. Test a cabled receiver and the battery reserve. On an older wireless save, check the cabin-door origin before the first move.
 
 ## T11
 

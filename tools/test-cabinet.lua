@@ -80,11 +80,20 @@ local machines={
         lines[i]=i==10 and "Resume production" or "Machine "..i.." Running"
     end
 }
+local optional=false
 local env
 env=setmetatable({FName=tostring,FText=tostring,
     require=function(name)
+        if name=="sy_catalog" then return {list={}} end
+        if name=="sy_flow" then return {} end
         if name=="sy_state" then return {hull=function()return "trunk" end,read=function()return 11 end} end
         if name=="sy_machines" then return machines end
+        if name=="sy_wireless" or name=="sy_node" then
+            return {reserved=function(ship,f,x,y,z)
+                assert(ship==b and x==8 and y==68 and z==57)
+                return optional and f.d==-1 and f.y==(name=="sy_wireless" and 346 or 215)
+            end}
+        end
         if name=="sy_cargo_ports" then return {lower=function(ship)assert(ship==b)return hatch end} end
         return assert(loadfile(base..name..".lua","t",env))()
     end,
@@ -191,4 +200,8 @@ for _=1,12 do C.sync(b) end
 assert(#spawned==5)
 C.sync(nil)
 assert(not C.ready(b) and not spawned[5]:IsValid() and not aim(0,true))
+optional,crowded,cables=true,false,{}
+C.sync(b)
+assert(C.site(b).d==1,"Avoid transmitter and node on first two sites")
+C.sync(nil)
 print("Checked cabinet mounts, covers, all machinery controls, fallback, obstruction, aim, focus and release")

@@ -1,9 +1,16 @@
 # ShipYard changes
 
+## 0.5.0-m5 · Ship fittings in Build #62
+
+- Buy the corresponding upgrade at Ship Engineering, then open **Build → Shipyard** with **B**. Select a fitting and aim at a clear surface on the main ship within 3 m. Left-click to confirm or right-click to cancel. The guide turns amber if something blocks the mount.
+- High flow unlocks a wall socket for the purchased resource. Level 3 adds a second socket and lets you move disconnected taps. Reels stay on their taps. The service step uses the same Build menu for placement and stowing.
+- Universal trunk includes one movable nine-port node in addition to the two fixed banks. Each connection draws directly from its store. Disconnect every lead before moving it.
+- New wireless orders unlock one transmitter. Place it to establish its 12 m range and use PECO to switch it on. Existing orders retain their coverage at the cabin door until you place the transmitter elsewhere. Existing taps and steps keep their locations.
+
 ## 0.5.0-m5 · Direct trunk connections #61
 
 - Both banks keep all nine labelled positions. The factory diesel tank and battery are connected from the start on each installed bank. Buying a tank replaces its gray cap with the matching colored socket. Both banks share the same stored amount.
-- The first tank beyond diesel and power includes the workshop bank. The level 5 Universal trunk adds the cabin bank and installs both if needed. The seven side outlets are gone. The optional high-flow upgrade still lets you place extra sockets on the main ship through **PECO → Engineering → Plumbing**.
+- The first tank beyond diesel and power includes the workshop bank. The level 5 Universal trunk adds the cabin bank and installs both if needed. The seven side outlets are gone. The optional high-flow upgrade adds separate ship-only sockets.
 - Back up older saves. Remove jumper hoses from the old junctions. An old plug with a lead stays available to disconnect, then disappears. Reconnect equipment directly to the matching resource. A short hose may need rerouting.
 
 ## 0.5.0-m5 · Trunk faceplates #60
