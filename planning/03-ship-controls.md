@@ -81,7 +81,7 @@ Reward improved yard infrastructure while preserving the need for cable runs on 
 **Reference** [Plumbing](../systems.md#plumbing-power-and-transfer) · [T08](playtests.md#t08), [T10](playtests.md#t10)
 
 - [ ] Offer per-resource flow upgrades from yard level 2, including electricity. Record parts and bidirectional limits. Keep source, cable and destination bottlenecks effective.
-- [ ] At level 3 allow dedicated outlets on ship walls, ceiling and floor for matching installed storage. Keep original fixed sockets immovable and the two water types separate.
+- [ ] Verify each level 2 purchase unlocks two identical movable sockets connected directly to its internal store. Allow either on the main ship’s walls, ceiling and floor. Keep original fixed sockets immovable and the two water types separate.
 - [ ] Verify multiple outlets cannot multiply a shared rate limit. Reposition a placeable outlet, reload and test ordinary deck equipment.
 
 ## SY-306

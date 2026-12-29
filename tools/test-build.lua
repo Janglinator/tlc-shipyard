@@ -143,13 +143,18 @@ assert(#B.choices(nil)==0 and #B.choices(b)==0)
 data["Battery.Flow"]=1
 assert(#B.choices(b)==0)
 data.Level=2
-assert(#B.choices(b)==1 and not find("tap",battery,1).locked)
+local pair=B.choices(b)
+assert(#pair==2 and pair[1].group=="Wall sockets" and pair[2].group==pair[1].group)
+assert(pair[1].caption=="Place  /  Tap A" and pair[2].caption=="Place  /  Tap B")
 M.write(save,"Battery.Flow.1",hit)
-selected=find("tap",battery,1)
-assert(selected.locked and not tick() and overlays==0)
-assert(not find("tap",battery,2))
+local first=find("tap",battery,1)
+assert(first.caption=="Move  /  Tap A" and not first.locked)
+assert(find("tap",battery,2).caption=="Place  /  Tap B")
+pick(first)
+assert(tick():find("Battery Tap A") and preview.ok)
+assert(not tick("RightMouseButton") and not preview and #actions==0)
 data.Level=3
-assert(#B.choices(b)==2 and not find("tap",battery,1).locked and find("tap",battery,2))
+assert(#B.choices(b)==2 and find("tap",battery,1).caption==first.caption)
 data.Level=6
 assert(#B.choices(b)==2,"Yard level alone must not grant any equipment")
 data.Diesel=1
@@ -166,10 +171,12 @@ data.Level,data["Wireless.Build"]=6,1
 assert(find("wireless").caption=="Place")
 for _,r in ipairs(K.list)do data[r.id..".Flow"]=1 end
 assert(#B.choices(b)==21 and #B.choices(other)==0)
-for _,r in ipairs(K.list)do
+local all=B.choices(b)
+for n,r in ipairs(K.list)do
     for i=1,2 do
-        local row=find("tap",r,i)
-        assert(row and row.name==r.label and row.icon and not row.locked)
+        local row=all[3+(n-1)*2+i]
+        assert(row.kind=="tap" and row.r==r and row.i==i and row.group=="Wall sockets")
+        assert(row.name==r.label and row.icon and not row.locked)
     end
 end
 

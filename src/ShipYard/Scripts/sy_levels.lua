@@ -13,8 +13,8 @@ end
 -- Show the incremental gains even on future and previously bought levels.
 local works={
     {"Service bay","Rivet","Hull diagnostic","Tanks Mk I",hold(1),"Fixed connections","Service step"},
-    {"Control room",hold(2),"Reserve settings","Machine status","High flow","First wall tap"},
-    {"Pipe shop","Tanks Mk II",hold(3),"Move or add taps","Fuel injection","Efficient motors","Reinforced hull"},
+    {"Control room",hold(2),"Reserve settings","Machine status","High flow","Two wall taps per line"},
+    {"Pipe shop","Tanks Mk II",hold(3),"Fuel injection","Efficient motors","Reinforced hull"},
     {"Machine shop",hold(4),"Machines I   50%","20 m hose reels","Transmission","Advanced stabilizer"},
     {"Gallery","Tanks Mk III",hold(5),"Machines II   100%","Universal trunk","Advanced propellers","Composite armor"},
     {"Assembly hall","Tanks Mk IV",hold(6),"Repeat +400 kg","Machines III   200%","Wireless power"}

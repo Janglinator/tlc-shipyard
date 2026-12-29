@@ -191,10 +191,13 @@ local two={x=220,y=140,z=160,yaw=0,pitch=0}
 preview=one
 assert(not P.canPlace(b,petrol,1) and not P.place(b,petrol,1,one))
 assert(P.buy(b,petrol,yes,site,0):find("Build"))
+local afterPurchase=S.quote(P.quote(petrol).cost)
 local view={}
-assert(P.page(b,view,"apply",{petrol},2):find("Build > Shipyard",1,true))
+local page=P.page(b,view,"apply",{petrol},2)
+assert(page:find("Build > Shipyard",1,true) and page:find("Tap A") and page:find("1/2"))
+assert(P.page(b,view,"down",{petrol},2):find("Tap B"))
 assert(not view.notice and not P.tap(b,petrol,1,stores.Petrol))
-assert(P.canPlace(b,petrol,1) and not P.canPlace(b,petrol,2))
+assert(P.canPlace(b,petrol,1) and P.canPlace(b,petrol,2) and not P.canPlace(b,petrol,3))
 assert(not P.place({},petrol,1,one) and not P.place(b,petrol,2,two))
 assert(not P.place(b,petrol,1,two))
 local ok,why=P.place(b,petrol,1,F.slot(2,3,2))
@@ -207,12 +210,16 @@ assert(not P.place(b,petrol,1,one))
 game.saving=false
 assert(P.place(b,petrol,1,one))
 preview=two
-assert(not P.place(b,petrol,1,two))
-S.set("Level",3)
 game.age=1
 assert(not P.place(b,petrol,1,two))
 game.age=31
+-- The same paid pair is movable at level 2. Neither moving a tap nor
+-- building its partner replaces the underlying socket or charges again.
 local tap=P.tap(b,petrol,1,stores.Petrol)
+assert(P.place(b,petrol,1,two) and P.tap(b,petrol,1,stores.Petrol)==tap)
+preview=one
+assert(P.place(b,petrol,1,one))
+preview=two
 local checked
 function deps.sy_reel.check(player,sockets)
     assert(player==game and sockets.ShipYardPetrol1==tap)
@@ -230,6 +237,8 @@ local secondTap=P.tap(b,petrol,2,stores.Petrol)
 preview={x=two.x,y=two.y+2,z=two.z,yaw=0,pitch=0}
 assert(P.place(b,petrol,2,preview))
 assert(P.tap(b,petrol,2,stores.Petrol)==secondTap and secondTap.pos.Y==preview.y)
+assert(S.read("Level")==2)
+for _,row in ipairs(afterPurchase) do assert(game:GetNumItems(row.item)==row.have) end
 verify(2)
 
 -- Reject an order late in registration. Refund the entire bill and remove

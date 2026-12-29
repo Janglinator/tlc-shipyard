@@ -163,7 +163,7 @@ function describe(r) {
     }
     case 'Cargo': return [r.rate,'Shared cabin and workshop access. Each purchase after VI adds another 400 kg.']
     case 'Machine': return [(rate(r.inputs)||r.source)+' → '+rate(r.outputs)+' per game hour',details[r.id]]
-    case 'Flow': return [r.rate+' at L3','One tap at L2, second tap and relocation at L3. A cable extender does not add throughput.']
+    case 'Flow': return [r.rate+' at L'+r.level,'Both sockets connect directly to the matching internal store. Disconnect either before moving it. A cable extender does not add throughput.']
     case 'Reel': return [r.rate+' per tap','Requires high flow and a placed tap. Converts both existing and future taps. Ordinary leads can also be reused.']
     default: return [r.rate,details[r.id]]
   }

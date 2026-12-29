@@ -27,6 +27,8 @@ The isolated playtest starts at the powered berth. Use **Load Game** to switch t
 
 The final pair starts with a powered level 6 yard and all 101 finite purchases. Cargo stops at Mk VI (1,200 kg). Solar and wind are on. Other machines and wireless start off.
 
+For [#63](https://github.com/Janglinator/tlc-shipyard/issues/63), buy **High flow** for one resource at level 2. Place **Tap A** and **Tap B** through **Build → Shipyard → Wall sockets**. Disconnect each lead before moving its socket. Transfer through each and check the same internal store in PECO. Confirm other resources stay locked until purchased.
+
 For [#62](https://github.com/Janglinator/tlc-shipyard/issues/62), press **B** aboard the ship. Choose **Shipyard** and try a tap with its purchased reel, the Universal node, the wireless transmitter and the service step. Aim within 3 m on the main hull. Left-click to place or right-click to cancel. The step uses forward deck stations. Verify that PECO reports the new wireless coverage. Older wireless purchases retain the cabin-door origin until moved.
 
 For [#59](https://github.com/Janglinator/tlc-shipyard/issues/59) and [#61](https://github.com/Janglinator/tlc-shipyard/issues/61), walk the same route on each ship after loading. Record any warnings, recurring pauses and where they occur.

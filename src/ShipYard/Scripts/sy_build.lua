@@ -36,16 +36,14 @@ function B.choices(b)
             "Aim at a clear station on the forward cargo deck, or at the deployed step to stow it.")
     end
     if level<2 then return rows end
-    for i=1,level>=3 and 2 or 1 do
-        for _,r in ipairs(K.list) do
-            if P.owned(b,r) then
+    for _,r in ipairs(K.list) do
+        if P.owned(b,r) then
+            for i=1,2 do
                 local _,m=P.tap(b,r,i)
-                local locked=level<3 and m~=nil
-                rows[#rows+1]={kind="tap",r=r,i=i,group="Wall sockets  /  "..i,
-                    name=r.label,icon="Cable/DA_Module_WallSocket_"..icons[r.id],locked=locked,
-                    caption=(locked and "Fixed" or m and "Move" or "Place").."  /  Tap "..i,
-                    description=locked and "Reach yard level 3 to move this socket and place a second one."
-                        or "Direct connection to integrated "..r.label.." storage. Disconnect the cable before moving."}
+                rows[#rows+1]={kind="tap",r=r,i=i,group="Wall sockets",
+                    name=r.label,icon="Cable/DA_Module_WallSocket_"..icons[r.id],
+                    caption=(m and "Move" or "Place").."  /  "..P.tapName(i),
+                    description="Direct connection to integrated "..r.label.." storage. Disconnect the cable before moving."}
             end
         end
     end
@@ -134,7 +132,7 @@ function B.frame(pc,player,b,time,pressed)
         V.show(b,m,item.kind,m~=nil and not why)
         p.mount=not why and m or nil
         local action=item.caption:match("^%w+")
-        local name=item.name..(item.i and " "..item.i or "")
+        local name=item.name..(item.i and " "..P.tapName(item.i) or "")
         p.message=name.."   /   "..(why or "LMB or RT   "..action).."   /   RMB or B   Cancel"
         p.next=time+.08
     end

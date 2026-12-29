@@ -11,12 +11,14 @@ local deps={sy_service={time=function()return 40 end},sy_state={read=function()r
     buy=function(_,_,check,apply) assert(check()) paid=apply() return paid end},
     sy_storage={resolve=function()return {}end},sy_boat=function()return b end,
     sy_yard={berth=function()return "Ready",b end},sy_mount={free=function()return clear end},
-    sy_flow={owned=yes,tap=function(_,_,i) if i==1 then return v,{} end end}}
+    sy_flow={owned=yes,tapName=function(i)assert(i==1) return "Tap A" end,
+        tap=function(_,_,i) if i==1 then return v,{} end end}}
 local env=setmetatable({require=function(n)return deps[n]end,StaticFindObject=function()return valid end},{__index=_G})
 local R=loadfile("src/ShipYard/Scripts/sy_reel.lua","t",env)()
 local r={id="Oil"}
 clear=false
-assert(not R.allowed(b,r))
+local ok,why=R.allowed(b,r)
+assert(not ok and why=="Clear Tap A")
 clear=true
 R.buy(b,r,yes,{animate=function()end},0)
 assert(paid and v.IntegratedCableLength==2000 and not v.bAllowMountedCable)

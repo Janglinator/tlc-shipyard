@@ -44,6 +44,8 @@ The [M2 deck picker](docs/m2.md#sy-204) has been retired for tanks. The 22 deck 
 3. **Install.** Confirm the bill. Immediately before payment, the order checks the berth, tier, parts and fit again. A blocked mount leaves the parts with the player. Later marks reuse the same store and fitting.
 4. **Inspect aboard.** The engine room grates give glimpses of tank shells and colored caps where the floor is clear. The caps have no interaction or collision. Hide this detail in PECO Appearance without affecting hose access.
 
+For a direct connection elsewhere, buy **High flow** for that resource from level 2. Both [movable sockets](docs/m3.md#sy-305--high-flow) connect directly to the same internal store. Place or move either through **Build → Shipyard** after disconnecting its lead. The fixed panels stay in place.
+
 ### An example on a crowded boat
 
 Suppose oxygen is your first new tank and a crate blocks the workshop bank. Move the crate, choose **Recheck**, then **Install**. Attach a gas hose to **Oxygen** on B. Once A is installed, equipment upstairs can draw from the same tank through A’s oxygen socket. No jumper hose is needed.

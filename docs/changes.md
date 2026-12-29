@@ -1,9 +1,14 @@
 # ShipYard changes
 
+## 0.5.0-m5 · One wall socket unlock #63
+
+- Each High flow order at yard level 2 unlocks both wall sockets for that resource. Tap A and Tap B are identical. Both connect directly to the same internal store. Open **Build → Shipyard → Wall sockets** to place either one first or move a disconnected socket.
+- Existing orders include both taps automatically. Saved mounts, leads and prices are unchanged. The optional 20 m reel remains a separate cable upgrade.
+
 ## 0.5.0-m5 · Ship fittings in Build #62
 
 - Buy the corresponding upgrade at Ship Engineering, then open **Build → Shipyard** with **B**. Select a fitting and aim at a clear surface on the main ship within 3 m. Left-click to confirm or right-click to cancel. The guide turns amber if something blocks the mount.
-- High flow unlocks a wall socket for the purchased resource. Level 3 adds a second socket and lets you move disconnected taps. Reels stay on their taps. The service step uses the same Build menu for placement and stowing.
+- Reels stay on their taps. The service step uses the same Build menu for placement and stowing.
 - Universal trunk includes one movable nine-port node in addition to the two fixed banks. Each connection draws directly from its store. Disconnect every lead before moving it.
 - New wireless orders unlock one transmitter. Place it to establish its 12 m range and use PECO to switch it on. Existing orders retain their coverage at the cabin door until you place the transmitter elsewhere. Existing taps and steps keep their locations.
 

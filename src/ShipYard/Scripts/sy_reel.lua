@@ -39,10 +39,10 @@ function R.allowed(b,r)
     for i=1,2 do
         local v,m=P.tap(b,r,i,a)
         if m then
-            if not v then return false,"Check tap "..i end
+            if not v then return false,"Check "..P.tapName(i) end
             if require("sy_service").time(b)<30 then return false,"Waiting for saved cables" end
-            if v:IsSocketConnectedOrHasCable() then return false,"Disconnect tap "..i end
-            if not M.free(b,m,{a}) then return false,"Clear tap "..i end
+            if v:IsSocketConnectedOrHasCable() then return false,"Disconnect "..P.tapName(i) end
+            if not M.free(b,m,{a}) then return false,"Clear "..P.tapName(i) end
             found[#found+1]=v
         end
     end

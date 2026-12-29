@@ -63,8 +63,8 @@ Buy upgrades at Ship Engineering. For manual placement, press **B**, open **Ship
 | Feature | Required behavior |
 | --- | --- |
 | Fixed sockets | The first new tank type adds Trunk B on the workshop bulkhead. Its nine labelled sockets access installed stores directly, including factory diesel and power. The original factory connections remain usable. Missing stores leave blank, inactive sockets. |
-| Placeable sockets | Buy a resource’s high-flow branch from level 2. Place a direct tap on a clear wall, ceiling or floor. Level 3 allows a second tap and relocation of a disconnected tap. |
-| Retractable sockets | A level 4 reel supplies up to 20 m of compatible hose or cable when grabbed. It stays extended while connected and retracts when released loose. The player need not carry a spare line. |
+| Placeable sockets | From level 2 each high-flow branch provides two identical sockets. Both connect directly to the matching internal store. Place either on a clear wall, ceiling or floor and disconnect it before moving it. |
+| Optional reels | A level 4 reel supplies up to 20 m of compatible hose or cable when grabbed. It stays extended while connected and retracts when released loose. The player need not carry a spare line. |
 | High-flow pumps and heavy-duty circuits | Let players improve transfer rates in both directions for each resource independently, including electricity. Show which resource benefits and its transfer limit. |
 | Wireless power | The level 6 order unlocks one transmitter. Place it to supply dedicated electric inputs within 12 m on the same hull. Shares 12 kW at 80% efficiency. Any electrical lead has priority. |
 | Universal trunk | The level 5 order adds Trunk A beside the cabin, fits B if needed and unlocks one movable nine-port Universal node. All three panels share the same stores. Each active socket shows its resource color and symbol. |

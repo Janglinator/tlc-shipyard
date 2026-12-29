@@ -24,7 +24,7 @@ These decisions preserve the scope of the [yard](README.md) and [ship systems](s
 | Idea | Decision |
 | --- | --- |
 | Universal tank bays | Keep permanent resource lines. Reassignment would bypass storage progression and create overflow problems. |
-| Reassignable wall outlets | Every trunk socket has a fixed resource. Players can [place extra taps](systems.md#plumbing-power-and-transfer) on the main ship through **Build → Shipyard**. Each tap stays connected to its chosen store. |
+| Reassignable wall outlets | Every trunk socket has a fixed resource. Players can [place extra taps](systems.md#plumbing-power-and-transfer) on the main ship through **Build → Shipyard**. Each high-flow purchase adds two identical movable taps, both tied directly to the chosen internal store. |
 | Automatic shore connections | Let the player connect the ship to the dock through their chosen outlets. |
 | Custom tank equalization | Preserve normal connected-storage behavior. Avoid a second balancing system. |
 | Extra cylinder slots, transverse thrusters | Defer the structural, control and presentation complexity. |

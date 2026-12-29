@@ -107,7 +107,8 @@ local function draw(pc,ui,rows)
             ui.groups[group]=category
         end
         local cell=widget("SizeBox")
-        cell:SetWidthOverride(284)
+        -- Keep a resource's two equal outlets together on one row.
+        cell:SetWidthOverride(item.kind=="tap" and 426 or 284)
         cell:SetHeightOverride(78)
         local row=widget("HorizontalBox")
         local btn=button(row)

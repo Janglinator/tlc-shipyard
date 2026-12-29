@@ -9,6 +9,9 @@ local R=require("sy_reel")
 local P={}
 local function key(b,r) return S.hull(b,r.id)..".Flow" end
 local function tap(b,r,i) return key(b,r).."."..i end
+-- A and B identify equal outlets. Keep numeric indices for saves and native cable IDs.
+local labels={"Tap A","Tap B"}
+function P.tapName(i) return labels[i] end
 local function rating(r) return r.id=="Battery" and 500000 or 36000 end
 local function rate(r) return r.id=="Battery" and "500 kW" or "10 L/s" end
 
@@ -170,7 +173,6 @@ local function canPlace(b,r,i)
     local a=D.resolve(b,r)
     if not a then return false,"Check "..r.label.." storage" end
     local v=socket(a,r,i)
-    if level<3 and (i==2 or v) then return false,"Yard L3 to move or add a tap" end
     -- Saved cables can reconnect well after the outlet is visible.
     if v and require("sy_service").time(b)<30 then return false,"Waiting for saved cables" end
     if v and v:IsSocketConnectedOrHasCable() then return false,"Disconnect the cable first" end
@@ -207,15 +209,15 @@ function P.place(b,r,i,m)
         end
         return false,"Cannot save mount"
     end
-    return true,r.label.." / Tap "..i.." fitted"
+    return true,r.label.." / "..P.tapName(i).." fitted"
 end
 
 function P.checkReels(player) R.check(player,sockets) end
-function P.page(b,v,action,lines,level)
+function P.page(b,v,action,lines)
     local options={}
     for _,r in ipairs(lines) do
         if P.owned(b,r) then
-            for i=1,level>=3 and 2 or 1 do options[#options+1]={r,i} end
+            for i=1,2 do options[#options+1]={r,i} end
         end
     end
     if #options==0 then return "No auxiliary branches.\nVisit Ship Engineering from yard level 2.",0 end
@@ -230,9 +232,9 @@ function P.page(b,v,action,lines,level)
     local _,why=canPlace(b,r,i)
     local placed=M.read(S.read,tap(b,r,i))
     return table.concat({
-        ("%s   Tap %d   %d/%d    Up / Down"):format(r.label,i,n,#options),
+        ("%s   %s   %d/%d    Up / Down"):format(r.label,P.tapName(i),n,#options),
         "In / out    "..rate(r).." per tap"..(R.owned(b,r) and "    20 m reel" or ""),
-        level<3 and "First mount fixed until level 3" or "Two taps share the branch",
+        "Both taps connect directly to the same store",
         placed and ("Mounted   %d  %d  %d cm"):format(placed.x,placed.y,placed.z) or "Awaiting placement",
         "",
         why or "Build > Shipyard   /   Wall sockets",

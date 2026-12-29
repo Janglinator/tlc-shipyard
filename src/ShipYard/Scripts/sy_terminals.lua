@@ -214,7 +214,7 @@ function T.build(site,install)
                 rows[3]=quote and "Disconnect both taps first" or "High flow + 1 clear mounted tap"
             else
                 rows[2]=q.rate.." shared   /   in and out"
-                rows[3]="L2 fixed tap   /   L3 two movable"
+                rows[3]="Two direct taps to one store"
             end
             if ship and not service.mark and service.owned(ship,r) then
                 if not pinned then actions.left=nil end
@@ -226,7 +226,7 @@ function T.build(site,install)
                 rows[4]="Installed"
                 rows[5]="Original ports unchanged"
                 rows[6]="Build > Shipyard"
-                rows[7]=level<3 and "Yard L3 to move both taps" or "Move taps aboard ship"
+                rows[7]="Disconnect a tap to move it"
                 return rows
             end
             local list,enough=parts(q)
