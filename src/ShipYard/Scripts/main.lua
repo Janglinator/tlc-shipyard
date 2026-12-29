@@ -23,6 +23,7 @@ local drive=require("sy_drive")
 local hull=require("sy_hull")
 local armor=require("sy_armor")
 local cargo=require("sy_cargo")
+local moonpool=require("sy_moonpool")
 local vessel
 storage.observe()
 intro.observeAbandonment()
@@ -43,6 +44,7 @@ local function sync()
         build.reset()
         use.reset()
         vessel=nil
+        moonpool.sync(nil)
         wireless.sync(nil)
         drive.sync(nil)
         hull.sync(nil)
@@ -86,6 +88,7 @@ local function sync()
     node.sync(b,stores)
     generation.sync(b)
     local now=service.time(player)
+    moonpool.sync(b,now)
     machines.tick(b,now)
     vessel=b
     wireless.sync(b,now)
@@ -104,6 +107,7 @@ local function sync()
 end
 
 local function frame(pressed)
+    if not pressed then moonpool.frame(pc) end
     local s=current
     if not ready or not loc or not player or not pc then return end
     if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() or not player:IsValid()

@@ -1,0 +1,101 @@
+-- Branch-only prototype. A separate profile opts in via Saved/Moonpool.on.
+-- No order, save variables, character relocation or physics changes to the boat.
+local fit=require("sy_fit")
+local passage=require("sy_moon_passage")
+local surface=require("sy_moon_surface")
+local shaft=require("sy_moon_shaft")
+local M={}
+local pool,enabled,waiting,started,attempted
+
+local function valid(v)
+    return v and v:IsValid()
+end
+
+local function remove()
+    if not pool then return end
+    local old=pool
+    pool=nil
+    passage.restore(old.pass)
+    for _,v in pairs(old.originals or {}) do
+        if valid(v) then v:SetVisibility(true,false) end
+    end
+    if valid(old.ladder) then old.ladder:K2_DestroyActor() end
+    if valid(old.shell) then old.shell:K2_DestroyActor() end
+end
+
+local function ladder(p)
+    -- The native boat ladder handles mounting, movement and dismount. Its
+    -- overlap ends near sea level so a swimmer can pass freely underneath.
+    local g=StaticFindObject("/Script/Engine.Default__GameplayStatics")
+    local cl=StaticFindObject("/Game/Blueprints/Props/BP_Ladder_Boat.BP_Ladder_Boat_C")
+    local b,m=p.boat,p.math
+    local x=m:TransformLocation(b:GetTransform(),{X=-1739,Y=370,Z=0})
+    local r=m:ComposeRotators({Pitch=0,Roll=0,Yaw=180},b:K2_GetActorRotation())
+    local t=m:MakeTransform(x,r,{X=1,Y=1,Z=1})
+    p.ladder=g:BeginDeferredActorSpawnFromClass(b,cl,t,1,nil,0)
+    local a=p.ladder
+    assert(valid(a),"Missing boarding ladder")
+    a.Height={X=0,Y=0,Z=-240}
+    a.DisableCollisions=true
+    a.Visible=false
+    a.IsOnMovingObject=true
+    g:FinishSpawningActor(a,t,0)
+    a.RootComponent:SetMobility(2)
+    assert(a:K2_AttachToComponent(b.RootComponent,FName("None"),1,1,1,false),"Ladder attachment failed")
+end
+
+local function assemble(b)
+    local scope <close> = fit.beginSync(false)
+    local ctx=fit.space(b)
+    local why=fit.obstruction(ctx,{x=-1800,y=370,z=-68},70,70,104,106,{})
+    if why then return false,why end
+    pool={boat=b, math=ctx.math}
+    local cl=StaticFindObject("/Script/Engine.StaticMeshActor")
+    pool.shell=b:GetWorld():SpawnActor(cl,b:K2_GetActorLocation(),b:K2_GetActorRotation())
+    local a=pool.shell
+    assert(valid(a),"Shell creation failed")
+    a.StaticMeshComponent:SetMobility(2)
+    a.StaticMeshComponent:SetCollisionEnabled(0)
+    -- Snap all axes. SpawnActor alone can leave a small pitch/roll error
+    -- at the origin that turns into a large gap eighteen metres aft.
+    assert(a:K2_AttachToComponent(b.RootComponent,FName("None"),2,2,2,false),"Shell attachment failed")
+    pool.originals=surface.prepare(b,a)
+    shaft.build(a)
+    ladder(pool)
+    for _,v in pairs(pool.originals) do v:SetVisibility(false,false) end
+    return true
+end
+
+function M.sync(b,time)
+    if enabled==nil then
+        local dir=StaticFindObject("/Script/Engine.Default__BlueprintPathsLibrary"):ProjectSavedDir():ToString()
+        local f=io.open(dir.."Moonpool.on","r")
+        enabled=f~=nil
+        if f then f:close() end
+    end
+    if not enabled then return end
+    if not b or not valid(waiting) or waiting~=b then
+        remove()
+        waiting,started,attempted=b,time,false
+    end
+    if not b or attempted or time-started<8 then return end
+    attempted=true
+    local ok,ready,why=pcall(assemble,b)
+    if not ok or not ready then
+        remove()
+        print("[ShipYard] Moonpool unavailable / "..tostring(ok and why or ready).."\n")
+    else
+        print("[ShipYard] Aft moonpool open\n")
+    end
+end
+
+function M.frame(pc)
+    if not pool then return end
+    if not valid(pool.boat) or not valid(pool.shell) or not valid(pool.ladder)
+        or pool.shell:GetAttachParentActor()~=pool.boat then
+        remove()
+        return
+    end
+    passage.tick(pool,valid(pc) and pc:K2_GetPawn() or nil)
+end
+return M
