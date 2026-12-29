@@ -125,6 +125,7 @@ local function frame(pressed)
     if pressed and cabinet then return end
     if not pressed then flow.checkReels(player) end
     local placement=build.frame(pc,player,vessel,time,pressed)
+    if not placement and not cabinet then placement=moonpool.control(pc,player,pressed,time) end
     if not placement and not cabinet then placement=cargo.frame(pc,player,pressed,time) end
     if placement then use.prompt(placement) elseif not s then use.clear() end
     if not s then return end

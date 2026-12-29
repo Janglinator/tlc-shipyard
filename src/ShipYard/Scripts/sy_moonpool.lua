@@ -5,6 +5,7 @@ local passage=require("sy_moon_passage")
 local surface=require("sy_moon_surface")
 local shaft=require("sy_moon_shaft")
 local stop=require("sy_moon_stop")
+local gate=require("sy_moon_gate")
 local M={}
 local pool,enabled,waiting,started,attempted
 
@@ -28,10 +29,10 @@ end
 local function ladder(p)
     -- The native boat ladder handles mounting, movement and dismount. Its
     -- overlap ends near sea level so a swimmer can pass freely underneath.
-    local g=StaticFindObject("/Script/Engine.Default__GameplayStatics")
+    local g=p.clock
     local cl=StaticFindObject("/Game/Blueprints/Props/BP_Ladder_Boat.BP_Ladder_Boat_C")
     local b,m=p.boat,p.math
-    local x=m:TransformLocation(b:GetTransform(),{X=-1766,Y=171,Z=-328})
+    local x=m:TransformLocation(b:GetTransform(),{X=shaft.x,Y=shaft.y-shaft.ry+4,Z=-328})
     local r=m:ComposeRotators({Pitch=0,Roll=0,Yaw=90},b:K2_GetActorRotation())
     local t=m:MakeTransform(x,r,{X=1,Y=1,Z=1})
     p.ladder=g:BeginDeferredActorSpawnFromClass(b,cl,t,1,nil,0)
@@ -53,7 +54,7 @@ local function assemble(b)
     local why=fit.obstruction(ctx,{x=-1338,y=-140,z=-216},192,90,146,0,ignore)
         or fit.obstruction(ctx,{x=-1338,y=-145,z=-15},192,91,54,0,ignore)
     if why then return false,why end
-    pool={boat=b, math=ctx.math}
+    pool={boat=b,math=ctx.math,clock=StaticFindObject("/Script/Engine.Default__GameplayStatics")}
     local cl=StaticFindObject("/Script/Engine.StaticMeshActor")
     pool.shell=b:GetWorld():SpawnActor(cl,b:K2_GetActorLocation(),b:K2_GetActorRotation())
     local a=pool.shell
@@ -63,11 +64,12 @@ local function assemble(b)
     -- Snap all axes. SpawnActor alone can leave a small pitch/roll error
     -- at the origin that turns into a large gap eighteen metres aft.
     assert(a:K2_AttachToComponent(b.RootComponent,FName("None"),2,2,2,false),"Shell attachment failed")
-    pool.originals=surface.prepare(b,a)
-    shaft.build(a)
+    pool.originals,pool.keel=surface.prepare(b,a)
+    shaft.build(pool)
     shaft.water(pool)
     ladder(pool)
     for _,v in pairs(pool.originals) do v:SetVisibility(false,false) end
+    gate.update(pool,ctx.pc:K2_GetPawn(),0)
     return true
 end
 
@@ -90,7 +92,7 @@ function M.sync(b,time)
         remove()
         print("[ShipYard] Moonpool unavailable / "..tostring(ok and why or ready).."\n")
     else
-        print("[ShipYard] Aft moonpool open\n")
+        print("[ShipYard] Aft moonpool ready\n")
     end
 end
 
@@ -103,7 +105,11 @@ function M.frame(pc)
         return
     end
     local pawn=valid(pc) and pc:K2_GetPawn() or nil
+    gate.update(pool,pawn,pool.clock:GetTimeSeconds(pool.boat))
     passage.tick(pool,pawn)
     stop.tick(pool,pawn,pool.pass and pool.pass.wet and pawn:IsSwimming())
+end
+function M.control(pc,player,pressed,time)
+    return gate.control(pool,pc,player,pressed,time)
 end
 return M

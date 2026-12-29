@@ -39,6 +39,7 @@ function E.parts(shell,x,y,z)
         v:SetCollisionEnabled(0)
         v:SetGenerateOverlapEvents(false)
         assert(v:SetStaticMesh(mesh),id)
+        return v
     end
 
     return part

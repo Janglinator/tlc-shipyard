@@ -7,22 +7,38 @@
 1. Build the branch with `tools/build.ps1` in a clean staging directory. Use the [isolated environment](test-environment.md) and a disposable campaign. Create an empty `Moonpool.on` in that profile's `Saved` directory before launch.
 2. Keep the **port half of the stairs** from the engine room to the rear deck clear of builds and hoses. Wait about eight seconds after the ship loads. A detected obstruction leaves the original stairs intact for this visit. Reroute the line and reload. The dedicated test copy starts on the lower deck facing the entrance.
 3. Face aft from the lower deck. Take the illuminated passage on your right down four steps. The stairs on the left still go up to the pump deck. At the bottom, turn right for the exposed engine or left for the water.
-4. Walk into the pool facing away from the yellow ladder. Swim down past the illuminated frame and turn under the keel. Swim back up through the centre of the opening. Face the yellow ladder and swim toward it to climb onto the grating.
-5. To revert, exit on dry deck, quit the game and return to the regular profile. Removing the marker before launch also disables the experiment. For a clean package, switch back to main, move the prototype staging directory aside and rebuild. Never overwrite an existing campaign with a test copy.
+4. Aim at the yellow **ANCHOR** lever beside the pool. Use **E** or gamepad **X**. Raising the anchor retracts the ladder, closes the walking cover and seals the keel. Drop anchor here or at the helm to cut both drives and open the doors in reverse order. Wait for **POOL OPEN**. If the sign says **STEP CLEAR**, move off the cover onto the grating.
+5. Walk into the pool facing away from the yellow ladder. Swim down past the illuminated frame and turn under the keel. Swim back up through the centre of the opening. Face the yellow ladder and swim toward it to climb onto the grating.
+6. To revert, exit on dry deck, quit the game and return to the regular profile. Removing the marker before launch also disables the experiment. For a clean package, switch back to main, move the prototype staging directory aside and rebuild. Never overwrite an existing campaign with a test copy.
 
 ## How it works
 
 The game exports the three cooked surfaces once per ship. Temporary GLB streams are removed from the active profile before parsing. The mod cuts the deck, engine room liner and hull in disposable runtime copies, taking account of the liner's separate pivot. It hides the originals only after assembly succeeds. The boat keeps its original physics and buoyancy.
 
-The room spans approximately 4.3 × 11 m below the pump deck. The floor sits 68 cm below the engine room. The 2.58 × 3.06 m well is centred at ship-local (−1766, 320) cm. Water starts 19 cm below the rim, at Z −415 cm. The exclusion and the reflective surface move with the hull. The same ocean supplies swimming below it. The local level stays fixed relative to the ship as outside waves pass.
+The room spans approximately 4.3 × 11 m below the pump deck. The floor sits 68 cm below the engine room. The 3.70 × 3.68 m well is centred at ship-local (−1766, 320) cm. Water starts 19 cm below the rim, at Z −415 cm. The exclusion and the reflective surface move with the hull. The same ocean supplies swimming below it. The local level stays fixed relative to the ship as outside waves pass.
 
 The ceiling reveals the lower 93 cm of a suspended drive with five heads, an output flange, two slings and paired manifolds. It leaves about 2.1 m of standing clearance. All of it is visual. The real engine and electric motor still provide propulsion. The mod loads mesh references from the installed game.
 
-Only the controlled character's two capsules temporarily ignore Vehicle collision within the passage. Replacement floors, walls, steps and the ladder follow the boat. The game controls movement, swimming and climbing throughout. The swim capsule height blends below the surface to avoid a crouch bounce. The camera correction is confined to the well. Other actors and traces still encounter the stock hull.
+Only the controlled character's two capsules temporarily ignore Vehicle collision within the passage. Replacement floors, walls, steps and the ladder follow the boat. The game controls movement, swimming and climbing throughout. The swim capsule height blends below the surface to avoid a crouch bounce. The stock mesh smoother samples the original staircase even after its collision has been bypassed. While in the passage the character mesh follows the swept capsule directly, retaining its normal relative animation offsets. It returns to the smoother on exit. Extra first-person lens clearance applies only in the well. Other actors and traces still encounter the stock hull.
+
+The local lever drives the existing helm switch. The boat's actual anchor state controls both the lever and a 2.4-second door cycle. A pawn-only floor spans the well until the deck shutter clears and the ladder deploys. Standing on a closed cover delays opening. Raising anchor with the controlled character in the open well trips the anchor again. The inner door covers the water, so the anchor control and engine room remain reachable underway.
+
+The liner rolls into the original hull along the clipped triangle edges. A temporary panel uses the removed faces and their UVs during the stroke. The closed position uses the original uncut skin and turns off the lights in the well. This preserves the travel silhouette and the existing hydrodynamics. It adds no physical drag model. The wall sheets use ship-local geometry for the finish and seams. The winch, its axle and the lower guide share a mounting frame.
 
 On swimming into the well under throttle, the interlock uses the boat's native anchors, zeros both engine throttles and switches both modules off. It checks the modules attached to this boat once per swim entry. Walking through the room, wave drift and a swim with zero throttle leave the controls alone. The ship can coast after the cut. Climbing out never restarts the engines.
 
-## Room test record
+## Interlocked room test record
+
+T01 on Steam build 27464364, UE4SS 4.0.0, isolated Windows copy, powered berth fixture. Input was scripted. The local control was exercised through the mod's aimed interaction handler and the helm through its native switch.
+
+- Walk down the stairs, crouch repeatedly on the grated passage and in the engine bay, then return. The earlier visual offset approached a metre even though the capsule followed the stairs. In four crouch cycles at each position, the bottom of the capsule stayed within 0.5 cm of local Z −394 cm, including the normal 2 cm floor clearance. The mesh returned to the stock smoother on exit. Reviewed the frames, fittings and local panel seams from the deck and at close range.
+- The opening has about 72% more area. Its 24 edge segments trace the measured stern from Z −497 to −640 cm. Reviewed the moving panel from below and checked that the original hull was visible when sealed. From above, raising the anchor made a walkable cover. Dropping anchor from the helm with the player on top kept it closed until the player stepped clear.
+- On the recorded run the player used the lever twice, swam below Z −1050 cm, returned through the well, climbed out and walked back to the engine room. The boat re-anchored in a separate test that lifted the anchors during the dive. Both collision responses returned on exit. Teardown returned all three stock surfaces and removed the extra exclusion volume.
+- At 6.86 m/s with both drives under power, dropping anchor locally synchronized the bridge switch, deployed both anchors and immediately zeroed both throttles. Both modules subsequently reported off with zero power. The boat still coasts.
+- The planner and build succeeded. All 54 Lua tests passed offline and in UE4SS. The review recording uses reduced simulation speed at 30 frames per game second, with a temporary inspection light under the keel.
+- The native ladder can cause a short dip on mounting. Manual controller feel, extreme storms, saving while inside the well and changing onboard builds after the clearance check remain untested. Keep tests on disposable saves.
+
+## Earlier open-room test at 2428b35
 
 Steam build 27464364, UE4SS 4.0.0, M5 plus this branch, isolated Windows copies and scripted movement inputs. The test fixture descends from the powered berth copy. Two additional oxygen lines crossed the new entrance and were disconnected only in the disposable fixture.
 

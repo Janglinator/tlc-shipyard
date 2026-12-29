@@ -3,18 +3,10 @@
 local M={}
 local engines={"BP_Module_Engine_Diesel_C","BP_Module_Engine_Electric_C"}
 
-function M.tick(pool,pawn,inPoolWater)
-    if not inPoolWater or not pawn or not pawn:IsValid() or pawn==pool.boat then
-        pool.diver=nil
-        return
-    end
-    if pool.diver==pawn then return end
-    local b=pool.boat
+-- Resolve only on an anchor command or a new swim. Do not use speed
+-- through waves as a proxy for throttle.
+function M.engage(b,force)
     if not b:IsValid() or b:IsActorBeingDestroyed() then return end
-    pool.diver=pawn
-
-    -- Resolve once on entry. Never scan the world in a steady swim or use
-    -- wave-induced boat velocity to decide whether the propeller is driven.
     local drives={}
     local underway=math.abs(b:GetThrottleActual())>.001
     for _,class in ipairs(engines) do
@@ -28,7 +20,7 @@ function M.tick(pool,pawn,inPoolWater)
             end
         end
     end
-    if not underway then return end
+    if not force and not underway then return end
     if not b.AnchorsDropped then b:DropAnchors() end
     for _,c in ipairs(drives) do
         c:SetThrottle(0)
@@ -36,4 +28,12 @@ function M.tick(pool,pawn,inPoolWater)
     end
 end
 
+function M.tick(pool,pawn,inPoolWater)
+    if not inPoolWater or not pawn or not pawn:IsValid() or pawn==pool.boat then
+        pool.diver=nil
+    elseif pool.diver~=pawn then
+        pool.diver=pawn
+        M.engage(pool.boat,false)
+    end
+end
 return M

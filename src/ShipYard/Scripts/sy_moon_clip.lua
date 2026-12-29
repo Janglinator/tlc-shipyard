@@ -19,7 +19,9 @@ local function area(a,b,c)
     return (y*w-z*v)^2+(z*u-x*w)^2+(x*v-y*u)^2>1e-14
 end
 
-function clip.cut(section,x0,x1,y0,y1,z0,z1)
+-- Optionally keep the offcut as a separate section. Sharing the intersection
+-- points makes the travel panel match the exact crease, UVs and normals.
+function clip.cut(section,x0,x1,y0,y1,z0,z1,keep)
     if x0>=x1 or y0>=y1 or z0>=z1 then return section end
     local vertices,indices=section.vertices,section.indices
     local count=#vertices
@@ -90,12 +92,17 @@ function clip.cut(section,x0,x1,y0,y1,z0,z1)
         end
         -- An overlapping bounding box can still miss the actual triangle.
         for n=3,#poly do
-            if area(points[poly[1]],points[poly[n-1]],points[poly[n]]) then return pieces end
+            if area(points[poly[1]],points[poly[n-1]],points[poly[n]]) then return pieces,poly end
         end
     end
 
-    local out,remap
-    local function emit(i)
+    local function newSection()
+        local out={}
+        for key,value in pairs(section) do out[key]=value end
+        out.vertices,out.indices,out.normals,out.uv,out.tangents={},{},{},{},{}
+        return out,{}
+    end
+    local function emit(out,remap,i)
         local mapped=remap[i]
         if not mapped then
             mapped=#out.vertices
@@ -111,32 +118,36 @@ function clip.cut(section,x0,x1,y0,y1,z0,z1)
         end
         out.indices[#out.indices+1]=mapped
     end
+    local function fan(out,remap,poly)
+        for p=3,#poly do
+            local u,v,w=poly[1],poly[p-1],poly[p]
+            if area(points[u],points[v],points[w]) then
+                emit(out,remap,u) emit(out,remap,v) emit(out,remap,w)
+            end
+        end
+    end
 
+    local out,remap,door,doorMap
     for n=1,#indices,3 do
         local i,j,k=indices[n]+1,indices[n+1]+1,indices[n+2]+1
         local a,b,c=vertices[i],vertices[j],vertices[k]
-        local pieces
+        local pieces,offcut
         if not ((a.X<=x0 and b.X<=x0 and c.X<=x0) or (a.X>=x1 and b.X>=x1 and c.X>=x1)
             or (a.Y<=y0 and b.Y<=y0 and c.Y<=y0) or (a.Y>=y1 and b.Y>=y1 and c.Y>=y1)
             or (a.Z<=z0 and b.Z<=z0 and c.Z<=z0) or (a.Z>=z1 and b.Z>=z1 and c.Z>=z1)) then
-            pieces=subtract(i,j,k)
+            pieces,offcut=subtract(i,j,k)
         end
         if pieces then
             if not out then
-                out,remap={},{}
-                for key,value in pairs(section) do out[key]=value end
-                out.vertices,out.indices,out.normals,out.uv,out.tangents={},{},{},{},{}
-                for p=1,n-1 do emit(indices[p]+1) end
+                out,remap=newSection()
+                if keep then door,doorMap=newSection() end
+                for p=1,n-1 do emit(out,remap,indices[p]+1) end
             end
-            for _,part in ipairs(pieces) do
-                for p=3,#part do
-                    local u,v,w=part[1],part[p-1],part[p]
-                    if area(points[u],points[v],points[w]) then emit(u) emit(v) emit(w) end
-                end
-            end
-        elseif out then emit(i) emit(j) emit(k) end
+            for _,part in ipairs(pieces) do fan(out,remap,part) end
+            if keep then fan(door,doorMap,offcut) end
+        elseif out then emit(out,remap,i) emit(out,remap,j) emit(out,remap,k) end
     end
-    return out or section
+    return out or section,door
 end
 
 return clip

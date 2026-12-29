@@ -2,6 +2,7 @@
 -- collision, water mask or physics body. Cooked render buffers are GPU-only.
 local glb=require("sy_moon_glb")
 local clip=require("sy_moon_clip")
+local keel=require("sy_moon_keel")
 local shaft=require("sy_moon_shaft")
 local surface={}
 local function object(path)
@@ -38,17 +39,41 @@ local function stream(mesh,outer)
     return glb.read(result)
 end
 
--- All three originals are axis aligned. The liner has a different pivot.
-local function create(shell,source,cut)
-    local m=object("/Script/Engine.Default__KismetMathLibrary")
-    local origin=m:InverseTransformLocation(shell:GetTransform(),source:K2_GetComponentLocation())
-    local x,y,z=origin.X,origin.Y,origin.Z
-    local ident={Translation={X=x,Y=y,Z=z},Rotation={X=0,Y=0,Z=0,W=1},Scale3D={X=1,Y=1,Z=1}}
+local function procedural(shell,ident)
     local v=shell:AddComponentByClass(object("/Script/ProceduralMeshComponent.ProceduralMeshComponent"),false,ident,false)
     assert(v and v:IsValid(),"No procedural surface")
     v:SetMobility(2)
     v:SetCollisionEnabled(0)
     v:SetGenerateOverlapEvents(false)
+    return v
+end
+
+local function add(v,i,s,mat)
+    v:CreateMeshSection(i,s.vertices,s.indices,s.normals,s.uv,{},s.tangents,false)
+    v:SetMaterial(i,mat)
+    assert(v:IsMeshSectionVisible(i),"Missing surface section")
+end
+
+local function lining(mesh,i,s,r,g,b,lit)
+    local base=lit and "/Game/ModulesAnimations/Common/Materials/FakeEmissive_Inst.FakeEmissive_Inst"
+        or "/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"
+    local mat=StaticFindObject(base)
+    if not mat:IsValid() then mat=LoadAsset(base) end
+    add(mesh,i,s,mat)
+    local instance=mesh:CreateDynamicMaterialInstance(i,mat,FName("None"))
+    instance:SetVectorParameterValue(FName("Color"),{R=r,G=g,B=b,A=1})
+    return instance
+end
+
+-- All three originals are axis aligned. The liner has a different pivot.
+local function create(shell,source,cut,opening)
+    local m=object("/Script/Engine.Default__KismetMathLibrary")
+    local origin=m:InverseTransformLocation(shell:GetTransform(),source:K2_GetComponentLocation())
+    local x,y,z=origin.X,origin.Y,origin.Z
+    local ident={Translation={X=x,Y=y,Z=z},Rotation={X=0,Y=0,Z=0,W=1},Scale3D={X=1,Y=1,Z=1}}
+    local v=procedural(shell,ident)
+    local bounds={cut[1]-x,cut[2]-x,cut[3]-y,cut[4]-y,cut[5]-z,cut[6]-z,opening}
+    local pieces={}
     local materials={}
     for j=0,source:GetNumMaterials()-1 do
         local mat=source:GetMaterial(j)
@@ -56,17 +81,27 @@ local function create(shell,source,cut)
     end
     local changed=false
     for i,s in ipairs(stream(source.StaticMesh,shell)) do
-        local part=clip.cut(s,cut[1]-x,cut[2]-x,cut[3]-y,cut[4]-y,cut[5]-z,cut[6]-z)
+        local part,door=clip.cut(s,table.unpack(bounds))
+        if door then pieces[#pieces+1]=door end
         if part~=s then changed=true end
         if #part.indices>0 then
             local mat=assert(materials[part.material],"Unknown surface "..part.material)
-            v:CreateMeshSection(i-1,part.vertices,part.indices,part.normals,part.uv,{},part.tangents,false)
-            v:SetMaterial(i-1,mat)
-            assert(v:IsMeshSectionVisible(i-1),"Missing surface section")
+            add(v,i-1,part,mat)
         end
     end
     assert(changed,"No intersection with hull")
-    return v
+    if not opening then return end
+    local rails,sides=keel.build(pieces,bounds,shaft.level+10-z)
+    local well=procedural(shell,ident)
+    local steel=lining(well,0,rails.steel,.13,.17,.19)
+    lining(well,1,rails.enamel,.04,.10,.12)
+    lining(well,2,rails.guide,.04,2.9,3.2,true)
+    local door=procedural(shell,ident)
+    add(door,0,rails.inside,steel)
+    for i,s in ipairs(pieces) do add(door,i,s,assert(materials[s.material])) end
+    door:SetVisibility(false,false)
+    return {skin=v,door=door,liner=well,x=x,y=y,z=z,
+        blockers=keel.blockers(sides,x,y,z,-396)}
 end
 
 function surface.prepare(b,shell)
@@ -83,10 +118,35 @@ function surface.prepare(b,shell)
         end
     end
     assert(found.SM_Deck and found.Hull_Hull_Geo and found.SM_EngineRoom,"Incompatible ship")
-    create(shell,found.Hull_Hull_Geo,{shaft.x-shaft.rx,shaft.x+shaft.rx,
-        shaft.y-shaft.ry,shaft.y+shaft.ry,-710,-400})
+    local hatch=create(shell,found.Hull_Hull_Geo,{shaft.x-shaft.rx,shaft.x+shaft.rx,
+        shaft.y-shaft.ry,shaft.y+shaft.ry,-710,-400},true)
     create(shell,found.SM_Deck,{-1534,-1140,-230,-50,-354,-71})
     create(shell,found.SM_EngineRoom,{-1565,-1140,-230,-50,-442,-92})
-    return found
+    return found,hatch
+end
+
+-- The panel unseats inboard and retracts forward, into the deeper part of
+-- the hull. At the travel stop draw the original skin for a seamless seal.
+function surface.setOpen(pool,fraction)
+    local h=pool.keel
+    local f=math.max(0,math.min(1,fraction))
+    if h.f==f then return end
+    local closed=f==0
+    if h.f==nil or closed~=(h.f==0) then
+        pool.originals.Hull_Hull_Geo:SetVisibility(closed,false)
+        h.skin:SetVisibility(not closed,false)
+        for _,v in ipairs(pool.wetParts) do v:SetVisibility(not closed,false) end
+    end
+    if f<1 then
+        local slide=math.max(0,(f-.07)/.93)
+        h.door:K2_SetRelativeLocation({X=h.x+slide*(shaft.rx*2+2),
+            Y=h.y,Z=h.z+math.min(1,f/.07)*3},false,{},false)
+    end
+    local moving=f>0 and f<1
+    if h.moving~=moving then
+        h.door:SetVisibility(moving,false)
+        h.moving=moving
+    end
+    h.f=f
 end
 return surface

@@ -10,12 +10,12 @@ local function well(p,margin)
     return math.abs(p.X-shaft.x)<shaft.rx-margin and math.abs(p.Y-shaft.y)<shaft.ry-margin
 end
 
-function P.inside(p,active)
+function P.inside(p,active,sealed)
     -- Keep the upper deck and the remaining flight of stairs on stock collision.
     -- Both entrances have a short overlap for restoring the original responses.
     if p.Z>=(active and -100 or -145) then return false end
     if p.Z<=-395 then
-        return p.Z>=(active and -795 or -760) and well(p,active and 0 or 30)
+        return not sealed and p.Z>=(active and -795 or -760) and well(p,active and 0 or 30)
     end
     if p.X<-1540 and p.X>-1995 and math.abs(p.Y)<565 then return true end
     if active then return p.X>=-1540 and p.X<-1040 and p.Y>-238 and p.Y<-46 end
@@ -132,10 +132,30 @@ local function view(s,ship,m)
     cam:K2_SetRelativeLocation(offset,false,{},false)
 end
 
+-- The native mesh smoother follows the uncut stair and can lift the head
+-- and feet up to a metre above the capsule. Keep the original posture and
+-- animation offsets but use the swept capsule as the visual base here.
+local function footing(state,enter)
+    local pawn=state.pawn
+    if not pawn:IsValid() then return end
+    local mesh=pawn.Mesh
+    if not mesh or not mesh:IsValid() then return end
+    if enter then
+        local smoother=pawn.MeshSmoother
+        if smoother and smoother:IsValid() and mesh:GetAttachParent():GetAddress()==smoother:GetAddress()
+            and mesh:K2_AttachToComponent(pawn.CapsuleComponent,FName("None"),0,0,0,false) then
+            state.smoother=smoother
+        end
+    elseif state.smoother and state.smoother:IsValid() and mesh:GetAttachParent():GetAddress()==pawn.CapsuleComponent:GetAddress() then
+        mesh:K2_AttachToComponent(state.smoother,FName("None"),0,0,0,false)
+    end
+end
+
 function P.restore(state)
     if not state then return end
     clearView(state)
     releaseHeight(state)
+    footing(state,false)
     for _,entry in ipairs(state) do
         local c=entry.c
         if c:IsValid() and c:GetCollisionResponseToChannel(VEHICLE)==0 then
@@ -153,12 +173,13 @@ function P.tick(pool,pawn)
     if not pawn or not pawn:IsValid() or pawn==pool.boat then return end
     local ship=pool.boat:GetTransform()
     local p=pool.math:InverseTransformLocation(ship,pawn:K2_GetActorLocation())
-    if not P.inside(p,state~=nil) then
+    if not P.inside(p,state~=nil,pool.sealed) then
         if state then P.restore(state) pool.pass=nil end
         return
     end
+    local wet=not pool.sealed and well(p,0) and p.Z<-300 and pawn.CharacterMovement.MovementMode~=1
     if state then
-        state.wet=well(p,0) and p.Z<-300
+        state.wet=wet
         if state.wet then
             surface(state,p.Z)
             view(state,ship,pool.math)
@@ -180,7 +201,8 @@ function P.tick(pool,pawn)
     entries.fullHeight=pawn.bIsCrouched and 100 or pawn.CapsuleComponent:GetUnscaledCapsuleHalfHeight()
     pool.pass=entries
     for _,entry in ipairs(entries) do entry.c:SetCollisionResponseToChannel(VEHICLE,0) end
-    entries.wet=well(p,0) and p.Z<-300
+    footing(entries,true)
+    entries.wet=wet
     if entries.wet then surface(entries,p.Z) end
 end
 return P
