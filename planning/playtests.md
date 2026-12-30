@@ -6,7 +6,9 @@ Use these IDs in GitHub issues. Start with [T01 on an isolated copy](../docs/tes
 
 ## T01
 
-**Prepared saves on the playtest host.** With the optional [Scenarios helper](../docs/field-notes.md#prepared-saves), compare the eight titles in Load Game with the focused details panel. Load each on disposable copies. Replace a prepared slot in the disposable profile with a different save and reopen the menu. Only exact matches should keep their test names. Leave autosaves, personal campaigns and empty slots unchanged.
+**Prepared saves on the playtest host.** In PowerShell, run `& "$env:LOCALAPPDATA\ShipYardLab\Playtest\ShipYard Playtest.exe" --check` for a file check without starting the game. Launch from Steam and the desktop in separate runs. Both should start at **Powered berth - Rivet & refits** and offer the same [eight manual saves](../docs/field-notes.md#prepared-saves) in Load Game. Compare each title with the focused details panel and load each on disposable copies. Slots 6 and 7 should have all 107 finite orders, including the room and dive services.
+
+Replace slot 0 with a new campaign in the disposable profile. Reopen the menu and check that its native title returns. Restore the older powered berth copy, then **Moonpool - dive services**. Only exact matches should keep their test names. Leave autosaves, personal campaigns and empty slots unchanged.
 
 **Build, install and disable.** Record the game build, mod revision, loader, other mods and settings. In an isolated test profile, prepare disposable copies of a pre-beacon save, a post-beacon save and a crowded vessel. Keep untouched originals and a clean pre-install restore point outside the test profile.
 
@@ -102,9 +104,13 @@ Expect ceilings of 2, 3, 4, 5 and 6 for zero through four distinct completions. 
 
 Repeat on a [crowded vessel](../physical-refits.md). Obstruct the first new tank’s workshop bank with a crate or crossing hose between Review and Install. Clear it, choose **Recheck** and verify that payment still needs explicit confirmation. Repeat with the Gyro Deck installed first and last. Expect no charge for a blocked bank, a fixed footprint through Mk IV and no displaced builds. Check the deck for unwanted barrels and the grates for visual-only tank details. Try the grinder. Connect a hose to B, then save and reload. Verify quantity and connection. Check that a second tank activates its own socket without adding another panel.
 
-**Aft moonpool.** Test the [paid room and fittings](../docs/moonpool.md) on disposable copies. Include a blocked fit, an occupied cover on reload, an external cable during an attempted departure, and a dive and return in waves. Use the Moonpool section of the [player log](fieldwork.md) for the safety checks.
+**Aft moonpool.** On disposable copies, check an unowned hull and a blocked fit. Load **Moonpool - dive services** and walk straight down the stairs. Check that the deck panel matches the green deck, the overhead engine is gone and the wall fittings are flush. Walk and crouch against each wall and fixture. The camera should stay outside the player model.
+
+Save on the dry grating and again while swimming in the open shaft. Reload each from a fresh launch. Check that the room, floor and water are ready when play resumes. Expect the game to restore position without preserving momentum or an active climb. Check **STEP CLEAR** with an occupied cover. Test the [heal station, 900 m sonar and dive power](../docs/moonpool.md). Try to depart with a lead attached, then disconnect and verify normal propulsion. Dive and return in waves using the [player log](fieldwork.md) for the safety checks.
 
 ## T09
+
+**Ship machinery.** With no machines installed, check for **No integrated machines** on the wall display. There should be no bars or selectable rows. Fit a generator alone, then one production line. Only installed machines should appear, with **Pause production** available once a production line is fitted. Aim at each row with **E** or gamepad **X** and compare the result with PECO. Repeat with all nine lines on **Machinery & wireless power**.
 
 **Onboard navigation and Appearance.** Open Engineering on the ship's PECO terminal or the selected PECO-style cabinet fallback. Use keyboard and mouse, then a controller where supported. Check selection, back, close, reopen and restoration of ship controls. Visit the original PECO functions before and after. Verify D-pad selection, X to apply, A to confirm and B to go back. Play a cartridge and confirm the right stick moves the camera after exiting. Repeat with keyboard X and pointer clicks. Test the fallback after detachment and verify a single icon and footer after reload.
 

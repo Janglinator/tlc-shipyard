@@ -10,6 +10,10 @@ local names={
     "All upgrades - loaded ship",
     "All upgrades - empty ship"
 }
+-- There are eight manual slots. New kits keep the powered berth as the
+-- automatic start and use its duplicate slot for the paid dive room.
+-- A restored berth or an older kit still gets the original title.
+local dive="Moonpool - dive services"
 
 -- A player may have used the slot for something else. Match the entire
 -- reference file, even when two different saves happen to be the same size.
@@ -45,7 +49,8 @@ local function catalog()
     for i,title in ipairs(names) do
         local slot=path(save:GetSaveGameSlotNameForIndex(user,i-1,false,false))
         if slot==user.."/"..user.."_"..(i-1) then
-            slots[slot]={title=title,file=root.."/"..slot..".sav",reference=folder.."/Scenarios/"..title..".sav",rows={}}
+            local choices=i==1 and {dive,title} or {title}
+            slots[slot]={choices=choices,file=root.."/"..slot..".sav",folder=folder.."/Scenarios/",rows={}}
         end
     end
     return slots
@@ -79,11 +84,17 @@ local function update()
                 -- Cache strings by row, never references to game objects.
                 local id=w:GetAddress()
                 if s.rows[id]~=w.Text:ToString() then
-                    s.matched=matches(s.file,s.reference)
-                    if s.matched then w:SetText(FText(s.title),0) end
+                    s.title=nil
+                    for _,title in ipairs(s.choices) do
+                        if matches(s.file,s.folder..title..".sav") then
+                            s.title=title
+                            w:SetText(FText(title),0)
+                            break
+                        end
+                    end
                     s.rows[id]=w.Text:ToString()
                 end
-                titles[s.file]=s.matched and s.title or nil
+                titles[s.file]=s.title
             end
         end
     end

@@ -149,7 +149,6 @@ function M.sync(b,time)
     end
     -- Keep a blocked restore visible long enough to read. Only try to
     -- rebuild after a background survey shows that the obstruction moved.
-    if time-started<8 then return end
     if problem then
         if problem.recheck and time>=problem.recheck then
             if clearance(b,true) then problem.recheck=time+5
@@ -165,6 +164,9 @@ function M.sync(b,time)
     if not ok or not ready then
         remove()
         local msg=tostring(ok and why or ready)
+        -- Missing streamed meshes can become available on subsequent
+        -- service passes. Roll back every partial assembly before retrying.
+        if not ok and time-started<8 then return end
         print("[ShipYard] Moonpool unavailable / "..msg.."\n")
         problem={recheck=ok and time+5 or nil,expires=time+15,
             message="Moonpool unavailable\n"..msg.."\n"..(ok and "Clear work area" or "Check and reload")}

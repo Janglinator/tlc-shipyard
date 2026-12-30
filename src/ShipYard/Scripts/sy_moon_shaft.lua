@@ -3,7 +3,7 @@
 -- The skin turns inward at the bottom corners. Keep the floor short of
 -- X -2014 at Y 630 and the side sills inside Y 646 at Z -411. The 90 cm
 -- aft walk and the winch-side return give dry access with the gate open.
-local shaft={level=-415,x=-1745,y=336,rx=164,ry=168,entry=-236,half=90,
+local shaft={level=-415,x=-1745,y=336,rx=164,ry=168,entry=-236,half=90,landing=-69.32,
     aft=-2006,side=632,front=-1118}
 -- Port leaves a channel outside the passage. Starboard ends at the
 -- untouched stair stringer. Exclude wall and ceiling thickness from
@@ -61,7 +61,7 @@ function shaft.build(pool)
     local base=asset("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")
     local glow=asset("/Game/ModulesAnimations/Common/Materials/FakeEmissive_Inst.FakeEmissive_Inst")
     local palette={porcelain={.43,.46,.44},mist={.375,.41,.41},rubber={.019,.029,.032}, steel={.14,.19,.21}, enamel={.04,.10,.12},
-        yellow={.89,.40,.016}, guide={.04,2.9,3.2}}
+        oxide={.32,.055,.026},yellow={.89,.40,.016},guide={.04,2.9,3.2}}
     local materials={}
     local function transform(x,y,z,w,d,h)
         return {Translation={X=x,Y=y,Z=z},Rotation={X=0,Y=0,Z=0,W=1},
@@ -98,8 +98,7 @@ function shaft.build(pool)
         end
         return v
     end
-    local engine=require("sy_moon_engine")
-    local part=engine.parts(shell,0,0,0)
+    local part=require("sy_moon_parts")(shell)
     local function light(x,y,z,radius,intensity,r,g,b)
         local p=shell:AddComponentByClass(asset("/Script/Engine.PointLightComponent"),false,transform(x,y,z,100,100,100),false)
         p:SetMobility(2)
@@ -123,7 +122,11 @@ function shaft.build(pool)
     end
     -- Outer jamb lines up with the LV3 engine at Y -326. Retain the native
     -- stair flight up to the new divider and cap the exposed upper landing.
-    floor(-1550,-1095,port,stairs,-69)
+    -- The procedural SM_Deck skin supplies the painted top. Keep the
+    -- physical tread level with that skin and the backing below it.
+    local top=shaft.landing
+    bar(-1322.5,lane,top-9,455,2*half,18)
+    bar(-1322.5,lane,top-8,455,2*half,15,"enamel")
     floor(-1145,-1000,port,stairs,-328)
     for i=1,4 do
         local x,z=-1145-(i-.5)*39,-328-i*17
@@ -134,8 +137,8 @@ function shaft.build(pool)
     floor(-1550,-1301,port,stairs,-396,"grate")
     for _,side in ipairs({-1,1}) do
         local y=lane+side*(half-5)
-        bar(-1323,y,-234,454,16,333)
-        trim.liner(bar,-1323,y,-234,454,10,332,side>0 and 180 or 0)
+        bar(-1323,y,-236,454,16,332)
+        trim.liner(bar,-1323,y,-236,454,10,330,side>0 and 180 or 0)
         part("beam",-1323,y,-312,454,14,10)
         part("pipe",-1323,y,-253,454,16,16)
         bar(-1330,y-side*9,-309,338,2,3,"guide")
@@ -194,17 +197,12 @@ function shaft.build(pool)
     floor(aft+4,x-w,y-d,y+d,-396,"grate")
     floor(x+w,-1550,y-d,y+d,-396)
     floor(aft+4,-1550,y+d,side-5,-396,"grate")
-    engine.build(shell,-1382,-486,-93)
     trim.build(part,bar,light,pool,asset)
-    -- The slings hang slightly below the engine itself.
-    bar(-1382,-486,-139,330,149,94)
-    bar(-1536,-486,-127,52,100,68)
-    bar(-1382,-486,-117,320,191,56)
     -- Protect both open edges above the passage.
-    part("rail",-1325,stairs-6,-19,15,429,100,90)
-    part("rail",-1111,lane,-19,15,172,100)
-    bar(-1325,stairs-6,-19,429,11,100)
-    bar(-1111,lane,-19,11,172,100)
+    part("rail",-1325,stairs-6,top+50,15,429,100,90)
+    part("rail",-1111,lane,top+50,15,172,100)
+    bar(-1325,stairs-6,top+50,429,15,100)
+    bar(-1111,lane,top+50,15,172,100)
     -- Only the coaming has constant depth. The liner and its supports
     -- terminate at the edge computed from the ship's skin.
     for _,v in ipairs(pool.keel.blockers) do bar(v.x,v.y,v.z,v.w,v.d,v.h) end

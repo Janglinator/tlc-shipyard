@@ -71,13 +71,16 @@ local player={IsValid=yes,InteractiveDetectorPointerComponent={IsValid=yes,bAllo
 function pc:K2_GetPawn() return player end
 local objects={["/Script/Engine.Default__KismetMathLibrary"]=mathlib,
     ["/Script/Engine.Default__KismetSystemLibrary"]=k}
-local lines,toggled={},{}
+local lines,ids,toggled={},{},{}
 local machines={
-    rows=function(ship) assert(ship==b) return lines end,
+    rows=function(ship) assert(ship==b) return lines,ids end,
     toggle=function(ship,i)
-        assert(ship==b and lines[i] and lines[i]~="")
+        assert(ship==b)
+        local line
+        for n,id in ipairs(ids) do if i==id then line=n break end end
+        assert(line,"Unexpected switch ID")
         toggled[#toggled+1]=i
-        lines[i]=i==10 and "Resume production" or "Machine "..i.." Running"
+        lines[line]=i==10 and "Resume production" or "Machine "..i.." Running"
     end
 }
 local optional=false
@@ -119,17 +122,29 @@ end
 local function checkMachines()
     local a=spawned[#spawned]
     local start,buttons=#toggled,#actions
-    for i=1,9 do lines[i]="" end
-    lines[10]="Pause production"
+    lines,ids={},{}
     C.sync(b,"machines")
     assert(C.ready(b) and spawned[#spawned]==a)
-    assert(not aim(0,true,nil,157.9))
-    assert(#a.covers==9 and a.labels[1].text=="SHIP MACHINERY")
-    for i,c in ipairs(a.covers) do
-        assert(c.visible and a.labels[2+i].text=="")
-        lines[i]="Machine "..i.." Off"
+    for i=1,10 do
+        assert(not aim(0,true,nil,163-i*5.1) and a.labels[2+i].text=="")
     end
+    assert(#a.covers==0 and a.labels[1].text=="SHIP MACHINERY")
+    assert(a.labels[2].text=="No integrated machines" and #toggled==start)
+    lines,ids={"Air Off","Wind Off","Pause production"},{3,9,10}
     C.sync(b,"machines")
+    assert(aim(0,false,nil,157.9) and a.labels[3].text=="> Air Off <")
+    assert(a.labels[2].text=="Aim and press E or pad X" and a.labels[4].text=="Wind Off")
+    assert(not aim(0,true,nil,142.6))
+    for n,id in ipairs(ids) do
+        assert(aim(0,true,nil,163-n*5.1))
+        assert(toggled[start+n]==id and a.labels[2+n].text=="> "..lines[n].." <")
+    end
+    start=start+3
+    lines,ids={},{}
+    for i=1,9 do lines[i],ids[i]="Machine "..i.." Off",i end
+    lines[10],ids[10]="Pause production",10
+    C.sync(b,"machines")
+    assert(aim(0,true,nil,157.9) and #toggled==start,"Swapped row consumed old press")
     opaque=true
     assert(not aim(0,true,nil,157.9))
     opaque=false
@@ -137,14 +152,14 @@ local function checkMachines()
     for i=1,10 do
         assert(aim(i%2==1 and -30 or 30,true,nil,163-i*5.1))
         assert(toggled[start+i]==i and a.labels[2+i].text=="> "..lines[i].." <")
-        if i<10 then assert(not a.covers[i].visible) end
     end
     assert(#toggled==start+10 and #actions==buttons)
-    lines[1]=""
+    lines,ids={},{}
     C.sync(b,"machines")
-    assert(not aim(0,true,nil,157.9) and a.covers[1].visible)
+    assert(not aim(0,true,nil,157.9) and a.labels[2].text=="No integrated machines")
+    for i=1,10 do assert(a.labels[2+i].text=="") end
     C.sync(b)
-    assert(spawned[#spawned]==a and aim(0,false) and not a.covers[1].visible)
+    assert(spawned[#spawned]==a and aim(0,false))
 end
 local function check()
     local start=#actions
@@ -204,4 +219,4 @@ optional,crowded,cables=true,false,{}
 C.sync(b)
 assert(C.site(b).d==1,"Avoid transmitter and node on first two sites")
 C.sync(nil)
-print("Checked cabinet mounts, covers, all machinery controls, fallback, obstruction, aim, focus and release")
+print("Checked cabinet mounts, compact machinery controls, fallback, obstruction, aim, focus and release")

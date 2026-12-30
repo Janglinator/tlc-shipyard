@@ -83,7 +83,7 @@ Buy upgrades at Ship Engineering. For manual placement, press **B**, open **Ship
 
 ## Integrated machinery cabinet
 
-Mount the cabinet on the starboard bulkhead beside the lower engine room door. Unused positions start with blank covers. Installing a machine fills its position with a labeled switch and operating indicator. Keep those controls synchronized with Engineering. The cabinet only needs a full navigation surface if it hosts the fallback.
+Mount the cabinet on the starboard bulkhead beside the lower engine room door. List only installed machines, in the same order as Engineering. Show “No integrated machines” when empty. Include production pause only when a production machine is fitted. Keep those controls synchronized with Engineering. The cabinet only needs a full navigation surface if it hosts the fallback.
 
 Keep tier numbers on PECO and at the yard. Both cargo hatches show the shared weight limit, and the local machinery controls show each line’s operating state. This also applies when the cabinet hosts the fallback.
 

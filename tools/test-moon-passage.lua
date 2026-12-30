@@ -183,6 +183,21 @@ cm.MovementMode=1
 step(-1880,512,-294,true,false)
 step(-1880,512,-294,true,false)
 assert(camera.RelativeLocation.X==37)
+assert(suit.bOwnerNoSee,"Don't show the inside of the helmet against a dry fitting")
+-- The eye has crossed both faces of the narrow rail. Keep it on
+-- the approach side, without changing the swept capsule.
+pool.guards={{x=-1920,y=510,z=-289,a=15,b=75,c=112}}
+step(-1880,512,-294,true,false)
+assert(camera.RelativeLocation.X==65 and suit.bOwnerNoSee)
+pool.guards={}
+step(-1880,512,-294,true,false)
+visible()
+-- Avoid undoing another system's decision to hide a mesh.
+suit.bOwnerNoSee=true
+pool.guards={{x=-1968,y=510,z=-289,a=35,b=75,c=112}}
+step(-1880,512,-294,true,false)
 step(-961,-236,-225,false,false)
+assert(suit.bOwnerNoSee)
+suit.bOwnerNoSee=false
 visible()
 print("Moonpool boundaries, native swim transitions and cleanup passed")

@@ -113,12 +113,7 @@ local function build(p)
     end
     p.title=label(0,169,6,amber)
     p.status=label(0,162,4.4,aqua)
-    p.rows,p.keys,p.covers={},{},{}
-    for i=1,9 do
-        local cover=part("steel",rowZ-i*rowPitch,86,2.5,4.2,11.9)
-        cover:SetVisibility(false,false)
-        p.covers[i]=cover
-    end
+    p.rows,p.keys={},{}
     -- The storage overview can contain the heading and all nine lines.
     for i=1,10 do p.rows[i]=label(0,rowZ-i*rowPitch-2,4.3,white) end
     for i,btn in ipairs(buttons) do p.keys[i]=label(btn[3],102,4.1,aqua) end
@@ -142,7 +137,7 @@ function C.sync(b,mode)
     if panel then
         panel.dirty=true
         if panel.mode~=mode then
-            panel.mode,panel.drawn,panel.hot,panel.lines=mode,nil,nil,nil
+            panel.mode,panel.drawn,panel.hot,panel.lines,panel.ids=mode,nil,nil,nil,nil
         end
     end
     if retry and retry>0 then retry=retry-1 return end
@@ -181,7 +176,7 @@ local function aim(p,pc,player)
     local hot
     if p.mode=="machines" then
         local i=math.floor((rowZ-z)/rowPitch+.5)
-        if math.abs(x)<=44 and i>=1 and i<=10 and p.lines[i] and p.lines[i]~="" then hot=i end
+        if math.abs(x)<=44 and p.ids[i] then hot=i end
     elseif math.abs(z-104)<=5 then
         for i,btn in ipairs(buttons) do
             if math.abs(x-btn[3])<=11 then hot=i break end
@@ -195,28 +190,30 @@ end
 
 local function switches(p,pc,player,pressed)
     local machines=require("sy_machines")
+    local previous=p.ids
     if p.dirty then
-        local nextLines=machines.rows(p.b)
-        p.dirty=not p.drawn or table.concat(nextLines,"\n")~=p.lastLines
-        p.lines=nextLines
+        p.lines,p.ids=machines.rows(p.b)
+        p.dirty=not p.drawn or table.concat(p.lines,"\n")~=p.lastLines
     end
     local hot=aim(p,pc,player)
-    if pressed and hot and p.drawn then
-        machines.toggle(p.b,hot)
-        p.lines=machines.rows(p.b)
+    -- Never apply an input to a new machine that just moved into this row.
+    if pressed and hot and previous and previous[hot]==p.ids[hot] then
+        machines.toggle(p.b,p.ids[hot])
+        p.lines,p.ids=machines.rows(p.b)
         p.dirty=true
     end
     if not p.drawn then
         p.title:K2_SetText(FText("SHIP MACHINERY"))
-        p.status:K2_SetText(FText("Aim and press E or pad X"))
         for _,t in ipairs(p.keys) do t:K2_SetText(FText("")) end
+    end
+    if not previous or #previous~=#p.ids then
+        p.status:K2_SetText(FText(#p.ids>0 and "Aim and press E or pad X" or "No integrated machines"))
     end
     if p.dirty or hot~=p.hot then
         for i,t in ipairs(p.rows) do
             local line=p.lines[i] or ""
-            if p.covers[i] then p.covers[i]:SetVisibility(line=="",false) end
             t:K2_SetText(FText(i==hot and "> "..line.." <" or line))
-            t:SetTextRenderColor(i==hot and amber or i==10 and aqua or white)
+            t:SetTextRenderColor(i==hot and amber or p.ids[i]==10 and aqua or white)
         end
         p.lastLines=table.concat(p.lines,"\n")
         p.dirty,p.drawn,p.hot=false,true,hot
@@ -229,7 +226,6 @@ function C.frame(pc,player,pressed,view)
     if not p or not valid(p.b) or not valid(p.actor) then return false end
     if p.mode=="machines" then return switches(p,pc,player,pressed) end
     if not p.drawn then
-        for _,cover in ipairs(p.covers) do cover:SetVisibility(false,false) end
         for _,t in ipairs(p.rows) do t:SetTextRenderColor(white) end
     end
     local hot=aim(p,pc,player)

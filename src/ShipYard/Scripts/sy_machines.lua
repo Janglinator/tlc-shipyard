@@ -143,14 +143,31 @@ function M.summary(b)
     return ("%d fitted   %d running   %d waiting"):format(total,running,waiting)
 end
 
-function M.rows(b)
-    local rows={}
+-- Visible lines are compact. Switches keep their recipe IDs even when
+-- another order inserts a new line ahead of the current selection.
+local function controls(b)
+    local ids,production={},false
     for i,r in ipairs(R.list) do
-        local m=M.mark(b,r)
-        rows[i]=m>0 and (r.label.."   /   "..status(b,r)) or ""
+        if M.mark(b,r)>0 then
+            ids[#ids+1]=i
+            if not r.generator then production=true end
+        end
     end
-    rows[10]=paused(b) and "Resume production" or "Pause production"
-    return rows
+    if production then ids[#ids+1]=10 end
+    return ids
+end
+
+local function pauseLabel(b)
+    return paused(b) and "Resume production" or "Pause production"
+end
+
+function M.rows(b)
+    local rows,ids={},controls(b)
+    for line,i in ipairs(ids) do
+        local r=R.list[i]
+        rows[line]=i==10 and pauseLabel(b) or r.label.."   /   "..status(b,r)
+    end
+    return rows,ids
 end
 
 local function rates(map,mult,short)
@@ -166,22 +183,26 @@ local function rates(map,mult,short)
 end
 function M.page(b,v,action,lines,level)
     if level<4 then return "MACHINE SHOP\n\nUnlock at yard level 4." end
+    local ids=controls(b)
+    if #ids==0 then
+        v.machine=nil
+        return "MACHINERY\n\nNo integrated machines"
+    end
+    local current
+    for n,id in ipairs(ids) do if v.machine==id then current=n break end end
     local delta=action=="up" and -1 or action=="down" and 1 or 0
-    local i=((v.machine or 1)-1+delta)%10+1
+    local line=((current or 1)-1+delta)%#ids+1
+    local i=ids[line]
     v.machine=i
-    if action=="apply" then M.toggle(b,i) end
-    local top=("Up / Down    %d of 10    /    Machinery"):format(i)
+    if action=="apply" and current then M.toggle(b,i) end
+    local top=("Up / Down    %d of %d    /    Machinery"):format(line,#ids)
     if i==10 then
-        return table.concat({top,"",M.summary(b),"",M.rows(b)[10].."    [Set]",
+        return table.concat({top,"",M.summary(b),"",pauseLabel(b).."    [Set]",
             "Keeps generation and propulsion available.",
             "Resume respects individual switches."},"\n")
     end
     local r=R.list[i]
     local mark=M.mark(b,r)
-    if mark==0 then
-        return table.concat({top,"",r.label.."    /    Not installed","",
-            "Visit Ship Engineering at the yard.","Up from line 1 for production pause."},"\n")
-    end
     local s,reason,fraction=status(b,r)
     local mult=R.speed[mark]
     local input=rates(r.inputs,mult,r.id=="React")
@@ -191,6 +212,6 @@ function M.page(b,v,action,lines,level)
         (reason and "Rated   " or "")..rates(r.outputs,mult*(fraction or 1)),
         input~="" and "In   "..input or "Source   "..r.source,
         "",enabled(b,r) and "Switch off    [Set]" or "Switch on    [Set]",
-        "Up from line 1 for production pause."},"\n"),mark/3
+        ids[#ids]==10 and "Up from line 1 for production pause." or ""},"\n"),mark/3
 end
 return M

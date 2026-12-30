@@ -29,7 +29,7 @@ function finish.new()
             local source=component:GetMaterial(slot)
             local name=source and source:IsValid() and source:GetFName():ToString()
             local key=replace[name]
-            if name=="WorldGridMaterial" and (id=="gearbox" or id=="generator") then key=metal end
+            if name=="WorldGridMaterial" and id=="gearbox" then key=metal end
             if key then
                 if materials[key]==nil then
                     local path="/Game/AssetSets/CoreModularPieces/"..key.."."..key:match("[^/]+$")

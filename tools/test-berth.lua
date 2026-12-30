@@ -137,3 +137,34 @@ for _,dir in ipairs({1,-1}) do
     run(-dir*2950,-dir*200,yaw-56)
 end
 print("Checked full-hull berth limits and all twelve tool contacts on offset, angled and reversed hulls")
+
+-- A save switch may recycle native addresses, including the world and
+-- components on the old Rivet rig. No cleanup calls may cross worlds.
+main=nil
+function api:BoxTraceSingleByProfile() return false end
+local world={IsValid=function()return true end,GetAddress=function()return 99 end}
+local player={pos=at(0,0,0),GetWorld=function()return world end,
+    K2_GetActorLocation=function(self)return self.pos end}
+local count,stops=0,0
+function deps.sy_geometry.new(w)
+    count=count+1
+    local root={name="StaticMeshActor_"..count}
+    function root:IsValid()return not self.dead end
+    function root:GetFName()return self end
+    function root:ToString()return self.name end
+    local site={world=w,ready=true,actors={root},beacons={}}
+    function site.stopAnimation() stops=stops+1 end
+    function site.remove() site.stopAnimation() end
+    return site
+end
+local first=Y.update("one",player)
+assert(Y.update("one",player)==first)
+local second=Y.update("two",player)
+assert(second~=first and stops==0,"Touched a previous world's lights on travel")
+second.actors[1].name="UnrelatedActor"
+local third=Y.update("two",player)
+assert(third~=second and stops==0,"Reused a stale yard")
+third.actors[1].dead=true
+assert(Y.update("two",player)~=third and stops==0,"Tore down an expired world")
+player.pos=at(160000,0,0)
+assert(not Y.update("two",player) and stops==1,"Must stop live effects on distance stream-out")

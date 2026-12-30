@@ -5,8 +5,8 @@
 ## Fitting and using the room
 
 1. At yard level 2, complete the ship diagnostic and open **Ship Engineering → Moonpool** with the ship berthed. Fit the room first. The [terminal bills](economy.md#moonpool) and [raw materials](materials.md#moonpool-and-dive-services) cover the six orders.
-2. Clear the port edge of the aft staircase and both under-deck bays of player equipment and crossing cables. The yard checks these spaces before payment. The stock pump line has its own covered channel. After loading, allow about eight seconds for the ship and room to assemble. An obstruction leaves the original surfaces visible. Move the obstruction and the room will retry.
-3. Face aft from the lower deck. Take the illuminated passage on your right down four steps. The stairs on the left still go up to the pump deck. The yellow **ANCHOR** control is straight ahead. Turn right for the exposed engine or left for the pool.
+2. Clear the port edge of the aft staircase and both under-deck bays of player equipment and crossing cables. The yard checks these spaces before payment. The stock pump line has its own covered channel. The paid room now starts assembling as soon as the ship is playable. An obstruction leaves the original surfaces visible. Move the obstruction and the room will retry.
+3. Face aft from the lower deck. Take the illuminated passage on your right down four steps. The stairs on the left still go up to the pump deck. The yellow **ANCHOR** control is straight ahead. Turn right for the service lockers and pressure bottles or left for the pool.
 4. Use **E** or gamepad **X** on the lever. Raising anchor retracts the ladder, closes the walking cover and seals the keel. Dropping anchor here or at the helm cuts both drives and opens the doors. Wait for **POOL OPEN**. If the sign says **STEP CLEAR**, move off the cover onto the grating.
 5. Walk into the water facing away from the yellow ladder. Swim through the illuminated frame and turn under the keel. Swim back through the centre, face the ladder and swim toward it to climb out.
 
@@ -18,7 +18,7 @@
 
 The dial points bow up. For each of the four nearest returns the list gives the mineral, clockwise bearing from the bow, horizontal distance from the pool and depth below mean sea level. A bearing of 090 degrees means directly to starboard. Only loaded deposits can appear.
 
-**Save on the dry grating.** Loading a [mid-dive save](rc51.md#reproducible-limitation) can put you in the sea under the stern while the room rebuilds. Swim back through the lit opening and face the ladder. If you load standing on a closed cover with **STEP CLEAR** showing, walk off it onto the grating.
+**Reloading inside the room.** The game restores your position. The mod fits the paid room and applies its collision rules on entry, without moving your character. On dry grating you should still be standing there. Inside the open shaft, swimming resumes and the sea can move you. In tests, a ladder save resumed standing on the closed cover instead of attached to a rung. For **STEP CLEAR**, walk onto the grating and let the cover open. Keep a separate dry save before diving, especially if you are moving equipment near the stairs.
 
 Exit on dry deck and disconnect any external lead before changing versions. Keep the matching mod with an upgraded save. To remove it, restore a pre-upgrade backup.
 
@@ -30,11 +30,11 @@ The main span measures 4.48 × 12.50 m. Port and starboard bays extend 4.26 m fo
 
 The floor sits 68 cm below the engine room. The 3.28 × 3.36 m well is centred at ship-local (−1745, 336) cm, clear of the rudder fitting and the aft path. Water starts 19 cm below the rim, at Z −415 cm. The exclusion and the reflective surface move with the hull. The same ocean supplies swimming below it. The local level stays fixed relative to the ship as outside waves pass.
 
-The passage jamb meets the yellow engine at Y −326 cm. Moving the passage 96 cm to port gives that width back to the upper staircase. The landing, railing, overhead drive and generator follow the new partition. Station trim uses local material variants on the moving shell so its wear follows the ship.
+The passage jamb meets the yellow engine at Y −326 cm. Moving the passage 96 cm to port gives that width back to the upper staircase. The railing follows the partition. The upper landing uses the surrounding deck material and a clean region of its texture. Station trim uses local material variants on the moving shell so its wear follows the ship.
 
-The ceiling reveals the lower 93 cm of a suspended drive with five heads, an output flange, two slings and paired manifolds. It leaves about 2.1 m of standing clearance. All of it is visual. The real engine and electric motor still provide propulsion. The mod loads mesh references from the installed game.
+The decorative overhead engine has been removed. Ceiling lights sit between the ribs. Lockers, a vent and a pressure bottle rack occupy the port bay. Mounts and straps join the pipes, winch and cylinders to the bulkheads. A red stripe follows the lower skirting. The real engine and electric motor still provide propulsion.
 
-Only the controlled character's two capsules temporarily ignore Vehicle collision within the passage. Replacement floors, walls, steps and the ladder follow the boat. The game controls movement, swimming and climbing throughout. The swim capsule height blends below the surface to avoid a crouch bounce. The stock mesh smoother samples the original staircase even after its collision has been bypassed. While in the passage the character mesh follows the swept capsule directly, retaining its normal relative animation offsets. It returns to the smoother on exit. Solid guards also keep the first-person lens clear of fittings. At the ladder the camera briefly follows the capsule, sampling the original head socket to smooth the grab. It reattaches as the view clears the lip. Other actors and traces still encounter the stock hull.
+Only the controlled character's two capsules temporarily ignore Vehicle collision within the passage. Replacement floors, walls, steps and the ladder follow the boat. The game controls movement, swimming and climbing throughout. The swim capsule height blends below the surface to avoid a crouch bounce. The stock mesh smoother samples the original staircase even after its collision has been bypassed. While in the passage the character mesh follows the swept capsule directly, retaining its normal relative animation offsets. It returns to the smoother on exit. The view stops at the first panel between the capsule and the eye. While the camera is pushed back, the game hides the suit from its wearer and restores its original visibility when the view clears. At the ladder the camera briefly follows the capsule, sampling the original head socket to smooth the grab. It reattaches as the view clears the lip. Other actors and traces still encounter the stock hull.
 
 The local lever drives the existing helm switch. The boat's actual anchor state controls both the lever and a 2.4-second door cycle. A pawn-only floor spans the well until the deck shutter clears and the ladder deploys. Standing on a closed cover delays opening. Raising anchor with the controlled character in the open well trips the anchor again. The inner door covers the water, so the anchor control and engine room remain reachable underway.
 
@@ -46,7 +46,19 @@ The liner rolls into the original hull along the clipped triangle edges. A tempo
 
 On swimming into the well under throttle, the interlock uses the boat's native anchors, zeros both engine throttles and switches both modules off. It checks the modules attached to this boat once per swim entry. Walking through the room, wave drift and a swim with zero throttle leave the controls alone. The ship can coast after the cut. Climbing out never restarts the engines.
 
+## Restore and refit checks
+
+[SY-520 / #66](https://github.com/Janglinator/tlc-shipyard/issues/66) · T01, T08, T09, T10, T12. Steam build 27464364 and UE4SS 4.0.0, with disposable copies, scripted input, offscreen rendering and audio muted.
+
+- Cold starts and direct save changes used the native loader. At 0.01 s the submerged character was at local Z −511 cm. At 0.24 s the character was swimming at −513 cm inside the open shaft. The [older candidate](rc51.md#reproducible-limitation) had pushed the swimmer beneath the hull by then. The first eligible update now starts the build. A missing mesh gets a short retry window. A blocked footprint still leaves the original skin in place and checks again every five seconds.
+- Dry grating restored at Z −294 cm with the cover open. The occupied cover and ladder saves restored with a solid floor, disabled ladder and **STEP CLEAR**. Stepping off the occupied cover gave **POOL OPEN** and enabled the ladder. The saved dive lead reconnected after streaming and a helm lift attempt dropped the anchor again.
+- Inspected the green landing, the port bay and the clear ceiling. Walked into the anchor control, plain aft wall, lockers and pressure bottle rack. Crouched at the lever. The lens stayed outside the suit and the normal view returned on backing away. Checked the empty machinery screen and the full nine-machine list with production pause.
+- Loaded all [nine prepared scenarios](field-notes.md#prepared-saves) including the automatic start. Both all-upgrade ships exposed 21 Build choices, nine machine controls, the room, one heal station, a submerged outlet and sonar Mk III. Saves without the room retained the original landing. Each upgraded level 6 equipment save passed direct socket ID and module ownership checks. Both fully upgraded ships had nine stores and 44 sockets. Repeated travel after the Rivet lighting fix produced no ShipYard errors.
+- Both Lua runners passed 63 suites. Retest on physical inputs, in storms and during long sessions. Door sound, an underwater city under sustained load and naturally streamed ore at maximum range still need player checks.
+
 ## Paid room test record
+
+These earlier checks predate the restore and refit changes above.
 
 T01, T08 and T10 on Steam build 27464364 with UE4SS 4.0.0. These checks used an isolated copy of a loaded ship, offscreen rendering, scripted aim and movement, and muted audio.
 

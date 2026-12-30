@@ -108,19 +108,31 @@ local function hideEquipment(s,actor)
     end
 end
 
--- Apply the same clearance to the first-person lens as to the pawn.
--- Select the face approached by the body. This keeps the camera on
--- the player's side of thin panels even if the eye has passed the face.
+-- Clip the horizontal reach at eye height. A crouch or a fast turn can
+-- put the eye all the way through a thin panel in a single frame.
+local function slab(start,delta,extent,lo,hi)
+    if delta==0 then
+        if math.abs(start)<extent then return lo,hi end
+        return
+    end
+    local a,b=(-extent-start)/delta,(extent-start)/delta
+    if a>b then a,b=b,a end
+    lo,hi=math.max(a,lo),math.min(b,hi)
+    if lo<hi then return lo,hi end
+end
 local function clearFittings(boxes,body,p)
+    local dx,dy=p.X-body.X,p.Y-body.Y
+    local reach=1
     for _,v in ipairs(boxes) do
-        if math.abs(p.X-v.x)<v.a and math.abs(p.Y-v.y)<v.b and math.abs(p.Z-v.z)<v.c then
-            local dx,dy,dz=body.X-v.x,body.Y-v.y,body.Z-v.z
-            local a,b,c=math.abs(dx)-v.a,math.abs(dy)-v.b,math.abs(dz)-v.c
-            if a>=b and a>=c then p.X=v.x+(dx>0 and v.a or -v.a)
-            elseif b>=c then p.Y=v.y+(dy>0 and v.b or -v.b)
-            else p.Z=v.z+(dz>0 and v.c or -v.c) end
+        if math.abs(p.Z-v.z)<v.c then
+            local x,y=body.X-v.x,body.Y-v.y
+            if math.abs(x)>=v.a or math.abs(y)>=v.b then
+                local lo,hi=slab(x,dx,v.a,0,reach)
+                if lo then reach=slab(y,dy,v.b,lo,hi) or reach end
+            end
         end
     end
+    if reach<1 then p.X,p.Y=body.X+dx*reach,body.Y+dy*reach end
 end
 
 -- The grab animation lowers the head as swimming hands off to climbing.
@@ -164,18 +176,6 @@ local function view(s,ship,m,pool,body)
     local p=m:InverseTransformLocation(ship,m:TransformLocation(head,s.home))
     local t=math.max(0,math.min(1,(-320-p.Z)/75,(p.Z+755)/100))
     if not s.wet then t=0 end
-    -- The socket can move through the diver's own collar when constrained.
-    -- Suppress only the owner's view of their suit during the passage.
-    if t>0 and not s.hidden then
-        s.hidden={}
-        hideEquipment(s,s.pawn)
-        local gear={}
-        s.pawn:GetAttachedActors(gear,true,false)
-        for _,ref in ipairs(gear) do
-            local actor=ref:get()
-            if actor:IsValid() and actor:GetOwner()==s.pawn then hideEquipment(s,actor) end
-        end
-    end
     t=t*t*(3-2*t)
     local x,y=p.X-shaft.x,p.Y-shaft.y
     local target={X=p.X+(limit(x,shaft.rx)-x)*t,Y=p.Y+(limit(y,shaft.ry)-y)*t,Z=p.Z}
@@ -187,6 +187,19 @@ local function view(s,ship,m,pool,body)
     if t==0 and target.X==p.X and target.Y==p.Y and target.Z==p.Z then
         if s.adjusted or s.hidden then clearView(s) else s.camera=nil end
         return
+    end
+    -- On deck as well as in water, shortening the camera arm can expose
+    -- the inside of the suit. Restore exactly the meshes we changed as
+    -- soon as the normal head position clears the guard.
+    if not s.hidden then
+        s.hidden={}
+        hideEquipment(s,s.pawn)
+        local gear={}
+        s.pawn:GetAttachedActors(gear,true,false)
+        for _,ref in ipairs(gear) do
+            local actor=ref:get()
+            if actor:IsValid() and actor:GetOwner()==s.pawn then hideEquipment(s,actor) end
+        end
     end
     s.adjusted=true
     -- The movement tick advances the head animation before the next
@@ -250,12 +263,12 @@ function P.tick(pool,pawn)
     end
     local wet=not pool.sealed and well(p,0) and p.Z<-300 and pawn.CharacterMovement.MovementMode~=1
     if state then
+        if state.wet and not wet then clearView(state) end
         state.wet=wet
         if state.wet then
             surface(state,p.Z)
         else
             releaseHeight(state)
-            if state.hidden or state.climb then clearView(state) end
         end
         view(state,ship,pool.math,pool,p)
         return

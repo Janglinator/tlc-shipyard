@@ -29,6 +29,7 @@ storage.observe()
 intro.observeAbandonment()
 
 local synced,lastError,current,game,pc,loc,player
+local entering=true
 local nextService,lastFrame
 local function fitOut(site)
     service.build(site)
@@ -40,6 +41,7 @@ local function sync()
     ready,current=false,nil
     game=FindFirstOf("VoyageGameInstance")
     if not game:IsValid() or game:GetCurrentState():ToString()~="Playing" then
+        entering=true
         fit.advance(nil)
         build.reset()
         use.reset()
@@ -61,7 +63,10 @@ local function sync()
     local previous=loc
     loc=FindFirstOf("VoyageLocatorSubsystem")
     pc=FindFirstOf("PlayerController")
-    if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() then return end
+    if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() then
+        entering=true
+        return
+    end
     if not previous or not previous:IsValid() or previous:GetAddress()~=loc:GetAddress() then build.reset() end
     player=pc:K2_GetPawn()
     if not player:IsValid() then return end
@@ -89,6 +94,7 @@ local function sync()
     generation.sync(b)
     local now=service.time(player)
     local diveWarning=moonpool.sync(b,now)
+    entering=false
     machines.tick(b,now)
     vessel=b
     wireless.sync(b,now)
@@ -106,8 +112,36 @@ local function sync()
     else use.clear() end
 end
 
+-- A spawn in the well intersects the stock hull. Waiting for the next
+-- half-second inventory pass can eject the swimmer on the first physics
+-- step. Restore the paid geometry and capsule together on entry.
+local function enter()
+    if not game or not game:IsValid() then game=FindFirstOf("VoyageGameInstance") end
+    if not game:IsValid() or game:GetCurrentState():ToString()~="Playing" then return end
+    local world=FindFirstOf("VoyageLocatorSubsystem")
+    if not world:IsValid() or world.bLoadingInProgress then return end
+    local controller=FindFirstOf("PlayerController")
+    if not controller:IsValid() then return end
+    local pawn=controller:K2_GetPawn()
+    if not pawn:IsValid() then return end
+    ready,current=false,nil
+    pc,entering=controller,false
+    local scope <close> = S.beginSync()
+    if S.check() and S.read("Level")>=2 then
+        local b=boat()
+        if b and b.VoyagePersistentActor.PersistentUniqueId~=0 then
+            moonpool.sync(b,service.time(pawn))
+        end
+    end
+end
+
 local function frame(pressed)
-    if not pressed then moonpool.frame(pc) end
+    if not pressed then
+        -- A direct load can replace the controller between service passes.
+        if not entering and not pc:IsValid() then entering=true end
+        if entering then enter() end
+        if not entering then moonpool.frame(pc) end
+    end
     local s=current
     if not ready or not loc or not player or not pc then return end
     if not loc:IsValid() or loc.bLoadingInProgress or not pc:IsValid() or not player:IsValid()

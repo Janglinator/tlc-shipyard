@@ -1,5 +1,12 @@
 # ShipYard changes
 
+## 0.5.0-m5 · Moonpool and machinery fixes #66
+
+- The paid room now restores as the ship becomes playable. In-water saves can resume inside the shaft. Walk off the cover if you see **STEP CLEAR** after loading.
+- The green upper landing matches the deck. Service lockers, pressure bottles and overhead lights replace the decorative engine. Walking into a wall or fitting keeps the camera clear of the suit.
+- Both machinery controls show only installed lines. An empty cabinet reads **No integrated machines**.
+- Changing saves discards the previous yard’s lighting references.
+
 ## 0.5.0-m5 · Aft moonpool #64 and #65
 
 - Buy the [moonpool](https://github.com/Janglinator/tlc-shipyard/blob/main/docs/moonpool.md) at yard level 2. Both side bays now open beneath the rear deck. Drop anchor to open the covers, then swim through the hull.

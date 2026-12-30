@@ -65,8 +65,23 @@ local function lining(mesh,i,s,r,g,b,lit)
     return instance
 end
 
+-- Continue the adjacent green plate across the stair infill. The barge
+-- material uses an atlas. Fold U back into the unmarked plating at the
+-- port seam, away from the painted lines and trim at the old opening.
+function surface.landing(bounds,z)
+    local x0,x1,y0,y1=table.unpack(bounds,1,4)
+    local deck={vertices={{X=x0,Y=y0,Z=z},{X=x0,Y=y1,Z=z},{X=x1,Y=y1,Z=z},{X=x1,Y=y0,Z=z}},
+        indices={0,1,2,0,2,3},normals={},tangents={},
+        uv={{X=2.424,Y=.445},{X=2.24,Y=.445},{X=2.24,Y=.853},{X=2.424,Y=.853}}}
+    for i=1,4 do
+        deck.normals[i]={X=0,Y=0,Z=1}
+        deck.tangents[i]={TangentX={X=0,Y=-1,Z=0},bFlipTangentY=false}
+    end
+    return deck
+end
+
 -- All three originals are axis aligned. The liner has a different pivot.
-local function create(shell,source,cut,opening)
+local function create(shell,source,cut,opening,deck)
     local m=object("/Script/Engine.Default__KismetMathLibrary")
     local origin=m:InverseTransformLocation(shell:GetTransform(),source:K2_GetComponentLocation())
     local x,y,z=origin.X,origin.Y,origin.Z
@@ -80,8 +95,14 @@ local function create(shell,source,cut,opening)
         materials[mat:GetFName():ToString()]=mat
     end
     local changed=false
-    for i,s in ipairs(stream(source.StaticMesh,shell)) do
+    local sections=stream(source.StaticMesh,shell)
+    for i,s in ipairs(sections) do
         local part,door=clip.cut(s,table.unpack(bounds))
+        if deck then
+            -- The old raised stair rim and the last tread nose sit above
+            -- the deck cut. Stop short of the intact cabin sill at X -1166.
+            part=clip.cut(part,bounds[1],-1167-x,bounds[3],bounds[4],bounds[6],-58-z)
+        end
         if door then pieces[#pieces+1]=door end
         if part~=s then changed=true end
         if #part.indices>0 then
@@ -90,6 +111,9 @@ local function create(shell,source,cut,opening)
         end
     end
     assert(changed,"No intersection with hull")
+    if deck and materials.Upr_Desk_Inst then
+        add(v,#sections,surface.landing(bounds,shaft.landing-z),materials.Upr_Desk_Inst)
+    end
     if not opening then return end
     local rails,sides=keel.build(pieces,bounds,shaft.level+10-z)
     local well=procedural(shell,ident)
@@ -121,7 +145,7 @@ function surface.prepare(b,shell)
     local hatch=create(shell,found.Hull_Hull_Geo,{shaft.x-shaft.rx,shaft.x+shaft.rx,
         shaft.y-shaft.ry,shaft.y+shaft.ry,-710,-400},true)
     local port,stairs=shaft.entry-shaft.half,shaft.entry+shaft.half
-    create(shell,found.SM_Deck,{-1550,-1095,port,stairs,-354,-68})
+    create(shell,found.SM_Deck,{-1550,-1095,port,stairs,-354,-68},false,true)
     create(shell,found.SM_EngineRoom,{-1565,-1080,port,stairs,-442,-68})
     return found,hatch
 end

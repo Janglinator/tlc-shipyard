@@ -12,20 +12,20 @@ Run `node tools/fieldbook.mjs` from the repository to build `dist/ShipYard-Playt
 
 ### Prepared saves
 
-The isolated playtest starts at the powered berth. Use **Load Game** to switch tests. For an ordinary campaign, choose **New Game** and save in an empty slot or reuse the verified copy of the powered berth as described below. The prepared saves use staged resources and progression.
+Open **ShipYard Playtest** from Steam or the desktop. Both shortcuts use the same isolated installation. Every launch loads **Powered berth - Rivet & refits** with the yard online and Diesel Mk I fitted. This starting save is separate from the eight manual slots. Relaunch to return to the berth. Choose **Load Game** for the other scenarios or to resume your own progress. The prepared saves use staged resources and progression.
 
-| Load Game title | What to test |
-| --- | --- |
-| Powered berth - Rivet & refits | Return to the launch state, with power online and Diesel Mk I fitted. |
-| Offline yard - repairs & power | Diagnose the three faults, charge the starter and switch on the yard. |
-| Level 6 - storage orders | Start at Engineering with all six yard levels open and no ship storage upgrades. |
-| PECO - plumbing & reserves | Check the nine Mk I stores, wall taps, reels and reserve controls before adding machines. |
-| Machinery & wireless power | Test nine machines and wireless power, or take baseline handling measurements. |
-| Ship handling & armor | Compare the same equipment with all seven handling orders installed. |
-| All upgrades - loaded ship | Start at the helm with the existing deck build, storage and wiring. Check access, transfers and clearance. |
-| All upgrades - empty ship | Try a fresh layout on the same hull with loose cargo and player builds cleared. Retain the engine cylinders and the stabilizer required for upgraded handling. |
+| Slot | Load Game title | What to test |
+| --- | --- | --- |
+| 0 | Moonpool - dive services | Start near the aft stairs. Walk down to the anchor lever and turn left for the [diving well](moonpool.md), heal station, submerged outlet and 900 m sonar. |
+| 1 | Offline yard - repairs & power | Diagnose the three faults, charge the starter and switch on the yard. |
+| 2 | Level 6 - storage orders | Start at Engineering with all six yard levels open and no ship storage upgrades. |
+| 3 | PECO - plumbing & reserves | Check the nine Mk I stores, wall taps, reels and reserve controls before adding machines. |
+| 4 | Machinery & wireless power | Test nine Mk I machines and wireless power, or take baseline handling measurements. |
+| 5 | Ship handling & armor | Compare the same equipment with all seven handling orders installed. |
+| 6 | All upgrades - loaded ship | Check access and transfers on the crowded ship. Two gas cables crossed the room footprint. Their 8 m and 12 m runs were returned to the backpack. |
+| 7 | All upgrades - empty ship | Rebuild the deck with loose cargo and player builds cleared. The engine cylinders, stabilizer and integrated fittings remain. |
 
-The final pair starts with a powered level 6 yard and the 101 purchases available before the moonpool update. Cargo stops at Mk VI (1,200 kg). Solar and wind are on. Other machines and wireless start off. These two archived saves predate [#65](https://github.com/Janglinator/tlc-shipyard/issues/65). Buy the room and services separately at **Ship Engineering → Moonpool**. The current campaign has 107 finite orders after commissioning.
+Slots 6 and 7 include **all 107 finite orders** at yard level 6. Both have Cargo Mk VI (1,200 kg), the moonpool, dive power, healing and sonar Mk III. Solar and wind start on. Other machines and wireless start off. Use **Build → Shipyard** to place the purchased fittings. The archived versions of this pair had 101 orders and predated [the room](https://github.com/Janglinator/tlc-shipyard/issues/65).
 
 For [#63](https://github.com/Janglinator/tlc-shipyard/issues/63), buy **High flow** for one resource at level 2. Place **Tap A** and **Tap B** through **Build → Shipyard → Wall sockets**. Disconnect each lead before moving its socket. Transfer through each and check the same internal store in PECO. Confirm other resources stay locked until purchased.
 
@@ -37,11 +37,11 @@ For [#59](https://github.com/Janglinator/tlc-shipyard/issues/59) and [#61](https
 - Look through the engine room grating. Toggle a tank shell in **Appearance** and check the same socket, stored amount and capacity again. The shell should offer no dismantle action and the deck should remain free of ShipYard barrels. Leave player-built tanks in place.
 - Check both hatch lids from straight on and at an angle. Each should show the same capacity. Look up the cargo mark in **Overview**. Check the machinery controls beside the engine room door on the starboard bulkhead, including the workshop side near the lower hatch. Switch a line and compare its state with **Machinery** in PECO.
 
-**All eight manual slots are occupied with the full set.** The first manual slot is also the powered berth that the launcher loads from a separate seed. For a campaign, verify that the first slot still matches its powered berth reference before reusing it. Save subsequent progress to that same slot. If the slot already contains a campaign, back it up separately before any replacement. After a manual save changes, select it by its native slot title. To restore a prepared test, close the game, back up the changed file and copy the matching reference back under the original numbered filename.
+**All eight manual slots are occupied with the full set.** For an ordinary campaign, choose **New Game**. If you need space, check that slot 0 still says **Moonpool - dive services** and has its backup before reusing it. Continue saving in that slot and look for its native title on subsequent loads. To restore a prepared test, close the game, back up any progress and copy the matching reference back under the original numbered filename. Restoring the previous powered berth copy to slot 0 also restores its title.
 
-The [optional Scenarios helper](../tools/Scenarios/Scripts/main.lua) names the menu row and details panel. The game identifies a manual save by its numbered filename. Renaming that file would break slot lookup. This helper reads the files and changes only the displayed text. If a save changes, its original test name disappears when the menu reopens.
+The [optional Scenarios helper](../tools/Scenarios/Scripts/main.lua) names the menu row and details panel. The game identifies a manual save by its numbered filename. Renaming that file would break slot lookup. This helper reads the files and changes only the displayed text. If a save changes, its original test name disappears when the menu reopens. Removing the helper's `enabled.txt` restores native labels.
 
-For a separate test host, prepare your own eight manual slots in the order shown. With the game closed, keep a copy of each under `ShipYardLab/Playtest/Scenarios` alongside the isolated `Profile` folder. Use the exact title above and the `.sav` extension for each reference copy. Install `tools/Scenarios` as a separate UE4SS mod with an empty `enabled.txt` in the test installation. Removing that flag restores native labels. The helper accepts only the isolated playtest path and its disposable validation counterpart `ShipYardLab/M5names`. It is excluded from the release package.
+For a separate test host, prepare your own eight manual slots in the order shown. With the game closed, keep a copy of each and the powered berth under `ShipYardLab/Playtest/Scenarios` alongside the isolated `Profile` folder. Use each exact title above and the `.sav` extension. The launcher uses a separate `Profile/Saved/SaveGames/ShipYardStart.sav` copy of the powered berth. Install the helper as a separate UE4SS mod with an empty `enabled.txt` on a test host. It accepts only the isolated playtest path and its disposable validation counterpart `ShipYardLab/M5names`. The helper, launcher and saves are excluded from the release package.
 
 ### Optional event recording
 

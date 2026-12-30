@@ -1,8 +1,8 @@
 # ShipYard playtest log
 
-Start with A1–A4 during the first trip. Add A5 when you buy diesel storage and A6 when you stop. Keep section B for later visits. Sections C–G are independent checks on disposable saves. Try one section per session. The first two sections matter most for balance.
+Start with A1–A4 during the first trip. Add A5 when you buy diesel storage and A6 when you stop. Keep section B for later visits. Sections C–H are independent checks on disposable saves. Try one section per session. The first two sections matter most for balance.
 
-Use one log per campaign and build. Choose **New Game** from the main menu after the playtest berth loads. Start timing at first control. Save in a free manual slot and note its timestamp and location. If all eight slots are prepared tests, the [powered berth copy](../docs/field-notes.md#prepared-saves) can be reused after verifying its backup. After each launch let the berth load, then use **Load Game** to return to your slot. Keep prepared saves, F10 scouting and deliberate failures out of campaign timing.
+Use one log per campaign and build. Choose **New Game** from the main menu after the playtest berth loads. Start timing at first control. Save in a free manual slot and note its timestamp and location. If all eight slots are prepared tests, the [Moonpool - dive services copy](../docs/field-notes.md#prepared-saves) can be reused after verifying its backup. After each launch let the berth load, then use **Load Game** to return to your slot. Keep prepared saves, F10 scouting and deliberate failures out of campaign timing.
 
 Play blind through the first refit. Open later sections after your first attempt. Use the optional local Field Notes CSV for milestones. Otherwise record active minutes since first control, excluding breaks, reloads and time spent writing. Mark an assisted or interrupted result as such. For repeat trials add a dated line per run. Export your notes before closing.
 
@@ -51,7 +51,7 @@ Prepared offline save · T03–T04 · Choose “Offline yard - repairs & power�
 - [ ] **D6 · Rewards and persistence.** Use the health and save machines. Wire the recycler to the workshop battery. Collect shelf resources, dismantle scrap, open one hidden cache and inspect roof generators. Record item types, counts, charge and condition. Build inside the roof boundary. Save and reload, travel over 900 m away and return. Expect no duplicates, blocked spawns, floating items or lost builds. Compare reward density to Dock 37.
 
 ## Ship Engineering · Purchases
-Prepared berth and crowded ship · T04–T08 · Use “Powered berth - Rivet & refits” for commissioning follow-up and “Level 6 - storage orders” for unrestricted yard access. Work on separate copies. Record cargo, part counts and hose endpoints first.
+Prepared berth and crowded ship · T04–T08 · Use the automatic “Powered berth - Rivet & refits” start for commissioning follow-up and “Level 6 - storage orders” for unrestricted yard access. Work on separate copies. Record cargo, part counts and hose endpoints first.
 
 - [ ] **E1 · Honest quotes.** Compare the overhead plan with the ship. Time finding an order with the two side screens and count missed presses. Switch systems and back. Does the highlight return to your order? Check a locked skill, missing part, moving away, blocked view, opening inventory, lifting anchor and double-tapping Review. Expect no debit or accidental install. Record prompt, recovery action and before / after counts.
 - [ ] **E2 · First refit in motion.** Record actual diesel across every tank and photograph the hose ends. Isolate transfers, buy once, save during Rivet's work and reload. Expect one seven-piece payment and a 500 L increase in capacity with no free fuel. Restore balancing and inspect the hoses after leaving and returning. Compare manual and automatic saves on the disposable branch.
@@ -84,10 +84,10 @@ Late ship and separate stock copy · T03, T09, T12 · Record session length and 
 - [ ] **G5 · Final impression.** After a normal trip describe one upgrade you missed when absent and one you would rebalance. Compare signs, repair flow, sound, lighting, motion and interaction distance with vanilla. Record your three highest-priority fixes, where each happens and how often.
 
 ## Moonpool · Dive and return
-Separate copies at the yard and at sea · T05, T06, T08, T10, T12 · Keep a dry save before testing. Wait for the room to assemble after loading.
+Separate copies at the yard and at sea · T05, T06, T08, T10, T12 · Keep a dry save before testing. Choose “Moonpool - dive services” for just the room and its options, or either “All upgrades” ship.
 
-- [ ] **H1 · Fit and clear.** At level 2, try buying the room with a cable crossing the stairs. Expect a refusal and no debit. Clear the cable, fit once and reload. Walk both stairs, crouch at the grates and inspect the engine, railing and hull for clipping or sliding rust.
+- [ ] **H1 · Fit and clear.** At level 2, try buying the room with a cable crossing the stairs. Expect a refusal and no debit. Clear the cable, fit once and reload. Check the green landing and walk both stairs. Crouch at the grates. Walk into the lever, wall, lockers and cylinder rack. Check for clipping, a view inside the suit or sliding rust. Back up and check the suit returns.
 - [ ] **H2 · Anchor controls.** Operate the bridge and room levers in turn. Check the other lever, engine cutoff, door sounds, deck cover, ladder and keel. With the cover shut, stand on it and drop anchor. Save and reload. Expect STEP CLEAR and solid footing until you step off.
-- [ ] **H3 · Go for a swim.** Dive through the open well, surface and climb back on each input. Check for a camera dip, snag, dry pocket or stuck controls. Try a separate reload in the water and on the ladder if saving is allowed. Repeat in waves.
+- [ ] **H3 · Go for a swim.** Dive through the open well, surface and climb back on each input. Check for a camera dip, snag, dry pocket or stuck controls. Reload separate saves on dry grating, in the water and on the ladder. Check dry footing, swimming inside the shaft and STEP CLEAR on the cover respectively. Repeat in waves.
 - [ ] **H4 · Run power.** Connect the submerged outlet to a receiver and check its charge. Reload and try to raise anchor from both stations with the lead attached. The ship must stay anchored. Disconnect, raise anchor from dry deck and inspect the closed hull underway.
 - [ ] **H5 · Prepare a second dive.** Use the heal station after taking damage. Step away and check recharge. Compare known submerged deposits against sonar bearing, depth and distance at 100, 500 and 900 m. Recheck after turning and mining a deposit.

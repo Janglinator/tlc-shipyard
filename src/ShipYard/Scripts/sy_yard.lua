@@ -92,21 +92,30 @@ local function assemble(s,install)
     s.ready = true
 end
 
+-- The first actor holds the yard's mesh batches for its entire lifetime.
+-- Native addresses (even a valid light handle) can be reused after travel.
+local function live(s,world)
+    local holder=s.actors[1]
+    return s.world:IsValid() and s.world:GetAddress()==world:GetAddress()
+        and holder:IsValid() and holder:GetFName():ToString()==s.holderName
+end
+
 function Y.update(worldId,player,install)
     local world = player:GetWorld()
-    if worldId~=token or (site and (not site.world:IsValid()
-        or site.world:GetAddress()~=world:GetAddress())) then
-        if site and site.stopAnimation then site.stopAnimation() end
+    if worldId~=token or (site and not live(site,world)) then
+        -- Unreal owns teardown on travel. Only stop effects and destroy
+        -- actors when streaming out of a yard in the current world.
         site, token, retryAt = nil, worldId, nil
     end
     local pos = player:K2_GetActorLocation()
-    if site and (not site.actors[1]:IsValid() or not nearby(pos,site.ready and 90000 or 150000)) then
+    if site and not nearby(pos,site.ready and 90000 or 150000) then
         site.remove()
         site = nil
     end
     if not site then
         if not nearby(pos,135000) or (retryAt and os.clock()<retryAt) then return end
         site = G.new(world)
+        site.holderName=site.actors[1]:GetFName():ToString()
     end
     if not site.ready then
         local inRange = nearby(pos,75000)

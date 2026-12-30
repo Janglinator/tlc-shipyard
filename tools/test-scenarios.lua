@@ -100,4 +100,34 @@ rows={row(6),row(7)}
 header="Native"
 tick()
 assert(header=="Native" and rows[1].Text:ToString()=="Native" and rows[2].Text:ToString()=="Native")
+-- The paid dive room shares the original launch slot. The automatic
+-- berth is a separate file and must never show a borrowed title.
+local dive="Moonpool - dive services"
+local zero=saves.."/12/12_0.sav"
+files[folder.."/Scenarios/"..dive..".sav"]=common.."m"
+files[zero]=common.."m"
+files[saves.."/12/12_8.sav"]=common.."m"
+path=zero
+rows={row(0),row(8)}
+tick()
+assert(rows[1].Text:ToString()==dive and header==dive and rows[2].Text:ToString()=="Native")
+before=reads
+tick()
+assert(before==reads)
+state="Loading"
+tick()
+state="PreparePlay"
+header="Native"
+files[zero]=common.."a"
+rows={row(0)}
+tick()
+assert(rows[1].Text:ToString()==first and header==first)
+state="Loading"
+tick()
+state="PreparePlay"
+header="Native"
+files[zero]=common.."z"
+rows={row(0)}
+tick()
+assert(rows[1].Text:ToString()=="Native" and header=="Native")
 print("Checked prepared names, selected details, slot reuse, profile isolation and autosaves")

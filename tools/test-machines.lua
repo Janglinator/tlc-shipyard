@@ -39,6 +39,33 @@ load("sy_recovery")
 load("sy_generation")
 local M=load("sy_machines")
 
+-- The wall and PECO use the same installed switches, independent of
+-- display order. Generation continues even when production is paused.
+do
+    data={Level=6}
+    local v={}
+    assert(#M.rows(b)==0 and M.page(b,v,"apply",nil,6):find("No integrated machines"))
+    assert(data.PauseProduction==nil and v.machine==nil)
+    data["Machine.Wind"]=1
+    local rows,ids=M.rows(b)
+    assert(#rows==1 and ids[1]==9)
+    local text=M.page(b,v,nil,nil,6)
+    assert(v.machine==9 and text:find("1 of 1") and not text:find("pause"))
+    data["Machine.Air"]=1
+    rows,ids=M.rows(b)
+    assert(table.concat(ids,",")=="3,9,10" and rows[3]=="Pause production")
+    assert(M.page(b,v,nil,nil,6):find("2 of 3") and v.machine==9)
+    M.page(b,v,"apply",nil,6)
+    assert(data["Machine.Wind.On"]==1 and not data["Machine.Air.On"])
+    assert(M.page(b,v,"down",nil,6):find("Pause production") and v.machine==10)
+    assert(M.page(b,v,"apply",nil,6):find("Resume production") and data.PauseProduction==1)
+    assert(M.page(b,v,"down",nil,6):find("1 of 3") and v.machine==3)
+    assert(M.page(b,v,"up",nil,6):find("3 of 3") and v.machine==10)
+    data["Machine.Air"]=nil
+    M.page(b,v,"apply",nil,6)
+    assert(v.machine==9 and data["Machine.Wind.On"]==1,"Stale selection changed a switch")
+end
+
 local function tank(id)
     local c={amount=5000}
     function c:GetPrimaryResourceType()return id end
@@ -79,8 +106,8 @@ for id,rates in pairs(cases) do
         local function step(state)
             now=now+1
             M.tick(b,now)
-            local row=M.rows(b)[r.index]
-            assert(row==r.label.."   /   "..state,row)
+            local rows,ids=M.rows(b)
+            assert(ids[1]==r.index and rows[1]==r.label.."   /   "..state,rows[1])
             local view=M.page(b,{machine=r.index},nil,nil,data.Level)
             local fallback=M.page(b,{machine=r.index,fallback=true},nil,nil,data.Level)
             assert(view:find(r.label.."  "..K.marks[mark].."    /    "..state,1,true),view)

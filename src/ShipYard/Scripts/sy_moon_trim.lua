@@ -16,6 +16,8 @@ function trim.liner(bar,x,y,z,length,depth,height,yaw)
         sheet(at,height/4,bay-.8,depth,height/2-.8,"porcelain")
         sheet(at,-height/4,bay-.8,depth,height/2-.8,"mist")
     end
+    -- Match the narrow red boot stripe over the lower deck skirting.
+    sheet(0,-height/2+42,length-.5,depth+.5,19,"oxide")
 end
 
 -- One service frame carries the drum, both banks of cylinders and the
@@ -24,11 +26,11 @@ end
 local function winch(part,bar)
     bar(-1745,622,-244,350,10,198,"enamel")
     part("beam",-1745,606,-339,363,42,12)
-    bar(-1745,602,-231,352,50,224)
+    bar(-1745,602,-218,364,52,254)
     bar(-1745,612,-237,153,14,137,"steel")
     part("beam",-1745,608,-182,155,29,15)
     part("winch",-1745,596,-228,119,37,70,180)
-    part("pipe",-1745,596,-228,161,13,13)
+    part("pipe",-1745,596,-228,157,13,13)
     part("pipe",-1745,592,-287,137,12,12)
     for side=-1,1,2 do
         local x=-1745+side*63
@@ -48,15 +50,47 @@ local function winch(part,bar)
     end
 end
 
+-- Pressure bottles in the port recess. A common sill seats the feet and
+-- carries the load back to the wall. The stems meet the overhead header
+-- between its collars. Leave the centre of the recess clear to walk in.
+local function bottles(part,bar)
+    local x,y=-1334,-595
+    bar(x,-623,-250,283,8,225,"enamel")
+    part("beam",x,-596,-363,284,62,18)
+    part("pipe",x,y,-147,251,17,17)
+    for side=-1,1,2 do
+        local u=x+side*122
+        part("coupler",u,y,-147,13,26,26)
+        part("girder",u,-605,-245,221,45,14,0,90)
+    end
+    for i=1,4 do
+        local u=x+(i-2.5)*56
+        part("foot",u,y,-345,45,45,21)
+        part("tank",u,y,-264,45,45,144)
+        part("lid",u,y,-182,45,45,22)
+        part("pipe",u,y,-161,29,11,11,0,90)
+    end
+    bar(x,-596,-253,285,64,240)
+end
+
+-- Shallow steel locker doors sit above the kick rail. The backing plate,
+-- casing and collision extents all follow the same wall orientation.
+local function locker(part,bar,x,y,yaw)
+    local dx=yaw==-90 and 1 or 0
+    local dy=yaw==180 and -1 or 0
+    local function plate(offset,w,d,color)
+        bar(x+dx*offset,y+dy*offset,-247,dx==1 and d or w,dx==1 and w or d,212,color)
+    end
+    plate(2,121,8,"enamel")
+    part("panel",x+dx*16,y+dy*16,-247,118,24,209,yaw)
+    plate(14,121,32)
+end
+
 -- Use the recessed service wings beside the stock stairs. The aft walk
 -- must stay clear of panels so the starboard wing is accessible at anchor.
 function trim.build(part,bar,light,pool,asset)
     local wallX,centerY=trim.medX,trim.medY
-    for _,y in ipairs({-470,-350}) do
-        bar(wallX+2,y,-256,8,121,232,"enamel")
-        part("panel",wallX+16,y,-256,118,24,225,-90)
-        bar(wallX+14,y,-256,31,118,226)
-    end
+    for _,y in ipairs({-470,-348}) do locker(part,bar,wallX,y,-90) end
     if pool.med then
         require("sy_moon_med").build(pool,part,bar,asset,wallX,centerY)
     else
@@ -66,14 +100,23 @@ function trim.build(part,bar,light,pool,asset)
         bar(wallX+14,-24,-249,33,137,140)
     end
 
-    -- Port returns meet a continuous foot plate and penetrate the deckhead.
-    bar(-1766,-603,-389,312,48,16,"steel")
-    for i=0,2 do
-        local x=-1890+i*124
-        bar(x,-603,-241,45,46,302)
-        part("pipe",x,-603,-237,294,38,38,0,90)
-        for _,z in ipairs({-350,-160}) do part("coupler",x,-603,z,18,45,45,0,90) end
+    -- Paired risers, strapped into the port bulkhead at the collars.
+    for _,x in ipairs({-1848,-1780}) do
+        part("pipe",x,-599,-244,304,35,35,0,90)
+        for _,z in ipairs({-340,-159}) do
+            bar(x,-616,z,46,24,22,"steel")
+            part("coupler",x,-599,z,18,44,44,0,90)
+        end
+        bar(x,-603,-244,46,53,304)
     end
+    bar(-1654,-623,-244,66,8,123,"enamel")
+    part("box",-1654,-607,-244,57,27,114)
+    bar(-1654,-610,-244,67,36,124)
+    bottles(part,bar)
+    for _,x in ipairs({-1393,-1271}) do locker(part,bar,x,-357,180) end
+    bar(-1127,-491,-247,8,135,143,"steel")
+    part("vent",-1142,-491,-247,26,130,138,180)
+    bar(-1140,-491,-247,33,137,145)
 
     winch(part,bar)
     -- Starboard. Move the gearbox and yellow hatch out of the pool lane.
@@ -81,8 +124,8 @@ function trim.build(part,bar,light,pool,asset)
     -- Enclose the stock line turning through the stair-side deckhead.
     bar(-1156,312,-114,90,78,65,"steel")
     bar(-1156,312,-114,90,78,65)
-    for _,y in ipairs({300,608}) do bar(-1135,y,-248,26,24,294) end
-    bar(-1140,454,-135,22,318,23)
+    for _,y in ipairs({300,608}) do bar(-1136,y,-248,27,26,294) end
+    bar(-1140,454,-135,28,321,28)
     bar(-1128,454,-242,10,247,130,"enamel")
     bar(-1138,454,-242,31,237,119)
     part("gearbox",-1138,454,-242,237,31,119,90)
@@ -94,14 +137,9 @@ function trim.build(part,bar,light,pool,asset)
     bar(-1331,284,-256,157,8,232,"enamel")
     part("panel",-1331,298,-256,154,24,225)
     bar(-1331,296,-256,154,31,226)
-    -- Port. Keep the output housing below the feed hose and clear of
-    -- the last cylinder of the exposed drive.
-    bar(-1165,-491,-388,97,166,19,"enamel")
-    part("generator",-1165,-491,-282,158,93,196,90)
-    bar(-1165,-491,-282,93,164,196)
-    part("beam",-1139,-491,-110,195,39,27,90)
-    part("hose",-1140,-491,-141,185,35,83,90)
-    bar(-1140,-491,-141,36,185,83)
+    -- Match the neighbouring service bay lights and keep the deckhead
+    -- clear of the sightline between the two wings.
+    part("strip",-1334,-472,-98,154,55,12)
     part("strip",-1766,0,-98,157,55,12)
     part("light",-1745,320,-100,190,70,15)
     part("strip",-1340,454,-98,154,55,12)
@@ -109,7 +147,8 @@ function trim.build(part,bar,light,pool,asset)
     -- Keep the overhead hotspot off the sonar glass.
     light(-1766,-26,-173,435,720,1,.83,.66):SetSpecularScale(.01)
     light(-1745,320,-167,400,610,.69,.9,1)
-    light(-1780,-416,-250,400,450,1,.62,.36)
+    light(-1780,-416,-178,375,440,1,.85,.68)
+    light(-1334,-472,-178,345,470,.74,.91,1)
     light(-1340,454,-178,345,470,.74,.91,1)
 end
 return trim
