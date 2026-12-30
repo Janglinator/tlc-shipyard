@@ -41,7 +41,7 @@ The level 1 plan reports the state of Rivet, Engineering, the switch and the sta
 | Yard level | Distinct quests needed | Restored area | Included service or new purchase choices |
 | --- | ---: | --- | --- |
 | 1 | 0 | Service bay | Rivet, hull diagnostic, Mk I tanks and cargo hold, Trunk B and an optional deck step with the first tank beyond diesel and battery. |
-| 2 | 0 | Control room | Cargo hold Mk II, reserve settings, machine status, high-flow branches with two movable sockets each. |
+| 2 | 0 | Control room | Cargo hold Mk II, reserve settings, machine status, High flow with one movable wall socket per resource. |
 | 3 | 1 | Pipe shop | Mk II tanks, cargo hold Mk III, fuel injection, efficient motors and reinforced hull. |
 | 4 | 2 | Machine shop | Cargo hold Mk IV, production Mk I (50% of one deck machine), 20 m hose reels, transmission and advanced stabilization. |
 | 5 | 3 | Gallery | Mk III tanks, cargo hold Mk V, production Mk II (100%), universal trunk (cabin bank A and a movable Universal node), advanced propellers and composite armor. |
@@ -53,7 +53,7 @@ Existing holds retain their paid upgrades, expansions and contents. Cargo marks 
 
 **Fixed sockets.** Trunk B in the workshop provides direct access to installed tanks, factory diesel and power. Each new resource activates a matching socket. Later marks reuse it. The level 5 trunk order adds A beside the cabin or both banks if B is missing.
 
-**Manual fittings.** Press **B** and open **Shipyard** to place the service step, taps, Universal node or wireless transmitter on your main ship. Each level 2 high-flow purchase includes two identical taps connected directly to the chosen internal store. Place either on a wall, floor or ceiling. Disconnect a tap before moving it. At level 4 you can add 20 m reels.
+**Manual fittings.** Press **B** and open **Shipyard** to place the service step, wall sockets, Universal node or wireless transmitter on your main ship. From level 2, buy **High flow** separately for each installed resource. Under **Wall sockets**, choose the resource to place one socket connected directly to the ship's integrated storage. Mount it on a clear wall, floor or ceiling. Disconnect it before moving it. Older saves keep any previously installed socket pair. At level 4 you can add a 20 m reel.
 
 ### Candidate quest list
 

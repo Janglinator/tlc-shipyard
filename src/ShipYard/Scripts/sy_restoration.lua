@@ -1,6 +1,7 @@
 -- All construction happens above the counters, on the blind face of
 -- the lab or on the crane track. Existing floors and loot never move.
 local G=require("sy_geometry")
+local L=require("sy_letter")
 local vertical=G.rot(0,90)
 local stages={}
 
@@ -11,7 +12,7 @@ local function canopy(s,x)
     m("yellow",x,-2853,93,854,266,32)
     for _,v in ipairs({{-302,240},{0,350},{302,240}}) do
         local dx,w=table.unpack(v)
-        m("console",x+dx,-2798,236,w,159,264)
+        m("console",x+dx,L.center(-2710,159),236,w,159,264)
         m("girder",x+dx,-2849,113,w,260,32)
         m("beam",x+dx,-2916,264,w-8,138,105)
         s.solid(x+dx,-2853,224,w,266,292)
@@ -24,7 +25,7 @@ local function canopy(s,x)
     m("girder",x,-2617,406,862,74,66)
     -- Bring the header meter to the leading edge. The canopy must not
     -- eclipse the lower readout when looking up from the control desk.
-    m("console",x,-2692,565,441,174,259)
+    m("console",x,L.center(-2590,174),565,441,174,259)
     m("beam",x,-2870,565,400,245,183)
     s.solid(x,-2781,406,864,428,66)
     s.solid(x,-2798,563,444,388,262)

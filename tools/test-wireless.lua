@@ -72,6 +72,8 @@ add("Mixed").Sockets[2]=port(2)
 add("Water").Sockets[1]=port(1,4)
 local r=W.list[1]
 local q=W.quote(r,1)
+assert(q.rate:find("12 kW shared") and q.hint:find("unwired gear"))
+assert(r.installed:find("Build > Shipyard") and r.hint:find("PECO"))
 assert(not W.allowed(b,r,q) and not W.quote(r,2))
 data.Level=6
 assert(W.allowed(b,r,q))
@@ -178,6 +180,7 @@ deps.sy_node={reserved=function()return node end}
 deps.sy_trunk_fit={reserved=function()return trunk end}
 deps.sy_cargo_ports={site=function()end}
 deps.sy_cabinet={site=function()end}
+deps.sy_gauges={reserved=no}
 deps.sy_flow={owned=no}
 load("sy_kit")
 assert(not W.place(b,near))

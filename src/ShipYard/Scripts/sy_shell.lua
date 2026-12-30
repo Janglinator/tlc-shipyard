@@ -196,7 +196,8 @@ local function portal(s,dir)
     m("girder",dir*5384,0,2740,5220,180,137,90)
     m("yellow",dir*5470,0,2720,5150,67,72,90)
     m("wall",dir*5460,0,3076,4410,123,377,yaw-90)
-    s.label(dir*5528,0,3018,yaw,154,"SHIPYARD")
+    s.part(dir*5520,0,3076,8,920,242,"dark",false)
+    s.label(dir*5524.15,0,3018,yaw,154,"SHIPYARD")
     for _,z in ipairs({2888,3258}) do m("girder",dir*5510,0,z,4520,124,64,90) end
     for _,v in ipairs(sides) do
         m("strip",dir*5545,v*1450,3220,770,134,25,90)

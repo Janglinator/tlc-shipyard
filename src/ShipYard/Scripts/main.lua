@@ -46,6 +46,7 @@ local function sync()
         build.reset()
         use.reset()
         vessel=nil
+        gauges.sync(nil)
         moonpool.sync(nil)
         wireless.sync(nil)
         drive.sync(nil)
@@ -76,12 +77,12 @@ local function sync()
     if safe then safe,why,stores=storage.verify() end
     if not safe then
         build.reset()
+        gauges.sync(nil)
         peco.sync(false)
         terminals.pin(why)
         if why then error(why) end
         return
     end
-    gauges.helm(player:GetClass():GetFName():ToString()=="BP_Boat_Barge_C" and player or nil)
     local b=boat()
     -- A streamed-out container must not interrupt unrelated ship systems.
     local _,warning=cargo.sync(b)
@@ -110,6 +111,7 @@ local function sync()
         if not s.last then nextService,lastFrame=nil,nil end
         current=s
     else use.clear() end
+    gauges.sync(b)
 end
 
 -- A spawn in the well intersects the stock hull. Waiting for the next

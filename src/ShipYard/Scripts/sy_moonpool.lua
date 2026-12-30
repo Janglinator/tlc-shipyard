@@ -22,6 +22,7 @@ local function remove()
     if not pool then return end
     local old=pool
     pool=nil
+    health.remove(old)
     audio.remove(old)
     passage.restore(old.pass)
     for _,v in pairs(old.originals or {}) do
@@ -190,7 +191,7 @@ function M.frame(pc)
     audio.update(pool,pool.gate.travel)
     passage.tick(pool,pawn)
     stop.tick(pool,pawn,pool.pass and pool.pass.wet and pawn:IsSwimming())
-    health.frame(pool,pawn,time)
+    health.frame(pool,pawn)
     scope.update(pool,time)
 end
 function M.control(pc,player,pressed,time)

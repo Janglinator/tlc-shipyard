@@ -82,13 +82,18 @@ local function draw(pc,ui,rows)
     local container=ui.screen.DetailsContainer
     if valid(container) and valid(ui.screen.DetailsWidget) then
         ui.details=ui.screen.DetailsWidget
-        ui.info=widget("VerticalBox")
+        -- Equipment on the preview pawn can extend behind the text.
+        ui.info=widget("Border")
+        ui.info:SetBrushColor({R=.01,G=.01,B=.01,A=.96})
+        ui.info:SetPadding({Left=15,Top=9,Right=15,Bottom=9})
+        local content=widget("VerticalBox")
+        ui.info:SetContent(content)
         ui.info:SetVisibility(1)
         container:AddChildToVerticalBox(ui.info)
         local function detail(value,color)
             local block=label(value,color)
             block:SetAutoWrapText(true)
-            ui.info:AddChildToVerticalBox(block):SetPadding({Top=10,Bottom=4,Left=5,Right=6})
+            content:AddChildToVerticalBox(block):SetPadding({Top=10,Bottom=4,Left=5,Right=6})
             return block
         end
         detail("SHIPYARD",amber)
@@ -102,16 +107,18 @@ local function draw(pc,ui,rows)
             group=item.group
             local category=lib:Create(pc,browser.PatternItemCategoryClass,pc)
             ui.list:AddChildToVerticalBox(category)
-            category.CategoryTB:SetText(FText("Shipyard / "..group))
+            -- Make the storage link visible even before a tile has focus.
+            local heading=group..(item.kind=="tap" and " / Integrated storage" or "")
+            category.CategoryTB:SetText(FText("Shipyard / "..heading))
             panel=category.NavigationContainerRootPanel
             ui.groups[group]=category
         end
         local cell=widget("SizeBox")
-        -- Keep a resource's two equal outlets together on one row.
-        cell:SetWidthOverride(item.kind=="tap" and 426 or 284)
+        cell:SetWidthOverride(284)
         cell:SetHeightOverride(78)
         local row=widget("HorizontalBox")
         local btn=button(row)
+        if not ui.info then btn:SetToolTipText(FText(item.description)) end
         cell:SetContent(btn)
         btn.Slot:SetPadding({Left=0,Top=2,Right=4,Bottom=2})
         panel:AddChild(cell)
@@ -131,7 +138,7 @@ local function draw(pc,ui,rows)
         info:AddChildToVerticalBox(label(item.name,light))
         info:AddChildToVerticalBox(label(item.caption,item.locked and amber or rgb(.34,.84,.8)))
         ui.tiles[#ui.tiles+1]={cell=cell,button=btn,item=item,
-            terms=("shipyard "..group.." "..item.name.." "..item.caption):lower()}
+            terms=("shipyard "..group.." "..item.name.." "..item.caption.." "..item.description):lower()}
     end
 end
 
@@ -232,8 +239,11 @@ function Menu.frame(pc,b,choices)
     local selected
     for _,t in ipairs(ui.tiles) do
         if t.shown then
-            local hover=t.button:IsHovered() or t.button:HasAnyUserFocus()
-            if hover then selected=t.item end
+            local pointer=t.button:IsHovered()
+            local hover=pointer or t.button:HasAnyUserFocus()
+            -- The last focused tile may retain gamepad focus while the
+            -- pointer moves to another row. Describe the pointed item.
+            if pointer or (hover and not selected) then selected=t.item end
             if hover~=t.hover then
                 t.button:SetBackgroundColor(hover and rgb(.3,.095,.02) or dark)
                 t.hover=hover

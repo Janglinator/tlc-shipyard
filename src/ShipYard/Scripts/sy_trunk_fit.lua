@@ -182,8 +182,8 @@ local function build(b,index,n,route,blanks)
         mat:SetVectorParameterValue(FName("Color"),{R=r,G=g,B=blue,A=1})
         if finish then finishes[finish]=mat end
     end
-    local function text(dx,z,size,color,s)
-        local t=add("TextRenderComponent",dx,15,z,nil,90)
+    local function text(dx,z,size,color,s,y)
+        local t=add("TextRenderComponent",dx,y or 14.15,z,nil,90)
         t:SetHorizontalAlignment(1)
         t:SetWorldSize(size)
         t:SetTextRenderColor(color)
@@ -194,7 +194,7 @@ local function build(b,index,n,route,blanks)
         part("pole",0,9,24,21,21,46)
     end
     -- One face between the guards, with a raised title strip. The front
-    -- planes are 14, 14.5 and 14.75 cm. All lettering sits at 15 cm.
+    -- planes are 14 and 14.5 cm. Float each caption 1.5 mm clear.
     plate(0,9,111,101,10,138,.057,.078,.086)
     plate(0,14,173,100,1,10,.012,.018,.021)
     for _,side in ipairs({-1,1}) do
@@ -217,7 +217,7 @@ local function build(b,index,n,route,blanks)
         lamp:SetLightColor({R=.75,G=.90,B=1,A=1},false)
         lamp:SetIntensity(62)
     end
-    text(0,170,6,{R=255,G=195,B=80,A=255},({"TRUNK   /   A","TRUNK   /   B","NODE"})[n])
+    text(0,170,6,{R=255,G=195,B=80,A=255},({"TRUNK   /   A","TRUNK   /   B","NODE"})[n],14.65)
     local cap
     if blanks~=0 then
         local path="/Engine/BasicShapes/Cylinder.Cylinder"

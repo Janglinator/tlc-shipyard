@@ -27,7 +27,7 @@ local function overview(b,v,action,lines,level)
         ("Storage      %d lines installed"):format(#lines),
         "Machinery    "..require("sy_machines").summary(b),
         "Cargo hold   "..hold,
-        "> Helm gauges    "..(compact and "Compact" or "Detailed").."    [Set]",
+        "> Bridge display    "..(compact and "Compact" or "Detailed").."    [Set]",
         "",
         "Left / Right    Browse ship systems",
         "Visit the yard for new installations."

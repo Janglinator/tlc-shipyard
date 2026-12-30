@@ -198,15 +198,15 @@ Mk I and II use the same ingredients and effective ranges as the native sonar an
 
 | Purchase | Gate | Payment | Total across lines | Capacity or purpose |
 | --- | ---: | ---: | ---: | --- |
-| Liquid or gas branch, 8 resources | L2 | 38 each | 304 | 2 taps at 10 L/s each |
-| Battery branch | L2 | 38 | 38 | 2 taps at 500 kW each |
+| Liquid or gas branch, 8 resources | L2 | 38 each | 304 | 1 socket at 10 L/s per resource |
+| Battery branch | L2 | 38 | 38 | 1 socket at 500 kW |
 | Reel conversion, 9 resources | L4 | 40 each | 360 | 20 m per tap |
 | Universal trunk | L5 | 156 | 156 | Cabin bank A, workshop bank B if needed and one movable nine-port Universal node. |
 | Wireless | L6 | 156 | 156 | 12 m, 12 kW shared at 80% |
 
 - **No separate bill** for Trunk B with the first tank beyond factory diesel and battery, reserve settings at L2 or moving a disconnected tap. Further tanks activate their own sockets on each installed bank. Reserve protection covers mod consumers. Native balancing, manual transfers and engines can still draw from those stores.
-- Each L2 branch includes two identical taps connected directly to its matching internal store. Use **Build → Shipyard** to place or move either on the main ship. Compared with a standard 20 L/s hose, one 10 L/s tap is slower. Two taps together add 20 L/s of parallel service while retaining the regular sockets. Each native extender costs 1 Iron and 1 Plastic. It only extends routing.
-- A reel also requires the branch and one mounted tap. **78** buys branch and reels together before any missing tank. Two ordinary 20 m cables take **16** items, either 8 Copper and 8 Plastic for electricity or 8 Rubber and 8 Plastic for fluids and gases. Both can be reused. The benefit is access and automatic stowage.
+- Each L2 branch adds one movable wall socket linked to its integrated store. Use **Build → Shipyard** to place or move it on the main ship. A 10 L/s socket transfers at half the rate of a standard 20 L/s hose. A native extender costs 1 Iron and 1 Plastic and only extends routing.
+- The reel requires High flow and a mounted socket. **78** buys the branch and reel before any missing tank. An ordinary 20 m cable takes **8** items, either 4 Copper and 4 Plastic for electricity or 4 Rubber and 4 Plastic for fluids and gases. The reel adds automatic stowage.
 - Both banks connect directly to the installed stores, including factory diesel and power. The quote lists 10 L/s per liquid or gas line and 500 kW for electricity. Bring leads for your equipment. For scale, nine separate 20 m deck leads cost **72** items, or **108** with an extender at both ends of each. Actual lengths vary.
 - Wireless delivers 12 kW for 15 kW drawn at full load, no idle fee. A live wired connection takes priority. [Transfer trials](m3.md) · [Trunk and wireless](m4.md).
 

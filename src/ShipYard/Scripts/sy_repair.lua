@@ -31,7 +31,7 @@ function R.build(s)
         s.mesh("lamp",x+dx,-2797,456,15,14,36,90)
     end
     s.solid(x,-2855,241,110,240,278)
-    s.label(x,-2796,448,90,19,"02   ENGINEERING")
+    s.label(x,-2798.35,448,90,19,"02   ENGINEERING")
 end
 
 -- Both wrench prompts read ItemAsset.Name. The installed asset is also

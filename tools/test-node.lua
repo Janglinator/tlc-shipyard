@@ -47,6 +47,7 @@ function k:BoxTraceSingleByProfile(_,_,_,box)
     return obstructed
 end
 local modules={sy_state=S,sy_boat=function()return b end,sy_kit={},sy_reel={},
+    sy_gauges={reserved=no},
     sy_wireless={mount=function()return tx end},sy_service={time=function()return age end},
     sy_cargo_ports={site=function(_,n)if n==1 then return hatch end end},sy_cabinet={site=noop}}
 local env=setmetatable({require=function(n)return assert(modules[n],n)end,FName=tostring,

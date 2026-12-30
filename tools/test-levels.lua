@@ -155,7 +155,11 @@ checkPlan(initial)
 for i=2,6 do
     local r=select("level"..i)
     checkPlan(r)
-    if i==2 then assert(table.concat(r.unlocks):find("Two wall taps")) end
+    if i==2 then
+        local lines=table.concat(r.unlocks)
+        assert(lines:find("Wall socket per store") and lines:find("Dive sonar I / II"))
+        assert(not lines:find("Machine status"))
+    end
     if i==3 then assert(not table.concat(r.unlocks):find("taps")) end
     assert(not r.actions.right and #r.unlocks>=4 and r.cap==2)
     for j,need in ipairs(prices[i]) do assert(r.data[j][2]=="40 / "..need) end

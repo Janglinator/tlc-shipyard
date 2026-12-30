@@ -70,7 +70,7 @@ function G.build(pool,part,bar,asset,ladder)
     lever(kit.leverBase,leverX-2,-90)
     gate.handle=lever(kit.lever,leverX,90)
     local function label(z,size)
-        local t=add("TextRenderComponent",leverX-12,z,0)
+        local t=add("TextRenderComponent",leverX-12.35,z,0)
         t:SetHorizontalAlignment(1)
         t:SetWorldSize(size)
         return t

@@ -1,6 +1,8 @@
 -- Standalone readout on the forward bulkhead. All coordinates are ship
 -- local. Looking forward, screen right is starboard and up is the bow.
 local scan=require("sy_moon_scan")
+local L=require("sy_letter")
+local glass=-L.glass(1564,22) -- +Y rotated into -X
 local scope={}
 local radius,cy,cz=42,-51,-246
 local teal={R=93,G=244,B=238,A=255}
@@ -9,7 +11,7 @@ local amber={R=255,G=196,B=75,A=255}
 
 -- One fixed graticule, one expanding ping. No mesh rebuild per frame.
 local function dial(add,material,pulse,rings)
-    local v=add("/Script/ProceduralMeshComponent.ProceduralMeshComponent",pulse and -1576.4 or -1576,cy,cz)
+    local v=add("/Script/ProceduralMeshComponent.ProceduralMeshComponent",pulse and glass-.1 or glass,cy,cz)
     local points,indices={},{}
     local function stroke(y,z,u,w,width)
         local dy,dz=u-y,w-z
@@ -49,7 +51,7 @@ end
 
 local function put(label,value)
     if label.value==value then return end
-    label.text:K2_SetText(FText(value))
+    L.write(label.text,value,label.width)
     label.value=value
 end
 
@@ -65,12 +67,12 @@ function scope.build(pool,part,bar,asset)
         v:SetGenerateOverlapEvents(false)
         return v
     end
-    local function label(y,z,size,color,value,alignment)
-        local t=add("/Script/Engine.TextRenderComponent",-1577,y,z-size*.45,true)
+    local function label(y,z,size,color,value,alignment,width)
+        local t=add("/Script/Engine.TextRenderComponent",glass-.2,y,z-size*.45,true)
         t:SetHorizontalAlignment(alignment or 0)
         t:SetWorldSize(size)
         t:SetTextRenderColor(color)
-        local field={text=t}
+        local field={text=t,width=width or 86}
         put(field,value or "")
         return field
     end
@@ -79,10 +81,10 @@ function scope.build(pool,part,bar,asset)
     local rings=({4,5,3})[pool.sonar]
     dial(add,glow,false,rings)
     local d={range=range,rows={},marks={},ping=dial(add,glow,true,rings)}
-    label(-95,-190,10,amber,"DIVE SONAR")
+    label(-91,-190,10,amber,"DIVE SONAR")
     label(-51,-302,5.7,teal,"BOW UP   /   "..(range//rings).." m RINGS",1)
-    label(94,-190,7,teal,range.." m",2)
-    d.count=label(4,-190,7,white)
+    label(92,-190,7,teal,range.." m",2,28)
+    d.count=label(4,-190,7,white,nil,0,56)
     d.status=label(4,-239,7,white)
     d.gate=label(4,-302,6,teal)
     for i=1,4 do
@@ -116,7 +118,7 @@ local function paint(d,contacts,status)
         local k=radius/d.range
         local visible=a and distinct(points,a.y*k,a.x*k)
         if visible then
-            mark:K2_SetRelativeLocation({X=-1578,Y=cy+k*a.y,Z=cz+k*a.x-3},false,{},false)
+            mark:K2_SetRelativeLocation({X=glass-.2,Y=cy+k*a.y,Z=cz+k*a.x-3},false,{},false)
         end
         mark:SetVisibility(visible or false,false)
         local row=d.rows[i]

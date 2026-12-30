@@ -20,7 +20,7 @@ Build the package from the recorded revision, install it, launch twice and check
 
 Expect no early quest, one immediate quest and marker on activation or first eligible load, and no duplicates, replayed rewards or progress leaking across saves. Credit completed repairs and earlier qualifying quests.
 
-Compare saves immediately before and after the final relay task with the story quest still active. Abandon the optional introduction, reload, accept again and finish. Expect no marker while dismissed, one on reacceptance and none after completion.
+Compare saves immediately before and after the final relay task with the story quest still active. Abandon the optional introduction, reload, accept again and finish. The discovered yard keeps one map diamond at (47, 8.6) throughout. Dismissal and completion leave no active introduction.
 
 ## T03
 
@@ -126,7 +126,7 @@ After the first tank beyond diesel and power, choose **Service step** and aim at
 
 **Reserves and plumbing.** Set 20% on a 2,000 L tank with 550 L remaining. At a steady net draw of 30 L/min, expect 150 L available, five minutes to reserve and protected consumers paused at 400 L. Check external draws against the stated reserve scope. For M3, exercise the automatic input guard and verify native exports and propulsion remain independent. From M4, test production pause and resume with one machine already off.
 
-Check [transfer equipment](../systems.md#plumbing-power-and-transfer) in both directions. Buy a level 2 high-flow branch. Before advancing the yard, place **Tap A** and **Tap B** through **Build → Shipyard → Wall sockets**. Check that both draw directly from the same internal store at the same rate. Try moving each while connected, then disconnected. Only disconnected sockets should move. Check shared rate limits, then 20 m reels at level 4. Disconnect and reconnect after reload. Check that taps from an earlier PECO save retain their positions and leads.
+Check [transfer equipment](../systems.md#plumbing-power-and-transfer) in both directions. Buy a level 2 high-flow branch. Before advancing the yard, expect one entry for that resource under **Build → Shipyard → Wall sockets**. Check its description, place it, and verify the tile changes to Move. Check transfer in both directions. Moving while connected should fail. Check shared rate limits, then 20 m reels at level 4. Disconnect and reconnect after reload. Check that taps from an earlier PECO save retain their positions and leads.
 
 Buy the level 5 trunk with and without an existing B. Check nine sockets on each bank, no side outlets, active colors and symbols, and blank sockets for missing resources. Draw diesel and power at A with B disconnected, then reverse the test. Use both banks simultaneously. Compare PECO with receiver deltas. Try a mismatched resource. Run power and both waters, empty one supply, save and reload. Check for cross-feed, duplicated resources or dropped leads. On a disposable copy of an older save, record what happens to existing junction leads, stored amounts and player equipment after updating.
 

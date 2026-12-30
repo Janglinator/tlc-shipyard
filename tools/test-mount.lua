@@ -124,7 +124,7 @@ state["Fresh.yaw"]=nil
 assert(not M.read(read,"Fresh"))
 
 -- Fittings with no collision, and saved taps still awaiting a socket.
-local tap,tx,hatch,controls,trunk,node
+local tap,tx,hatch,controls,trunk,node,display
 local modules={
     sy_state={read=read,hull=function(b,id)assert(b==hull) return id end},
     sy_trunk_fit={reserved=function(route)assert(route==12) return trunk end},
@@ -132,6 +132,7 @@ local modules={
     sy_catalog={list={{},{}}},
     sy_cargo_ports={site=function(_,i)if i==2 then return hatch end end},
     sy_cabinet={site=function()return controls end},
+    sy_gauges={reserved=function(_,m,w,h)return M.panelOverlap(m,w,h,display,45,9,38)end},
     sy_wireless={reserved=function(_,m)return M.panelOverlap(tx,27,27,m,0,0,0)end},
     sy_flow={owned=yes,tap=function(_,_,i)if i==2 then return nil,tap end end}
 }
@@ -149,14 +150,17 @@ assert(M.fittingBlocked(hull,pos,"wireless")=="Keep cargo hatch clear")
 assert(not M.fittingBlocked(hull,other,"tap"))
 hatch,controls=nil,edge
 assert(M.fittingBlocked(hull,pos,"tap")=="Keep controls clear")
-controls,tx=nil,edge
+controls,display=nil,pos
+assert(M.fittingBlocked(hull,pos,"wireless")=="Keep storage display clear")
+assert(M.fittingBlocked(hull,pos,"tap")=="Keep storage display clear")
+display,tx=nil,edge
 assert(M.fittingBlocked(hull,pos,"tap")=="Keep transmitter clear")
 assert(not M.fittingBlocked(hull,pos,"wireless"))
 tx,tap=nil,edge
 assert(M.fixtureBlocked(hull,pos,40,19,45))
 assert(not M.fixtureBlocked(hull,other,32,42))
-assert(M.fittingBlocked(hull,pos,"wireless")=="Keep taps clear")
-assert(M.fittingBlocked(hull,pos,"tap",other)=="Keep taps clear")
+assert(M.fittingBlocked(hull,pos,"wireless")=="Keep wall sockets clear")
+assert(M.fittingBlocked(hull,pos,"tap",other)=="Keep wall sockets clear")
 assert(not M.fittingBlocked(hull,pos,"tap",{x=200,y=125,z=-111}))
 assert(not M.fittingBlocked(hull,other,"tap"))
 assert(M.panelOverlap(pos,13,13,edge,8,32,42))

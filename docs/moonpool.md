@@ -13,7 +13,7 @@
 ### Optional fittings
 
 - **Dive power** adds a 500 kW socket on the forward wall low in the tube. Bring electric cable. Aim at the lightning symbol to connect a lead to the ship battery. A connected lead keeps the ship anchored. Disconnect before leaving. Ordinary cable length and the receiving equipment still limit the run.
-- **Heal station** places a rechargeable unit beside the well on the aft wall. Use **E** or **X** on its face and stay near it to recover health. It draws down its own charge, then recharges. Its data reel also remains available.
+- **Heal station** places a rechargeable unit beside the well on the aft wall. With your hands and chest socket free, aim at the unit and use **E** or **X** to connect its data cable to your suit. Use the same control again or walk beyond the 1.5 m reel to disconnect. The unit spends its own charge while healing and recharges after disconnection.
 - **Dive sonar** adds a wall display opposite the heal station. Learn Scan-50 Sonar for Mk I (100 m, 25 m rings), then Deep Scan-500 for Mk II (500 m, 100 m rings). Their recipes and operating ranges match the installed game. At yard level 4, Mk III buys another 400 m with two sets of Deep Scan parts (900 m, 300 m rings). No additional skill is required.
 
 The dial points bow up. For each of the four nearest returns the list gives the mineral, clockwise bearing from the bow, horizontal distance from the pool and depth below mean sea level. A bearing of 090 degrees means directly to starboard. Only loaded deposits can appear.

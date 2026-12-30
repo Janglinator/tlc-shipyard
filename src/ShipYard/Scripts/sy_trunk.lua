@@ -6,7 +6,7 @@ local storage=require("sy_storage")
 local boat=require("sy_boat")
 local F=require("sy_trunk_fit")
 local flow=require("sy_flow")
-local T={list={{id="Trunk",label="Universal trunk",installed="Cabin / Workshop",hint="Build > Shipyard for node"}}}
+local T={list={{id="Trunk",label="Universal trunk",installed="Cabin and workshop storage ports",hint="Place node via Build > Shipyard"}}}
 local function key(b) return S.hull(b,"Trunk") end
 local function valid(a)
     return a and a:IsValid() and not a:IsActorBeingDestroyed()
@@ -15,7 +15,7 @@ function T.mark(b) return S.read(key(b)) end
 function T.quote(r,m)
     if m~=1 then return end
     return {kind="trunk",resource=r,level=5,mark=1,title="Universal trunk",
-        rate="9 direct lines",hint="10 L/s each   +   500 kW",
+        rate="10 L/s or 500 kW per port",hint="Storage ports and movable node",
         cost={{"AlloyFrame",4},{"ConnectorPorts",18},{"AdvancedAlloyMesh",4},
             {"LogicChip",3},{"Plastic",18},{"Copper",12}}}
 end

@@ -11,19 +11,19 @@ local function row(id,label,level,rate,hint,cost,provider)
     H.list[#H.list+1]=r
     H.byId[id]=r
 end
-row("Injection","Fuel injection",3,"-15% diesel","Diesel engine only",
+row("Injection","Fuel injection",3,"15% less fuel","Stock diesel engine only",
     {{"AlloyFrame",3},{"CompressionPump",2},{"FilteringSystem",1},{"LogicChip",1},{"ConnectorPorts",2}})
-row("Motors","Efficient motors",3,"-15% power","Electric propulsion only",
+row("Motors","Efficient motors",3,"15% less power","Electric propulsion only",
     {{"AlloyFrame",3},{"MagneticCoil",4},{"CoolingRadiator",2},{"LogicChip",1},{"Copper",2}})
 row("Propellers","Advanced propellers",5,"~12% faster","Forward top speed only",
     {{"AlloyFrame",6},{"TurbineBlade",8},{"AdvancedAlloyMesh",4},{"CoolingRadiator",2}})
-row("Transmission","Transmission",4,"+20% launch","~25% faster reverse",
+row("Transmission","Transmission",4,"+20% launch thrust","~25% faster reverse",
     {{"AlloyFrame",4},{"AdvancedAlloyMesh",2},{"LogicChip",3},{"CompressionPump",2},{"CoolingRadiator",2}})
 row("Hull","Reinforced hull",3,"+25% max durability","Existing damage stays",
     {{"AlloyFrame",6},{"AdvancedAlloyMesh",3},{"Iron",12}},"sy_hull")
-row("Armor","Composite armor",5,"-20% hull damage","Trim in PECO > Appearance",
+row("Armor","Composite armor",5,"-20% hull damage","PECO > Engineering > Appearance",
     {{"AlloyFrame",8},{"AdvancedAlloyMesh",8},{"NanoFabricMesh",4},{"LogicChip",2}},"sy_hull")
-row("Stabilizer","Advanced stabilizer",4,"Wave damping","Needs stock stabilizer",
+row("Stabilizer","Advanced stabilizer",4,"Damps roll and pitch","Requires powered stock stabilizer",
     {{"AlloyFrame",4},{"MagneticCoil",6},{"CoolingRadiator",2},{"LogicChip",3},{"PowerCore",1}},"sy_hull")
 
 local function key(b,r)

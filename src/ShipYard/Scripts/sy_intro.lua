@@ -79,6 +79,14 @@ function M.inspect()
     return S.read("Intro"), quests, markers
 end
 
+-- Discovery belongs to the world, independent of tracking the repair job.
+-- Virtual locators are transient, so restore it on each world load.
+local function markYard(loc)
+    if not loc:IsVirtualLocatorRegistered(pin) then
+        assert(loc:RegisterVirtualLocator(pin, false), "pin unavailable")
+    end
+end
+
 function M.sync()
     local q = FindFirstOf("VoyageQuestSubsystem")
     local pc = FindFirstOf("PlayerController")
@@ -92,7 +100,7 @@ function M.sync()
     end
     local stage = S.read("Intro")
     if stage == 2 or stage == 3 then
-        if loc:IsVirtualLocatorRegistered(pin) then loc:UnregisterVirtualLocator(pin) end
+        markYard(loc)
         return stage == 2 and "complete" or "dismissed"
     end
     if stage == 0 and not activated(loc, q, pc, story()) then
@@ -116,9 +124,7 @@ function M.sync()
     end
     local _, count = M.inspect()
     assert(q:GetQuestStatus(pc, obj) == 4 and count == 1, "quest did not start uniquely")
-    if not loc:IsVirtualLocatorRegistered(pin) then
-        assert(loc:RegisterVirtualLocator(pin, false), "pin unavailable")
-    end
+    markYard(loc)
     if stage == 0 then S.set("Intro", 1) end
     return "active", obj
 end
@@ -136,10 +142,6 @@ function M.observeAbandonment()
                 return
             end
             S.set("Intro", 3)
-            local loc = FindFirstOf("VoyageLocatorSubsystem")
-            if loc:IsValid() and loc:IsVirtualLocatorRegistered(pin) then
-                loc:UnregisterVirtualLocator(pin)
-            end
         end)
 end
 

@@ -82,68 +82,104 @@ assert(not unrelated.RootComponent.pos and not nearby.RootComponent.pos)
 local duplicate=med.install(b)
 assert(not pcall(duplicate,record) and #actors==3)
 
--- Aim at the housing to run a short treatment. Keep the real plug clear
--- for native interaction and do not allow simultaneous cable treatment.
-local v={IntegratedCableLength=150,IsValid=valid}
-function v:GetAddress() return 42 end
-function v:IsSocketConnectedOrHasCable() return self.busy end
-a.VoyageModuleSocketView=v
-a.PercentageChange,a.ConsumePerTick,a.IntervalTime,a.Attribute=.015,1.5,.15,8
-function a:SetCharge(n) assert(n>=0) self.Charge=n end
-function a:BeginTick() self.recharging=true end
-function a:K2_GetActorLocation() return {} end
-local detector={IsValid=valid,bAllowInteract=true}
-function detector:GetHoverReference() return self.hit end
-local pawn={InteractiveDetectorPointerComponent=detector,IsValid=valid,SurvivalComponent={}}
-function pawn:IsActorBeingDestroyed() return false end
+-- Connect the integrated lead. Only Voyage, via the actual sockets, can
+-- deliver health or debit charge. Neither action is mocked on the pawn.
 local pos={X=-1850,Y=16,Z=-294}
-function pawn:K2_GetActorLocation() return pos end
+local function socket(address,p)
+    local v={IsValid=valid,ConnectionCable={}}
+    function v:GetAddress() return address end
+    function v.ConnectionCable:get() return v.lead end
+    function v:IsSocketConnectedOrHasCable() return self.lead~=nil end
+    function v:K2_GetComponentLocation() return p end
+    function v:K2_GetComponentRotation() return {} end
+    return v
+end
+local v=socket(42,{X=-1961,Y=16,Z=-237})
+local s=socket(43,pos)
+v.IntegratedCableLength=150
+v.IntegratedCable={IsValid=valid,CableClass={IsValid=valid}}
+function v:IsValidConnection(other) return other==s end
+a.VoyageModuleSocketView=v
+a.ConsumePerTick=1.5
+local detector={IsValid=valid,bAllowInteract=true}
+local pawn={InteractiveDetectorPointerComponent=detector,IsValid=valid,ElectricSocket=s}
+function pawn:IsActorBeingDestroyed() return false end
+function pawn:IsGrabbingObject() return self.busy end
 local hp=193
 function pawn:GetHealth(now,max) now.Health,max.MaxHealth=hp,200 return true end
-function pawn.SurvivalComponent:ChangeAttributeValue(t,n)
-    assert(t==8 and n<=3 and hp+n<=200)
-    if self.blocked then return false end
-    hp=hp+n
-    return true
-end
 pool.pass={pawn=pawn}
 local function identity(_,_,p) return p end
 local function forward() return {X=-1,Y=0,Z=0} end
-pool.math={InverseTransformLocation=identity,InverseTransformDirection=identity,GetForwardVector=forward}
+pool.math={InverseTransformLocation=identity,InverseTransformDirection=identity,GetForwardVector=forward,
+    MakeTransform=function(_,p) return p end}
 local cam={IsValid=valid,GetCameraRotation=forward}
 function cam:GetCameraLocation() return {X=-1880,Y=16,Z=-205} end
-local pc={PlayerCameraManager=cam,WasInputKeyJustPressed=function()return false end}
-detector.hit=v
-assert(not med.control(pool,pc,pawn,true,1))
-detector.hit=nil
-assert(med.control(pool,pc,pawn,true,1)=="Healing")
-assert(hp==196 and a.Charge==35.5 and a.recharging)
-med.frame(pool,pawn,1.05)
-assert(hp==196)
-med.frame(pool,pawn,1.16)
-med.frame(pool,pawn,1.32)
-assert(hp==200 and a.Charge==32.5 and med.control(pool,pc,pawn,true,2)=="Health full")
-hp=160
-med.control(pool,pc,pawn,true,3)
+local pc={PlayerCameraManager=cam}
+function pc:WasInputKeyJustPressed(k) return self.key==k.KeyName end
+
+pool.clock=asset
+local count,live=0,0
+function asset:BeginDeferredActorSpawnFromClass(ctx,cls,t)
+    assert(ctx==a and cls==v.IntegratedCable.CableClass and t==v:K2_GetComponentLocation())
+    count,live=count+1,live+1
+    local c={IsValid=valid}
+    function c:GetAddress() return 44 end
+    function c:IsActorBeingDestroyed() return self.dead end
+    function c:K2_DestroyActor() assert(not self.dead) self.dead=true live=live-1 end
+    function c:IsConnected() return v.lead==self and s.lead==self end
+    return c
+end
+function asset:FinishSpawningActor(c)
+    assert(c.bIntegratedCable and c.ItemsConsumed==0 and c.MaxLength==150 and c.MaxLengthBase==150)
+    c.ready=true
+end
+function asset:ConnectCable(c,from,to)
+    assert(c.ready and from==v and to==s and not s.lead and not v.lead)
+    v.lead=c
+    if not self.fail then s.lead=c end
+end
+function asset:DisconnectCable(c,destroy)
+    assert(destroy)
+    if v.lead==c then v.lead=nil end
+    if s.lead==c then s.lead=nil end
+end
+
+assert(med.control(pool,pc,pawn,true,1)=="Connected")
+pc.key="E"
+med.frame(pool,pawn)
+assert(med.control(pool,pc,pawn,false,1.01):find("Disconnect"))
+assert(live==1 and count==1 and s.lead==v.lead and hp==193 and a.Charge==37)
+assert(med.control(pool,pc,pawn,false,1.5)=="Disconnected")
+assert(not v.lead and not s.lead and live==0)
+pc.key="Gamepad_FaceButton_Left"
+assert(med.control(pool,pc,pawn,false,2)=="Connected")
 pos.X=-1660
-med.frame(pool,pawn,3.2)
+med.frame(pool,pawn)
+assert(not v.lead and not s.lead and live==0)
+assert(med.control(pool,pc,pawn,true,3):find("Move closer"))
 pos.X=-1850
-med.frame(pool,pawn,3.4)
-assert(hp==163 and a.Charge==31)
-med.control(pool,pc,pawn,true,4)
-v.busy=true
-med.frame(pool,pawn,4.2)
-assert(not med.control(pool,pc,pawn,true,4.5))
-v.busy=false
-assert(hp==166 and a.Charge==29.5)
-pawn.SurvivalComponent.blocked=true
-med.control(pool,pc,pawn,true,5)
-assert(hp==166 and a.Charge==29.5)
-pawn.SurvivalComponent.blocked=false
-a.Charge=1.5
-med.control(pool,pc,pawn,true,6)
-med.frame(pool,pawn,6.2)
-assert(hp==169 and a.Charge==0)
+s.lead={}
+assert(med.control(pool,pc,pawn,true,4):find("Free chest"))
+s.lead=nil
+pawn.busy=true
+assert(med.control(pool,pc,pawn,true,4):find("Free chest"))
+pawn.busy=false
+v.lead={}
+assert(not med.control(pool,pc,pawn,true,4))
+v.lead=nil
+hp=200
+assert(med.control(pool,pc,pawn,true,4)=="Health full")
+hp=160
+a.Charge=0
+assert(med.control(pool,pc,pawn,true,4):find("Recharging") and count==2)
+a.Charge=20
+asset.fail=true
+assert(med.control(pool,pc,pawn,true,5)=="Check heal cable")
+assert(not v.lead and live==0)
+asset.fail=false
+assert(med.control(pool,pc,pawn,true,6)=="Connected")
+med.remove(pool)
+assert(not s.lead and not v.lead and live==0)
 assert(undo() and a.dead)
 id=0
 apply,undo=med.install(b)

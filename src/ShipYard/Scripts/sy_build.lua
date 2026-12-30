@@ -4,6 +4,7 @@ local S=require("sy_state")
 local K=require("sy_catalog")
 local M=require("sy_mount")
 local P=require("sy_flow")
+local R=require("sy_reel")
 local W=require("sy_wireless")
 local N=require("sy_node")
 local H=require("sy_structure")
@@ -15,6 +16,18 @@ local pending
 local icons={Diesel="Fuel",Battery="Electric",Petrol="Fuel",Fresh="Water",Salt="Water",
     Oxygen="Gas",CO2="Gas",Methane="Gas",Oil="Fuel"}
 
+local function wallSocket(b,r)
+    local i,m=P.wallSocket(b,r)
+    local rate=P.quote(r).rate
+    local line=r.id=="Battery" and "power cable" or "hose"
+    local resource=r.id=="Battery" and "electricity" or (r.id=="CO2" and r.label or r.label:lower())
+    local action=R.owned(b,r) and "Use the built-in 20 m "..line or "Attach a "..line
+    return {kind="tap",r=r,i=i,group="Wall sockets",name=r.label,
+        icon="Cable/DA_Module_WallSocket_"..icons[r.id],
+        caption=(m and "Move" or "Place").."  /  "..rate,
+        description=("Connect directly to the ship's integrated storage. %s to transfer %s in either direction at up to %s. Disconnect before moving."):format(action,resource,rate)}
+end
+
 function B.choices(b)
     local rows={}
     if not b then return rows end
@@ -25,27 +38,19 @@ function B.choices(b)
     end
     if N.owned(b) then
         equipment("node","Universal node","Cable/DA_Cable_Extender_Electricity",N.mount(b) and "Move" or "Place",
-            "Nine direct connections. Each port comes online with its tank. Disconnect all leads before moving.")
+            "Adds a nine-port panel linked to the ship's integrated storage. Ports activate as you install their stores. Disconnect all lines before moving.")
     end
     if level>=6 and W.mark(b)==1 then
         equipment("wireless","Wireless power","Parts/DA_Part_MagneticCoil",W.ready(b) and "Move" or "Place",
-            "Powers equipment within 12 m. Check coverage and switch power on in PECO.")
+            "Uses the ship's battery to supply up to 12 kW total to unwired equipment within 12 m. Switch it on in PECO > Engineering > Wireless.")
     end
     if H.entitled(b) then
         equipment("step","Service step","Loot/New/Metal/DA_ItemLoot_Metal_Stair_02",H.location(b)~=0 and "Stow" or "Place",
-            "Aim at a clear station on the forward cargo deck, or at the deployed step to stow it.")
+            "Adds a raised foothold on the forward cargo deck. Aim at a clear mounting point to place it or at the step to stow it.")
     end
     if level<2 then return rows end
     for _,r in ipairs(K.list) do
-        if P.owned(b,r) then
-            for i=1,2 do
-                local _,m=P.tap(b,r,i)
-                rows[#rows+1]={kind="tap",r=r,i=i,group="Wall sockets",
-                    name=r.label,icon="Cable/DA_Module_WallSocket_"..icons[r.id],
-                    caption=(m and "Move" or "Place").."  /  "..P.tapName(i),
-                    description="Direct connection to integrated "..r.label.." storage. Disconnect the cable before moving."}
-            end
-        end
+        if P.owned(b,r) then rows[#rows+1]=wallSocket(b,r) end
     end
     return rows
 end
@@ -132,7 +137,7 @@ function B.frame(pc,player,b,time,pressed)
         V.show(b,m,item.kind,m~=nil and not why)
         p.mount=not why and m or nil
         local action=item.caption:match("^%w+")
-        local name=item.name..(item.i and " "..P.tapName(item.i) or "")
+        local name=item.name..(item.kind=="tap" and " wall socket" or "")
         p.message=name.."   /   "..(why or "LMB or RT   "..action).."   /   RMB or B   Cancel"
         p.next=time+.08
     end

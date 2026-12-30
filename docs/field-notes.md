@@ -19,7 +19,7 @@ Open **ShipYard Playtest** from Steam or the desktop. Both shortcuts use the sam
 | 0 | Moonpool - dive services | Start near the aft stairs. Walk down to the anchor lever and turn left for the [diving well](moonpool.md), heal station, submerged outlet and 900 m sonar. |
 | 1 | Offline yard - repairs & power | Diagnose the three faults, charge the starter and switch on the yard. |
 | 2 | Level 6 - storage orders | Start at Engineering with all six yard levels open and no ship storage upgrades. |
-| 3 | PECO - plumbing & reserves | Check the nine Mk I stores, wall taps, reels and reserve controls before adding machines. |
+| 3 | PECO - plumbing & reserves | Check the nine Mk I stores, wall sockets, reels and reserve controls before adding machines. |
 | 4 | Machinery & wireless power | Test nine Mk I machines and wireless power, or take baseline handling measurements. |
 | 5 | Ship handling & armor | Compare the same equipment with all seven handling orders installed. |
 | 6 | All upgrades - loaded ship | Check access and transfers on the crowded ship. Two gas cables crossed the room footprint. Their 8 m and 12 m runs were returned to the backpack. |
@@ -27,9 +27,11 @@ Open **ShipYard Playtest** from Steam or the desktop. Both shortcuts use the sam
 
 Slots 6 and 7 include **all 107 finite orders** at yard level 6. Both have Cargo Mk VI (1,200 kg), the moonpool, dive power, healing and sonar Mk III. Solar and wind start on. Other machines and wireless start off. Use **Build → Shipyard** to place the purchased fittings. The archived versions of this pair had 101 orders and predated [the room](https://github.com/Janglinator/tlc-shipyard/issues/65).
 
-For [#63](https://github.com/Janglinator/tlc-shipyard/issues/63), buy **High flow** for one resource at level 2. Place **Tap A** and **Tap B** through **Build → Shipyard → Wall sockets**. Disconnect each lead before moving its socket. Transfer through each and check the same internal store in PECO. Confirm other resources stay locked until purchased.
+On a new save, stand at the wheel facing the bow and look right, above the clock. Check diesel and battery on the starboard **Internal Storage** monitor. Take the wheel, switch cameras and leave the wheel. The storage list should stay on the monitor throughout. Use **PECO → Engineering → Overview → Bridge display → Set** to switch between **Detailed** and **Compact**. Check that the preference survives a reload and that newly installed stores appear.
 
-For [#62](https://github.com/Janglinator/tlc-shipyard/issues/62), press **B** aboard the ship. Choose **Shipyard** and try a tap with its purchased reel, the Universal node, the wireless transmitter and the service step. Aim within 3 m on the main hull. Left-click to place or right-click to cancel. The step uses forward deck stations. Verify that PECO reports the new wireless coverage. Older wireless purchases retain the cabin-door origin until moved.
+For [#67](https://github.com/Janglinator/tlc-shipyard/issues/67), buy **High flow** for one resource at level 2. Expect one entry for that resource under **Build → Shipyard → Wall sockets**. Place the socket, transfer through it and check the ship's integrated storage in PECO and on the bridge. Disconnect the lead before moving the socket. Confirm other resources stay locked until purchased. On an older save with a pair already installed, check both leads reconnect and Build still lists the resource once.
+
+For [#62](https://github.com/Janglinator/tlc-shipyard/issues/62), press **B** aboard the ship. Choose **Shipyard** and try a wall socket with its purchased reel, the Universal node, the wireless transmitter and the service step. Aim within 3 m on the main hull. Left-click to place or right-click to cancel. The step uses forward deck stations. Verify that PECO reports the new wireless coverage. Older wireless purchases retain the cabin-door origin until moved.
 
 For [#59](https://github.com/Janglinator/tlc-shipyard/issues/59) and [#61](https://github.com/Janglinator/tlc-shipyard/issues/61), walk the same route on each ship after loading. Record any warnings, recurring pauses and where they occur.
 

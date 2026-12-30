@@ -15,7 +15,8 @@ end
 local pc,player,b,other=widget(),widget(),widget(),widget()
 b.IsActorBeingDestroyed,other.IsActorBeingDestroyed=no,no
 do
-    local menu=assert(loadfile(base.."sy_build_menu.lua"))()
+    local env=setmetatable({FText=tostring},{__index=_G})
+    local menu=assert(loadfile(base.."sy_build_menu.lua","t",env))()
     local rail=widget()
     function rail:GetChildrenCount() return 2 end
     local tab,screen,patterns=widget(),widget(),widget()
@@ -50,6 +51,78 @@ do
     assert(opened==1,"Build only scans the catalog once per open")
     pc.focus=nil
     menu.frame(pc,b,choices)
+
+    -- Drive the real description panel with two tiles. Retained gamepad
+    -- focus must not mask the description under the pointer.
+    local buttons={}
+    local function box(kind)
+        local w=widget(kind)
+        w.Slot=w
+        for _,property in ipairs({"Padding","Style","BackgroundColor","Size","Content","Font","ColorAndOpacity",
+            "HorizontalAlignment","VerticalAlignment","WidthOverride","HeightOverride","AutoWrapText","SubText"}) do
+            w["Set"..property]=function()end
+        end
+        function w:RemoveFromParent() self.parent=nil end
+        function w:AddChild(child) child.parent=self self[#self+1]=child return child end
+        w.AddChildToVerticalBox,w.AddChildToHorizontalBox=w.AddChild,w.AddChild
+        function w:SetText(s) self.text=s end
+        function w:SetVisibility(v) self.visibility=v end
+        function w:GetVisibility() return self.visibility or 0 end
+        if kind=="/Script/UMG.Border" then
+            function w:SetBrushColor(c) self.color=c end
+            function w:SetContent(child) self.body=child end
+        end
+        if kind=="/Script/UMG.Button" then
+            w.WidgetStyle={}
+            for _,k in ipairs({"Normal","Hovered","Pressed","Disabled"}) do w.WidgetStyle[k]={OutlineSettings={}} end
+            buttons[#buttons+1]=w
+            w.IsPressed=no
+            function w:IsHovered()return self.hover end
+            function w:HasAnyUserFocus()return self.focus end
+            function w:SetToolTipText(s)self.tooltip=s end
+        end
+        return w
+    end
+    local library={}
+    function library:Create()
+        local w=box()
+        w.MainTB,w.CategoryTB,w.NavigationContainerRootPanel={},box(),box()
+        return w
+    end
+    function env.StaticFindObject(path)
+        if path:find("WidgetBlueprintLibrary") then return library end
+        if path:find("/Script/UMG") then return path end
+    end
+    env.StaticConstructObject=box
+    local details=box()
+    screen.DetailsContainer,screen.DetailsWidget=box(),details
+    rail.AddChildToVerticalBox=box().AddChild
+    function rail:GetChildAt()return {IsValid=yes,GetVisualStateMask=function()return 1 end}end
+    patterns.NavigationContainerRootPanel.parent=box()
+    patterns.GetOuter,patterns.GetFilterOnlyAvailable=box,no
+    function patterns:GetSearchFilter()return widget("")end
+    local function offer()
+        local function item(name)
+            return {name=name,icon=name,kind="tap",group="Wall sockets",caption="Place",description=name.." connection"}
+        end
+        return {item("Diesel"),item("Battery")}
+    end
+    pc.focus=overlay
+    menu.frame(pc,b,offer)
+    local info=screen.DetailsContainer[1]
+    assert(info.color.A>.9)
+    buttons[3].focus=true
+    menu.frame(pc,b,offer)
+    assert(info.body[3].text=="Battery connection" and details.visibility==1 and info.visibility==3)
+    buttons[2].hover=true
+    menu.frame(pc,b,offer)
+    assert(info.body[3].text=="Diesel connection")
+    menu.clear()
+    assert(details.visibility==0 and not info.parent)
+    screen.DetailsContainer=nil
+    menu.frame(pc,b,offer)
+    assert(buttons[5].tooltip=="Diesel connection")
+    menu.clear()
 end
 
 -- Keep progression tied to one boat. No build path can bill, grant,
@@ -106,7 +179,8 @@ deps={
         assert(ship==b)
         preview=m and {kind=kind,ok=ok} or nil
     end},
-    sy_fit={beginSync=function()end},sy_cycle={},sy_trunk_fit={},sy_reel={},sy_policy={},sy_step={},
+    sy_fit={beginSync=function()end},sy_cycle={},sy_trunk_fit={},sy_policy={},sy_step={},
+    sy_reel={owned=function(ship,r)return S.read(S.hull(ship,r.id)..".Reel")==1 end},
     sy_storage={resolve=function()return {}end,
         mark=function(ship,r)return S.read(S.hull(ship,r.id))end}
 }
@@ -143,20 +217,25 @@ assert(#B.choices(nil)==0 and #B.choices(b)==0)
 data["Battery.Flow"]=1
 assert(#B.choices(b)==0)
 data.Level=2
-local pair=B.choices(b)
-assert(#pair==2 and pair[1].group=="Wall sockets" and pair[2].group==pair[1].group)
-assert(pair[1].caption=="Place  /  Tap A" and pair[2].caption=="Place  /  Tap B")
+local rows=B.choices(b)
+assert(#rows==1 and rows[1].group=="Wall sockets" and rows[1].caption=="Place  /  500 kW")
+assert(rows[1].description:find("power cable") and not find("tap",battery,2))
+-- A save with only the old second socket must move that exact outlet.
+M.write(save,"Battery.Flow.2",hit)
+assert(#B.choices(b)==1 and find("tap",battery,2).caption=="Move  /  500 kW")
+assert(not P.canPlace(b,battery,1) and P.canPlace(b,battery,2))
+data["Battery.Flow.2.x"]=nil
 M.write(save,"Battery.Flow.1",hit)
 local first=find("tap",battery,1)
-assert(first.caption=="Move  /  Tap A" and not first.locked)
-assert(find("tap",battery,2).caption=="Place  /  Tap B")
+assert(first.caption=="Move  /  500 kW" and not first.locked)
+assert(not find("tap",battery,2))
 pick(first)
-assert(tick():find("Battery Tap A") and preview.ok)
+assert(tick():find("Battery wall socket") and preview.ok)
 assert(not tick("RightMouseButton") and not preview and #actions==0)
 data.Level=3
-assert(#B.choices(b)==2 and find("tap",battery,1).caption==first.caption)
+assert(#B.choices(b)==1 and find("tap",battery,1).caption==first.caption)
 data.Level=6
-assert(#B.choices(b)==2,"Yard level alone must not grant any equipment")
+assert(#B.choices(b)==1,"Yard level alone must not grant any equipment")
 data.Diesel=1
 assert(not find("step"))
 data.Fresh=1
@@ -170,19 +249,22 @@ assert(find("node") and not find("wireless"))
 data.Level,data["Wireless.Build"]=6,1
 assert(find("wireless").caption=="Place")
 for _,r in ipairs(K.list)do data[r.id..".Flow"]=1 end
-assert(#B.choices(b)==21 and #B.choices(other)==0)
+assert(#B.choices(b)==12 and #B.choices(other)==0)
+assert(find("node").description:find("integrated storage"))
+assert(find("wireless").description:find("12 kW") and find("step").description:find("stow"))
+data["Battery.Reel"]=1
+assert(find("tap",battery,1).description:find("20 m power cable"))
 local all=B.choices(b)
 for n,r in ipairs(K.list)do
-    for i=1,2 do
-        local row=all[3+(n-1)*2+i]
-        assert(row.kind=="tap" and row.r==r and row.i==i and row.group=="Wall sockets")
-        assert(row.name==r.label and row.icon and not row.locked)
-    end
+    local row=all[3+n]
+    assert(row.kind=="tap" and row.r==r and row.i==1 and row.group=="Wall sockets")
+    assert(row.name==r.label and row.icon and not row.locked)
+    assert(row.description:find("ship's integrated storage") and row.description:find(P.quote(r).rate))
 end
 
 -- Arming a fitting never commits it. Require a clear preview and a fresh
 -- click, dispatch exactly once, then time out the success notice.
-local tap=find("tap",battery,2)
+local tap=find("tap",battery,1)
 for _,item in ipairs({tap,find("step"),find("wireless"),find("node")}) do
     local count=#actions
     pick(item)
@@ -228,6 +310,6 @@ assert(#actions==4 and not tick("Gamepad_FaceButton_Right") and not preview)
 data["Battery.Flow"]=1
 pick(tap)
 assert(tick() and preview.ok and tick("Gamepad_RightTrigger"))
-assert(not preview and #actions==5 and actions[5].i==2)
+assert(not preview and #actions==5 and actions[5].i==1)
 B.reset()
-print("Checked active Build tab, 21 fittings, unlocks, preview, confirmation, cancellation and hull changes")
+print("Checked active Build tab, 12 fittings, legacy sockets, descriptions, preview, confirmation, cancellation and hull changes")

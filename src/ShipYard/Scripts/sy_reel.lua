@@ -36,17 +36,18 @@ function R.allowed(b,r)
     local a=D.resolve(b,r)
     if not a then return false,"Check storage" end
     local found={}
+    -- Older saves can have two mounts. Check and convert both together.
     for i=1,2 do
         local v,m=P.tap(b,r,i,a)
         if m then
-            if not v then return false,"Check "..P.tapName(i) end
+            if not v then return false,"Check wall socket" end
             if require("sy_service").time(b)<30 then return false,"Waiting for saved cables" end
-            if v:IsSocketConnectedOrHasCable() then return false,"Disconnect "..P.tapName(i) end
-            if not M.free(b,m,{a}) then return false,"Clear "..P.tapName(i) end
+            if v:IsSocketConnectedOrHasCable() then return false,"Disconnect wall socket" end
+            if not M.free(b,m,{a}) then return false,"Clear wall socket" end
             found[#found+1]=v
         end
     end
-    if #found==0 then return false,"Mount a tap via Build" end
+    if #found==0 then return false,"Place wall socket in Build" end
     if not item(r):IsValid() then return false,"Missing cable type" end
     return true,nil,found
 end
@@ -77,7 +78,7 @@ function R.buy(b,r,near,site,time)
     end)
     if not ok then return why end
     site.animate(time,b,D.resolve(b,r))
-    return "20 m reels fitted"
+    return "20 m reel fitted"
 end
 
 -- Native cable length includes slack and can briefly exceed MaxLength.

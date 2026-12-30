@@ -25,7 +25,7 @@ local deps={sy_boat=function()return b end,sy_yard={berth=function()return "READ
     sy_service={time=function()return game.age end},
     sy_reel={owned=yes,configure=function(v)v.reel=true end,check=noop},
     sy_kit={},sy_fit={},sy_cabinet={site=noop},sy_cargo_ports={site=noop},
-    sy_node={reserved=no},sy_wireless={reserved=no}}
+    sy_node={reserved=no},sy_wireless={reserved=no},sy_gauges={reserved=no}}
 local env=setmetatable({require=function(k)return assert(deps[k],k)end,FName=tostring,
     StaticFindObject=function(path)assert(path:find("KismetMathLibrary")) return lib end,
     FindFirstOf=function()return game end,
@@ -194,10 +194,10 @@ assert(P.buy(b,petrol,yes,site,0):find("Build"))
 local afterPurchase=S.quote(P.quote(petrol).cost)
 local view={}
 local page=P.page(b,view,"apply",{petrol},2)
-assert(page:find("Build > Shipyard",1,true) and page:find("Tap A") and page:find("1/2"))
-assert(P.page(b,view,"down",{petrol},2):find("Tap B"))
+assert(page:find("Build > Shipyard",1,true) and page:find("Petrol socket") and page:find("1/1"))
+assert(page:find("integrated storage") and P.page(b,view,"down",{petrol},2)==page)
 assert(not view.notice and not P.tap(b,petrol,1,stores.Petrol))
-assert(P.canPlace(b,petrol,1) and P.canPlace(b,petrol,2) and not P.canPlace(b,petrol,3))
+assert(P.canPlace(b,petrol,1) and not P.canPlace(b,petrol,2) and not P.canPlace(b,petrol,3))
 assert(not P.place({},petrol,1,one) and not P.place(b,petrol,2,two))
 assert(not P.place(b,petrol,1,two))
 local ok,why=P.place(b,petrol,1,F.slot(2,3,2))
@@ -213,8 +213,7 @@ preview=two
 game.age=1
 assert(not P.place(b,petrol,1,two))
 game.age=31
--- The same paid pair is movable at level 2. Neither moving a tap nor
--- building its partner replaces the underlying socket or charges again.
+-- The paid socket is movable at level 2 without replacing it or billing again.
 local tap=P.tap(b,petrol,1,stores.Petrol)
 assert(P.place(b,petrol,1,two) and P.tap(b,petrol,1,stores.Petrol)==tap)
 preview=one
@@ -232,10 +231,16 @@ assert(not P.canPlace(b,petrol,1) and not P.place(b,petrol,1,two))
 preview=one
 assert(not P.place(b,petrol,2,one))
 preview=two
-assert(P.place(b,petrol,2,two))
+assert(not P.place(b,petrol,2,two))
+-- Only older saves can have two mounts. Restore the second and make sure
+-- moving it keeps the first one's existing cable and native identity.
+M.write(S.set,S.hull(b,petrol.id)..".Flow.2",two)
+P.restore(b,petrol,stores.Petrol)
+assert(P.wallSocket(b,petrol)==2 and tap.cable)
 local secondTap=P.tap(b,petrol,2,stores.Petrol)
 preview={x=two.x,y=two.y+2,z=two.z,yaw=0,pitch=0}
 assert(P.place(b,petrol,2,preview))
+assert(P.tap(b,petrol,1,stores.Petrol)==tap and tap.cable)
 assert(P.tap(b,petrol,2,stores.Petrol)==secondTap and secondTap.pos.Y==preview.y)
 assert(S.read("Level")==2)
 for _,row in ipairs(afterPurchase) do assert(game:GetNumItems(row.item)==row.have) end
@@ -253,6 +258,7 @@ blocked=true
 assert(order():find("Clear cabin"))
 blocked=false
 local bill=S.quote(T.quote(T.list[1],1).cost)
+assert(T.quote(T.list[1],1).hint:find("Storage ports") and T.list[1].hint:find("Build > Shipyard"))
 local function paid(factor)
     for _,row in ipairs(bill) do assert(game:GetNumItems(row.id)==row.have-factor*row.need) end
 end

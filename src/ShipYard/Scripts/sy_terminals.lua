@@ -58,18 +58,28 @@ end
 local function title(q)
     if q.title then return q.title end
     if q.kind=="flow" then return q.resource.label.." High flow" end
-    if q.kind=="reel" then return q.resource.label.." reels" end
+    if q.kind=="reel" then return q.resource.label.." reel" end
     return q.resource.label.." Mk "..K.marks[q.mark]
 end
 
+-- A quote has two lines for the input or source and the peak output.
+-- Weather and engine recovery often deliver less than the rated amount.
+local supply={
+    Desal="Salt water + power",Rain="Rain above 0 C",Air="Air + power",
+    Exhaust="Surplus diesel exhaust",Heat="Diesel engine heat",Refine="Crude oil + power",
+    React="CO2 + fresh water + power",Solar="Sunlight",Wind="Wind"
+}
 local function rating(r,mark)
     local rates={}
-    for id,amount in pairs(r.outputs) do
-        local value=amount*recipes.speed[mark]
-        rates[#rates+1]=id=="Battery" and ("%g W"):format(value) or id.." "..("%g"):format(value)
+    for _,store in ipairs(K.list) do
+        local amount=r.outputs[store.id]
+        if amount then
+            local value=amount*recipes.speed[mark]
+            local name=store.id=="CO2" and store.label or store.label:lower()
+            rates[#rates+1]=store.id=="Battery" and ("%g W"):format(value) or ("%g L/h %s"):format(value,name)
+        end
     end
-    table.sort(rates)
-    return table.concat(rates," + ")..(r.generator and "" or " L/h")
+    return "Up to "..table.concat(rates," + ")
 end
 
 -- Three lines on the cabinet, full native part names on the pinned list.
@@ -200,35 +210,35 @@ function T.build(site,install)
                 end
                 if service==machines then
                     return {r.label.." Mk "..K.marks[mark],"Fully upgraded",rating(r,mark),
-                        "PECO > Machinery","","",status,actions=actions}
+                        "Source   /   "..supply[r.id],"PECO > Engineering > Machinery","",status,actions=actions}
                 end
                 return {r.label,"Installed",r.installed or "",r.hint or "","","",status,actions=actions}
             end
             local rows={title(q),actions=actions}
             if service==machines then
-                rows[2]=("Yard L%d    %g%% rated output"):format(q.level,recipes.speed[q.mark]*100)
+                rows[2]=("Yard L%d   %g%% rated   /   %s"):format(q.level,recipes.speed[q.mark]*100,supply[r.id])
                 rows[3]=rating(r,q.mark)
             elseif service.mark then
                 rows[2]="Yard L"..q.level.."    "..q.rate
                 rows[3]=q.hint
             elseif q.kind=="reel" then
-                rows[2]=q.rate.."   /   Converts both taps"
-                rows[3]=quote and "Disconnect both taps first" or "High flow + 1 clear mounted tap"
+                rows[2]=q.rate..(r.id=="Battery" and " retractable power cable" or " retractable hose")
+                rows[3]=quote and "Disconnect wall socket first" or "High flow + mounted wall socket"
             else
-                rows[2]=q.rate.." shared   /   in and out"
-                rows[3]="Two direct taps to one store"
+                rows[2]=q.rate.."   /   in and out"
+                rows[3]="Wall socket to integrated storage"
             end
             if ship and not service.mark and service.owned(ship,r) then
                 if not pinned then actions.left=nil end
                 if q.kind=="reel" then
-                    return {title(q),q.rate.."   /   Installed on both taps","Build > Shipyard",
+                    return {title(q),q.rate.."   /   Wall socket reel","Build > Shipyard",
                         "E to grab   /   Q to drop","Loose ends retract","Connected ends stay in place",
-                        "Shared branch limit applies",actions=actions}
+                        "Wall socket rate applies",actions=actions}
                 end
                 rows[4]="Installed"
                 rows[5]="Original ports unchanged"
                 rows[6]="Build > Shipyard"
-                rows[7]="Disconnect a tap to move it"
+                rows[7]="Disconnect socket to move it"
                 return rows
             end
             local list,enough=parts(q)
@@ -246,7 +256,7 @@ function T.build(site,install)
             return rows
         end
         if not q then
-            return {r.label.." Mk "..K.marks[mark],"Storage   /   "..index.." of "..#K.list,
+            return {r.label.." Mk "..K.marks[mark],"Integrated storage   /   "..index.." of "..#K.list,
                 "",K.format(r,K.capacity(r,mark)),"Fully upgraded","",status,actions=actions}
         end
         local list,enough=parts(q)
@@ -260,8 +270,8 @@ function T.build(site,install)
         elseif diag then rows[7]="Run the free diagnostic first"
         elseif quote then
             local order=title(q)
-            rows[3]=mark==0 and r.stock==0 and "Below deck   /   Trunk B"
-                or "Review parts   /   Current sockets"
+            rows[3]=mark==0 and r.stock==0 and "New tank and workshop socket"
+                or "Expand storage, keep connections"
             rows[7]=quote.blocked or why or "Ready to install"
             -- Confirmation deliberately sits opposite Review. A repeat
             -- press at the same reticle position only cancels the quote.

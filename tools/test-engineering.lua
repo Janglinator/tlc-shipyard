@@ -35,7 +35,7 @@ local function show(action,expected)
     for row in body:gmatch("[^\n]+") do assert(utf8.len(row)<=52,row) end
     return body
 end
-assert(show(nil,"Overview"):find("Detailed"))
+assert(show(nil,"Overview"):find("Bridge display%s+Detailed"))
 data["mainCargo.Steps"]=6
 assert(show(nil,"Overview"):find("Mk VI   /   1200 kg"))
 data["mainCargo.Steps"]=7

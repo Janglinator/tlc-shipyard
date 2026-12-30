@@ -55,7 +55,10 @@ function world:SpawnActor(class,p,r)
     function a:K2_DestroyActor() self.IsValid=no end
     function a:AddComponentByClass(c,_,tf)
         local component=setmetatable({},{__index=part})
-        if c=="/Script/Engine.TextRenderComponent" then self.labels[#self.labels+1]=component end
+        if c=="/Script/Engine.TextRenderComponent" then
+            assert(math.abs(tf.Translation.Y-11.815)<.01 and math.abs(tf.Translation.X)<=40)
+            self.labels[#self.labels+1]=component
+        end
         if c=="/Script/Engine.StaticMeshComponent" and tf.Translation.Y>10 then
             self.covers[#self.covers+1]=component
         end

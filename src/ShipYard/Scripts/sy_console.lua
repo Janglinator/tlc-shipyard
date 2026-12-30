@@ -1,4 +1,5 @@
 local S = require("sy_state")
+local L = require("sy_letter")
 -- Y coordinate of the lettering. The cabinets face the channel on both
 -- sides of the power room entrance, and face the aisle inside the room.
 local C = {quay=-2710, room=-4420}
@@ -13,8 +14,8 @@ local diagnostics={ok=green,fault={R=255,G=74,B=64,A=255},idle=amber,live=aqua}
 -- TextRender anchors text on the baseline. Store the reticle target at
 -- the visual centre of each control. Coordinates are local to the monitor.
 local controls={
-    {"prev",-116,275,31}, {"next",116,275,31},
-    {"left",-74,152,66}, {"right",74,152,66}
+    {"prev",-110,275,23}, {"next",110,275,23},
+    {"left",-70,152,62}, {"right",70,152,62}
 }
 local function buttonState(btn,action,selected)
     btn.action=action
@@ -23,13 +24,13 @@ local function buttonState(btn,action,selected)
     if btn.label==label and btn.selected==selected then return end
     btn.label,btn.selected=label,selected
     local text=action and (selected and ">  "..label.."  <" or "[ "..label.." ]") or ""
-    btn.text:K2_SetText(FText(text))
+    L.write(btn.text,text,btn.half*1.9)
     btn.text:SetTextRenderColor(selected and amber or aqua)
 end
 
 function C.new(site, x, face, title, draw, press, menu, engineering)
     site.panels = site.panels or {}
-    local p = {x=x, face=face, left=152, draw=draw, press=press, rows={}, previous={}}
+    local p = {x=x, face=face, left=152, draw=draw, press=press, rows={}, previous={}, widths={}}
     table.insert(site.panels,p)
     if engineering=="operations" then
         require("sy_operations")(site,p,title)
@@ -39,7 +40,7 @@ function C.new(site, x, face, title, draw, press, menu, engineering)
         require("sy_refit")(site,p,title)
         return p
     end
-    site.mesh("console",x,face-88,230,353,159,229)
+    site.mesh("console",x,L.center(face,159),230,353,159,229)
     site.mesh("beam",x,face-205,224,351,150,100)
     site.mesh("gearbox",x,face-192,159,280,176,118)
     site.mesh("box",x+163,face-35,177,29,40,87)
@@ -54,12 +55,13 @@ function C.new(site, x, face, title, draw, press, menu, engineering)
         local colors={}
         for i=1,4 do
             local z=290-i*32
-            local name=site.label(x-143,face,z,90,15,"")
-            local value=site.label(x+143,face,z,90,15,"")
+            local name=site.label(x-130,face,z,90,15,"")
+            local value=site.label(x+130,face,z,90,15,"")
             name:SetHorizontalAlignment(0)
             value:SetHorizontalAlignment(2)
             name:SetTextRenderColor(white)
             p.rows[i],p.rows[i+4]=name,value
+            p.widths[i],p.widths[i+4]=149,103
         end
         function p.update(rows)
             for i=1,4 do
@@ -74,6 +76,7 @@ function C.new(site, x, face, title, draw, press, menu, engineering)
         return p
     end
     if menu then
+        p.widths[1]=164
         p.buttons={}
         for _,slot in ipairs(controls) do
             local name,dx,z,half=table.unpack(slot)
@@ -106,7 +109,7 @@ function C.refresh(site, time)
         for i,t in ipairs(p.rows) do
             local text = rows[i] or ""
             if p.previous[i] ~= text then
-                t:K2_SetText(FText(text))
+                L.write(t,text,p.widths[i] or 260)
                 p.previous[i] = text
             end
         end

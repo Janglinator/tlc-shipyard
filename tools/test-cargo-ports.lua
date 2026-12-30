@@ -48,7 +48,8 @@ local system={
 local function collision(_,enabled)assert(enabled==false or enabled==0)end
 local component={SetCollisionEnabled=collision,SetMobility=noop,SetStaticMesh=yes,
     SetWorldSize=function(t,n)t.size=n end,SetHorizontalAlignment=noop,SetTextRenderColor=noop,
-    K2_SetText=function(t,v)t.text=v end}
+    K2_SetText=function(t,v)t.text=v end,SetXScale=function(t,s)t.scale=s end,
+    GetTextLocalSize=function(t)return {Y=#t.text*t.size*t.scale*.6} end}
 local world,actors={},{}
 function boat:GetWorld()return world end
 function world:SpawnActor(class,p,r)
@@ -63,7 +64,7 @@ function world:SpawnActor(class,p,r)
     function a:GetAttachParentActor()return self.parent end
     function a:K2_DestroyActor()self.IsValid=no end
     function a:AddComponentByClass(kind,_,transform)
-        local c=setmetatable({},{__index=component})
+        local c=setmetatable({position=transform.Translation},{__index=component})
         if kind=="/Script/Engine.TextRenderComponent" then self.labels[#self.labels+1]=c end
         if kind=="/Script/Engine.StaticMeshComponent" then self.parts[#self.parts+1]=transform end
         return c
@@ -128,7 +129,10 @@ for _,a in ipairs({top,below}) do
     assert(frame.Translation.X==door.Translation.X)
     assert(math.abs(frame.Translation.Z-(door.Translation.Z-28.05*door.Scale3D.Y))<.01)
     local front=door.Translation.Y+door.Scale3D.Z*13.1
-    assert(math.abs(front-display.Translation.Y-display.Scale3D.Y)<.01)
+    local glass=display.Translation.Y+display.Scale3D.Y*(180.63+26.20)/212.78
+    for _,t in ipairs(a.labels) do
+        assert(math.abs(front-t.position.Y)<.01 and math.abs(t.position.Y-glass-.15)<.01)
+    end
 end
 assert(aim(top)==1 and aim(below)==2)
 assert(not aim(top,31) and not aim(below,0,285) and not aim(top,0,-10) and not aim(top,0,150,-41))
@@ -145,7 +149,7 @@ for _,i in ipairs({2,3,4,5,6,7,8,10006,671091}) do
     for _,a in ipairs({top,below}) do
         local status=a.labels[2]
         assert(status.text==capacity)
-        assert(status.size*#status.text<=101,"Capacity must stay within the hatch bezel")
+        assert(status:GetTextLocalSize().Y<=42.01,"Capacity must stay within the hatch bezel")
     end
 end
 pawn=boat

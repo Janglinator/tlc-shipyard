@@ -26,7 +26,13 @@ local function load(name)
 end
 local Y=load("sy_yard")
 local text,rigs={},{}
-local site={mesh=noop,solid=noop,light=function()return {SetLightColor=noop,SetSpecularScale=noop}end,actors={}}
+local site={solid=noop,light=function()return {SetLightColor=noop,SetSpecularScale=noop}end,actors={}}
+local monitors={}
+function site.mesh(id,x,y,z,w,d,h)
+    if id=="console" then
+        monitors[#monitors+1]={x=x,y=y+d*100.44/212.78,z=z,w=w*.835,h=h*.895}
+    end
+end
 function site.rig()
     local r={actor={}}
     function r.actor:SetActorHiddenInGame(v)r.hidden=v end
@@ -40,12 +46,23 @@ function site.rig()
     end
     return r
 end
-function site.label(x,_,z)
+function site.label(x,y,z,_,size)
+    if z<370 or z>440 then
+        local found=false
+        for _,m in ipairs(monitors) do
+            if math.abs(x-m.x)<m.w/2-8 and math.abs(z+size*.44-m.z)+size/2<m.h/2-6 then
+                assert(math.abs(y-m.y-.15)<.001)
+                found=true
+            end
+        end
+        assert(found,"Label outside inset screen")
+    end
     return {SetHorizontalAlignment=noop,SetTextRenderColor=noop,K2_SetText=function(_,caption)
         text[x.."/"..math.floor(z+.5)]=caption
     end}
 end
-local panel={x=0,face=-2710,rows={}}
+load("sy_letter")
+local panel={x=0,face=-2710,rows={},widths={}}
 load("sy_refit")(site,panel,"SHIP ENGINEERING")
 local function show(x,y,a,offline)
     pos.X,pos.Y,yaw=470000+x,86000+y,a

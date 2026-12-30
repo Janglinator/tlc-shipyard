@@ -94,45 +94,62 @@ function med.build(pool,part,bar,asset,x,y)
     bar(x+20,y,-245,43,87,191)
 end
 
--- The native data reel remains usable. The station face also starts a
--- hands-free cycle with the same charge, rate and attribute as that reel.
-local function available(pool,m,pawn)
-    local a=m.actor
+-- The hull can intercept the native grab trace inside this compartment.
+-- Start the station's own integrated data lead at its face. Voyage owns
+-- the plug animation, charge, health ticks, sound and recharge timer.
+local function reachable(pool,m,pawn)
     if not pool.pass or pool.pass.wet or pool.pass.pawn~=pawn or not valid(pawn)
-        or not valid(a) or a:GetAttachParentActor()~=pool.boat
-        or a.bIsCableConnected or a.VoyageModuleSocketView:IsSocketConnectedOrHasCable() then return false end
-    local p=pool.math:InverseTransformLocation(pool.boat:GetTransform(),pawn:K2_GetActorLocation())
-    local dx=p.X-m.x-38
-    return dx>0 and dx*dx+(p.Y-m.y)^2+(p.Z+237)^2<=a.VoyageModuleSocketView.IntegratedCableLength^2
+        or not valid(m.actor) or m.actor:GetAttachParentActor()~=pool.boat then return false end
+    local v,s=m.actor.VoyageModuleSocketView,pawn.ElectricSocket
+    if not v:IsValid() or not s:IsValid() then return false end
+    local p,q=s:K2_GetComponentLocation(),v:K2_GetComponentLocation()
+    return (p.X-q.X)^2+(p.Y-q.Y)^2+(p.Z-q.Z)^2<=v.IntegratedCableLength^2
 end
 
-local function health(pawn)
-    local now,max={},{}
-    if pawn:GetHealth(now,max) and now.Health>0 and max.MaxHealth>0 then
-        return now.Health,max.MaxHealth
-    end
+local function misc()
+    return StaticFindObject("/Script/Voyage.Default__VoyageMiscBlueprintFunctionLibrary")
 end
 
-function med.frame(pool,pawn,time)
+function med.remove(pool)
     local m=pool.medMount
-    if not m or not m.patient or time<m.nextTick then return end
-    local a=m.actor
-    local first=m.start
-    local patient=m.patient
-    m.patient=nil
-    if patient~=pawn or not available(pool,m,pawn) then return end
-    local hp,max=health(pawn)
-    if not hp or hp>=max or a.Charge<a.ConsumePerTick then return end
-    local gain=math.min(max-hp,max*a.PercentageChange)
-    if gain<=0 or not pawn.SurvivalComponent:ChangeAttributeValue(a.Attribute,gain) then return end
-    a:SetCharge(math.max(0,a.Charge-a.ConsumePerTick))
-    a:BeginTick() -- resume native regeneration even if the player leaves
-    if hp+gain<max and a.Charge>=a.ConsumePerTick then
-        m.patient,m.nextTick,m.start=pawn,time+a.IntervalTime,false
+    if not m or not m.lead then return end
+    local c=m.lead
+    m.lead,m.patient=nil,nil
+    if valid(c) then
+        misc():DisconnectCable(c,true)
+        -- Disconnect clears the ports but can leave the unowned lead alive.
+        if valid(c) then c:K2_DestroyActor() end
     end
-    if first then
-        local mix=require("sy_audio")(a)
-        mix.play("heal",a:K2_GetActorLocation(),"Audio/SFX/World/Systems/Sys_HealStation/SW_Sys_HealStation_HealthBeep",.45,1,850)
+end
+
+local function connect(pool,m,pawn)
+    local v,s=m.actor.VoyageModuleSocketView,pawn.ElectricSocket
+    local reel=v.IntegratedCable
+    if not reel:IsValid() or not reel.CableClass:IsValid() or not v:IsValidConnection(s) then return false end
+    local t=pool.math:MakeTransform(v:K2_GetComponentLocation(),v:K2_GetComponentRotation(),{X=1,Y=1,Z=1})
+    local g=pool.clock
+    local c=g:BeginDeferredActorSpawnFromClass(m.actor,reel.CableClass,t,1,nil,0)
+    if not valid(c) then return false end
+    c.bIntegratedCable=true
+    c.MaxLengthBase,c.MaxLength=v.IntegratedCableLength,v.IntegratedCableLength
+    c.ItemsConsumed=0
+    g:FinishSpawningActor(c,t,0)
+    if not valid(c) then return false end
+    m.lead,m.patient=c,pawn
+    misc():ConnectCable(c,v,s)
+    if valid(c) and c:IsConnected() then return true end
+    med.remove(pool)
+    return false
+end
+
+function med.frame(pool,pawn)
+    local m=pool.medMount
+    if not m or not m.lead then return end
+    local c=m.lead
+    if not valid(c) or not c:IsConnected() or m.patient~=pawn or not reachable(pool,m,pawn)
+        or m.actor.VoyageModuleSocketView.ConnectionCable:get():GetAddress()~=c:GetAddress()
+        or pawn.ElectricSocket.ConnectionCable:get():GetAddress()~=c:GetAddress() then
+        med.remove(pool)
     end
 end
 
@@ -150,18 +167,30 @@ function med.control(pool,pc,pawn,pressed,time)
     if reach>185 or math.abs(p.Y+dir.Y*reach-m.y)>42 or math.abs(p.Z+dir.Z*reach+245)>94 then return end
     local a=m.actor
     if not valid(a) then return "Heal station unavailable" end
-    local hit=detector:GetHoverReference()
-    if hit and hit:IsValid() and hit:GetAddress()==a.VoyageModuleSocketView:GetAddress() then return end
-    if a.bIsCableConnected or a.VoyageModuleSocketView:IsSocketConnectedOrHasCable() then return end
-    if not available(pool,m,pawn) then return "Heal station   /   Move closer" end
-    local hp,max=health(pawn)
-    if not hp or hp>=max then return "Health full" end
-    if a.Charge<a.ConsumePerTick then return "Heal station   /   Recharging" end
-    if not m.patient and (pressed or pc:WasInputKeyJustPressed({KeyName=FName("E")})
-        or pc:WasInputKeyJustPressed({KeyName=FName("Gamepad_FaceButton_Left")})) then
-        m.patient,m.nextTick,m.start=pawn,time,true
-        med.frame(pool,pawn,time)
+    local v=a.VoyageModuleSocketView
+    if not v:IsValid() then return "Heal station unavailable" end
+    local function use()
+        -- The key hook and frame poll can both see the same press.
+        if m.lastUse and time-m.lastUse<.3 then return false end
+        if pressed or pc:WasInputKeyJustPressed({KeyName=FName("E")})
+            or pc:WasInputKeyJustPressed({KeyName=FName("Gamepad_FaceButton_Left")}) then
+            m.lastUse=time
+            return true
+        end
     end
-    return m.patient and "Healing" or "E  /  X    Heal"
+    if m.lead then
+        if use() then med.remove(pool) return "Disconnected" end
+        return "E  /  X    Disconnect"
+    end
+    if a.bIsCableConnected or v:IsSocketConnectedOrHasCable() then return end
+    if not reachable(pool,m,pawn) then return "Heal station   /   Move closer" end
+    if pawn:IsGrabbingObject() or pawn.ElectricSocket:IsSocketConnectedOrHasCable() then
+        return "Heal station   /   Free chest socket"
+    end
+    local now,max={},{}
+    if not pawn:GetHealth(now,max) or now.Health<=0 or now.Health>=max.MaxHealth then return "Health full" end
+    if a.Charge<a.ConsumePerTick then return "Heal station   /   Recharging" end
+    if use() then return connect(pool,m,pawn) and "Connected" or "Check heal cable" end
+    return "E  /  X    Connect to heal"
 end
 return med

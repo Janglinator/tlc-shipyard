@@ -1,6 +1,7 @@
 -- Three pieces of glass share a single reticle plane. Only the centre
 -- glass can authorize work. The upper repeater faces the arriving boat.
 local G=require("sy_geometry")
+local L=require("sy_letter")
 local audio=require("sy_audio")
 local amber={R=255,G=190,B=76,A=255}
 local aqua={R=89,G=232,B=248,A=255}
@@ -22,7 +23,7 @@ local function shell(s,x,face)
     m("yellow",x,face-143,93,846,266,32)
     for _,v in ipairs({{-316,206},{0,408},{316,206}}) do
         local dx,w=table.unpack(v)
-        m("console",x+dx,face-88,236,w,159,264)
+        m("console",x+dx,L.center(face,159),236,w,159,264)
         m("girder",x+dx,face-139,113,w,260,32)
         m("beam",x+dx,face-206,264,w-8,138,105)
         s.solid(x+dx,face-143,224,w,266,292)
@@ -38,7 +39,7 @@ local function shell(s,x,face)
     end
     m("girder",x,-2617,406,862,74,66)
     -- Set the instrument at the canopy lip so it is visible from the quay.
-    m("console",x,-2692,580,846,174,284)
+    m("console",x,L.center(face+111,174),580,846,174,284)
     m("beam",x,-2840,574,440,224,206)
     s.solid(x,-2781,406,864,428,66)
     s.solid(x,-2781,580,846,388,284)
@@ -50,7 +51,7 @@ local function guidance(s,x,face,stroke)
     local bounds=require("sy_yard").envelope
     local y,z=face+111,580
     local deck=s.rig()
-    deck.move(x,y-4,z,G.rot())
+    deck.move(x,y-.08,z,G.rot())
     -- Inset the plot into the monitor. Keep the bezel and the original
     -- glass visible around the side readouts.
     stroke(deck,0,0,394,229,selected,0,-6,12)
@@ -63,7 +64,7 @@ local function guidance(s,x,face,stroke)
         t:SetTextRenderColor(aqua)
         local prev,ink
         return function(value,tone)
-            if prev~=value then prev=value t:K2_SetText(FText(value)) end
+            if prev~=value then prev=value L.write(t,value,dx==0 and 360 or 116) end
             if ink~=tone then ink=tone t:SetTextRenderColor(tone) end
         end
     end
@@ -121,7 +122,7 @@ local function guidance(s,x,face,stroke)
                 return
             end
             if sweep.parked then sweep.actor:SetActorHiddenInGame(false) sweep.parked=false end
-            sweep.move(x-halfX*zoom*math.cos(2*math.pi*t),y+1,z,G.rot())
+            sweep.move(x-halfX*zoom*math.cos(2*math.pi*t),y+.1,z,G.rot())
         end
     end
     local function warning(rig,dx,dz,active)
@@ -129,7 +130,7 @@ local function guidance(s,x,face,stroke)
             rig.active=active
             rig.actor:SetActorHiddenInGame(not active)
         end
-        if active then rig.move(x+dx*zoom,y+1,z+dz*zoom,G.rot()) end
+        if active then rig.move(x+dx*zoom,y+.1,z+dz*zoom,G.rot()) end
     end
     local function gap(n)
         -- Preserve the sign even for a millimetre beyond the interlock.
@@ -156,7 +157,7 @@ local function guidance(s,x,face,stroke)
             local w=bounds.length-math.min(0,r.gate)
             local h=bounds.width-math.min(0,r.quay)
             k=math.min(1,189*scale/w,80*scale/h)
-            hull.move(x+r.x*k/scale,y+2,z-r.y*k/scale,G.rot(0,-r.yaw))
+            hull.move(x+r.x*k/scale,y+.2,z-r.y*k/scale,G.rot(0,-r.yaw))
             angle(("%03d DEG"):format(math.floor(r.yaw+.5)%360),white)
             along(offset("X",r.x),white)
             across(offset("Y",r.y),white)
@@ -187,7 +188,7 @@ local function display(s,x,face)
     if not glow:IsValid() then glow=LoadAsset(path) end
     local colors={}
     local function stroke(r,dx,z,w,h,color,tilt,y,depth)
-        local c=r.mark(dx,y or 0,z,w,depth or 1,h,G.rot(0,tilt),color)
+        local c=r.mark(dx,y or 0,z,w,depth or .08,h,G.rot(0,tilt),color)
         if glow and glow:IsValid() and color~=slate then
             if not colors[color] then
                 local mat=c:CreateDynamicMaterialInstance(0,glow,FName("None"))
@@ -198,24 +199,24 @@ local function display(s,x,face)
         end
     end
     local frame=s.rig()
-    frame.move(x,face-3,0,G.rot())
-    stroke(frame,0,406,370,44,slate,0,133)
+    frame.move(x,face-.08,0,G.rot())
+    stroke(frame,0,406,370,44,slate,0,130,2)
     local track,tick=guidance(s,x,face,stroke)
     local pads={}
     for _,d in ipairs({-1,1}) do
-        stroke(frame,258*d,406,138,3,cold,0,136)
+        stroke(frame,258*d,406,138,3,cold,0,131)
         stroke(frame,d*316,312,157,1,cold)
         local pad=s.rig()
-        stroke(pad,0,0,142,26,slate)
-        pad.move(x+d*96,face-4,149,G.rot())
+        stroke(pad,0,0,126,26,slate)
+        pad.move(x+d*96,face-.08,149,G.rot())
         pads[d<0 and "left" or "right"]=pad.actor
     end
-    stroke(frame,0,312,353,1,cold)
-    stroke(frame,0,185,353,1,cold)
+    stroke(frame,0,312,300,1,cold)
+    stroke(frame,0,185,300,1,cold)
     local rails={}
     for i,d in ipairs({-1,1}) do
         local r=s.rig()
-        stroke(r,80,0,158,16,selected,0,-4)
+        stroke(r,80,0,158,16,selected,0,-.08)
         stroke(r,0,0,3,16,warm)
         r.actor:SetActorHiddenInGame(true)
         rails[i]={rig=r,x=x+d*316-79}
@@ -259,20 +260,21 @@ return function(s,p,title)
         t:SetTextRenderColor(color)
         return t
     end
-    local function field(dx,z,size,left)
+    local function field(dx,z,size,left,width)
         local t=label(dx,z,size,"",white)
         if left then t:SetHorizontalAlignment(0) end
         local prev,ink
         return function(text,color)
-            if text~=prev then t:K2_SetText(FText(text)) prev=text end
+            if text~=prev then L.write(t,text,width or 150) prev=text end
             if ink~=color then t:SetTextRenderColor(color) ink=color end
         end
     end
     local function button(id,dx,z,half,height,size,list,group)
         local b={x=dx,z=z,half=half,height=height}
         p.buttons[id]=b
-        local draw=field(list and dx-65 or dx,z,size,list)
-        local tier=group and field(dx+62,z,13)
+        local draw=field(list and dx-65 or dx,z,size,list,
+            group and 110 or list and 136 or math.min(118,half*1.8))
+        local tier=group and field(dx+62,z,13,false,24)
         local cursor=list and field(dx-72,z,12)
         local visible
         function b.paint(action,hot)
@@ -296,17 +298,18 @@ return function(s,p,title)
             end
         end
     end
-    label(0,406,29,title,white,-2576)
+    label(0,406,29,title,white,face+131.07)
     local mode=field(0,332,16)
     local family=field(316,332,16)
     local systems=field(-316,332,16)
     for i=1,9 do button("group"..i,-316,306-i*18.5,86,9,14,true,true) end
     for i=1,9 do button("item"..i,316,306-i*18.5,86,9,14,true) end
-    button("prev",-149,295,31,16,13)
-    button("next",149,295,31,16,13)
-    button("left",-96,149,73,14,16)
-    button("right",96,149,73,14,16)
+    button("prev",-135,295,25,16,13)
+    button("next",135,295,25,16,13)
+    button("left",-96,149,64,14,16)
+    button("right",96,149,64,14,16)
     for i,z in ipairs({295,272,253,233,215,197,176}) do
+        p.widths[i]=i==1 and 210 or 304
         p.rows[i]=label(0,z,i==1 and 17 or 14,"",i==2 and aqua or i==7 and green or white)
     end
     function p.update(rows)

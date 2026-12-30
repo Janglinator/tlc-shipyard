@@ -1,6 +1,7 @@
 -- Two bulkhead hatches look into one inventory. The meshes carry no
 -- items or physics and can be rebuilt independently of the saved hold.
 local F=require("sy_fit")
+local L=require("sy_letter")
 local M=require("sy_mount")
 local S=require("sy_state")
 local kit=require("sy_kit")
@@ -123,23 +124,22 @@ local function build(p)
     part(kit.steel,0,0,6,58,78)
     part(chest.."Base",3,-12,8)
     part(chest.."Lid",9,-12,8)
-    part(kit.console,7,26,12,58,24)
+    part(kit.console,L.center(13,12),26,12,58,24)
     local function label(z,size,color,text)
-        local t=add("TextRenderComponent",0,14,z,nil,90)
+        local t=add("TextRenderComponent",0,13,z,nil,90)
         t:SetHorizontalAlignment(1)
         t:SetWorldSize(size)
         t:SetTextRenderColor(color)
-        t:K2_SetText(FText(text))
+        L.write(t,text,42)
         return t
     end
     p.title=label(26,6.2,white,"CARGO HOLD")
-    p.status=label(18,5.3,cyan,"")
+    p.status=label(19,5.3,cyan,"")
 end
 
 local retry=0
 local function display(p,capacity)
-    p.status:SetWorldSize(math.min(5.3,100/#capacity))
-    p.status:K2_SetText(FText(capacity))
+    L.write(p.status,capacity,42)
     p.capacity=capacity
 end
 function P.sync(b,mark,capacity)

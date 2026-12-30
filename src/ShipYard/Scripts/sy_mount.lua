@@ -202,13 +202,14 @@ function M.fittingBlocked(b,m,kind,previous)
     local hatches=require("sy_cargo_ports")
     if near(hatches.site(b,1),32,42) or near(hatches.site(b,2),32,42) then return "Keep cargo hatch clear" end
     if near(require("sy_cabinet").site(b),68,57) then return "Keep controls clear" end
+    if require("sy_gauges").reserved(b,m,half,half) then return "Keep storage display clear" end
     local flow=require("sy_flow")
     for _,r in ipairs(require("sy_catalog").list) do
         if flow.owned(b,r) then
             for i=1,2 do
                 local _,p=flow.tap(b,r,i)
                 local moving=kind=="tap" and previous and p and p.x==previous.x and p.y==previous.y and p.z==previous.z
-                if not moving and M.panelOverlap(m,half+14,half+14,p,0,0,0) then return "Keep taps clear" end
+                if not moving and M.panelOverlap(m,half+14,half+14,p,0,0,0) then return "Keep wall sockets clear" end
             end
         end
     end

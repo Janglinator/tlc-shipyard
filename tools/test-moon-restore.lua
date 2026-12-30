@@ -16,6 +16,7 @@ local ctx={pc={K2_GetPawn=noop},math={TransformLocation=noop,ComposeRotators=noo
 local modules={
     sy_moon_order={mark=function(_,id) return paid and id=="Room" and 1 or 0 end},
     sy_moon_power={sync=noop},
+    sy_moon_med={remove=noop},
     sy_fit={beginSync=noop,space=function() return ctx end,obstruction=function()
         checks=checks+1
         if blocked then return "cable" end

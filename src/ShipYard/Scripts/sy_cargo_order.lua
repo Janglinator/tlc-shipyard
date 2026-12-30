@@ -9,7 +9,7 @@ local extension=400
 -- Every total after Mk VI is a multiple of 16. The native float can
 -- represent these exactly through 2^28 kg, then skips the next +400.
 local lastExact=#stages+((1<<28)-sizes[#stages])//extension
-local r={id="Cargo",label="Cargo hold",hint="Shared   /   Cabin + workshop"}
+local r={id="Cargo",label="Cargo hold",hint="One hold for cabin and workshop"}
 local O={list={r}}
 local function key(b) return S.hull(b,"Cargo") end
 
@@ -51,7 +51,7 @@ function O.quote(resource,mark)
     return {kind="cargo",resource=r,level=math.min(mark,#stages),mark=mark,label=label,
         title=expanded and "Cargo expansion "..(mark-#stages) or r.label.." "..label,
         before=before,total=total,cost=bill(mark),rate=("%d  >  %d kg"):format(before,total),
-        hint=expanded and ("Repeatable   /   +"..extension.." kg") or r.hint}
+        hint=expanded and ("Repeatable   /   +"..extension.." kg shared") or r.hint}
 end
 
 local function learned()

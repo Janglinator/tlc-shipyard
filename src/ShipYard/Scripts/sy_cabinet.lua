@@ -1,19 +1,20 @@
 -- One hull-mounted panel. With cabin PECO it presents machinery switches.
 -- Without PECO it hosts the Engineering controls. Neither owns settings.
 local F=require("sy_fit")
+local L=require("sy_letter")
 local M=require("sy_mount")
 local kit=require("sy_kit")
 local hatches=require("sy_cargo_ports")
 local C={}
 local panel,retry
 local buttons={
-    {"left","< PAGE",-48},{"right","PAGE >",-24},
-    {"up","UP",0},{"down","DOWN",24},{"apply","APPLY",48}
+    {"left","< PAGE",-40},{"right","PAGE >",-20},
+    {"up","UP",0},{"down","DOWN",20},{"apply","APPLY",40}
 }
 local white={R=233,G=239,B=236,A=255}
 local amber={R=255,G=194,B=79,A=255}
 local aqua={R=103,G=235,B=246,A=255}
-local rowZ,rowPitch,face=163,5.1,14
+local rowZ,rowPitch,face=163,5.1,L.glass(6,12)
 local function valid(a)
     return a and a:IsValid() and not a:IsActorBeingDestroyed()
 end
@@ -179,7 +180,7 @@ local function aim(p,pc,player)
         if math.abs(x)<=44 and p.ids[i] then hot=i end
     elseif math.abs(z-104)<=5 then
         for i,btn in ipairs(buttons) do
-            if math.abs(x-btn[3])<=11 then hot=i break end
+            if math.abs(x-btn[3])<=9.5 then hot=i break end
         end
     end
     if not hot then return end
@@ -212,7 +213,7 @@ local function switches(p,pc,player,pressed)
     if p.dirty or hot~=p.hot then
         for i,t in ipairs(p.rows) do
             local line=p.lines[i] or ""
-            t:K2_SetText(FText(i==hot and "> "..line.." <" or line))
+            L.write(t,i==hot and "> "..line.." <" or line,98)
             t:SetTextRenderColor(i==hot and amber or p.ids[i]==10 and aqua or white)
         end
         p.lastLines=table.concat(p.lines,"\n")
@@ -231,7 +232,7 @@ function C.frame(pc,player,pressed,view)
     local hot=aim(p,pc,player)
     if not p.drawn or hot~=p.hot then
         for i,t in ipairs(p.keys) do
-            t:K2_SetText(FText((i==hot and "> " or "").."["..buttons[i][2].."]"))
+            L.write(t,(i==hot and "> " or "").."["..buttons[i][2].."]",18)
             t:SetTextRenderColor(i==hot and amber or aqua)
         end
         p.hot=hot
@@ -239,10 +240,10 @@ function C.frame(pc,player,pressed,view)
     local action=pressed and hot and p.drawn and buttons[hot][1] or nil
     if p.dirty or action then
         local title,status,text=view(action)
-        p.title:K2_SetText(FText(title))
-        p.status:K2_SetText(FText(status.."    Aim and press E or pad X"))
+        L.write(p.title,title,98)
+        L.write(p.status,status.."    Aim and press E or pad X",98)
         local lines=(text.."\n"):gmatch("([^\n]*)\n")
-        for _,t in ipairs(p.rows) do t:K2_SetText(FText(lines() or "")) end
+        for _,t in ipairs(p.rows) do L.write(t,lines() or "",98) end
         p.dirty,p.drawn=false,true
     end
     return hot~=nil,p.near

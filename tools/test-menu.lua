@@ -38,7 +38,7 @@ local branches={}
 local flow={}
 function flow.quote(r)
     return {resource=r,kind="flow",cost={{"ConnectorPorts",3},{"AlloyFrame",2}},level=2,
-        rate=r.id=="Battery" and "1 MW" or "20 L/s"}
+        rate=r.id=="Battery" and "500 kW" or "10 L/s"}
 end
 function flow.owned(b,r) return branches[r.id]==b end
 function flow.allowed(b,r)
@@ -63,8 +63,8 @@ function reel.owned(b,r) return reels[r.id]==b end
 function reel.allowed(b,r)
     if state.Level<4 then return false,"Yard L4" end
     if not flow.owned(b,r) then return false,"Install high flow" end
-    if not mounted then return false,"Mount one clear tap" end
-    if connected then return false,"Disconnect both taps first" end
+    if not mounted then return false,"Place wall socket in Build" end
+    if connected then return false,"Disconnect wall socket first" end
     if reel.owned(b,r) then return false,"Already fitted" end
     return true
 end
@@ -147,7 +147,7 @@ local env=setmetatable({
         return {IsValid=function()return false end,LineTraceSingleByProfile=function() return blocked end}
     end
 },{__index=_G})
-for _,name in ipairs({"sy_console","sy_refit","sy_operations","sy_cargo_order","sy_moon_order","sy_levels","sy_catalog","sy_recipes","sy_handling","sy_terminals"}) do
+for _,name in ipairs({"sy_letter","sy_console","sy_refit","sy_operations","sy_cargo_order","sy_moon_order","sy_levels","sy_catalog","sy_recipes","sy_handling","sy_terminals"}) do
     modules[name]=assert(loadfile("src/ShipYard/Scripts/"..name..".lua","t",env))()
 end
 modules.sy_catalog.skill=function() return true,"Learned" end
@@ -162,6 +162,8 @@ modules.sy_terminals.build(site,function(b,q,fit,near)
 end)
 C.new(site,0,C.quay,"02",function() return {"Repair"} end,function() error("Wrong panel") end)
 C.refresh(site,0)
+local panel
+for _,p in ipairs(site.panels) do if p.x==1450 then panel=p end end
 
 local left,right,prev,nextItem={-96,149},{96,149},{-149,295},{149,295}
 local function aim(slot)
@@ -200,15 +202,18 @@ use(left,"Unpin")
 assert(state.Pinned==0)
 use(prev,"Previous resource")
 use(right,"Review Cargo hold Mk I")
+assert(panel.draw()[3]:find("One hold for cabin and workshop"))
 use(right,"Cancel")
 use(prev,"Previous resource")
 use(right,"Crude oil")
+assert(panel.draw()[3]:find("New tank and workshop socket"))
 assert(not aim(prev) and not aim(nextItem),"No deck selector on tank orders")
 use(right,"Cancel")
 assert(debits==0)
 use(nextItem,"Next resource") -- Cargo, permanent pin 46
 use(nextItem,"Next resource")
 use(right,"Review Diesel")
+assert(panel.draw()[3]:find("keep connections"))
 parts=false
 C.refresh(site,2)
 assert(aim(left):find("Pin"))
@@ -266,8 +271,6 @@ assert(operations.draw().target==3 and not aim(left):find("Pay"))
 -- Level 2 inserts High flow after the nine storage orders.
 eye.X=470000+1450
 left,right={-96,149},{96,149}
-local panel
-for _,p in ipairs(site.panels) do if p.x==1450 then panel=p end end
 use({-316,266},"Browse High flow")
 use({316,306-18.5*4},"Select Fresh water")
 use({-316,286.5},"Browse Storage")
@@ -280,8 +283,8 @@ state.Level=2
 C.refresh(site,6)
 for i=4,10 do use(nextItem,"Next resource") end
 local rows=panel.draw()
-assert(rows[1]=="Diesel High flow" and rows[2]:find("20 L/s shared"))
-assert(rows[3]=="Two direct taps to one store")
+assert(rows[1]=="Diesel High flow" and rows[2]:find("10 L/s"))
+assert(rows[3]=="Wall socket to integrated storage")
 assert(rows[4]:find("Ports 3/3") and rows[4]:find("Frame 2/2"))
 use(left,"Pin parts")
 assert(state.Pinned==10 and state.PinnedMark==0)
@@ -304,9 +307,9 @@ use(right,"Review Diesel High flow")
 use(left,"Pay and fit Diesel High flow")
 assert(debits==3 and state.Pinned==0 and branches.Diesel==hull)
 assert(not aim(right) and not aim(left) and panel.draw()[6]=="Build > Shipyard")
-assert(panel.draw()[7]=="Disconnect a tap to move it")
+assert(panel.draw()[7]=="Disconnect socket to move it")
 use(nextItem,"Next resource")
-assert(panel.draw()[2]:find("1 MW shared"))
+assert(panel.draw()[2]:find("500 kW"))
 use(right,"Review Battery High flow")
 use(right,"Cancel")
 use(nextItem,"Next resource")
@@ -349,9 +352,9 @@ for i=1,4 do use(prev,"Previous resource") end
 use(prev,"Previous resource") -- Cargo
 for i=1,#modules.sy_handling.list do use(prev,"Previous resource") end
 use(prev,"Previous resource")
-assert(panel.draw()[1]=="Compact wind Mk I" and panel.draw()[3]=="5000 W")
+assert(panel.draw()[1]=="Compact wind Mk I" and panel.draw()[3]=="Up to 5000 W")
 for i=1,9 do use(prev,"Previous resource") end
-assert(panel.draw()[1]=="Crude oil reels" and panel.draw()[7]=="Install high flow")
+assert(panel.draw()[1]=="Crude oil reel" and panel.draw()[7]=="Install high flow")
 assert(not aim(right) and state.Pinned==18)
 use(left,"Pin parts")
 assert(state.Pinned==27)
@@ -362,33 +365,34 @@ for i=1,4 do use(nextItem,"Next resource") end
 use(nextItem,"Next resource")
 for i=2,19 do use(nextItem,"Next resource") end
 rows=panel.draw()
-assert(rows[1]=="Diesel reels" and rows[2]:find("20 m") and rows[3]:find("clear mounted tap"))
-assert(rows[4]:find("Ports 4/4") and rows[7]=="Mount one clear tap" and not aim(right))
+assert(rows[1]=="Diesel reel" and rows[2]:find("20 m") and rows[3]:find("mounted wall socket"))
+assert(rows[4]:find("Ports 4/4") and rows[7]=="Place wall socket in Build" and not aim(right))
 use(left,"Pin parts")
 assert(state.Pinned==19)
 mounted=true
 C.refresh(site,8)
-use(right,"Review Diesel reels")
-assert(panel.draw()[3]=="Disconnect both taps first")
+use(right,"Review Diesel reel")
+assert(panel.draw()[3]=="Disconnect wall socket first")
 use(right,"Cancel")
 assert(debits==3)
-use(right,"Review Diesel reels")
+use(right,"Review Diesel reel")
 assert(aim(left):find("Pay"))
 connected=true
 assert(not C.use(site,player,1) and debits==3)
-assert(panel.draw()[7]=="Disconnect both taps first")
+assert(panel.draw()[7]=="Disconnect wall socket first")
 connected=false
 C.refresh(site,9)
-use(left,"Pay and fit Diesel reels")
+use(left,"Pay and fit Diesel reel")
 assert(debits==4 and state.Pinned==0 and reels.Diesel==hull and branches.Diesel==hull)
 assert(not aim(left) and not aim(right) and panel.draw()[4]:find("E to grab   /   Q to drop"))
 use(nextItem,"Next resource")
-assert(panel.draw()[1]=="Battery reels" and not aim(right))
+assert(panel.draw()[1]=="Battery reel" and not aim(right))
 
 -- Machine pages use the same glass and confirmation safeguards as reels.
 for i=21,28 do use(nextItem,"Next resource") end
 rows=panel.draw()
-assert(rows[1]=="Desalination Mk I" and rows[2]:find("50%%") and rows[3]=="Fresh 5000 L/h")
+assert(rows[1]=="Desalination Mk I" and rows[2]:find("50%%") and rows[3]=="Up to 5000 L/h fresh water")
+assert(rows[2]:find("Salt water + power",1,true))
 assert(rows[4]:find("Pump 1/1") and rows[7]=="Install salt water first" and not aim(right))
 use(left,"Pin parts")
 assert(state.Pinned==28 and state.PinnedMark==1)
@@ -419,13 +423,23 @@ for _,roman in ipairs({"II","III"}) do
     C.use(site,player,1)
 end
 assert(debits==7 and machineMarks.Desal==3 and panel.draw()[2]=="Fully upgraded")
+assert(panel.draw()[4]:find("Salt water + power",1,true))
 assert(not aim(left) and not aim(right))
 use(nextItem,"Next resource")
 assert(aim(right):find("Review Rain collector Mk I"))
+assert(panel.draw()[2]:find("Rain above 0 C"))
+local sources={"Air + power","Surplus diesel exhaust","Diesel engine heat","Crude oil + power",
+    "CO2 + fresh water + power","Sunlight","Wind"}
 for i=30,37 do
     use(nextItem,"Next resource")
+    if i<37 then
+        local details=panel.draw()
+        assert(details[2]:find(sources[i-29],1,true) and details[3]:find("Up to"))
+    end
     if i==33 or i==34 then
         rows=panel.draw()
+        assert(rows[3]==(i==33 and "Up to 5000 L/h diesel + 1800 L/h petrol"
+            or "Up to 60000 L/h oxygen + 30000 L/h methane"))
         local bill=table.concat(rows," ",4,6)
         assert(bill:find("Stabilizer 1/1") and bill:find("Matrix 1/1"))
     end
@@ -446,6 +460,7 @@ assert(state.Pinned==39 and debits==7)
 use(right,"Review Fuel injection")
 use(left,"Pay and fit Fuel injection")
 assert(state.Pinned==0 and debits==8 and panel.draw()[2]=="Installed")
+assert(panel.draw()[3]=="15% less fuel" and panel.draw()[4]:find("diesel engine"))
 assert(not aim(left) and not aim(right))
 use(nextItem,"Next resource")
 assert(aim(right):find("Review Efficient motors"))
@@ -462,6 +477,7 @@ use(left,"Pay and fit Composite armor")
 assert(panel.draw()[2]=="Installed" and not state["Handling.Hull"] and debits==9)
 use(nextItem,"Next resource")
 assert(panel.draw()[7]=="Check stock stabilizer" and not aim(right))
+assert(panel.draw()[2]:find("roll and pitch") and panel.draw()[3]:find("powered stock stabilizer"))
 stabilizer=true
 C.refresh(site,14)
 use(right,"Review Advanced stabilizer")
@@ -554,12 +570,15 @@ use({-316,139.5},"Browse Moonpool")
 -- to its group should keep it and show all seven ingredients.
 rows=panel.draw()
 assert(panel.buttons.group9.entry[2] and rows[1]=="Dive sonar Mk I")
+assert(rows[3]:find("Maps submerged ore"))
 local _,count=table.concat(rows," ",4,6):gsub("%d+/%d+","")
 assert(count==7)
 use({316,287.5},"Select Moonpool")
-assert(panel.draw()[1]=="Moonpool")
+assert(panel.draw()[1]=="Moonpool" and panel.draw()[3]:find("Drop anchor"))
 use({316,269},"Select Dive power")
-assert(panel.draw()[7]=="Fit moonpool first")
+assert(panel.draw()[7]=="Fit moonpool first" and panel.draw()[2]:find("ship battery"))
+use({316,250.5},"Select Heal station")
+assert(panel.draw()[2]:find("vitality") and panel.draw()[3]:find("Connect your suit"))
 use({-316,158},"Browse Wireless")
 assert(panel.buttons.group8.entry[2] and panel.draw()[1]=="Wireless power")
 use({-316,245.5},"Browse Handling")

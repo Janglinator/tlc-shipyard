@@ -93,7 +93,8 @@ function s.mesh(id,x,y,z,l,w,h,r)
     return stub
 end
 
-function s.part(x,y)
+function s.part(x,y,z,l,w,h,color,solid)
+    if not solid then return stub end -- sign plates
     local seal = {x=x,y=y,SetActorHiddenInGame=noop}
     function seal:SetActorEnableCollision(enabled) self.closed=enabled end
     seals[#seals+1] = seal

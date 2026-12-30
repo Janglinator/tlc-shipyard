@@ -1,6 +1,7 @@
 -- The six amber segments over Operations show installed yard levels.
 -- Selecting a plan moves a separate cursor. It never lights a segment.
 local G=require("sy_geometry")
+local L=require("sy_letter")
 local audio=require("sy_audio")
 local amber={R=255,G=199,B=107,A=255}
 local aqua={R=105,G=235,B=246,A=255}
@@ -16,8 +17,8 @@ local function trim(s,x,face)
     local glow=StaticFindObject(path)
     if not glow:IsValid() then glow=LoadAsset(path) end
     local material
-    local function bar(r,dx,z,w,h,y,unlit)
-        local c=r.mark(dx,y or 0,z,w,1,h,G.rot(),unlit and slate or lit)
+    local function bar(r,dx,z,w,h,y,unlit,depth)
+        local c=r.mark(dx,y or 0,z,w,depth or .08,h,G.rot(),unlit and slate or lit)
         if not unlit and glow and glow:IsValid() then
             if not material then
                 material=c:CreateDynamicMaterialInstance(0,glow,FName("None"))
@@ -27,21 +28,21 @@ local function trim(s,x,face)
         end
     end
     local frame=s.rig()
-    frame.move(x,face-3,0,G.rot())
-    bar(frame,0,406,370,44,133,true)
+    frame.move(x,face-.08,0,G.rot())
+    bar(frame,0,406,370,44,130,true,2)
     -- Matte strips behind the readouts keep the overhead lamp reflection
     -- off the quest count and the confirmation line on the center glass.
     bar(frame,0,497,330,29,120,true)
-    bar(frame,0,169,292,21,0,true)
-    bar(frame,0,312,292,1)
-    bar(frame,0,183,292,1)
+    bar(frame,0,169,270,21,0,true)
+    bar(frame,0,312,270,1)
+    bar(frame,0,183,270,1)
     local pads={}
     for _,d in ipairs({-1,1}) do
-        bar(frame,d*258,406,138,3,136)
-        bar(frame,d*302,312,192,1)
+        bar(frame,d*258,406,138,3,131)
+        bar(frame,d*302,312,182,1)
         local pad=s.rig()
-        bar(pad,0,0,125,26,0,true)
-        pad.move(x+d*90,face-4,149,G.rot())
+        bar(pad,0,0,106,26,0,true)
+        pad.move(x+d*79,face-.08,149,G.rot())
         pads[d<0 and "left" or "right"]=pad.actor
     end
     local meters={}
@@ -50,18 +51,18 @@ local function trim(s,x,face)
         bar(frame,dx,584,50,33,120,true)
         local fuse=s.rig()
         bar(fuse,0,0,46,28)
-        fuse.move(x+dx,face+118,584,G.rot())
+        fuse.move(x+dx,face+120.1,584,G.rot())
         meters[i]=fuse.actor
     end
     local rail=s.rig()
-    bar(rail,0,0,192,21,-4,true)
-    bar(rail,-96,0,3,21)
+    bar(rail,0,0,182,21,-.08,true)
+    bar(rail,-91,0,3,21)
     local cursor=s.rig()
     bar(cursor,0,0,44,2)
     local current,target,installed
     local function move()
         rail.move(x-302,face,312-current*27,G.rot())
-        cursor.move(x+(current-3.5)*56,face+118,530,G.rot())
+        cursor.move(x+(current-3.5)*56,face+120.1,530,G.rot())
     end
     function s.operationsFrame(player,_,dt)
         if current==target then return end
@@ -98,18 +99,18 @@ return function(s,p,title)
         if align then t:SetHorizontalAlignment(align) end
         return t
     end
-    local function field(dx,z,size,align,y)
+    local function field(dx,z,size,align,y,width)
         local t=label(dx,z,size,"",white,align,y)
         local previous,ink
         return function(text,color)
-            if text~=previous then previous=text t:K2_SetText(FText(text)) end
+            if text~=previous then previous=text L.write(t,text,width or 174) end
             if color~=ink then ink=color t:SetTextRenderColor(color) end
         end
     end
-    label(0,406,29,title,white,nil,-2576)
+    label(0,406,29,title,white,nil,face+131.07)
     label(-302,332,16,"LEVELS",amber)
-    local head=field(0,640,23,nil,face+120)
-    local limit=field(0,497,17,nil,face+120)
+    local head=field(0,640,23,nil,face+120,315)
+    local limit=field(0,497,17,nil,face+120,315)
     local list=field(302,332,16)
     local values,unlocks={},{}
     p.buttons,p.left,p.right,p.reach={},425,425,515
@@ -119,17 +120,17 @@ return function(s,p,title)
         local b={x=-302,z=z,half=99,height=12.5}
         p.buttons["level"..i]=b
         local id=field(-377,z,14)
-        local name=field(-351,z,14,0)
+        local name=field(-351,z,14,0,nil,130)
         function b.paint(action,hot)
             id("0"..i,b.done and green or dim)
             name(b.name,hot and action and aqua or b.selected and amber or b.paused and dim or white)
         end
-        unlocks[i]=field(211,z,14,0)
+        unlocks[i]=field(216,z,14,0)
     end
     for _,key in ipairs({"left","right"}) do
-        local b={x=key=="left" and -90 or 90,z=149,half=65,height=14}
+        local b={x=key=="left" and -79 or 79,z=149,half=54,height=14}
         p.buttons[key]=b
-        local text=field(b.x,b.z,14)
+        local text=field(b.x,b.z,14,nil,nil,100)
         local visible
         function b.paint(action,hot)
             if visible~=(action~=nil) then
@@ -144,8 +145,9 @@ return function(s,p,title)
     p.rows[2]=label(0,292,15,"",aqua)
     for i=1,4 do
         local z=291-i*23
-        p.rows[2+i]=label(-142,z,15,"",white,0)
-        values[i]=field(142,z,15,2)
+        p.rows[2+i]=label(-128,z,15,"",white,0)
+        p.widths[2+i]=162
+        values[i]=field(128,z,15,2,nil,86)
     end
     p.rows[7]=label(0,168,14,"",amber)
     function p.update(r)

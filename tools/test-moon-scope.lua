@@ -8,9 +8,12 @@ function scan.read(pool,t)
     return list,status
 end
 local env=setmetatable({
-    require=function(id) assert(id=="sy_moon_scan") return scan end,
     FText=function(v) return v end
 },{__index=_G})
+function env.require(id)
+    if id=="sy_letter" then return assert(loadfile("src/ShipYard/Scripts/sy_letter.lua","t",env))() end
+    assert(id=="sy_moon_scan") return scan
+end
 local scope=assert(loadfile("src/ShipYard/Scripts/sy_moon_scope.lua","t",env))()
 local function field()
     local t={writes=0}

@@ -48,7 +48,8 @@ local function shell(s)
     m("girder",-1015,-3020,493,584,114,47)
     m("yellow",-1015,-2960,499,580,18,22)
     s.solid(-1015,-3014,493,584,128,47)
-    s.label(-1015,-2977,552,90,49,"POWER")
+    s.part(-1015,-2979,576,280,6,84,"dark",false)
+    s.label(-1015,-2975.85,552,90,49,"POWER")
     s.light(-1015,-2820,386,577,2400,true):SetSpecularScale(0)
     -- Two recessed lighting rails span the room. Each strip seats against
     -- a rail, each rail against the ceiling and the end walls.
@@ -150,8 +151,9 @@ local function controls(s)
     m("beam",0,-4409,425,982,27,25)
     s.solid(0,-4549,457,1150,288,200)
     for i=-5,5 do m("yellow",i*93,-4410,447,9,18,i%5==0 and 44 or 22) end
-    s.label(-465,-4410,480,90,23,"0")
-    s.label(465,-4410,480,90,23,"1 kWh")
+    s.part(0,-4414,492,1080,8,41,"dark",false)
+    s.label(-465,-4409.85,480,90,23,"0")
+    s.label(465,-4409.85,480,90,23,"1 kWh")
     local input=s.light(42,-4260,225,216,0)
     local pilot=s.light(0,-4256,268,322,0,true)
     local wash={}

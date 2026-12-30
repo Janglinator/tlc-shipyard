@@ -73,7 +73,7 @@ for _,r in ipairs(catalog.list) do
     end
     local required=tanks({[r.id]=true},{})
     emit("Flow",r.id,r.label.." high flow",flow.quote(r),{tanks=required})
-    emit("Reel",r.id,r.label.." hose reels",reel.quote(r),{tanks=required,flow=r.id})
+    emit("Reel",r.id,r.label.." reel",reel.quote(r),{tanks=required,flow=r.id})
 end
 for _,service in ipairs({trunk,wireless}) do
     local r=service.list[1]

@@ -1,5 +1,5 @@
 -- Additional native service ports. Never rewrite the factory sockets, tank
--- resource table or cable data assets. Each branch has two rated circuits.
+-- resource table or cable data assets.
 local S=require("sy_state")
 local D=require("sy_storage")
 local K=require("sy_catalog")
@@ -9,14 +9,11 @@ local R=require("sy_reel")
 local P={}
 local function key(b,r) return S.hull(b,r.id)..".Flow" end
 local function tap(b,r,i) return key(b,r).."."..i end
--- A and B identify equal outlets. Keep numeric indices for saves and native cable IDs.
-local labels={"Tap A","Tap B"}
-function P.tapName(i) return labels[i] end
 local function rating(r) return r.id=="Battery" and 500000 or 36000 end
 local function rate(r) return r.id=="Battery" and "500 kW" or "10 L/s" end
 
 function P.quote(r)
-    return {resource=r,level=2,kind="flow",rate=rate(r).." x2",
+    return {resource=r,level=2,kind="flow",rate=rate(r),
         cost={{"AlloyFrame",2},{"ConnectorPorts",4},{"LogicChip",1},
             {r.id=="Battery" and "BatteryCell" or "StorageCylinder",2}}}
 end
@@ -48,6 +45,22 @@ local function socket(a,r,i)
 end
 function P.tap(b,r,i,a)
     return socket(a,r,i),M.read(S.read,tap(b,r,i))
+end
+-- Build offers one socket. Older saves may have placed either or both
+-- outlets. Keep their original native IDs for late cable reconnection.
+-- If both exist, prefer the free one for a move.
+function P.wallSocket(b,r)
+    local first=M.read(S.read,tap(b,r,1))
+    local second=M.read(S.read,tap(b,r,2))
+    if second then
+        if not first then return 2,second end
+        local a=D.resolve(b,r)
+        local v,w=socket(a,r,1),socket(a,r,2)
+        if v and w and v:IsSocketConnectedOrHasCable() and not w:IsSocketConnectedOrHasCable() then
+            return 2,second
+        end
+    end
+    return 1,first
 end
 local function pose(b,v,m,bank)
     local loc,rot=M.pose(b,m)
@@ -108,8 +121,7 @@ end
 
 -- The workshop reuses the original endpoint on each paid tank. Its ID
 -- and any existing hose survive the move. Never move a factory fitting.
--- Fixed outlets and the universal node are independent of the two
--- branch taps and their reels.
+-- Fixed outlets and the universal node are independent of wall sockets.
 local fixed={}
 function P.bank(b,a,r,bank,m,created)
     local name=bank..r.id
@@ -169,7 +181,7 @@ end
 local function canPlace(b,r,i)
     if not b or boat()~=b then return false,"Aim at the main ship" end
     local level=S.read("Level")
-    if not P.owned(b,r) or level<2 or (i~=1 and i~=2) then return false,"Check pump" end
+    if not P.owned(b,r) or level<2 or i~=P.wallSocket(b,r) then return false,"Check wall socket" end
     local a=D.resolve(b,r)
     if not a then return false,"Check "..r.label.." storage" end
     local v=socket(a,r,i)
@@ -209,18 +221,16 @@ function P.place(b,r,i,m)
         end
         return false,"Cannot save mount"
     end
-    return true,r.label.." / "..P.tapName(i).." fitted"
+    return true,r.label.." wall socket fitted"
 end
 
 function P.checkReels(player) R.check(player,sockets) end
 function P.page(b,v,action,lines)
     local options={}
     for _,r in ipairs(lines) do
-        if P.owned(b,r) then
-            for i=1,2 do options[#options+1]={r,i} end
-        end
+        if P.owned(b,r) then options[#options+1]=r end
     end
-    if #options==0 then return "No auxiliary branches.\nVisit Ship Engineering from yard level 2.",0 end
+    if #options==0 then return "No wall sockets unlocked.\nBuy High flow at Ship Engineering from yard level 2.",0 end
     local n=v.tap or 1
     if action=="up" or action=="down" then
         n=n+(action=="up" and -1 or 1)
@@ -228,13 +238,13 @@ function P.page(b,v,action,lines)
     end
     n=(n-1)%#options+1
     v.tap=n
-    local r,i=table.unpack(options[n])
+    local r=options[n]
+    local i,placed=P.wallSocket(b,r)
     local _,why=canPlace(b,r,i)
-    local placed=M.read(S.read,tap(b,r,i))
     return table.concat({
-        ("%s   %s   %d/%d    Up / Down"):format(r.label,P.tapName(i),n,#options),
-        "In / out    "..rate(r).." per tap"..(R.owned(b,r) and "    20 m reel" or ""),
-        "Both taps connect directly to the same store",
+        ("%s socket   %d/%d    Up / Down"):format(r.label,n,#options),
+        "In / out    "..rate(r)..(R.owned(b,r) and "    20 m reel" or ""),
+        "Direct link to integrated storage",
         placed and ("Mounted   %d  %d  %d cm"):format(placed.x,placed.y,placed.z) or "Awaiting placement",
         "",
         why or "Build > Shipyard   /   Wall sockets",

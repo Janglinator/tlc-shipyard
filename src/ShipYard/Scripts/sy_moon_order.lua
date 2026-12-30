@@ -7,13 +7,13 @@ local function service(id,label,rate,hint,cost)
     O.list[#O.list+1]=r
     O.byId[id]=r
 end
-service("Room","Moonpool","Aft dive room","Anchor to open",
+service("Room","Moonpool","Aft dive room","Drop anchor to open the dive well",
     {{"AlloyFrame",28},{"Iron",24},{"Plastic",16},{"StorageCylinder",6},{"ConnectorPorts",6},{"CompressionPump",2}})
-service("Power","Dive power","500 kW outlet","Forward wall below water",
+service("Power","Dive power","500 kW ship battery port","Forward wall of the flooded shaft",
     {{"AlloyFrame",2},{"ConnectorPorts",3},{"Copper",8},{"Plastic",6}})
-service("Med","Heal station","Suit recovery","Beside the diving well",
+service("Med","Heal station","Restores vitality","Connect your suit by the dive well",
     {{"AlloyFrame",2},{"LogicChip",1},{"FilteringSystem",1},{"MagneticCoil",2}})
-service("Sonar","Dive sonar","900 m range","Nearest submerged ore")
+service("Sonar","Dive sonar","900 m range","Plots submerged ore and depth")
 
 -- Measured Scan-50 and Deep Scan-500 with the snap-in fitted. Repeat
 -- the 400 m gain once more with two sets of add-on components.
@@ -35,7 +35,7 @@ function O.quote(r,mark)
     return {kind="moonpool",resource=r,mark=mark,level=mark==3 and 4 or 2,
         title=step and r.label.." Mk "..step[1] or r.label,
         rate=step and step[2].." m range" or r.installed,
-        hint=step and step[3] or r.hint,cost=step and step[4] or r.cost}
+        hint=step and step[3].."   /   Maps submerged ore" or r.hint,cost=step and step[4] or r.cost}
 end
 
 local function skills(mark)

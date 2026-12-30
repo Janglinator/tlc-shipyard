@@ -31,12 +31,13 @@ local function clear(b,m)
         if overlap(m,require("sy_cargo_ports").site(b,n),8,32,42) then return false,"Keep cargo hatch clear" end
     end
     if overlap(m,require("sy_cabinet").site(b),8,68,57) then return false,"Keep controls clear" end
+    if require("sy_gauges").reserved(b,m,56,69) then return false,"Keep storage display clear" end
     if overlap(m,require("sy_wireless").mount(b),14,14,14) then return false,"Keep transmitter clear" end
     for _,r in ipairs(K.list) do
         if flow.owned(b,r) then
             for j=1,2 do
                 local _,tap=flow.tap(b,r,j)
-                if overlap(m,tap,14,14,14) then return false,"Keep taps clear" end
+                if overlap(m,tap,14,14,14) then return false,"Keep wall sockets clear" end
             end
         end
     end

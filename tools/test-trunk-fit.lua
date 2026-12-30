@@ -106,7 +106,7 @@ function world:SpawnActor()
             self.faces[#self.faces+1]=face
         elseif kind=="TextRenderComponent" then
             self.labels=self.labels+1
-            assert(p.Y==15)
+            assert(p.Y==(p.Z==170 and 14.65 or 14.15))
             local actor=self
             return setmetatable({SetTextRenderColor=function(_,color)
                 local layers=0

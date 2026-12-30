@@ -5,7 +5,7 @@ local cycle=require("sy_cycle")
 local boat=require("sy_boat")
 local battery=K.list[2]
 local sink={id="Receiver",label="Receiver"}
-local W={list={{id="Wireless",label="Wireless power",installed="Build / Wireless"}}}
+local W={list={{id="Wireless",label="Wireless power",installed="Build > Shipyard > Wireless power",hint="PECO > Engineering > Wireless"}}}
 local owner,active,last,scan,loads,offset,notice,preview
 local panel
 local function key(b)return S.hull(b,"Wireless")end
@@ -38,7 +38,7 @@ end
 function W.quote(r,m)
     if m~=1 then return end
     return {kind="wireless",level=6,mark=1,resource=r,title=r.label,
-        rate="12 m   /   12 kW",hint="80%   /   Place via Build",
+        rate="12 m   /   12 kW shared",hint="80% efficient, unwired gear only",
         cost={{"AlloyFrame",4},{"MagneticCoil",8},{"BatteryCell",4},
             {"PowerCore",2},{"AdvancedAlloyMesh",4},{"LogicChip",4}}}
 end

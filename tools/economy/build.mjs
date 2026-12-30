@@ -141,7 +141,7 @@ function compare(r) {
   if (group==='Flow') return match({['Cable_Extender_'+cableFor(id)]:1},'Fitting only')
   if (group==='Reel') {
     const cable='Cable_'+cableFor(id)
-    return match({[cable]:40/equipment[cable].length},'Two 20 m leads')
+    return match({[cable]:20/equipment[cable].length},'One 20 m lead')
   }
 }
 // Pick whole builds that cover the target with the fewest raw units.
@@ -175,8 +175,8 @@ function describe(r) {
     }
     case 'Cargo': return [r.rate,'Shared cabin and workshop access. Each purchase after VI adds another 400 kg.']
     case 'Machine': return [(rate(r.inputs)||r.source)+' → '+rate(r.outputs)+' per game hour',details[r.id]]
-    case 'Flow': return [r.rate+' at L'+r.level,'Both sockets connect directly to the matching internal store. Disconnect either before moving it. A cable extender does not add throughput.']
-    case 'Reel': return [r.rate+' per tap','Requires high flow and a placed tap. Converts both existing and future taps. Ordinary leads can also be reused.']
+    case 'Flow': return [r.rate+' at L'+r.level,'One wall socket connects directly to the matching integrated store. Disconnect the lead before moving it. A cable extender does not add throughput.']
+    case 'Reel': return [r.rate+' per socket','Requires High flow and a mounted socket. The reel moves with the socket. Ordinary leads can also be reused.']
     default: return [r.rate,details[r.id]]
   }
 }

@@ -1,5 +1,13 @@
 # ShipYard changes
 
+## 0.5.0-m5 · Displays, storage and diving #67
+
+- Text follows the inset glass on the yard and ship displays. Longer readings fit within the panel edges.
+- **High flow** now adds one wall socket per resource to **Build → Shipyard**. Select a fitting for a description and transfer limits. Existing pairs retain their mounts and leads. The cost and rate per socket are unchanged.
+- **Internal Storage** is on the starboard bridge above the clock. Choose detailed or compact readings in **PECO → Engineering → Overview**. The piloting HUD stays clear.
+- Activate Navigation Beacon 49 to reveal the ShipYard diamond at **47, 8.6**, just west of Helios Reserve Orion. It stays on the map after completing or dismissing *Back in Service*.
+- At the moonpool heal station, **E** or gamepad **X** connects the station lead to your suit. Use it again or walk away to disconnect.
+
 ## 0.5.0-m5 · Moonpool and machinery fixes #66
 
 - The paid room now restores as the ship becomes playable. In-water saves can resume inside the shaft. Walk off the cover if you see **STEP CLEAR** after loading.
