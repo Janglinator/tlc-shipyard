@@ -74,13 +74,14 @@ end
 -- Only cache a positive match. Never trust the same class, an old actor
 -- reference or a nearby player tank as a substitute for the journalled ID.
 local matched={}
-local function attached(a,b)
-    return a and a:IsValid() and not a:IsActorBeingDestroyed() and a:GetAttachParentActor()==b
+local function attached(a,b,r)
+    return a and a:IsValid() and byClass[a:GetClass():GetFName():ToString()]==r
+        and not a:IsActorBeingDestroyed() and a:GetAttachParentActor()==b
 end
 function D.resolve(b,r)
     local a=matched[r.id]
     if r.stock>0 then
-        if attached(a,b) then return a end
+        if stock.matches(a,b,r) then return a end
         matched[r.id]=stock.resolve(b,r)
         return matched[r.id]
     end
@@ -88,7 +89,7 @@ function D.resolve(b,r)
     local code=S.read(key..".Mount")
     if code==0 then return end
     local function owns(v)
-        local id=attached(v,b) and portKey(v)
+        local id=attached(v,b,r) and portKey(v)
         return id and S.read(id)>0 and S.read(key.."."..id)==code
     end
     if owns(a) then return a end
@@ -196,7 +197,10 @@ end
 local waiting={}
 function D.verify()
     local b=boat()
-    if not b or b:GetModuleMaxResources(16)==0 then waiting={} return true end
+    if not b or b:GetModuleMaxResources(16)==0 then
+        waiting,matched={},{}
+        return true
+    end
     local flow=require("sy_flow")
     local stores={}
     for i,r in ipairs(K.list) do

@@ -8,12 +8,18 @@ local D={}
 local function internal(a)
     return a:GetOuter():GetFullName():find("TestBoat_LevelInstance",1,true)~=nil
 end
+-- After travel a still-valid reference can point to a different object,
+-- including a player-built module of the same class on the same hull.
+function D.matches(a,b,r)
+    return a and a:IsValid() and stock[a:GetClass():GetFName():ToString()]==r
+        and not a:IsActorBeingDestroyed() and a:GetAttachParentActor()==b and internal(a)
+end
 function D.resolve(b,r)
     local found
     for class,row in pairs(stock) do
         if r==row then
             for _,a in ipairs(FindAllOf(class) or {}) do
-                if a:IsValid() and internal(a) and a:GetAttachParentActor()==b and not a:IsActorBeingDestroyed() then
+                if D.matches(a,b,r) then
                     if found then return end
                     found=a
                 end

@@ -110,7 +110,7 @@ local K=assert(loadfile("src/ShipYard/Scripts/sy_catalog.lua","t",env))()
 K.skill=valid
 local deps={sy_state=S,sy_catalog=K,sy_boat=function() return b end,sy_fit={},sy_preview={},sy_cradle={},
     sy_yard={berth=function() return "READY",b end},
-    sy_diesel={resolve=function() return {ModuleComponent=c,IsValid=valid,IsActorBeingDestroyed=function()return false end,GetAttachParentActor=function()return b end} end}}
+    sy_diesel={matches=function(a) return a~=nil end,resolve=function() return {ModuleComponent=c,IsValid=valid,IsActorBeingDestroyed=function()return false end,GetAttachParentActor=function()return b end} end}}
 env.require=function(id) return assert(deps[id]) end
 env.select,env.string,env.table=select,string,table
 local D=assert(loadfile("src/ShipYard/Scripts/sy_storage.lua","t",env))()
@@ -131,3 +131,41 @@ for _,leak in ipairs({false,true}) do
     end
 end
 print("Checked failed capacity changes with and without a resource mismatch")
+
+-- Travel can recycle a valid actor pointer for a different module on the
+-- same hull. Check the real verifier before and after each substitution.
+w=world()
+deps.sy_diesel=assert(loadfile("src/ShipYard/Scripts/sy_diesel.lua","t",env))()
+deps.sy_flow={restore=function() end}
+D=assert(loadfile("src/ShipYard/Scripts/sy_storage.lua","t",env))()
+local diesel,battery="BP_Module_Diesel_Container_C","BP_Module_Battery_C"
+local function store(class,capacity)
+    local a={IsValid=valid,class=class,outer="TestBoat_LevelInstance",ModuleComponent={}}
+    function a:GetClass() return self end
+    function a:GetFName() return self end
+    function a:ToString() return self.class end
+    function a:GetOuter() return self end
+    function a:GetFullName() return self.outer end
+    function a:GetAttachParentActor() return b end
+    function a:IsActorBeingDestroyed() return false end
+    function a.ModuleComponent:GetMaxResourceAmount() return capacity end
+    return a
+end
+function b:GetModuleMaxResources() return 2000 end
+local tank,cell=store(diesel,2000),store(battery,6000)
+local list,scans={[diesel]={tank},[battery]={cell}},0
+env.FindAllOf=function(class) scans=scans+1 return list[class] end
+assert(D.verify() and D.verify() and scans==2)
+local replacement=store(battery,6000)
+cell.class=diesel
+list[battery]={replacement}
+local ok,_,stores=D.verify()
+assert(ok and stores[2]==replacement and scans==3)
+replacement.outer="PersistentLevel" -- same class, but built on deck
+local factory=store(battery,6000)
+list[battery]={replacement,factory}
+ok,_,stores=D.verify()
+assert(ok and stores[2]==factory and scans==4)
+tank.outer="PersistentLevel"
+assert(not D.verify() and not D.resolve(b,K.list[1]))
+print("Checked recycled factory store references and player-built lookalikes")

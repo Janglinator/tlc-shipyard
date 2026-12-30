@@ -38,6 +38,10 @@ x.GetAddress=function() return 3 end
 x.ConnectionCable={get=function()return cable end}
 local lever={IsValid=yes,IsActorBeingDestroyed=no,GetAddress=function() return 2 end,
     IsOn=function(l) return l.on end,ToggleInteract=function(l,v) l.live=v end,
+    SetValue=function(l,v,instant)
+        assert(not l.IsLocked and v==0 and instant)
+        l.on=false
+    end,
     TurnOFF=function(l) l.lowering=true end,TurnON=function(l) l.on=true end}
 actor.ModuleComponent={IsValid=yes,Sockets={x},SetReceiveResourcesState=function(_,v) assert(not v) end}
 actor.ChildActor_Lever={IsValid=yes,ChildActor=lever}
@@ -83,7 +87,8 @@ tick()
 assert(data.Charge==1000 and b:GetResourceAmount()==43)
 assert(cable.ForcedFlow==0)
 assert(lever.lowering and not s.released and data.Level==0)
-lever.on=false
+for i=1,3 do tick() end
+assert(not lever.on and lever.IsLocked and not s.released and data.Level==0)
 tick()
 assert(s.released and lever.live)
 actor.ChildActor_Lever.IsValid=no
@@ -98,6 +103,17 @@ tick()
 assert(data.Level==1 and starts==1 and not lever.live and b:GetResourceAmount()==43)
 assert(a.mode==2 and b.mode==2,"Use transfer even on a character with efficiency perks")
 print("Checked upstream debits, save guard, disconnect, rollback, stale lever, streaming and one startup")
+
+-- A streamed outlet can restore its saved target after the initial lock.
+s=yard()
+data.Level,data.Charge,lever.on=0,381,false
+x.IsSocketConnected=no
+for i=1,6 do tick() end
+assert(lever.IsLocked)
+lever.on=true
+tick()
+assert(not lever.on and lever.IsLocked and not lever.live and data.Charge==381)
+x.IsSocketConnected=yes
 
 -- A bad supplier must not disable a replacement behind the same extender.
 s=yard()

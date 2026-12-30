@@ -181,7 +181,15 @@ function P.update(s,p,time,dt)
         l:ToggleInteract(release)
         s.lockAt=time+.45
     end
-    if s.lockAt and time>=s.lockAt then
+    -- A saved outlet can restore its ON target after bind. TurnOFF may
+    -- be ignored once interaction is disabled. Seat the handle before
+    -- arming it, even if the bank filled during the reset.
+    if not online and not release and l:IsOn() and (not s.lockAt or time>=s.lockAt) then
+        l.IsLocked=false
+        l:SetValue(0,true)
+        l.IsLocked=true
+        s.lockAt=nil
+    elseif s.lockAt and time>=s.lockAt then
         l.IsLocked=not release
         s.lockAt=nil
     end
