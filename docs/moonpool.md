@@ -18,6 +18,8 @@
 
 The dial points bow up. For each of the four nearest returns the list gives the mineral, clockwise bearing from the bow, horizontal distance from the pool and depth below mean sea level. A bearing of 090 degrees means directly to starboard. Only loaded deposits can appear.
 
+**Save on the dry grating.** Loading a [mid-dive save](rc51.md#reproducible-limitation) can put you in the sea under the stern while the room rebuilds. Swim back through the lit opening and face the ladder. If you load standing on a closed cover with **STEP CLEAR** showing, walk off it onto the grating.
+
 Exit on dry deck and disconnect any external lead before changing versions. Keep the matching mod with an upgraded save. To remove it, restore a pre-upgrade backup.
 
 ## How it works

@@ -1,12 +1,12 @@
 # ShipYard playtests
 
-For M5 player sessions, use the [playtest log](fieldwork.md) and [offline recording instructions](../docs/field-notes.md). The [candidate results](../docs/m5.md#second-pass-on-the-same-package) distinguish scripted checks from hands-on work.
+For M5 player sessions, use the [playtest log](fieldwork.md) and [offline recording instructions](../docs/field-notes.md). The [candidate results](../docs/rc51.md) distinguish scripted checks from hands-on work.
 
 Use these IDs in GitHub issues. Start with [T01 on an isolated copy](../docs/test-environment.md) for each target build. For the first playable refit, run T02 through T06 in order, then repeat from a save that already activated Beacon 49. Record a separate result for each variant.
 
 ## T01
 
-**Prepared saves on the playtest host.** With the optional [Scenarios helper](../docs/field-notes.md#prepared-saves), compare the six titles in Load Game with the focused details panel. Load each on disposable copies. Replace a prepared slot in the disposable profile with a different save and reopen the menu. Only exact matches should keep their test names. Leave autosaves, personal campaigns and empty slots unchanged.
+**Prepared saves on the playtest host.** With the optional [Scenarios helper](../docs/field-notes.md#prepared-saves), compare the eight titles in Load Game with the focused details panel. Load each on disposable copies. Replace a prepared slot in the disposable profile with a different save and reopen the menu. Only exact matches should keep their test names. Leave autosaves, personal campaigns and empty slots unchanged.
 
 **Build, install and disable.** Record the game build, mod revision, loader, other mods and settings. In an isolated test profile, prepare disposable copies of a pre-beacon save, a post-beacon save and a crowded vessel. Keep untouched originals and a clean pre-install restore point outside the test profile.
 
@@ -101,6 +101,8 @@ Expect ceilings of 2, 3, 4, 5 and 6 for zero through four distinct completions. 
 **Storage and crowded builds.** Check all [nine storage lines and four marks](../balance.md) against the tables. For each of 36 quotes, compare prerequisites, the individual tier bill, the pinned ingredient list, prior and final capacity, absolute contents and independence from other lines.
 
 Repeat on a [crowded vessel](../physical-refits.md). Obstruct the first new tank’s workshop bank with a crate or crossing hose between Review and Install. Clear it, choose **Recheck** and verify that payment still needs explicit confirmation. Repeat with the Gyro Deck installed first and last. Expect no charge for a blocked bank, a fixed footprint through Mk IV and no displaced builds. Check the deck for unwanted barrels and the grates for visual-only tank details. Try the grinder. Connect a hose to B, then save and reload. Verify quantity and connection. Check that a second tank activates its own socket without adding another panel.
+
+**Aft moonpool.** Test the [paid room and fittings](../docs/moonpool.md) on disposable copies. Include a blocked fit, an occupied cover on reload, an external cable during an attempted departure, and a dive and return in waves. Use the Moonpool section of the [player log](fieldwork.md) for the safety checks.
 
 ## T09
 

@@ -82,3 +82,12 @@ Late ship and separate stock copy · T03, T09, T12 · Record session length and 
 - [ ] **G3 · Sustained play.** Record hardware, graphics, resolution, mods and local or remote input. Compare loading time, typical FPS, worst hitch and memory at sea, entering the yard, welding and running production. Record the same camera and duration for comparison. Note crashes, long-session drift and steps to reproduce.
 - [ ] **G4 · Inspection camera.** Only on the test host, fly with F10, pause, let the HUD fade and return. Change maps while flying on a disposable copy. Check movement, prompts and focus. Record elapsed time, remote client, symptoms and error time. This helper is separate from the candidate.
 - [ ] **G5 · Final impression.** After a normal trip describe one upgrade you missed when absent and one you would rebalance. Compare signs, repair flow, sound, lighting, motion and interaction distance with vanilla. Record your three highest-priority fixes, where each happens and how often.
+
+## Moonpool · Dive and return
+Separate copies at the yard and at sea · T05, T06, T08, T10, T12 · Keep a dry save before testing. Wait for the room to assemble after loading.
+
+- [ ] **H1 · Fit and clear.** At level 2, try buying the room with a cable crossing the stairs. Expect a refusal and no debit. Clear the cable, fit once and reload. Walk both stairs, crouch at the grates and inspect the engine, railing and hull for clipping or sliding rust.
+- [ ] **H2 · Anchor controls.** Operate the bridge and room levers in turn. Check the other lever, engine cutoff, door sounds, deck cover, ladder and keel. With the cover shut, stand on it and drop anchor. Save and reload. Expect STEP CLEAR and solid footing until you step off.
+- [ ] **H3 · Go for a swim.** Dive through the open well, surface and climb back on each input. Check for a camera dip, snag, dry pocket or stuck controls. Try a separate reload in the water and on the ladder if saving is allowed. Repeat in waves.
+- [ ] **H4 · Run power.** Connect the submerged outlet to a receiver and check its charge. Reload and try to raise anchor from both stations with the lead attached. The ship must stay anchored. Disconnect, raise anchor from dry deck and inspect the closed hull underway.
+- [ ] **H5 · Prepare a second dive.** Use the heal station after taking damage. Step away and check recharge. Compare known submerged deposits against sonar bearing, depth and distance at 100, 500 and 900 m. Recheck after turning and mining a deposit.
